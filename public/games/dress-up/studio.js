@@ -170,6 +170,30 @@ function nativeScale(layer) {
   return Math.min(width / layer.width, height / layer.height);
 }
 
+function bodyFits(stack) {
+  return stack.flatMap(layer => (layer.bodyFits || []).map(fit => ({ ...fit, scale: nativeScale(layer) })));
+}
+
+function addBodyFits(scene, defs, layer, fits) {
+  for (const fit of fits) {
+    const id = "body-fit-" + (++maskId);
+    const clip = svg("clipPath", { id });
+    clip.append(svg("path", { d: fit.path }));
+    defs.append(clip);
+    const scaled = svg("g", { transform: `scale(${fit.scale})` });
+    const fitted = svg("g", { "clip-path": `url(#${id})` });
+    fitted.append(svg("image", {
+      href: layer.file,
+      x: layer.offsetX / fit.scale,
+      width: width / fit.scale,
+      height: height / fit.scale,
+      transform: `matrix(1 0 ${fit.shear || 0} 1 ${fit.x} 0)`,
+    }));
+    scaled.append(fitted);
+    scene.append(scaled);
+  }
+}
+
 function maskGraphic(defs, contents) {
   const id = "fitting-mask-" + (++maskId);
   const mask = svg("mask", { id, x: 0, y: 0, width, height, maskUnits: "userSpaceOnUse", maskContentUnits: "userSpaceOnUse" });
@@ -205,17 +229,22 @@ function buildScene(stack) {
   for (const layer of stack) {
     const { viewport } = layerGraphic(layer, { width, height });
     if (layer.part === "body") {
+      const fits = bodyFits(stack);
       // Suppress the bare head and any body paint that would stick out from fitted clothing.
       const mask = maskGraphic(defs, [
         svg("rect", { y: neckBlend.start, width, height: height - neckBlend.start, fill: "white" }),
         ...stack.filter(item => item.bodyOcclusion).map(item => svg("path", {
           d: item.bodyOcclusion, fill: "black", "fill-rule": "evenodd", transform: `scale(${nativeScale(item)})`,
         })),
+        ...fits.filter(fit => fit.replace).map(fit => svg("path", {
+          d: fit.replace, fill: "black", transform: `scale(${fit.scale})`,
+        })),
       ]);
       const paintedBody = svg("g", { mask });
       if (layer.offsetX) viewport.setAttribute("x", layer.offsetX);
       paintedBody.append(viewport);
       scene.append(paintedBody);
+      addBodyFits(scene, defs, layer, fits);
     } else if (layer.part === "head") {
       // Keep the complete original head. Only the neck transition overlaps the body source.
       const id = "neck-blend-" + (++maskId);
@@ -290,6 +319,7 @@ if (embedded) {
     const temporary = scratch.getContext("2d");
     if (!temporary) return null;
     const displayScale = canvas.height / height;
+    const fits = bodyFits(rendered.map(({ layer }) => layer));
     for (const { layer, image } of rendered) {
       for (const patch of layer.underlaps || []) {
         const scale = displayScale * nativeScale(layer);
@@ -319,6 +349,13 @@ if (embedded) {
             temporary.fill(new Path2D(garment.bodyOcclusion), "evenodd");
             temporary.restore();
           }
+          for (const fit of fits) {
+            if (!fit.replace) continue;
+            temporary.save();
+            temporary.scale(fit.scale, fit.scale);
+            temporary.fill(new Path2D(fit.replace));
+            temporary.restore();
+          }
         } else {
           temporary.globalCompositeOperation = "destination-in";
           const gradient = temporary.createLinearGradient(0, neckBlend.start, 0, neckBlend.end);
@@ -329,6 +366,16 @@ if (embedded) {
         }
         temporary.restore();
         pen.drawImage(scratch, 0, 0);
+        if (layer.part === "body") {
+          for (const fit of fits) {
+            pen.save();
+            pen.scale(displayScale * fit.scale, displayScale * fit.scale);
+            pen.clip(new Path2D(fit.path));
+            pen.transform(1, 0, fit.shear || 0, 1, fit.x, 0);
+            pen.drawImage(image, layer.offsetX / fit.scale, 0, width / fit.scale, height / fit.scale);
+            pen.restore();
+          }
+        }
       } else {
         const scale = displayScale * nativeScale(layer);
         pen.save();
