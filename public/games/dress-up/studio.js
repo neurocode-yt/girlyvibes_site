@@ -178,10 +178,30 @@ function maskGraphic(defs, contents) {
   return "url(#" + id + ")";
 }
 
+function addUnderlaps(scene, defs, stack) {
+  for (const layer of stack) {
+    for (const patch of layer.underlaps || []) {
+      const id = "seam-clip-" + (++maskId);
+      const clip = svg("clipPath", { id });
+      clip.append(svg("path", { d: patch.path, "clip-rule": "evenodd" }));
+      defs.append(clip);
+      const native = svg("g", { transform: `scale(${nativeScale(layer)})` });
+      const seam = svg("g", { "clip-path": `url(#${id})` });
+      const { viewport } = layerGraphic(layer, { width: layer.width, height: layer.height });
+      viewport.setAttribute("x", patch.x);
+      viewport.setAttribute("y", patch.y);
+      seam.append(viewport);
+      native.append(seam);
+      scene.append(native);
+    }
+  }
+}
+
 function buildScene(stack) {
   const scene = svg("svg", { viewBox: "0 0 " + width + " " + height, "aria-hidden": "true" });
   const defs = svg("defs", {});
   scene.append(defs);
+  addUnderlaps(scene, defs, stack);
   for (const layer of stack) {
     const { viewport } = layerGraphic(layer, { width, height });
     if (layer.part === "body") {
@@ -270,6 +290,18 @@ if (embedded) {
     const temporary = scratch.getContext("2d");
     if (!temporary) return null;
     const displayScale = canvas.height / height;
+    for (const { layer, image } of rendered) {
+      for (const patch of layer.underlaps || []) {
+        const scale = displayScale * nativeScale(layer);
+        pen.save();
+        pen.scale(scale, scale);
+        pen.clip(new Path2D(patch.path), "evenodd");
+        pen.translate(patch.x, patch.y);
+        pen.clip(new Path2D(layer.clipPath), "evenodd");
+        pen.drawImage(image, 0, 0);
+        pen.restore();
+      }
+    }
     for (const { layer, image } of rendered) {
       if (layer.part === "body" || layer.part === "head") {
         temporary.clearRect(0, 0, scratch.width, scratch.height);
