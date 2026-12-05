@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf4f9">
+  <meta name="description" content="Mix and match the original Girly Vibes artwork in a playable dress-up demo.">
+  <title>Girly Vibes · Dress-up Studio</title>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="catalog.js?v=2" defer></script>
+  <script src="studio.js?v=2" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <div><h1>Girly Vibes</h1><p id="studio-subtitle">Dress-up studio</p></div>
+      </div>
+      <div class="topbar-actions">
+        <button id="reset" class="button button-plain" type="button">Reset</button>
+      </div>
+    </div>
+  </header>
+  <main class="studio">
+    <section class="fitting" aria-labelledby="fitting-title">
+      <div class="fitting-header">
+        <h2 id="fitting-title">Fitting room</h2>
+        <button id="layer-toggle" class="button button-outline" aria-expanded="false" aria-controls="layer-panel" type="button"><span aria-hidden="true">▱</span> <span id="layer-toggle-label">Show layers</span></button>
+      </div>
+      <div class="stage">
+        <div class="stage-glow" aria-hidden="true"></div>
+        <div class="stage-sparkle sparkle-left" aria-hidden="true">✧</div>
+        <div class="stage-sparkle sparkle-right" aria-hidden="true">✦</div>
+        <div class="stage-floor" aria-hidden="true"></div>
+        <div id="doll" role="img" aria-label="Original character preview"></div>
+        <p id="loading" class="stage-message" role="status">Loading the fitting room…</p>
+      </div>
+      <p id="fitting-tip" class="fitting-tip">Original 2,941 × 5,225 canvas</p>
+      <section id="layer-panel" class="layer-panel" aria-labelledby="layer-heading" hidden>
+        <h3 id="layer-heading">Layer order</h3>
+        <p id="layer-help">Drawn from back to front.</p>
+        <ol id="layer-list"></ol>
+      </section>
+    </section>
+    <section class="wardrobe" aria-labelledby="wardrobe-title">
+      <div class="wardrobe-header">
+        <h2 id="wardrobe-title">Wardrobe</h2>
+      </div>
+      <div class="tones-block">
+        <div class="section-label"><h3 id="tone-heading">Skin tone</h3><span id="tone-name"></span></div>
+        <div id="tones" class="tone-list" role="group" aria-label="Skin tone"></div>
+      </div>
+      <div id="categories" class="category-list" role="group" aria-label="Wardrobe category"></div>
+      <section class="item-section" aria-labelledby="category-heading">
+        <div class="section-label"><h3 id="category-heading">Clothing layers</h3><span id="item-count"></span></div>
+        <div id="items" class="item-grid"></div>
+      </section>
+    </section>
+    <p id="announcement" class="sr-only" role="status"></p>
+  </main>
+</body>
+</html>

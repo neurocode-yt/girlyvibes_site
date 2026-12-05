@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
 import { Header } from "@/components/site/Header";
@@ -7,16 +7,13 @@ import { Blob } from "@/components/site/Decor";
 import { renderGreetingCard } from "@/lib/greetingCard";
 import { motion, AnimatePresence } from "framer-motion";
 import { Camera, Coins, Heart, Box, Rabbit, Mail, Shirt, Sparkles, Zap } from "lucide-react";
-import { DressUpStudio } from "@/components/site/dress-up/DressUpStudio";
+import { captureDressUp, LayeredDressUp } from "@/components/site/LayeredDressUp";
 import {
   copyPortrait,
-  defaultLook,
-  initialDressUpLook,
+  downloadImage,
   readScrapbook,
-  saveDressUpLook,
   writeScrapbook,
   type DressUpCostume,
-  type DressUpLook,
   type ScrapbookEntry,
 } from "@/components/site/dress-up/look";
 import stylesheet from "./-games.css?url";
@@ -25,15 +22,15 @@ export const Route = createFileRoute("/games")({
   component: GamesPage,
   head: () => ({
     meta: [
-      { title: "3D Dress-Up Studio & Girly Games | Girly Vibes" },
+      { title: "Dress-Up Studio & Girly Games | Girly Vibes" },
       {
         name: "description",
-        content: "Style an original 3D fashion doll, save your looks, and play with Coco in Girly Vibes' bilingual games arcade.",
+        content: "Mix and match original Girly Vibes outfits, create greeting cards, and play with Coco in the bilingual games arcade.",
       },
       { property: "og:title", content: "The Dress-Up Studio | Girly Vibes" },
       {
         property: "og:description",
-        content: "Build a look in the Girly Vibes 3D dress-up studio, then share it with a friend.",
+        content: "Style the Girly Vibes doll with original clothes and five skin tones.",
       },
     ],
     links: [
@@ -235,8 +232,7 @@ function GamesPage() {
   const hallmarkMessage = customMessage ?? (isArabic ? greetingTemplate.defaultMsgAr : greetingTemplate.defaultMsgEn);
   const hallmarkRecipient = customRecipient ?? (isArabic ? "إلى صديقتي الغالية 💖" : "To my dearest bestie 💖");
 
-  const [look, setLook] = useState<DressUpLook>(defaultLook);
-  const [dollCanvas, setDollCanvas] = useState<HTMLCanvasElement | null>(null);
+  const dressUpFrame = useRef<HTMLIFrameElement | null>(null);
   const [greetingPortrait, setGreetingPortrait] = useState<{
     canvas: HTMLCanvasElement;
     preview: string;
@@ -286,7 +282,6 @@ function GamesPage() {
       console.warn("Failed to load xp", e);
     }
 
-    setLook(initialDressUpLook(new URLSearchParams(window.location.search), () => localStorage));
   }, []);
 
   // Save helpers
@@ -494,22 +489,14 @@ function GamesPage() {
     }
   };
 
-  const changeLook = (next: DressUpLook) => {
-    setLook(next);
-    try {
-      saveDressUpLook(localStorage, next);
-    } catch {
-      // Changing the current outfit still works for this visit.
-    }
-  };
-
   const switchTab = (tab: typeof activeTab) => {
     if (tab === activeTab) return;
     playSynthSound("click");
-    if (activeTab === "dressup" && dollCanvas) {
+    if (activeTab === "dressup") {
       try {
-        const canvas = copyPortrait(dollCanvas);
-        setGreetingPortrait({ canvas, preview: canvas.toDataURL("image/webp", 0.86) });
+        const portrait = captureDressUp(dressUpFrame.current);
+        const canvas = portrait ? copyPortrait(portrait) : null;
+        setGreetingPortrait(canvas ? { canvas, preview: canvas.toDataURL("image/webp", 0.86) } : null);
       } catch {
         setGreetingPortrait(null);
       }
@@ -517,8 +504,8 @@ function GamesPage() {
     setActiveTab(tab);
   };
 
-  const saveScrapbookImage = (caption: string, image: string, savedLook?: DressUpLook) => {
-    const entry = { id: crypto.randomUUID(), caption, image, look: savedLook };
+  const saveScrapbookImage = (caption: string, image: string) => {
+    const entry = { id: crypto.randomUUID(), caption, image };
     const updated = [entry, ...scrapbook].slice(0, 12);
     try {
       writeScrapbook(localStorage, updated);
@@ -592,8 +579,8 @@ function GamesPage() {
             {activeTab === "dressup" && (
               <p>
                 {isArabic
-                  ? "نسّقي إطلالة الدمية ثلاثية الأبعاد، ثم التقطي صورة أو شاركيها."
-                  : "Style your 3D doll, take a photo, or share the look."}
+                  ? "اختاري لون البشرة ونسّقي إطلالتك من ملابس جيرلي فايبس الأصلية."
+                  : "Pick a skin tone and create a look with the original Girly Vibes wardrobe."}
               </p>
             )}
             <div className="games-masthead-row">
@@ -648,7 +635,7 @@ function GamesPage() {
                             </h3>
                           </div>
 
-                          {/* Middle Frame: 3D Doll Canvas Viewport */}
+                          {/* Current dress-up portrait */}
                           <div className="relative my-2 w-full h-[210px] rounded-2xl overflow-hidden border-2 border-white/80 dark:border-white/20 shadow-inner bg-gradient-to-b from-white/40 to-white/10 flex items-center justify-center">
                             {greetingPortrait ? (
                               <img
@@ -837,18 +824,34 @@ function GamesPage() {
               )}
 
               {activeTab === "dressup" && (
-                <DressUpStudio
-                  key="dressup"
-                  look={look}
-                  costume={equippedSkin}
-                  canvas={dollCanvas}
-                  scrapbook={scrapbook}
-                  onLookChange={changeLook}
-                  onCanvasReady={setDollCanvas}
-                  onSave={saveScrapbookImage}
-                  onRemove={removeScrapbookEntry}
-                  onReward={(amount) => saveCoins(carrotCoins + amount)}
-                />
+                <div key="dressup" className="w-full">
+                  <LayeredDressUp lang={lang} frame={dressUpFrame} />
+                  <details className="atelier atelier-card atelier-detail mt-5">
+                    <summary>{isArabic ? "دفتر الإطلالات" : "Look scrapbook"}</summary>
+                    <div className="atelier-detail-content">
+                      <button type="button" className="atelier-primary" onClick={() => {
+                        const portrait = captureDressUp(dressUpFrame.current);
+                        if (portrait) saveScrapbookImage(isArabic ? "إطلالتي" : "My look", copyPortrait(portrait).toDataURL("image/webp", 0.86));
+                      }}>
+                        {isArabic ? "احفظي الإطلالة" : "Save look"}
+                      </button>
+                      <ul className="atelier-scrapbook">
+                        {scrapbook.map((entry) => (
+                          <li key={entry.id}>
+                            {entry.image && <div className="atelier-saved-preview"><img src={entry.image} alt="" loading="lazy" /></div>}
+                            <p dir="auto">{entry.caption}</p>
+                            <div className="atelier-saved-actions">
+                              {entry.image && <button type="button" onClick={() => downloadImage(entry.image!, "girly-vibes-scrapbook")}>
+                                {isArabic ? "تحميل" : "Download"}
+                              </button>}
+                              <button type="button" onClick={() => removeScrapbookEntry(entry.id)}>{isArabic ? "حذف" : "Remove"}</button>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </details>
+                </div>
               )}
 
               {activeTab === "tamagotchi" && (
@@ -1209,7 +1212,7 @@ function GamesPage() {
                                 <div className="text-[10px] text-[color:var(--mauve)]/70">
                                   {item.type === "food" && (lang === "ar" ? `مأكولات (+${item.value} طاقة)` : `Treat (+${item.value} Energy)`)}
                                   {item.type === "decor" && (lang === "ar" ? "ديكور خلفية لوحدة التحكم" : "Decorates Coco's console background")}
-                                  {item.type === "cosmetic" && (lang === "ar" ? "إكسسوار للدمية وكوكو" : "Accessory for the doll and Coco")}
+                                  {item.type === "cosmetic" && (lang === "ar" ? "إكسسوار لكوكو" : "Accessory for Coco")}
                                 </div>
                                 <button
                                   onClick={() => handleBuyItem(item.id)}
