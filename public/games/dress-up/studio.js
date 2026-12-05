@@ -32,9 +32,13 @@ const catalog = new Map([
 for (const layer of layers) catalog.get(layer.group).items.push(layer);
 const available = [...catalog].filter(([, group]) => group.items.length);
 const separates = catalog.get("tops").items.length && catalog.get("bottoms").items.length;
+function startingPiece(group, id) {
+  const pieces = catalog.get(group).items;
+  return pieces.find(piece => piece.id === id) || pieces[0] || null;
+}
 const initialLook = {
-  tops: catalog.get("tops").items[0] || null,
-  bottoms: catalog.get("bottoms").items[0] || null,
+  tops: startingPiece("tops", "black-asymmetric"),
+  bottoms: startingPiece("bottoms", "denim-flares"),
   dresses: separates ? null : catalog.get("dresses").items[0] || null,
   socks: null,
   shoes: null,
@@ -160,7 +164,7 @@ function nativeScale(layer) {
 
 function maskGraphic(defs, contents) {
   const id = "fitting-mask-" + (++maskId);
-  const mask = svg("mask", { id, width, height, maskUnits: "userSpaceOnUse", maskContentUnits: "userSpaceOnUse" });
+  const mask = svg("mask", { id, x: 0, y: 0, width, height, maskUnits: "userSpaceOnUse", maskContentUnits: "userSpaceOnUse" });
   mask.append(...contents);
   defs.append(mask);
   return "url(#" + id + ")";
