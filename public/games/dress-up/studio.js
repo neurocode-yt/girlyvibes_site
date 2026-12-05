@@ -56,6 +56,7 @@ let active = available[0]?.[0];
 let renderVersion = 0;
 let maskId = 0;
 let rendered = [];
+const neckBlend = { start: 1015, end: 1125 };
 doll.style.aspectRatio = width + " / " + height;
 
 if (embedded) {
@@ -125,7 +126,6 @@ function layerGraphic(layer, frame) {
     const defs = svg("defs", {});
     const clip = svg("clipPath", { id, clipPathUnits: "userSpaceOnUse" });
     outline = svg("path", { d: layer.clipPath, "clip-rule": "evenodd" });
-    if (layer.clipScale) outline.setAttribute("transform", "scale(" + layer.clipScale.join(" ") + ")");
     clip.append(outline);
     defs.append(clip);
     viewport.append(defs);
@@ -135,8 +135,6 @@ function layerGraphic(layer, frame) {
   return { viewport, outline };
 }
 
-const hairOutline = "M292 -8H619V216L577 223L575 181L570 148L558 157L550 161L545 127L532 143L523 119L516 138L512 152Q510 125 493 111Q480 94 461 96L477 117L450 105Q439 129 424 143L404 156L407 172L394 188Q393 214 413 246L399 241L385 227Q369 210 358 216Q350 233 369 253Q386 270 400 265Q410 264 414 254L434 282L431 321L378 334L345 277L291 245Z";
-
 function currentStack() {
   const wearingClothes = look.dresses || (look.tops && look.bottoms);
   const body = {
@@ -144,14 +142,61 @@ function currentStack() {
     file: wearingClothes ? tone.image : tone.preview, width, height,
   };
   if (!wearingClothes) return [body];
+  body.part = "body";
+  body.offsetX = tone.bodyOffsetX || 0;
   const pieces = look.dresses
     ? [[tr("Socks", "الجوارب"), look.socks], [tr("Shoes", "الحذاء"), look.shoes], [tr("Dress", "الفستان"), look.dresses]]
     : [[tr("Socks", "الجوارب"), look.socks], [tr("Shoes", "الحذاء"), look.shoes], [tr("Bottom", "الجزء السفلي"), look.bottoms], [tr("Top", "البلوزة"), look.tops]];
   const head = {
-    name: tr("Original pixie", "التسريحة الأصلية"), label: tr("Hair", "الشعر"), file: tone.preview, width, height,
-    clipPath: hairOutline, clipScale: [width / 941, height / 1672],
+    name: tr("Original portrait", "الصورة الأصلية"), label: tr("Head and hair", "الرأس والشعر"),
+    file: tone.preview, width, height, part: "head",
   };
-  return [body, ...pieces.filter(([, item]) => item).map(([label, item]) => ({ ...item, label })), head];
+  return [body, head, ...pieces.filter(([, item]) => item).map(([label, item]) => ({ ...item, label }))];
+}
+
+function nativeScale(layer) {
+  return Math.min(width / layer.width, height / layer.height);
+}
+
+function maskGraphic(defs, contents) {
+  const id = "fitting-mask-" + (++maskId);
+  const mask = svg("mask", { id, width, height, maskUnits: "userSpaceOnUse", maskContentUnits: "userSpaceOnUse" });
+  mask.append(...contents);
+  defs.append(mask);
+  return "url(#" + id + ")";
+}
+
+function buildScene(stack) {
+  const scene = svg("svg", { viewBox: "0 0 " + width + " " + height, "aria-hidden": "true" });
+  const defs = svg("defs", {});
+  scene.append(defs);
+  for (const layer of stack) {
+    const { viewport } = layerGraphic(layer, { width, height });
+    if (layer.part === "body") {
+      // Suppress the bare head and any body paint that would stick out from fitted clothing.
+      const mask = maskGraphic(defs, [
+        svg("rect", { y: neckBlend.start, width, height: height - neckBlend.start, fill: "white" }),
+        ...stack.filter(item => item.bodyOcclusion).map(item => svg("path", {
+          d: item.bodyOcclusion, fill: "black", "fill-rule": "evenodd", transform: `scale(${nativeScale(item)})`,
+        })),
+      ]);
+      const paintedBody = svg("g", { mask });
+      if (layer.offsetX) viewport.setAttribute("x", layer.offsetX);
+      paintedBody.append(viewport);
+      scene.append(paintedBody);
+    } else if (layer.part === "head") {
+      // Keep the complete original head. Only the neck transition overlaps the body source.
+      const id = "neck-blend-" + (++maskId);
+      const gradient = svg("linearGradient", { id, x1: 0, x2: 0, y1: neckBlend.start, y2: neckBlend.end, gradientUnits: "userSpaceOnUse" });
+      gradient.append(svg("stop", { offset: 0, "stop-color": "white" }), svg("stop", { offset: 1, "stop-color": "black" }));
+      defs.append(gradient);
+      viewport.setAttribute("mask", maskGraphic(defs, [svg("rect", { width, height: neckBlend.end, fill: `url(#${id})` })]));
+      scene.append(viewport);
+    } else {
+      scene.append(viewport);
+    }
+  }
+  return scene;
 }
 
 async function renderStage() {
@@ -160,11 +205,7 @@ async function renderStage() {
   try {
     const images = await Promise.all(stack.map(layer => loadImage(layer.file)));
     if (renderVersion !== version) return;
-    const scene = svg("svg", { viewBox: "0 0 " + width + " " + height, "aria-hidden": "true" });
-    for (const layer of stack) {
-      scene.append(layerGraphic(layer, { width, height }).viewport);
-    }
-    doll.replaceChildren(scene);
+    doll.replaceChildren(buildScene(stack));
     rendered = stack.map((layer, index) => ({ layer, image: images[index] }));
     doll.setAttribute("aria-label", stack.map(layer => layer.name).join(", "));
     layerList.replaceChildren(...stack.map(layer => {
@@ -192,24 +233,47 @@ if (embedded) {
     canvas.width = Math.ceil(canvas.height * width / height);
     const pen = canvas.getContext("2d");
     if (!pen) return null;
+    const scratch = document.createElement("canvas");
+    scratch.width = canvas.width;
+    scratch.height = canvas.height;
+    const temporary = scratch.getContext("2d");
+    if (!temporary) return null;
     const displayScale = canvas.height / height;
     for (const { layer, image } of rendered) {
-      const scale = displayScale * Math.min(width / layer.width, height / layer.height);
-      pen.save();
-      pen.scale(scale, scale);
-      if (layer.clipPath) {
-        const outline = new Path2D(layer.clipPath);
-        if (layer.clipScale) {
-          const [x, y] = layer.clipScale;
-          const transformed = new Path2D();
-          transformed.addPath(outline, new DOMMatrix([x, 0, 0, y, 0, 0]));
-          pen.clip(transformed, "evenodd");
+      if (layer.part === "body" || layer.part === "head") {
+        temporary.clearRect(0, 0, scratch.width, scratch.height);
+        temporary.save();
+        temporary.scale(displayScale, displayScale);
+        temporary.drawImage(image, layer.offsetX || 0, 0);
+        if (layer.part === "body") {
+          temporary.globalCompositeOperation = "destination-out";
+          temporary.fillRect(0, 0, width, neckBlend.start);
+          for (const { layer: garment } of rendered) {
+            if (!garment.bodyOcclusion) continue;
+            const scale = nativeScale(garment);
+            temporary.save();
+            temporary.scale(scale, scale);
+            temporary.fill(new Path2D(garment.bodyOcclusion), "evenodd");
+            temporary.restore();
+          }
         } else {
-          pen.clip(outline, "evenodd");
+          temporary.globalCompositeOperation = "destination-in";
+          const gradient = temporary.createLinearGradient(0, neckBlend.start, 0, neckBlend.end);
+          gradient.addColorStop(0, "black");
+          gradient.addColorStop(1, "transparent");
+          temporary.fillStyle = gradient;
+          temporary.fillRect(0, 0, width, height);
         }
+        temporary.restore();
+        pen.drawImage(scratch, 0, 0);
+      } else {
+        const scale = displayScale * nativeScale(layer);
+        pen.save();
+        pen.scale(scale, scale);
+        if (layer.clipPath) pen.clip(new Path2D(layer.clipPath), "evenodd");
+        pen.drawImage(image, 0, 0);
+        pen.restore();
       }
-      pen.drawImage(image, 0, 0);
-      pen.restore();
     }
     return canvas;
   };
