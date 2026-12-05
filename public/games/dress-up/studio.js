@@ -61,6 +61,13 @@ let renderVersion = 0;
 let maskId = 0;
 let rendered = [];
 const neckBlend = { start: 1015, end: 1125 };
+const previewObserver = typeof IntersectionObserver === "function" ? new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    previewObserver.unobserve(entry.target);
+    loadThumbnail(entry.target);
+  }
+}, { rootMargin: "100px" }) : null;
 doll.style.aspectRatio = width + " / " + height;
 
 if (embedded) {
@@ -98,6 +105,7 @@ function loadImage(source) {
   if (!imageRequests.has(source)) {
     const request = new Promise((resolve, reject) => {
       const image = new Image();
+      image.fetchPriority = "high";
       image.onload = () => resolve(image);
       image.onerror = reject;
       image.src = source;
@@ -108,7 +116,7 @@ function loadImage(source) {
   return imageRequests.get(source);
 }
 
-function layerGraphic(layer, frame) {
+function layerGraphic(layer, frame, thumbnail = false) {
   const native = "0 0 " + layer.width + " " + layer.height;
   const viewport = svg("svg", {
     width: frame?.width || "100%",
@@ -118,7 +126,7 @@ function layerGraphic(layer, frame) {
     "aria-hidden": "true",
   });
   const image = svg("image", {
-    href: layer.file,
+    [thumbnail ? "data-preview" : "href"]: layer.file,
     width: layer.width,
     height: layer.height,
     preserveAspectRatio: "xMinYMin meet",
@@ -222,10 +230,29 @@ async function renderStage() {
       return row;
     }));
     loading.hidden = true;
+    watchThumbnails();
   } catch {
     if (renderVersion !== version) return;
     loading.textContent = tr("An original PNG could not be loaded.", "تعذّر تحميل إحدى صور اللعبة.");
     loading.hidden = false;
+  }
+}
+
+function loadThumbnail(card) {
+  const image = card.querySelector("image[data-preview]");
+  if (!image) return;
+  image.setAttribute("href", image.getAttribute("data-preview"));
+  image.removeAttribute("data-preview");
+}
+
+function watchThumbnails() {
+  // Load the selected outfit first. The wardrobe images can wait until their cards are visible.
+  if (!rendered.length) return;
+  previewObserver?.disconnect();
+  for (const card of items.children) {
+    if (!card.querySelector("image[data-preview]")) continue;
+    if (previewObserver) previewObserver.observe(card);
+    else loadThumbnail(card);
   }
 }
 
@@ -315,7 +342,7 @@ function renderItems() {
     button.setAttribute("aria-label", name.textContent);
 
     if (piece) {
-      const preview = layerGraphic(piece);
+      const preview = layerGraphic(piece, null, true);
       preview.viewport.classList.add("item-thumb");
       preview.viewport.setAttribute("preserveAspectRatio", "xMidYMid meet");
       button.append(preview.viewport);
@@ -347,6 +374,7 @@ function renderItems() {
     }
   }
   updateControls();
+  watchThumbnails();
 }
 
 for (const choice of tones) {
