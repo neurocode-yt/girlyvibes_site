@@ -144,6 +144,20 @@ function layerGraphic(layer, frame, thumbnail = false) {
     image.setAttribute("clip-path", "url(#" + id + ")");
   }
   viewport.append(image);
+  for (const patch of layer.retouches || []) {
+    const id = "edge-retouch-" + (++maskId);
+    const defs = svg("defs", {});
+    const clip = svg("clipPath", { id, clipPathUnits: "userSpaceOnUse" });
+    clip.append(svg("path", { d: patch.path }));
+    defs.append(clip);
+    const sourceId = image.id || "retouch-source-" + (++maskId);
+    image.id = sourceId;
+    const region = svg("g", { "clip-path": `url(#${id})` });
+    region.append(svg("use", { href: "#" + sourceId, x: patch.x, y: patch.y }));
+    const fitted = svg("g", { "clip-path": image.getAttribute("clip-path") });
+    fitted.append(region);
+    viewport.append(defs, fitted);
+  }
   return { viewport, outline };
 }
 
@@ -382,6 +396,12 @@ if (embedded) {
         pen.scale(scale, scale);
         if (layer.clipPath) pen.clip(new Path2D(layer.clipPath), "evenodd");
         pen.drawImage(image, 0, 0);
+        for (const patch of layer.retouches || []) {
+          pen.save();
+          pen.clip(new Path2D(patch.path), "evenodd");
+          pen.drawImage(image, patch.x, patch.y);
+          pen.restore();
+        }
         pen.restore();
       }
     }
