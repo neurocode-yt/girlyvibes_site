@@ -184,6 +184,12 @@ function nativeScale(layer) {
   return Math.min(width / layer.width, height / layer.height);
 }
 
+// Optional shoe-only overlap corrections for specific long bottoms.
+// Keep the complete artwork when worn with anything else.
+function shoeBottomOcclusion(layer, stack) {
+  return layer.group === "shoes" && layer.bottomOcclusions?.[stack.find(item => item.group === "bottoms")?.id];
+}
+
 function bodyFits(stack) {
   return stack.flatMap(layer => (layer.bodyFits || []).map(fit => ({ ...fit, scale: nativeScale(layer) })));
 }
@@ -276,6 +282,14 @@ function buildScene(stack) {
       const fittedSock = svg("g", { mask });
       fittedSock.append(viewport);
       scene.append(fittedSock);
+    } else if (shoeBottomOcclusion(layer, stack)) {
+      const mask = maskGraphic(defs, [
+        svg("rect", { width, height, fill: "white" }),
+        svg("path", { d: shoeBottomOcclusion(layer, stack), fill: "black", "fill-rule": "evenodd", transform: `scale(${nativeScale(layer)})` }),
+      ]);
+      const fittedShoe = svg("g", { mask });
+      fittedShoe.append(viewport);
+      scene.append(fittedShoe);
     } else {
       scene.append(viewport);
     }
@@ -342,7 +356,8 @@ if (embedded) {
     const temporary = scratch.getContext("2d");
     if (!temporary) return null;
     const displayScale = canvas.height / height;
-    const fits = bodyFits(rendered.map(({ layer }) => layer));
+    const stack = rendered.map(({ layer }) => layer);
+    const fits = bodyFits(stack);
     for (const { layer, image } of rendered) {
       for (const patch of layer.underlaps || []) {
         const scale = displayScale * nativeScale(layer);
@@ -411,6 +426,13 @@ if (embedded) {
           pen.clip(visible, "evenodd");
         }
         pen.scale(scale, scale);
+        const bottomMask = shoeBottomOcclusion(layer, stack);
+        if (bottomMask) {
+          const visible = new Path2D();
+          visible.rect(0, 0, layer.width, layer.height);
+          visible.addPath(new Path2D(bottomMask));
+          pen.clip(visible, "evenodd");
+        }
         if (layer.clipPath) pen.clip(new Path2D(layer.clipPath), "evenodd");
         pen.drawImage(image, 0, 0);
         for (const patch of layer.retouches || []) {
