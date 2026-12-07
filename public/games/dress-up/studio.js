@@ -267,6 +267,15 @@ function buildScene(stack) {
       defs.append(gradient);
       viewport.setAttribute("mask", maskGraphic(defs, [svg("rect", { width, height: neckBlend.end, fill: `url(#${id})` })]));
       scene.append(viewport);
+    } else if (layer.group === "socks" && stack.some(item => item.group === "shoes" && item.sockOcclusion)) {
+      const shoe = stack.find(item => item.group === "shoes" && item.sockOcclusion);
+      const mask = maskGraphic(defs, [
+        svg("rect", { width, height, fill: "white" }),
+        svg("path", { d: shoe.sockOcclusion, fill: "black", "fill-rule": "evenodd", transform: `scale(${nativeScale(shoe)})` }),
+      ]);
+      const fittedSock = svg("g", { mask });
+      fittedSock.append(viewport);
+      scene.append(fittedSock);
     } else {
       scene.append(viewport);
     }
@@ -393,6 +402,14 @@ if (embedded) {
       } else {
         const scale = displayScale * nativeScale(layer);
         pen.save();
+        const shoe = layer.group === "socks" && rendered.find(({ layer: item }) => item.group === "shoes" && item.sockOcclusion)?.layer;
+        if (shoe) {
+          const maskScale = displayScale * nativeScale(shoe);
+          const visible = new Path2D();
+          visible.rect(0, 0, canvas.width, canvas.height);
+          visible.addPath(new Path2D(shoe.sockOcclusion), new DOMMatrix().scale(maskScale));
+          pen.clip(visible, "evenodd");
+        }
         pen.scale(scale, scale);
         if (layer.clipPath) pen.clip(new Path2D(layer.clipPath), "evenodd");
         pen.drawImage(image, 0, 0);
