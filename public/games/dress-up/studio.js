@@ -329,10 +329,10 @@ function watchThumbnails() {
 }
 
 if (embedded) {
-  window.captureGirlyVibesPortrait = () => {
+  window.captureGirlyVibesPortrait = (portraitHeight = 960) => {
     if (!rendered.length) return null;
     const canvas = document.createElement("canvas");
-    canvas.height = 960;
+    canvas.height = Number.isInteger(portraitHeight) && portraitHeight > 0 && portraitHeight <= height ? portraitHeight : 960;
     canvas.width = Math.ceil(canvas.height * width / height);
     const pen = canvas.getContext("2d");
     if (!pen) return null;
