@@ -190,6 +190,17 @@ function shoeBottomOcclusion(layer, stack) {
   return layer.group === "shoes" && layer.bottomOcclusions?.[stack.find(item => item.group === "bottoms")?.id];
 }
 
+function footwearFit(stack) {
+  const shoe = stack.find(item => item.group === "shoes");
+  if (!shoe) return {};
+  const scale = nativeScale(shoe);
+  return {
+    sockPath: shoe.sockOcclusion ?? shoe.bodyOcclusion,
+    scale,
+    coveredFrom: shoe.footCoverageY === undefined ? height : shoe.footCoverageY * scale,
+  };
+}
+
 function bodyFits(stack) {
   return stack.flatMap(layer => (layer.bodyFits || []).map(fit => ({ ...fit, scale: nativeScale(layer) })));
 }
@@ -244,6 +255,7 @@ function addUnderlaps(scene, defs, stack) {
 function buildScene(stack) {
   const scene = svg("svg", { viewBox: "0 0 " + width + " " + height, "aria-hidden": "true" });
   const defs = svg("defs", {});
+  const { sockPath, scale: shoeScale, coveredFrom = height } = footwearFit(stack);
   scene.append(defs);
   addUnderlaps(scene, defs, stack);
   for (const layer of stack) {
@@ -252,7 +264,7 @@ function buildScene(stack) {
       const fits = bodyFits(stack);
       // Suppress the bare head and any body paint that would stick out from fitted clothing.
       const mask = maskGraphic(defs, [
-        svg("rect", { y: neckBlend.start, width, height: height - neckBlend.start, fill: "white" }),
+        svg("rect", { y: neckBlend.start, width, height: coveredFrom - neckBlend.start, fill: "white" }),
         ...stack.filter(item => item.bodyOcclusion).map(item => svg("path", {
           d: item.bodyOcclusion, fill: "black", "fill-rule": "evenodd", transform: `scale(${nativeScale(item)})`,
         })),
@@ -273,11 +285,12 @@ function buildScene(stack) {
       defs.append(gradient);
       viewport.setAttribute("mask", maskGraphic(defs, [svg("rect", { width, height: neckBlend.end, fill: `url(#${id})` })]));
       scene.append(viewport);
-    } else if (layer.group === "socks" && stack.some(item => item.group === "shoes" && item.sockOcclusion)) {
-      const shoe = stack.find(item => item.group === "shoes" && item.sockOcclusion);
+    } else if (layer.group === "socks" && (sockPath || coveredFrom < height)) {
       const mask = maskGraphic(defs, [
-        svg("rect", { width, height, fill: "white" }),
-        svg("path", { d: shoe.sockOcclusion, fill: "black", "fill-rule": "evenodd", transform: `scale(${nativeScale(shoe)})` }),
+        svg("rect", { width, height: coveredFrom, fill: "white" }),
+        ...(sockPath ? [svg("path", {
+          d: sockPath, fill: "black", "fill-rule": "evenodd", transform: `scale(${shoeScale})`,
+        })] : []),
       ]);
       const fittedSock = svg("g", { mask });
       fittedSock.append(viewport);
@@ -358,6 +371,7 @@ if (embedded) {
     const displayScale = canvas.height / height;
     const stack = rendered.map(({ layer }) => layer);
     const fits = bodyFits(stack);
+    const { sockPath, scale: shoeScale, coveredFrom = height } = footwearFit(stack);
     for (const { layer, image } of rendered) {
       for (const patch of layer.underlaps || []) {
         const scale = displayScale * nativeScale(layer);
@@ -379,6 +393,7 @@ if (embedded) {
         if (layer.part === "body") {
           temporary.globalCompositeOperation = "destination-out";
           temporary.fillRect(0, 0, width, neckBlend.start);
+          if (coveredFrom < height) temporary.fillRect(0, coveredFrom, width, height - coveredFrom);
           for (const { layer: garment } of rendered) {
             if (!garment.bodyOcclusion) continue;
             const scale = nativeScale(garment);
@@ -417,12 +432,16 @@ if (embedded) {
       } else {
         const scale = displayScale * nativeScale(layer);
         pen.save();
-        const shoe = layer.group === "socks" && rendered.find(({ layer: item }) => item.group === "shoes" && item.sockOcclusion)?.layer;
-        if (shoe) {
-          const maskScale = displayScale * nativeScale(shoe);
+        if (layer.group === "socks" && coveredFrom < height) {
+          pen.beginPath();
+          pen.rect(0, 0, canvas.width, coveredFrom * displayScale);
+          pen.clip();
+        }
+        if (layer.group === "socks" && sockPath) {
+          const maskScale = displayScale * shoeScale;
           const visible = new Path2D();
           visible.rect(0, 0, canvas.width, canvas.height);
-          visible.addPath(new Path2D(shoe.sockOcclusion), new DOMMatrix().scale(maskScale));
+          visible.addPath(new Path2D(sockPath), new DOMMatrix().scale(maskScale));
           pen.clip(visible, "evenodd");
         }
         pen.scale(scale, scale);
