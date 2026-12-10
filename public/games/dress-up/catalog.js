@@ -4216,10 +4216,10 @@ window.GIRLY_VIBES_CATALOG = {
       "name": "Magenta Orchid Lace-Up Heels",
       "group": "shoes",
       "file": "assets/original-wardrobe/footwear/magenta-orchid-lace-up-heels.png",
-      "clipPath": "M 224 1388 H 582 V 1671 H 224 Z",
+      "clipPath": "M 224 1386 H 582 V 1671 H 224 Z",
       "width": 941,
       "height": 1672,
-      "bodyOcclusion": "M 403 1554 H 428 Q 429 1574 434 1591 V 1617 H 403 Z M 447 1585 C 464 1591 477 1609 482 1628 Q 491 1663 517 1668 H 610 V 1672 H 446 Z"
+      "bodyOcclusion": "M 401 1540 H 424 Q 430 1565 434 1585 V 1630 H 402 Z M 444 1581 C 461 1587 469 1601 478 1617 C 488 1635 491 1654 509 1658 C 534 1666 562 1664 582 1655 H 610 V 1672 H 443 Z"
     },
     {
       "id": "orange-blossom-ivory-lace-up-heels",
@@ -4236,10 +4236,10 @@ window.GIRLY_VIBES_CATALOG = {
       "name": "Champagne Crystal-Fringe Heels",
       "group": "shoes",
       "file": "assets/original-wardrobe/footwear/champagne-crystal-fringe-heels.png",
-      "clipPath": "M 233 1433 H 578 V 1671 H 233 Z",
+      "clipPath": "M 229 1433 H 580 V 1672 H 229 Z",
       "width": 941,
       "height": 1672,
-      "bodyOcclusion": "M 403 1554 H 428 Q 429 1574 434 1591 V 1617 H 403 Z M 447 1585 C 464 1591 477 1609 482 1628 Q 491 1663 517 1668 H 610 V 1672 H 446 Z"
+      "bodyOcclusion": "M 403 1548 H 424 Q 429 1569 436 1588 V 1625 H 402 Z M 446 1577 C 464 1587 475 1608 481 1625 C 489 1648 490 1659 514 1663 C 535 1669 560 1666 583 1658 H 610 V 1672 H 445 Z"
     },
     {
       "id": "gold-leaf-wing-gladiator-heels",
@@ -4249,7 +4249,7 @@ window.GIRLY_VIBES_CATALOG = {
       "clipPath": "M 231 1335 H 578 V 1671 H 231 Z",
       "width": 941,
       "height": 1672,
-      "bodyOcclusion": "M 403 1554 H 428 Q 429 1574 434 1591 V 1617 H 403 Z M 447 1585 C 464 1591 477 1609 482 1628 Q 491 1663 517 1668 H 610 V 1672 H 446 Z"
+      "bodyOcclusion": "M 403 1548 H 425 Q 430 1572 436 1590 V 1625 H 402 Z M 447 1576 C 463 1582 477 1600 482 1624 C 487 1644 490 1659 515 1662 C 540 1667 561 1666 582 1659 H 610 V 1672 H 446 Z"
     },
     {
       "id": "ivory-gold-lace-slingback-pumps",
