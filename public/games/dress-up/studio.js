@@ -253,6 +253,12 @@ function addUnderlaps(scene, defs, stack) {
   }
 }
 
+function frontArtworkPath(layer) {
+  const behind = layer.underlaps?.filter(patch => patch.behindBody);
+  if (!behind?.length) return null;
+  return `M 0 0 H ${layer.width} V ${layer.height} H 0 Z ` + behind.map(patch => patch.path).join(" ");
+}
+
 function buildScene(stack) {
   const scene = svg("svg", { viewBox: "0 0 " + width + " " + height, "aria-hidden": "true" });
   const defs = svg("defs", {});
@@ -272,6 +278,16 @@ function buildScene(stack) {
       silhouette.append(viewport);
       artwork = svg("g", { mask: bodyVisibility });
       artwork.append(silhouette);
+    }
+    const front = frontArtworkPath(layer);
+    if (front) {
+      const id = "front-artwork-" + (++maskId);
+      const clip = svg("clipPath", { id, clipPathUnits: "userSpaceOnUse" });
+      clip.append(svg("path", { d: front, "clip-rule": "evenodd", transform: `scale(${nativeScale(layer)})` }));
+      defs.append(clip);
+      const frontArtwork = svg("g", { "clip-path": `url(#${id})` });
+      frontArtwork.append(artwork);
+      artwork = frontArtwork;
     }
     if (layer.part === "body") {
       const fits = bodyFits(stack);
@@ -464,6 +480,8 @@ if (embedded) {
           garment.clip(visible, "evenodd");
         }
         garment.scale(scale, scale);
+        const front = frontArtworkPath(layer);
+        if (front) garment.clip(new Path2D(front), "evenodd");
         const bottomMask = shoeBottomOcclusion(layer, stack);
         if (bottomMask) {
           const visible = new Path2D();
