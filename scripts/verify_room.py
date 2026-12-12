@@ -55,6 +55,50 @@ def verify(base):
         }""")
         assert stats["min"] > 2950 and stats["jump"] < 150, stats
         print("360-degree sweep passed", stats, flush=True)
+        # Compare small-angle renders to the supplied face. A silhouette test alone
+        # can't detect sliding eyes, a shifted mouth or a low-resolution projection.
+        feature_error = page.evaluate("""async () => {
+           const {makeOrbit}=await import('./room/orbit.js');
+           const {dress}=await import('./room/wardrobe.js');
+           const {tones,groups}=await (await fetch('./room/wardrobe.json')).json();
+           const c=document.createElement('canvas');
+           c.width=941;c.height=1672;
+           const gl=c.getContext('webgl2',{preserveDrawingBuffer:true});
+           gl.enable(gl.DEPTH_TEST);
+           const model=makeOrbit(gl);
+           const features={leftEye:[418,165,65,59],rightEye:[521,155,51,55],
+                           nose:[492,226,40,29],smile:[476,259,67,31]};
+           const worst={};
+           for(const tone of tones){
+             const look={tops:groups.tops[0],bottoms:groups.bottoms[0]};
+             const parts=await dress(tone,look);
+             const front=parts.find(p=>p.kind==='head').map.getContext('2d');
+             model.wear(parts,look,tone);
+             // Render the full-turn geometry next to the straight-on pose, bypassing
+             // the exact artwork that the Front button shows at rest.
+             for(const angle of [-.01,.01]){
+               model.draw(angle,1672);
+               for(const [name,[x,y,w,h]] of Object.entries(features)){
+                 const reference=front.getImageData(x,y,w,h).data;
+                 const actual=new Uint8Array(w*h*4);
+                 gl.readPixels(x,1672-y-h,w,h,gl.RGBA,gl.UNSIGNED_BYTE,actual);
+                 let error=0;
+                 for(let row=0;row<h;row++){
+                   for(let k=0;k<4*w;k++){
+                     if(k%4!==3)error+=Math.abs(reference[4*w*row+k]-actual[4*w*(h-1-row)+k]);
+                   }
+                 }
+                 worst[name]=Math.max(worst[name]||0,error/(3*w*h));
+               }
+             }
+           }
+           gl.getExtension('WEBGL_lose_context')?.loseContext();
+           return worst;
+          }""")
+        print("Worst mean error per RGB channel near the front", feature_error, flush=True)
+        # Allow minor differences in WebGL filtering and antialiasing.
+        assert max(feature_error.values()) < 6, feature_error
+
         # Compare native front-facing portrait texture to the corresponding
         # area of the supplied artwork, including hair, eyes, lips and jaw.
         for n in range(1, 6):
