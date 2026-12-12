@@ -113,6 +113,88 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.08; }
 .item-thumb { display: block; width: 100%; height: 78px; }
 .item-none { color: var(--pink); font-size: 1.55rem; }
 .item-name { font-size: .875rem; font-weight: 620; line-height: 1.2; overflow-wrap: anywhere; }
+.item-section-actions, .top-scroll-controls { display: flex; align-items: center; gap: 8px; }
+.top-scroll-controls { gap: 5px; }
+.top-scroll-controls button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--pink-deep);
+  font: 600 1.5rem/1 var(--sans);
+}
+.top-scroll-controls button:hover:not(:disabled) { background: #fae9f3; border-color: #d6a7c7; }
+:root[dir="rtl"] .top-scroll-controls button { transform: scaleX(-1); }
+.top-styles, .tops-rail { overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; scrollbar-color: #b6739b #f5ecf3; }
+.top-styles { display: flex; gap: 7px; padding: 4px 4px 9px; margin: 0 0 8px; }
+.top-style {
+  flex: 0 0 auto;
+  min-height: 39px;
+  padding: 5px 12px;
+  border: 1px solid var(--shelf-rule);
+  border-radius: 999px;
+  background: var(--shelf-bg);
+  font-weight: 650;
+  font-size: .83rem;
+  white-space: nowrap;
+}
+.top-style:hover, .top-style[aria-pressed="true"] { border-color: var(--pink-deep); }
+.top-style[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--pink-deep); }
+.tops-rail {
+  display: flex;
+  gap: 9px;
+  padding: 2px 0 8px;
+  border-radius: 16px;
+  scroll-behavior: smooth;
+}
+.tops-rail:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+.top-shelf {
+  flex: none;
+  width: max-content;
+  padding: 8px 9px 10px;
+  border: 1px solid var(--shelf-rule);
+  border-radius: 15px;
+  background: var(--shelf-bg);
+}
+.top-shelf h4 {
+  position: sticky;
+  inset-inline-start: 10px;
+  width: max-content;
+  margin: 0 0 7px;
+  color: var(--ink);
+  font-size: .83rem;
+  font-weight: 700;
+}
+.top-shelf-items { display: flex; gap: 8px; }
+.top-shelf .item-card {
+  flex: 0 0 127px;
+  width: 127px;
+  min-height: 145px;
+  grid-template-rows: 83px 1fr;
+  border-color: var(--shelf-rule);
+  background: #fffcfedd;
+}
+.top-shelf .item-thumb { height: 83px; }
+.top-shelf .item-name { font-size: .81rem; }
+.top-shelf .item-card:hover { border-color: var(--pink); background: var(--paper); }
+.top-shelf .item-card[aria-pressed="true"] { border-color: var(--pink); background: var(--paper); }
+[data-style="everyday"] { --shelf-bg: #f9e6f0; --shelf-rule: #e5bfd4; }
+[data-style="camis"] { --shelf-bg: #e3f3f1; --shelf-rule: #b8dcd6; }
+[data-style="halters"] { --shelf-bg: #fff2d8; --shelf-rule: #ead39e; }
+[data-style="blouses"] { --shelf-bg: #efe8fb; --shelf-rule: #d5c3ea; }
+[data-style="corsets"] { --shelf-bg: #ffe9e2; --shelf-rule: #ecc4b8; }
+[data-style="knits"] { --shelf-bg: #e7effc; --shelf-rule: #becfeb; }
+[data-style="cardigans"] { --shelf-bg: #e9f4e0; --shelf-rule: #c9ddb9; }
+[data-style="outerwear"] { --shelf-bg: #f3e6e3; --shelf-rule: #dcc5bf; }
+@media (min-width: 1120px) {
+  .top-styles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .top-style { padding-inline: 7px; line-height: 1.15; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { .tops-rail { scroll-behavior: auto; } }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
 @media (max-width: 900px) {
@@ -141,6 +223,7 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.08; }
   .tone-list { margin-top: 6px; }
   .category-list { padding-top: 11px; }
   .item-section { padding-top: 12px; }
+  .top-scroll-controls button { width: 38px; }
 }
 @media (max-width: 360px) {
   .brand-mark { display: none; }

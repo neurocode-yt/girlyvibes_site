@@ -30,6 +30,30 @@ const catalog = new Map([
   ["shoes", { label: tr("Shoes", "الأحذية"), empty: tr("No shoes", "بدون حذاء"), items: [] }],
 ]);
 for (const layer of layers) catalog.get(layer.group).items.push(layer);
+const topShelves = new Map([
+  ["everyday", tr("Tees & Everyday", "التيشيرتات والبلوزات اليومية")],
+  ["camis", tr("Camis & Tanks", "بلوزات بحمالات")],
+  ["halters", tr("Halters", "بلوزات برباط الرقبة")],
+  ["blouses", tr("Blouses & Puff Sleeves", "القمصان والأكمام المنفوخة")],
+  ["corsets", tr("Corsets & Bustiers", "الكورسيهات")],
+  ["knits", tr("Sweaters & Knits", "الكنزات والتريكو")],
+  ["cardigans", tr("Cardigans & Vests", "السترات المفتوحة والصديريات")],
+  ["outerwear", tr("Jackets & Hoodies", "الجاكيتات والهوديز")],
+].map(([key, label]) => [key, { label, pieces: [] }]));
+const topStyleRules = [
+  ["outerwear", /\b(jacket|coat|hoodie|puffer|bomber|blazer|fur crop)\b/i],
+  ["cardigans", /\b(cardigan|vest|bolero)\b/i],
+  ["corsets", /\b(corset|bustier)\b/i],
+  ["halters", /\bhalter\b/i],
+  ["camis", /\b(cami|camisole|tank|tube|strapless|sleeveless|spaghetti)\b/i],
+  ["everyday", /\b(tee|t-shirt|raglan|jersey|graphic crop top)\b/i],
+  ["knits", /\b(sweater|turtleneck|knit|rib|ribbed|cable)\b/i],
+  ["blouses", /\b(blouse|shirt|puff|bell[- ]sleeve|peplum|babydoll|milkmaid|smocked)\b/i],
+];
+for (const piece of catalog.get("tops").items) {
+  const style = topStyleRules.find(([, pattern]) => pattern.test(piece.name))?.[0] || "everyday";
+  topShelves.get(style).pieces.push(piece);
+}
 const available = [...catalog].filter(([, group]) => group.items.length);
 const separates = catalog.get("tops").items.length && catalog.get("bottoms").items.length;
 function startingPiece(group, id) {
@@ -48,6 +72,13 @@ const doll = document.querySelector("#doll");
 const toneList = document.querySelector("#tones");
 const categoryList = document.querySelector("#categories");
 const items = document.querySelector("#items");
+const topStyles = document.querySelector("#top-styles");
+const topScrollControls = document.querySelector("#top-scroll-controls");
+const previousTops = document.querySelector("#previous-tops");
+const nextTops = document.querySelector("#next-tops");
+topStyles.setAttribute("aria-label", tr("Top styles", "أنماط البلوزات"));
+previousTops.setAttribute("aria-label", tr("Scroll to previous tops", "عرض البلوزات السابقة"));
+nextTops.setAttribute("aria-label", tr("Scroll to more tops", "عرض المزيد من البلوزات"));
 const loading = document.querySelector("#loading");
 const layerPanel = document.querySelector("#layer-panel");
 const layerList = document.querySelector("#layer-list");
@@ -57,6 +88,7 @@ const imageRequests = new Map();
 let tone = tones[0];
 let look = { ...initialLook };
 let active = available[0]?.[0];
+let topScrollLeft = 0;
 let renderVersion = 0;
 let maskId = 0;
 let rendered = [];
@@ -377,7 +409,7 @@ function watchThumbnails() {
   // Load the selected outfit first. The wardrobe images can wait until their cards are visible.
   if (!rendered.length) return;
   previewObserver?.disconnect();
-  for (const card of items.children) {
+  for (const card of items.querySelectorAll(".item-card")) {
     if (!card.querySelector("image[data-preview]")) continue;
     if (previewObserver) previewObserver.observe(card);
     else loadThumbnail(card);
@@ -522,19 +554,98 @@ function updateControls() {
   for (const button of toneList.children) setPressed(button, button.dataset.id === tone.id);
   for (const button of categoryList.children) setPressed(button, button.dataset.id === active);
   const equipped = look.dresses && ["tops", "bottoms"].includes(active) ? null : look[active];
-  for (const button of items.children) {
+  for (const button of items.querySelectorAll(".item-card")) {
     setPressed(button, button.dataset.id === (equipped?.id || ""));
   }
+}
+
+function updateTopNavigation() {
+  if (active !== "tops") return;
+  topScrollLeft = items.scrollLeft;
+  const offset = Math.abs(topScrollLeft);
+  previousTops.disabled = offset <= 1;
+  nextTops.disabled = offset >= items.scrollWidth - items.clientWidth - 2;
+  const viewport = items.getBoundingClientRect();
+  const leading = arabic ? viewport.right - 15 : viewport.left + 15;
+  const current = Array.from(items.children).find(section => {
+    const frame = section.getBoundingClientRect();
+    return arabic ? frame.left < leading : frame.right > leading;
+  });
+  for (const button of topStyles.children) {
+    const selected = button.dataset.style === current?.dataset.style;
+    if (selected && button.getAttribute("aria-pressed") !== "true") {
+      const strip = topStyles.getBoundingClientRect();
+      const chip = button.getBoundingClientRect();
+      if (chip.left < strip.left) topStyles.scrollBy({ left: chip.left - strip.left - 4 });
+      if (chip.right > strip.right) topStyles.scrollBy({ left: chip.right - strip.right + 4 });
+    }
+    setPressed(button, selected);
+  }
+}
+
+function scrollTops(direction) {
+  items.scrollBy({ left: (arabic ? -1 : 1) * direction * Math.max(127, items.clientWidth - 62) });
+}
+
+function renderTopShelves(renderCard) {
+  const sections = [];
+  const shortcuts = [];
+  for (const [style, { label, pieces }] of topShelves) {
+    if (!pieces.length) continue;
+    const section = document.createElement("section");
+    section.className = "top-shelf";
+    section.dataset.style = style;
+    const heading = document.createElement("h4");
+    heading.textContent = label;
+    const cards = document.createElement("div");
+    cards.className = "top-shelf-items";
+    cards.append(...pieces.map(renderCard));
+    section.append(heading, cards);
+    sections.push(section);
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "top-style";
+    button.dataset.style = style;
+    button.textContent = label;
+    button.setAttribute("aria-controls", "items");
+    button.onclick = () => {
+      const viewport = items.getBoundingClientRect();
+      const target = section.getBoundingClientRect();
+      items.scrollBy({
+        left: arabic ? target.right - viewport.right : target.left - viewport.left,
+        behavior: "instant",
+      });
+    };
+    shortcuts.push(button);
+  }
+  topStyles.replaceChildren(...shortcuts);
+  items.replaceChildren(...sections);
+  items.scrollTo({ left: topScrollLeft, behavior: "instant" });
+  updateTopNavigation();
 }
 
 function renderItems() {
   if (!active) return;
   const group = catalog.get(active);
+  const browsesTops = active === "tops";
+  topStyles.hidden = !browsesTops;
+  topScrollControls.hidden = !browsesTops;
+  items.classList.toggle("tops-rail", browsesTops);
+  items.classList.toggle("item-grid", !browsesTops);
+  if (browsesTops) {
+    items.setAttribute("role", "region");
+    items.setAttribute("aria-label", tr("Browse tops", "تصفّح البلوزات"));
+    items.tabIndex = 0;
+  } else {
+    items.removeAttribute("role");
+    items.removeAttribute("aria-label");
+    items.removeAttribute("tabindex");
+  }
   document.querySelector("#category-heading").textContent = group.label;
   document.querySelector("#item-count").textContent = formatNumber.format(group.items.length) + tr(group.items.length === 1 ? " piece" : " pieces", " قطعة");
-  const choices = group.empty ? [null, ...group.items] : group.items;
   const previews = [];
-  items.replaceChildren(...choices.map(piece => {
+  function renderCard(piece) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "item-card";
@@ -568,7 +679,13 @@ function renderItems() {
       announcement.textContent = tr(name.textContent + " selected.", "تم اختيار " + name.textContent);
     };
     return button;
-  }));
+  }
+  if (browsesTops) {
+    renderTopShelves(renderCard);
+  } else {
+    const choices = group.empty ? [null, ...group.items] : group.items;
+    items.replaceChildren(...choices.map(renderCard));
+  }
   for (const { viewport, outline } of previews) {
     const box = outline.getBBox();
     if (box.width && box.height) {
@@ -579,6 +696,11 @@ function renderItems() {
   updateControls();
   watchThumbnails();
 }
+
+items.addEventListener("scroll", updateTopNavigation, { passive: true });
+window.addEventListener("resize", updateTopNavigation);
+previousTops.addEventListener("click", () => scrollTops(-1));
+nextTops.addEventListener("click", () => scrollTops(1));
 
 for (const choice of tones) {
   const button = document.createElement("button");
@@ -606,6 +728,7 @@ for (const [key, group] of available) {
   button.dataset.id = key;
   button.textContent = group.label;
   button.onclick = () => {
+    if (active === key) return;
     active = key;
     renderItems();
   };
@@ -616,6 +739,7 @@ document.querySelector("#reset").addEventListener("click", () => {
   look = { ...initialLook };
   tone = tones[0];
   active = available[0]?.[0];
+  topScrollLeft = 0;
   renderItems();
   renderStage();
   saveOutfit();

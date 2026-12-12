@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#fbf4f9">
   <meta name="description" content="Mix and match the original Girly Vibes artwork in a playable dress-up demo.">
   <title>Girly Vibes · Dress-up Studio</title>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <script src="catalog.js?v=38" defer></script>
-  <script src="studio.js?v=36" defer></script>
+  <script src="studio.js?v=37" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -53,7 +53,17 @@
       </div>
       <div id="categories" class="category-list" role="group" aria-label="Wardrobe category"></div>
       <section class="item-section" aria-labelledby="category-heading">
-        <div class="section-label"><h3 id="category-heading">Clothing layers</h3><span id="item-count"></span></div>
+        <div class="section-label">
+          <h3 id="category-heading">Clothing layers</h3>
+          <div class="item-section-actions">
+            <span id="item-count"></span>
+            <div id="top-scroll-controls" class="top-scroll-controls" hidden>
+              <button id="previous-tops" type="button" aria-controls="items" aria-label="Scroll to previous tops">‹</button>
+              <button id="next-tops" type="button" aria-controls="items" aria-label="Scroll to more tops">›</button>
+            </div>
+          </div>
+        </div>
+        <div id="top-styles" class="top-styles" role="group" aria-label="Top styles" hidden></div>
         <div id="items" class="item-grid"></div>
       </section>
     </section>
