@@ -293,6 +293,10 @@ function frontArtworkPath(layer) {
   return `M 0 0 H ${layer.width} V ${layer.height} H 0 Z ` + behind.map(patch => patch.path).join(" ");
 }
 
+// On the 941 x 1672 wardrobe canvas the arm touches the hip down to y=738.
+// Keep trouser masks inside that seam, then follow the gap toward the wrist.
+const hipMaskLimit = "M0 0H941V540H568V650C568 675 613 690 629.5 738L670 796H941V1672H0Z";
+
 function buildScene(stack) {
   const scene = svg("svg", { viewBox: "0 0 " + width + " " + height, "aria-hidden": "true" });
   const defs = svg("defs", {});
@@ -328,9 +332,18 @@ function buildScene(stack) {
       // Suppress the bare head and any body paint that would stick out from fitted clothing.
       bodyVisibility = maskGraphic(defs, [
         svg("rect", { y: neckBlend.start, width, height: coveredFrom - neckBlend.start, fill: "white" }),
-        ...stack.filter(item => item.bodyOcclusion).map(item => svg("path", {
-          d: item.bodyOcclusion, fill: "black", "fill-rule": "evenodd", transform: `scale(${nativeScale(item)})`,
-        })),
+        ...stack.filter(item => item.bodyOcclusion).map(item => {
+          const group = svg("g", { transform: `scale(${nativeScale(item)})` });
+          if (item.group === "bottoms") {
+            const id = "hip-limit-" + (++maskId);
+            const clip = svg("clipPath", { id, clipPathUnits: "userSpaceOnUse" });
+            clip.append(svg("path", { d: hipMaskLimit }));
+            defs.append(clip);
+            group.setAttribute("clip-path", `url(#${id})`);
+          }
+          group.append(svg("path", { d: item.bodyOcclusion, fill: "black", "fill-rule": "evenodd" }));
+          return group;
+        }),
         ...fits.filter(fit => fit.replace).map(fit => svg("path", {
           d: fit.replace, fill: "black", transform: `scale(${fit.scale})`,
         })),
@@ -445,6 +458,7 @@ if (embedded) {
         const scale = nativeScale(garment);
         temporary.save();
         temporary.scale(scale, scale);
+        if (garment.group === "bottoms") temporary.clip(new Path2D(hipMaskLimit));
         temporary.fill(new Path2D(garment.bodyOcclusion), "evenodd");
         temporary.restore();
       }
