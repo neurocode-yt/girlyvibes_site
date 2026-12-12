@@ -38,6 +38,49 @@ def verify(base):
               return head.every((v,i)=>v===expected[i]);
             }""", n), f"Portrait mismatch: tone {n}"
 
+        stage = page.locator("#stage")
+        spin = page.locator("#spin")
+
+        def angle(value):
+            expect(stage).to_have_attribute("data-rotation", str(value), timeout=10000)
+            assert page.evaluate("""() => {
+                const gl=document.querySelector('#model').getContext('webgl2');
+                return gl && !gl.isContextLost() && gl.getError()===gl.NO_ERROR;
+            }"""), f"WebGL failed at {value} degrees"
+
+        # Check that the intermediate projection and the full turn both render,
+        # including the back, and that a full revolution restores the portrait.
+        front = page.locator("#model").evaluate("c=>c.toDataURL()")
+        page.keyboard.press("ArrowRight")
+        angle(6)
+        page.keyboard.press("Home")
+        angle(0)
+        for value in (45, 90, 135, -180, -135, -90, -45, 0):
+            page.locator("#right").click()
+            angle(value)
+            if value == -180:
+                back = page.locator("#model").evaluate("c=>c.toDataURL()")
+                assert back != front and len(back) > 30000
+                for move in ("wave", "dance", "love", "bow"):
+                    page.locator(f"[data-move={move}]").click()
+                    expect(stage).to_have_attribute("data-emote", move)
+                    page.wait_for_timeout(500)
+                    assert page.locator("#model").evaluate("c=>c.toDataURL()") != back
+                    page.keyboard.press("Escape")
+                    angle(value)
+        assert page.locator("#model").evaluate("c=>c.toDataURL()") == front
+        spin.click()
+        expect(spin).to_have_attribute("aria-pressed", "true")
+        page.wait_for_function("Math.abs(Number(document.querySelector('#stage').dataset.rotation))>100")
+        expect(spin).to_have_attribute("aria-pressed", "false", timeout=12000)
+        angle(0)
+        page.emulate_media(reduced_motion="reduce")
+        spin.click()
+        angle(90)
+        page.locator("#front").click()
+        angle(0)
+        page.emulate_media(reduced_motion="no-preference")
+
         for group in ["bottoms", "tops", "socks", "shoes", "dresses"]:
             page.locator(f"[data-key={group}]").click()
             expect(page.locator(".piece")).to_have_count(3)
@@ -46,6 +89,7 @@ def verify(base):
                 ready()
                 expect(page.locator(".piece[aria-pressed=true]")).to_have_count(1)
                 page.locator("#right" if i else "#left").click()
+                angle(45 if i else -45)
                 page.locator("#front").click()
                 expect(page.locator("#stage")).to_have_attribute("data-rotation", "0")
         page.locator("#reset").click()
@@ -59,7 +103,7 @@ def verify(base):
                 .every(el=>el.scrollWidth<=el.clientWidth+1 && el.scrollHeight<=el.clientHeight+1)""")
         assert not errors, errors
         app.close()
-        print("All 5 portrait textures match, 15 pieces selected, 4 layout sizes checked.")
+        print("All 5 portrait textures match, 15 pieces, full rotation, 4 emotes and 4 layouts checked.")
 
 
 if __name__ == "__main__":
