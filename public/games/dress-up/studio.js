@@ -216,10 +216,12 @@ function nativeScale(layer) {
   return Math.min(width / layer.width, height / layer.height);
 }
 
-// Optional shoe-only overlap corrections for specific long bottoms.
-// Keep the complete artwork when worn with anything else.
+// Long trousers hide boot shafts and high ankle ties above the cuffs.
+// Individual shoes can also have ribbons between the flared legs.
 function shoeBottomOcclusion(layer, stack) {
-  return layer.group === "shoes" && layer.bottomOcclusions?.[stack.find(item => item.group === "bottoms")?.id];
+  if (layer.group !== "shoes") return null;
+  const bottom = stack.find(item => item.group === "bottoms");
+  return layer.bottomOcclusions?.[bottom?.id] ?? bottom?.shoeOcclusion;
 }
 
 function footwearFit(stack) {
