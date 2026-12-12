@@ -111,13 +111,21 @@ def verify(base):
              motion[key]=Math.max(motion[key],sum/a.length);
            }
            const features={leftEye:[418,165,65,59],rightEye:[521,155,51,55],
-                           ear:[375,233,35,27],nose:[492,226,40,29],smile:[476,259,67,31]};
+                           ear:[375,233,35,27],jaw:[410,266,91,51],
+                           cheek:[548,220,27,48],nose:[492,226,40,29],smile:[476,259,67,31]};
            const worst={};
            let seam=0;
            for(const tone of tones){
              const look={tops:groups.tops[0],bottoms:groups.bottoms[0]};
              const parts=await dress(tone,look);
-             const front=parts.find(p=>p.kind==='head').map.getContext('2d');
+             // Downsample the full-resolution painting with filtering as the
+             // renderer does. The wardrobe thumbnail loses the fine jaw ink.
+             const head=parts.find(p=>p.kind==='head');
+             const canvas=document.createElement('canvas');
+             canvas.width=640;canvas.height=352;
+             const front=canvas.getContext('2d',{willReadFrequently:true});
+             front.imageSmoothingQuality='high';
+             front.drawImage(head.source,0,0,head.source.width/head.scale,1672);
              model.wear(parts,look,tone);
              // The join under the jaw used to draw a hard wedge in rear
              // three-quarter view. Measure adjacent texels inside the skin.
@@ -144,15 +152,34 @@ def verify(base):
                compare(angle===0||angle===360?'rest':'start',idle,portrait(angle));
                for(const [name,[x,y,w,h]] of Object.entries(features)){
                  const reference=front.getImageData(x,y,w,h).data;
-                 const actual=new Uint8Array(w*h*4);
-                 gl.readPixels(x,1672-y-h,w,h,gl.RGBA,gl.UNSIGNED_BYTE,actual);
-                 let error=0;
-                 for(let row=0;row<h;row++){
-                   for(let k=0;k<4*w;k++){
-                     if(k%4!==3)error+=Math.abs(reference[4*w*row+k]-actual[4*w*(h-1-row)+k]);
+                 // The original resting portrait includes a warm light falloff
+                 // over the ear, jaw and temple. Compare those shaded colors
+                 // with the same painted areas, including the jaw ink.
+                 if(['ear','jaw','cheek'].includes(name)){
+                   const smooth=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
+                   for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+                     const edge=smooth((Math.abs(x+i+.5-493)-35)/95);
+                     const jaw=smooth((y+j+.5-283)/43);
+                     for(let channel=0;channel<3;channel++){
+                       reference[4*(j*w+i)+channel]*=1-[.048,.071,.073][channel]*edge
+                                                       -[.032,.054,.057][channel]*jaw;
+                     }
                    }
                  }
-                 worst[name]=Math.max(worst[name]||0,error/(3*w*h));
+                 const actual=new Uint8Array(w*h*4);
+                 gl.readPixels(x,1672-y-h,w,h,gl.RGBA,gl.UNSIGNED_BYTE,actual);
+                 let error=0,samples=0;
+                 for(let row=0;row<h;row++){
+                   for(let k=0;k<4*w;k++){
+                     const index=4*w*row+k;
+                     // A partly transparent outline depends on the room behind it.
+                     if(k%4===3||reference[index-index%4+3]<248)continue;
+                     error+=Math.abs(reference[index]-actual[4*w*(h-1-row)+k]);
+                     samples++;
+                   }
+                 }
+                 if(samples<2*w*h)throw Error('Missing reference for '+name);
+                 worst[name]=Math.max(worst[name]||0,error/samples);
                }
              }
            }
