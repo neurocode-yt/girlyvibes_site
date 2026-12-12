@@ -1,3 +1,4 @@
+import { portrait } from "./portrait.js";
 // A turntable built from closed cross sections. Dimensions are in original
 // art coordinates. Each row is [height, left, right, half depth, forward].
 import { W, H } from "./wardrobe.js";
@@ -154,11 +155,11 @@ function build(look, tone) {
   ];
   const data = [],
     triangles = [];
-  function loft(profile, mat, rig = 0, adjust = null, N = 64) {
-    const start = data.length / 14;
+  function loft(profile, mat, rig = 0, adjust = null, N = 64, spacing = 5) {
+    const start = data.length / 16;
     const low = profile[0][0],
       high = profile.at(-1)[0],
-      steps = Math.max(5, Math.ceil((high - low) / 5));
+      steps = Math.max(5, Math.ceil((high - low) / spacing));
     for (let j = 0; j <= steps; j++) {
       const [y, l, r, d, z] = sample(profile, mix(low, high, j / steps));
       const center = (l + r) / 2,
@@ -183,6 +184,8 @@ function build(look, tone) {
           c,
           ...colors[mat],
           s,
+          v.localY || 0,
+          v.localZ || 0,
         );
         if (j) {
           const k = start + j * N + i,
@@ -196,59 +199,15 @@ function build(look, tone) {
     for (let i = 1; i < N - 1; i++)
       triangles.push(start, start + i, start + i + 1, end, end + i + 1, end + i);
   }
-  // Original portrait on the facial hemisphere, brunette hair on the rear.
+  portrait(loft, head, hair);
   loft(
     [
-      [10, 452, 488, 19],
-      [17, 423, 514, 50],
-      [31, 393, 545, 79],
-      [57, 362, 574, 107],
-      [82, 343, 591, 122],
-      [110, 329, 602, 136],
-      [148, 321, 604, 141],
-      [183, 326, 596, 134],
-      [227, 345, 579, 114],
-      [260, 379, 568, 94],
-      [285, 414, 551, 69, 13],
-      [305, 455, 532, 46, 34],
-      [315, 488, 516, 19, 54],
-    ],
-    head,
-    0,
-    (v, s, c) => {
-      // Form the nose, cheeks and chin without altering front coordinates.
-      v.z +=
-        Math.max(0, c) *
-        (18 * bell(v.x, 488, 19) * bell(v.y, 220, 12) +
-          14 * bell(v.y, 251, 48) -
-          8 * bell(v.y, 188, 19) +
-          9 * bell(v.y, 297, 10));
-      v.bu = 367 + s * 37;
-      v.bv = clamp(v.y, 90, 191);
-    },
-    96,
-  );
-  loft(
-    [
-      [245, 428, 521, 41],
-      [326, 435, 518, 43],
-      [379, 419, 536, 52],
+      [238, 428, 520, 45],
+      [309, 434, 517, 42],
+      [342, 431, 520, 43],
+      [371, 406, 550, 51],
     ],
     skin,
-  );
-  loft(
-    [
-      [170, 345, 579, 81, -42],
-      [238, 364, 564, 77, -47],
-      [274, 388, 541, 62, -47],
-      [298, 422, 512, 39, -52],
-      [312, 450, 491, 17, -52],
-    ],
-    hair,
-    0,
-    (v, s, c, a) => {
-      v.y += 6 * Math.sin(a * 19) * clamp((v.y - 271) / 38);
-    },
   );
   const waist = blue ? 610 : wine ? 730 : moto ? 713 : 671;
   // Skin ends inside the bodice. No hidden bare torso can poke through it.
@@ -602,6 +561,8 @@ function build(look, tone) {
   return { vertices: new Float32Array(data), indices: new Uint32Array(triangles) };
 }
 const vertex = `#version 300 es
+layout(location=4) in vec2 headData;
+out vec2 localHead;
 layout(location=0) in vec3 pos;
 layout(location=1) in vec4 coords;
 layout(location=2) in vec3 part;
@@ -645,16 +606,12 @@ void main(){
  mat=int(part.x);
  radial=vec2(paint.w,part.z);
  uv=coords;
- // The portrait is drawn at a three-quarter angle. Recenter the
- // projection on the bridge of the nose as the camera moves to profile.
- if(mat==1){
- float weight=smoothstep(.18,1.33,abs(yaw));
- uv.x+=weight*max(0.,part.z)*42.*smoothstep(66.,173.,y);
- }
+ localHead=headData;
  gl_Position=vec4(p.xy/size,-p.z/1400.,1.);
 }`;
 const fragment = `#version 300 es
 precision highp float;
+in vec2 localHead;
 in vec3 world,base;
 in vec2 radial;
 in vec4 uv;
@@ -672,21 +629,32 @@ void main(){
  float c=radial.y;
  float f=smoothstep(-.17,.20,c);
  if(mat==1||mat==6){
- vec4 face=panel(uv.xy,0);
- float strand=sin(atan(radial.x,radial.y)*43.+uv.y*.029);
- vec3 hair=vec3(.376,.236,.187)*(.94+.055*strand+.035*sin(strand*11.)+.13*sin(strand*2.+uv.y*.032));
- hair+=vec3(.14,.095,.068)*exp(-pow(abs(uv.y-117.)/52.,2.));
- float lateral=atan(radial.x,-c)/1.98;
+ float lateral=atan(radial.x,-c)/2.4;
  vec2 xy=vec2(.5-clamp(lateral,-1.,1.)*.44,clamp((uv.y-5.)/318.,.055,.944));
  xy.x=mix(.5,xy.x,.26+.74*sin(xy.y*3.14159));
  vec4 rear=panel(xy*vec2(941.,1672.),5);
- hair=mix(hair,rear.rgb*vec3(.82,.88,.95),rear.a);
+ vec3 hair=mix(vec3(.36,.227,.174),rear.rgb*vec3(.84,.88,.94),rear.a);
  dye=hair;
  if(mat==1){
- float fringe=smoothstep(.17,.49,c);
- // Feather the silhouette where the cheek meets the side hair.
- if(radial.x>0.)fringe*=smoothstep(.45,.73,c);
- dye=mix(hair,mix(hair,face.rgb,face.a),fringe);
+ vec4 face=panel(uv.xy,0);
+ vec4 other=panel(uv.zw,0);
+ float mirror=smoothstep(.593,.71,radial.x)*smoothstep(119.,153.,uv.y);
+ face=mix(face,other,mirror);
+ float side=smoothstep(.025,.32,c);
+
+ float y=localHead.x,z=localHead.y;
+ float under=smoothstep(237.+max(0.,z)*.22,250.+max(0.,z)*.22,y)*(1.-smoothstep(46.,90.,z));
+ float edge=smoothstep(239.,252.,y)*(1.-smoothstep(425.,439.,uv.z));
+ float chin=smoothstep(258.,280.,y)*(1.-smoothstep(0.1,.62,c));
+ vec3 skin=panel(vec2(449.,259.),0).rgb;
+ float shade=smoothstep(238.,305.,y)*(1.-smoothstep(49.,99.,z));
+ skin*=mix(vec3(1.),vec3(.90,.8,.78),shade);
+ float brow=1.-smoothstep(125.,176.,y);
+ side*=mix(1.,smoothstep(.37,.72,c),brow);
+ dye=mix(hair,mix(hair,face.rgb,face.a),side);
+ float nape=smoothstep(0.,8.,z-48.+clamp(y-245.,0.,55.)*.94+2.2*sin(.44*y));
+ dye=mix(dye,mix(hair,skin,nape),max(under,max(edge,chin)));
+ 
  }
  }else if(mat>=2&&mat<=5){
  vec4 front=panel(uv.xy,mat-1);
@@ -740,7 +708,7 @@ void main(){
  float diffuse=dot(n,normalize(vec3(-.44,.51,.74)));
  float rim=pow(max(0.,1.-n.z),3.);
  float light=.855+.22*diffuse+.045*rim;
- if(mat==1)light=mix(light,1.,f*.88);
+ if(mat==1)light=mix(light,1.,f*.88)-.14*rim;
  if(mat==0)light=.878+.137*diffuse-.065*rim;
  color=vec4(dye*light+vec3(.025,.016,.013)*rim,1.);
 }`;
@@ -796,9 +764,10 @@ export function makeOrbit(gl) {
       [1, 4, 3],
       [2, 3, 7],
       [3, 4, 10],
+      [4, 2, 14],
     ]) {
       gl.enableVertexAttribArray(i);
-      gl.vertexAttribPointer(i, n, gl.FLOAT, false, 56, offset * 4);
+      gl.vertexAttribPointer(i, n, gl.FLOAT, false, 64, offset * 4);
     }
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW);
