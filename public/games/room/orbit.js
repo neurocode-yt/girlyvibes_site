@@ -163,6 +163,7 @@ function build(look, tone) {
     rgb("694536"),
     rgb("37212a"),
   ];
+  let faceCount = 0;
   const data = [],
     triangles = [];
   function loft(profile, mat, rig = 0, adjust = null, N = 64, spacing = 5) {
@@ -208,6 +209,7 @@ function build(look, tone) {
     if ((mat === top && !rig) || (mat === bottom && rig === 2)) return;
     if (mat === shoe && adjust && shoes?.id !== "burgundy-sneakers") return;
     // Fan caps close the cut ends of cuffs and soles.
+    if (mat === head) faceCount = triangles.length;
     const end = start + steps * N;
     for (let i = 1; i < N - 1; i++)
       triangles.push(start, start + i, start + i + 1, end, end + i + 1, end + i);
@@ -686,7 +688,7 @@ function build(look, tone) {
       2,
     );
   }
-  return { vertices: new Float32Array(data), indices: new Uint32Array(triangles) };
+  return { faceCount, vertices: new Float32Array(data), indices: new Uint32Array(triangles) };
 }
 const vertex = `#version 300 es
 layout(location=4) in vec2 surfaceData;
@@ -697,6 +699,7 @@ layout(location=2) in vec3 part;
 layout(location=3) in vec4 paint;
 uniform vec2 size;
 uniform float yaw,clothWidth;
+uniform bool ink;
 uniform vec4 bones,body,cloth;
 out vec3 world,base;
 out vec2 radial;
@@ -709,6 +712,7 @@ vec2 pivot(vec2 p,vec2 o,float a){
 void main(){
  vec3 p=pos;
  float y=836.-p.y;
+ if(ink)p+=vec3(.012,.011,.012)*(p-vec3(-5.,669.,0.));
  // Let hands clear the wider layers of tulle and the pinafore.
  if((part.y==1.||part.y==3.) && clothWidth>0.){
  float reach=smoothstep(608.,973.,y)*clothWidth;
@@ -737,6 +741,7 @@ void main(){
  p.yz=pivot(p.yz,vec2(96.,0.),body.w*torso);
  p.xy+=vec2(body.y,-body.z)*(1.-smoothstep(790.,1510.,y));
  p.xz=pivot(p.xz,vec2(15.,0.),-yaw-cloth.z*torso);
+ if(ink)p.z-=5.;
  world=p;
  base=paint.xyz;
  mat=int(part.x);
@@ -752,7 +757,12 @@ in vec3 world,base;
 in vec2 radial;
 in vec4 uv;
 flat in int mat;
+uniform bool ink;
 uniform sampler2D atlas;
+uniform sampler2D portraitMap;
+vec4 portraitAt(vec2 point){
+ return texture(portraitMap,(point-vec2(288.,0.))/vec2(352.,352.),-.55);
+}
 uniform ivec3 flags;
 out vec4 color;
 vec4 panel(vec2 xy,int index){
@@ -760,37 +770,41 @@ vec4 panel(vec2 xy,int index){
  return texture(atlas,(offset+clamp(xy/vec2(941.,1672.),.002,.998))/vec2(3.,2.));
 }
 void main(){
+ if(ink){color=vec4(mix(vec3(.32,.2,.17),base*.46+vec3(.11,.025,.04),smoothstep(160.,230.,detail.x)),1.);return;}
  vec3 n=normalize(cross(dFdx(world),dFdy(world)));
  vec3 dye=base;
  float c=radial.y;
  float f=smoothstep(-.17,.20,c);
  if(mat==1||mat==6){
- float lateral=atan(radial.x,-c)/2.4;
+ float lateral=atan(radial.x,-c)/2.55;
+ if(mat==6 && detail.y>0.)lateral=(detail.x+radial.x*.14)/2.4;
  vec2 xy=vec2(.5-clamp(lateral,-1.,1.)*.44,clamp((uv.y-5.)/318.,.055,.944));
  xy.x=mix(.5,xy.x,.26+.74*sin(xy.y*3.14159));
  vec4 rear=panel(xy*vec2(941.,1672.),5);
  vec3 hair=mix(vec3(.36,.227,.174),rear.rgb*vec3(.84,.88,.94),rear.a);
  dye=hair;
+ if(mat==6 && detail.y>0.)dye*=.84+.17*c;
  if(mat==1){
- vec4 face=panel(uv.xy,0);
- vec4 other=panel(uv.zw,0);
- float mirror=smoothstep(.593,.71,radial.x)*smoothstep(119.,153.,uv.y);
+ vec4 face=portraitAt(uv.xy);
+ vec4 other=portraitAt(uv.zw);
+ float mirror=smoothstep(.683,.75,radial.x)*smoothstep(119.,153.,uv.y);
  face=mix(face,other,mirror);
- float side=smoothstep(.025,.32,c);
+ float side=smoothstep(.0,.14,c);
 
  float y=detail.x,z=detail.y;
- float under=smoothstep(237.+max(0.,z)*.22,250.+max(0.,z)*.22,y)*(1.-smoothstep(46.,90.,z));
- float edge=smoothstep(239.,252.,y)*(1.-smoothstep(425.,439.,uv.z));
+ float under=smoothstep(248.+max(0.,z)*.16,259.+max(0.,z)*.16,y)*(1.-smoothstep(46.,90.,z));
+ float edge=smoothstep(250.,260.,y)*(1.-smoothstep(429.,446.,uv.z));
+ edge=max(edge,smoothstep(235.,246.,y)*smoothstep(412.,419.,uv.z)*(1.-smoothstep(423.,444.,uv.z)));
  float chin=smoothstep(258.,280.,y)*(1.-smoothstep(0.1,.62,c));
- vec3 skin=panel(vec2(449.,259.),0).rgb;
- float shade=smoothstep(238.,305.,y)*(1.-smoothstep(49.,99.,z));
+ vec3 skin=portraitAt(vec2(449.,259.)).rgb;
+ float shade=smoothstep(247.,305.,y)*(1.-smoothstep(45.,100.,z));
  skin*=mix(vec3(1.),vec3(.90,.8,.78),shade);
- float brow=1.-smoothstep(125.,176.,y);
- side*=mix(1.,smoothstep(.37,.72,c),brow);
+ float brow=1.-smoothstep(166.,194.,y);
+ side*=mix(1.,smoothstep(.34,.69,c),brow);
  dye=mix(hair,mix(hair,face.rgb,face.a),side);
- float nape=smoothstep(0.,8.,z-48.+clamp(y-245.,0.,55.)*.94+2.2*sin(.44*y));
+ float nape=smoothstep(0.,5.,z-36.+clamp(y-245.,0.,55.)*1.12+1.8*sin(.33*y));
  dye=mix(dye,mix(hair,skin,nape),max(under,max(edge,chin)));
- 
+
  }
  }else if(mat>=2&&mat<=5){
  vec4 front=panel(uv.xy,mat-1);
@@ -884,13 +898,17 @@ void main(){
  float diffuse=dot(n,normalize(vec3(-.44,.51,.74)));
  float rim=pow(max(0.,1.-n.z),3.);
  float light=.855+.22*diffuse+.045*rim;
- if(mat==1)light=mix(light,1.,f*.88)-.24*rim;
+ if(mat==1){
+ // Keep painted highlights in the portrait, shade the skull and the contour.
+ light=mix(light,1.,f)-.12*rim;
+ }
  if(mat==0){
  float shade=1.-smoothstep(297.,374.,uv.y);
  vec4 painted=panel(uv.xy,0);
  float blend=smoothstep(.35,.91,c)*smoothstep(371.,391.,uv.y)*painted.a;
  dye=mix(base,painted.rgb,blend*(detail.y>.5?.8:.0));
- dye*=mix(vec3(1.),vec3(.96,.85,.82),shade);
+ dye*=mix(vec3(1.),vec3(.96,.82,.78),shade);
+ if(uv.y<360.)dye*=mix(vec3(.91,.82,.8),vec3(1.),smoothstep(273.,346.,uv.y));
  light=.89+.136*diffuse-.24*rim;
  dye*=mix(vec3(1.),vec3(1.,.956,.945),1.-smoothstep(.2,.84,n.z));
  }
@@ -916,6 +934,31 @@ export function makeOrbit(gl) {
     vbo = gl.createBuffer(),
     ibo = gl.createBuffer(),
     texture = gl.createTexture();
+  const portraitTexture = gl.createTexture();
+  const portraitMap = gl.getUniformLocation(program, "portraitMap");
+  const anisotropy = gl.getExtension("EXT_texture_filter_anisotropic");
+  let lastPortrait;
+  function setPortrait({ source, scale }) {
+    if (source === lastPortrait) return;
+    // Preserve the native painted detail. Atlas cells are sized for full garments.
+    const tile = document.createElement("canvas");
+    tile.width = tile.height = 352 * scale;
+    tile.getContext("2d").drawImage(source, -288 * scale, 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, portraitTexture);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tile);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    if (anisotropy)
+      gl.texParameterf(
+        gl.TEXTURE_2D,
+        anisotropy.TEXTURE_MAX_ANISOTROPY_EXT,
+        Math.min(8, gl.getParameter(anisotropy.MAX_TEXTURE_MAX_ANISOTROPY_EXT)),
+      );
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.activeTexture(gl.TEXTURE0);
+    lastPortrait = source;
+  }
   const flags = gl.getUniformLocation(program, "flags");
   let outfit;
   const loc = Object.fromEntries(
@@ -925,9 +968,12 @@ export function makeOrbit(gl) {
     ]),
   );
   const zero = new Float32Array(4);
-  let count = 0;
+  let count = 0,
+    faceCount = 0;
+  const ink = gl.getUniformLocation(program, "ink");
   function wear(parts, look, tone) {
     const mesh = build(look, tone);
+    setPortrait(parts.find((p) => p.kind === "head"));
     outfit = [
       [
         "blue-puff",
@@ -941,6 +987,7 @@ export function makeOrbit(gl) {
       look.socks?.id === "black-fishnet-tights" ? 1 : 0,
     ];
     count = mesh.indices.length;
+    faceCount = mesh.faceCount;
     gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
     gl.bufferData(gl.ARRAY_BUFFER, mesh.vertices, gl.STATIC_DRAW);
@@ -990,12 +1037,23 @@ export function makeOrbit(gl) {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(loc.clothWidth, outfit[0] === 3 ? 72 : outfit[0] === 5 ? 25 : 0);
     gl.uniform3iv(flags, outfit);
+    gl.uniform1i(portraitMap, 1);
     gl.uniform1f(loc.yaw, (degrees * PI) / 180);
     gl.uniform2f(loc.size, (H * 0.5 * gl.canvas.width) / h, (H * 0.5 * gl.canvas.height) / h);
     for (const k of ["body", "bones", "cloth"]) gl.uniform4fv(loc[k], pose?.[k] || zero);
     gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, portraitTexture);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.uniform1i(ink, 0);
     gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
+    // One thin outline around the jaw, visible only beyond the outer contour.
     gl.enable(gl.CULL_FACE);
+    gl.cullFace(gl.FRONT);
+    gl.uniform1i(ink, 1);
+    gl.drawElements(gl.TRIANGLES, faceCount, gl.UNSIGNED_INT, 0);
+    gl.cullFace(gl.BACK);
+    gl.uniform1i(ink, 0);
   }
   return { wear, draw };
 }

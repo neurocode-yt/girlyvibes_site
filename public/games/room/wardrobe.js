@@ -89,7 +89,10 @@ export async function dress(tone, look) {
   fade.addColorStop(1, "transparent");
   portrait.fillStyle = fade;
   portrait.fillRect(0, 0, W, H);
-  parts.push({ kind: "body", map: body.canvas }, { kind: "head", map: portrait.canvas });
+  parts.push(
+    { kind: "body", map: body.canvas },
+    { kind: "head", map: portrait.canvas, source: head, scale },
+  );
   stack.forEach((item, index) => {
     const g = surface(),
       image = images[index];
