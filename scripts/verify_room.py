@@ -16,6 +16,45 @@ def verify(base):
 
         ready()
         expect(page.locator(".turn")).to_be_visible()
+        # Inspect the rendered silhouette over a complete revolution. This catches
+        # gaps, disconnected feet and sudden clipping, but cannot judge likeness.
+        stats = page.evaluate("""async () => {
+            const {makeOrbit}=await import('./room/orbit.js');
+            const {dress}=await import('./room/wardrobe.js');
+            const {tones,groups}=await (await fetch('./room/wardrobe.json')).json();
+            const look=Object.fromEntries(Object.entries(groups).map(([k,items])=>
+                [k,k==='dresses'?null:items[0]]));
+            const parts=await dress(tones[0],look);
+            const c=document.createElement('canvas');
+            c.width=224;c.height=424;
+            const gl=c.getContext('webgl2',{preserveDrawingBuffer:true});
+            gl.enable(gl.DEPTH_TEST);
+            const model=makeOrbit(gl);
+            model.wear(parts,look,tones[0]);
+            const pixels=new Uint8Array(c.width*c.height*4);
+            let min=Infinity,max=0,jump=0,previous=0;
+            for(let yaw=0;yaw<=360;yaw++){
+                model.draw(yaw,418);
+                gl.readPixels(0,0,c.width,c.height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+                if(gl.getError()!==gl.NO_ERROR||gl.isContextLost())throw Error('GL at '+yaw);
+                let head=0;
+                for(let y=9;y<415;y++){
+                    let row=0;
+                    for(let x=0;x<c.width;x++){
+                        if(pixels[(y*c.width+x)*4+3]>128)row++;
+                    }
+                    if(!row)throw Error('Empty row '+y+' at '+yaw);
+                    if(y>340)head+=row;
+                }
+                min=Math.min(min,head); max=Math.max(max,head);
+                if(previous)jump=Math.max(jump,Math.abs(head-previous));
+                previous=head;
+            }
+            gl.getExtension('WEBGL_lose_context')?.loseContext();
+            return {min,max,jump};
+        }""")
+        assert stats["min"] > 2950 and stats["jump"] < 150, stats
+        print("360-degree sweep passed", stats, flush=True)
         # Compare native front-facing portrait texture to the corresponding
         # area of the supplied artwork, including hair, eyes, lips and jaw.
         for n in range(1, 6):
