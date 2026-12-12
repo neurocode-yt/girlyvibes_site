@@ -46,7 +46,7 @@ const skull = [
 const [width, front, back] = [1, 2, 3].map((i) => skull.map((row) => [row[0], row[i]]));
 function orient(v, x, y, z) {
   const dx = x * 0.93969 + z * 0.34202;
-  v.x = 461 + 0.992 * dx + 0.125 * (y - 202);
+  v.x = 463 + 0.992 * dx + 0.125 * (y - 202);
   v.y = 202 + 0.992 * (y - 202) - 0.125 * (dx - 38);
   v.z = z * 0.93969 - x * 0.34202;
 }
@@ -89,7 +89,7 @@ export function portrait(loft, head, hair) {
           ease(0.05, 0.5, c);
       }
       const ear = bell(c, 0.38, 0.17) * bell(y, 223, 24);
-      orient(v, x + s * ear * 10, y, z);
+      orient(v, x + s * ear * 10, y - 4 * bell(y, 78, 63), z);
       // Landmark coordinates on the supplied drawing. Mirror just the
       // occluded temple from the visible one, beyond the outer lash.
       const center = 501 + 0.108 * (y - 202) + 5 * bell(y, 245, 18);
@@ -102,7 +102,7 @@ export function portrait(loft, head, hair) {
       let u = x > 0 ? far : near;
       const mapY = (u) => y - 0.131 * (u - center) - 8 * jaw;
       const crown = 463 + s * Math.min(w, 131);
-      const faceWidth = 1 - ease(20, 76, ax) * (0.19 * ease(241, 273, y) + 0.07 * jaw);
+      const faceWidth = 1 - ease(30, 76, ax) * (0.19 * ease(241, 273, y) + 0.07 * jaw);
       u = mix(center, u, faceWidth);
       v.u = mix(crown, u, top);
       v.v = mix(y, mapY(u), top);
@@ -115,8 +115,8 @@ export function portrait(loft, head, hair) {
       v.bv = mix(v.bv, Math.min(v.bv, chin(v.bu) - 4), cheek);
       // The underside of the jaw is outside the illustrated face.
       // Blend its diffuse color from the cheek instead of pulling down the ear.
-      v.localY = y;
-      v.localZ = z;
+      v.detailX = y;
+      v.detailY = z;
     },
     192,
     2,
@@ -126,16 +126,17 @@ export function portrait(loft, head, hair) {
     [
       [168, -121, 121, 98, -39],
       [217, -110, 110, 86, -46],
-      [255, -102, 102, 80, -45],
-      [283, -81, 81, 58, -47],
-      [300, -55, 55, 41, -46],
-      [308, -25, 25, 19, -49],
+      [255, -91, 91, 72, -41],
+      [276, -70, 70, 54, -48],
+      [291, -45, 45, 39, -49],
+      [296, -26, 26, 29, -50],
     ],
     hair,
     0,
     (v, s, c, a) => {
-      const y = v.y + ease(258, 310, v.y) * (10 * Math.sin(a * 17) + 5 * Math.cos(a * 11));
-      orient(v, v.x, y, v.z);
+      const t = ease(243, 297, v.y);
+      const y = v.y + t * (12 * Math.sin(a * 17) + 6 * Math.cos(a * 11));
+      orient(v, v.x + t * 5 * s * Math.sin(a * 17), y, v.z + 5 * c * t * Math.sin(a * 17));
     },
     112,
     3,

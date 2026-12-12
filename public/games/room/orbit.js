@@ -19,10 +19,15 @@ const skin = 0,
   hair = 6,
   sole = 7;
 const chest = [
-  [334, 446, 514, 40],
-  [355, 425, 532, 46],
-  [371, 347, 580, 58],
-  [400, 337, 599, 68],
+  [239, 425, 517, 43],
+  [283, 431, 518, 43],
+  [327, 435, 517, 41],
+  [343, 432, 519, 43],
+  [353, 425, 526, 46],
+  [362, 402, 546, 49],
+  [370, 365, 579, 53],
+  [377, 350, 587, 57],
+  [399, 344, 599, 64],
   [438, 351, 603, 79],
   [469, 369, 618, 93, 6],
   [488, 375, 623, 98, 9],
@@ -98,13 +103,18 @@ function sample(rows, y) {
   const a = rows[n - 1],
     b = rows[n],
     t = clamp((y - a[0]) / (b[0] - a[0]));
-  return [
-    y,
-    mix(a[1], b[1], t),
-    mix(a[2], b[2], t),
-    mix(a[3], b[3], t),
-    mix(a[4] || 0, b[4] || 0, t),
-  ];
+  // Cubic tangents remove the visible corners between cross sections.
+  const before = rows[Math.max(0, n - 2)],
+    after = rows[Math.min(rows.length - 1, n + 1)];
+  const span = b[0] - a[0];
+  function axis(k) {
+    const p = a[k] || 0,
+      q = b[k] || 0;
+    const left = (span * (q - (before[k] || 0))) / (b[0] - before[0]);
+    const right = (span * ((after[k] || 0) - p)) / (after[0] - a[0]);
+    return mix(p, q, t * t * (3 - 2 * t)) + t * (1 - t) * ((1 - t) * left - t * right);
+  }
+  return [y, axis(1), axis(2), axis(3), axis(4)];
 }
 function crop(rows, start, end) {
   return [
@@ -184,8 +194,8 @@ function build(look, tone) {
           c,
           ...colors[mat],
           s,
-          v.localY || 0,
-          v.localZ || 0,
+          v.detailX || 0,
+          v.detailY || 0,
         );
         if (j) {
           const k = start + j * N + i,
@@ -194,46 +204,71 @@ function build(look, tone) {
         }
       }
     }
-    // Fan caps close the cut ends of collars, cuffs, and soles.
+    // Non-planar necklines and hems open into the outfit.
+    if ((mat === top && !rig) || (mat === bottom && rig === 2)) return;
+    if (mat === shoe && adjust && shoes?.id !== "burgundy-sneakers") return;
+    // Fan caps close the cut ends of cuffs and soles.
     const end = start + steps * N;
     for (let i = 1; i < N - 1; i++)
       triangles.push(start, start + i, start + i + 1, end, end + i + 1, end + i);
   }
   portrait(loft, head, hair);
-  loft(
-    [
-      [238, 428, 520, 45],
-      [309, 434, 517, 42],
-      [342, 431, 520, 43],
-      [371, 406, 550, 51],
-    ],
-    skin,
-  );
   const waist = blue ? 610 : wine ? 730 : moto ? 713 : 671;
-  // Skin ends inside the bodice. No hidden bare torso can poke through it.
-  loft(crop(chest, 334, moto || sailor ? 415 : 485), skin);
-  if (blue) loft(crop(chest, 571, 709), skin);
-  const neckline = blue ? 441 : wine ? 443 : moto || sailor ? 362 : 447;
-  loft(pad(crop(chest, neckline, waist), moto ? 13 : sailor ? 9 : 4), top, 0, (v, s, c, a) => {
-    const f = clamp((waist - v.y) / (waist - neckline)),
-      front = Math.max(0, c);
-    if (blue || gown) v.y += front * (blue ? 27 : 11) * f ** 3;
-    if (blue) v.y -= bell(Math.abs(s), 0.55, 0.37) * 16 * f ** 4;
-    if (wine) v.y += front * (14 * s - 8) * f ** 4;
-    if (blue) v.y += Math.sin(3 * a) * 7 * f ** 5;
-    if (gown) v.y -= bell(Math.abs(s), 0.55, 0.29) * 12 * f ** 3;
-    if (moto || sailor) v.z += c * 9 * f;
-    if (moto || sailor) v.y += (front * 28 - 11) * f ** 4;
-    if (moto || sailor || wine) v.z += Math.sign(c) * Math.max(0, 1 - Math.abs(s)) * 8;
-    if (moto) v.z += c * 10;
-    if (blue) v.y += Math.sin(a * 2) * 6 * f;
-    if (wine) v.x -= 20 * bell(v.y, 670, 65) * (1 - s) * 0.5;
-    if (pin || sailor || wine) v.bu = clamp(451 + s * 24, 429, 476);
-    if (gown) v.bu = 520 + s * 52;
-    if (moto) v.bu = 449 + Math.abs(s) * 23;
-    if (blue) v.bu = 480 + s * 53;
-    v.v = v.y;
-  });
+  // Skin and bodice sample a shared surface, including the curved neck edge.
+  loft(
+    crop(chest, 239, moto || sailor ? 416 : 505),
+    skin,
+    0,
+    (v, s) => {
+      v.u -= s * clamp((v.y - 330) / 50) * 9;
+      v.v += 12 * bell(v.y, 361, 14);
+      v.detailY = 1;
+    },
+    96,
+    2,
+  );
+  if (blue)
+    loft(crop(chest, 565, 707), skin, 0, (v, s) => {
+      v.u -= s * 10;
+      v.detailY = 1;
+    });
+  const neckline = blue ? 445 : wine ? 443 : moto || sailor ? 362 : 447;
+  loft(
+    crop(chest, neckline, waist),
+    top,
+    0,
+    (v, s, c, a) => {
+      const f = clamp((waist - v.y) / (waist - neckline)),
+        forward = Math.max(c, 0);
+      if (blue) {
+        const dip = 35 * (1 - Math.exp(-Math.abs((s - 0.226) * 4.1)));
+        v.y += (34 - dip + 4 * s) * forward * f ** 2;
+        v.y -= 8 * bell(Math.abs(s), 0.78, 0.2) * Math.max(0, c) * f ** 3;
+        v.y += Math.min(0, c) * (14 - 16 * c * c) * f * f;
+        v.y += 9 * s * s * (1 - f) ** 3;
+      }
+      if (wine) v.y += forward * (14 * s - 8) * f ** 4;
+      if (gown) v.y += (forward * 11 - bell(Math.abs(s), 0.55, 0.29) * 12) * f ** 3;
+      if (moto || sailor) v.y += (forward * 28 - 8) * f ** 4;
+      const [, left, right, d, z] = sample(chest, v.y);
+      const pad = moto ? 14 : sailor ? 10 : 5;
+      v.x = (left + right) * 0.5 + ((right - left) * 0.5 + pad) * s;
+      v.z = z + (d + pad + (moto ? 10 : 0)) * c;
+      if (moto || sailor || wine) v.z += c * 7;
+      if (blue) {
+        v.u = 504 + s * 90;
+        v.bv = 492 + (v.y - 441) * 0.63;
+      }
+      if (wine) v.x -= 20 * bell(v.y, 670, 65) * (1 - s) * 0.5;
+      if (pin || sailor || wine) v.bu = clamp(451 + s * 24, 429, 476);
+      if (gown) v.bu = 520 + s * 52;
+      if (moto) v.bu = 449 + Math.abs(s) * 23;
+      if (blue) v.bu = 480 + s * 53;
+      v.v = blue ? v.y + 16 * f ** 3 - 15 * (1 - f) ** 3 : v.y;
+    },
+    112,
+    2,
+  );
   if (moto || sailor)
     loft(
       [
@@ -300,7 +335,7 @@ function build(look, tone) {
           [blue ? 370 : 375, x - 26, x + 26, 25],
         );
       }
-      if (blue) sleeve.push([850, i ? 714 : 239, i ? 754 : 284, 22, 26]);
+      if (blue) sleeve.push([850, i ? 711 : 237, i ? 759 : 287, 25, 26]);
       if (blue || moto) {
         const end = sleeve.at(-1);
         const wrist = i ? 735 : 262;
@@ -313,6 +348,19 @@ function build(look, tone) {
         v.y += (i ? -1 : 1) * s * 8;
         if (blue || sailor) v.y += 4 * Math.sin(6 * Math.asin(s)) * bell(v.y, 413, 55);
         if (blue || sailor) v.z += c * 3 * Math.sin(s * 11);
+        if (blue) {
+          v.detailY = 4;
+          v.x += (i ? -1 : 1) * 3 * bell(v.y, 410, 55);
+          v.z += c * 14 * bell(v.y, 414, 61);
+          v.x += (i ? -1 : 1) * 9 * bell(v.y, 426, 62);
+          v.y += 3 * bell(v.y, 369, 17);
+          v.x += s * 6 * bell(v.y, 789, 50);
+          // Sample across the gathered sleeve without pulling in the bodice.
+          const [, l, r] = sample(arm, v.y);
+          v.u = (l + r) * 0.5 + s * (r - l) * 0.38 - (i ? 1 : -1) * bell(v.y, 520, 102) * 9;
+          v.v = Math.max(381, v.y);
+          if (i) v.u = mix(v.u, 611 + 9 * s, bell(v.v, 439, 29));
+        }
         v.bu = v.u;
         v.bv = v.v;
       });
@@ -323,13 +371,14 @@ function build(look, tone) {
           [829, 697, 744, 23, 22],
           [867, 716, 789, 22, 31],
           [897, 745, 798, 18, 36],
-          [907, 752, 795, 13, 38],
+          [911, 749, 796, 13, 38],
         ]
       : [
           [832, 243, 288, 22, 23],
           [872, 224, 286, 24, 33],
           [906, 207, 288, 20, 37],
-          [923, 205, 287, 15, 37],
+          [918, 206, 282, 15, 37],
+          [927, 211, 276, 13, 38],
         ];
     loft(palm, skin, rig);
     const thumb = i
@@ -345,10 +394,10 @@ function build(look, tone) {
         ];
     loft(thumb, skin, rig, null, 24);
     for (let f = 0; f < 4; f++) {
-      const x = i ? 758 + 11 * f : 214 + 15 * f,
+      const x = i ? 753 + 13 * f : 214 + 16 * f,
         y = i ? 895 : 909,
-        len = (i ? 61 : 71) - Math.abs(2 - f) * 8;
-      const shift = i ? 4 : 8;
+        len = (i ? 56 : 70) - Math.abs(2 - f) * 10;
+      const shift = i ? 11 : 6;
       loft(
         [
           [y, x - 10, x + 10, 13, 37],
@@ -370,7 +419,10 @@ function build(look, tone) {
         [710, 381, 618, 94],
         [790, 348, 643, 110],
         [854, 345, 645, 110],
-        [899, 355, 640, 99],
+        [877, 357, 635, 97],
+        [899, 378, 618, 85],
+        [922, 420, 578, 62],
+        [934, 468, 532, 29],
       ],
       bottom,
       0,
@@ -379,7 +431,7 @@ function build(look, tone) {
       },
     );
   } else {
-    const end = gown ? 1595 : pin ? 1173 : sailor ? 954 : 983;
+    const end = gown ? 1618 : pin ? 1173 : sailor ? 954 : 983;
     const rows = gown
       ? [
           [649, 400, 604, 91],
@@ -387,7 +439,8 @@ function build(look, tone) {
           [858, 245, 749, 196],
           [1000, 173, 811, 250],
           [1177, 124, 869, 309],
-          [1400, 14, 927, 394],
+          [1370, 39, 902, 380],
+          [1480, 18, 923, 398],
           [1568, 22, 913, 393],
           [end, 48, 891, 361],
         ]
@@ -416,14 +469,15 @@ function build(look, tone) {
         const flounce = tier ? 12 * bell((v.y - 700) % 86, 77, 33) : 0;
         v.x += (fold + flounce) * s;
         v.z += (fold + flounce) * c;
-        v.y -= (gown ? 90 : 39) * s * s * t ** 3;
+        v.y -= (gown ? 68 : 29) * s * s * t ** 3;
+        v.y += (gown ? 9 : 3) * Math.sin(a * (gown ? 19 : 26)) * t ** 4;
         v.u = v.x;
         v.v = Math.min(v.y, end - 20 - 35 * s * s);
         v.bv = v.v;
         if (pin) v.bu = 441 - Math.abs(s) * (40 + t * 143);
         if (gown) {
           v.bu = 480 + s * (48 + t * 210);
-          v.bv = clamp(v.y + 40, 810, 1510);
+          v.bv = 810 + (v.y - 649) * 0.74;
         }
       },
       156,
@@ -433,7 +487,7 @@ function build(look, tone) {
     const leg = legs[i];
     if (denim) {
       const end = i ? [1585, 416, 585, 86, -4] : [1570, 243, 404, 87, 52];
-      const rows = pad(crop(leg, 832, 1190), 8);
+      const rows = pad(crop(leg, 820, 1190), 8);
       rows.push(
         ...(i
           ? [[1324, 432, 561, 68, -44], [1480, 424, 578, 81, -30], end]
@@ -442,127 +496,201 @@ function build(look, tone) {
       loft(rows, bottom, 0, (v, s) => {
         v.bu = v.u;
         v.bv = Math.max(v.y, 931);
+        v.detailY = 2;
       });
-    } else if (!gown) {
+    } else {
       const fish = socks?.id === "black-fishnet-tights",
         ruffle = socks?.id === "white-ruffle-cuff-knee-socks";
-      const start = pin ? 1070 : 840;
-      const cuff = socks ? (fish ? start : ruffle ? 1190 : 995) : 1545;
+      const start = gown ? 1410 : pin ? 1070 : 840;
+      const cuff = socks ? (fish ? start : ruffle ? 1190 : 995) : 1516;
       if (start < cuff) loft(crop(leg, start, cuff), skin);
       if (socks) {
-        loft(pad(crop(leg, Math.max(start, cuff - 4), 1540), 2), sock);
-        if (ruffle)
-          loft(pad(crop(leg, cuff - 12, cuff + 38), 12), sock, 0, (v, s, c, a) => {
-            v.y += 5 * Math.cos(12 * a);
-          });
+        loft(pad(crop(leg, Math.max(start, cuff - 4), 1516), 2), sock, 0, (v, s) => {
+          const [, l, r] = sample(leg, v.y);
+          v.u = (l + r) * 0.5 + s * (r - l) * 0.34;
+          v.bu = v.u;
+          if (ruffle) v.detailY = -1;
+        });
+        if (ruffle && !gown)
+          loft(
+            pad(crop(leg, cuff - 11, cuff + 39), 10),
+            sock,
+            0,
+            (v, s, c, a) => {
+              const t = (v.y - cuff + 11) / 50;
+              const fold = 3.5 * Math.sin(16 * a);
+              v.y += fold + (i ? 3 : 10) * s;
+              v.x += (fold + 9 * t - 4) * s;
+              v.z += (fold + 9 * t - 4) * c;
+              v.u = (i ? 515 : 419) + s * 36;
+              v.v = 1190 + t * 33;
+              v.bu = v.u;
+              v.bv = v.v;
+              v.detailX = t;
+              v.detailY = 1;
+            },
+            100,
+            2,
+          );
       }
     }
-    const foot = i
-      ? [
-          [1520, 447, 503, 35, -23],
-          [1576, 428, 513, 55, -5],
-          [1615, 439, 557, 84, 34],
-          [1648, 473, 580, 76, 68],
-          [1661, 499, 561, 43, 89],
-        ]
-      : [
-          [1519, 256, 333, 39, 18],
-          [1568, 249, 340, 56, 41],
-          [1610, 267, 350, 89, 83],
-          [1647, 279, 365, 92, 105],
-          [1660, 300, 356, 52, 130],
-        ];
+    // A shared last for the foot, strap, heel counter and vamp. Every layer
+    // samples the same ankle ring as the stocking and follows the arch.
     const trainers = shoes?.id === "burgundy-sneakers";
-    if (!trainers) loft(shoes ? crop(foot, 1519, 1613) : foot, socks ? sock : skin);
-    else loft(crop(foot, 1519, 1560), socks ? sock : skin);
-    if (shoes) {
-      const toe = pad(crop(foot, trainers ? 1525 : 1600, 1659), trainers ? 12 : 5);
-
-      // Carry the heel of the sneaker to the floor. Keep a rounded toe box.
-      if (trainers) {
-        toe.splice(
-          2,
-          toe.length - 2,
-          ...(i
-            ? [
-                [1614, 411, 568, 110, 48],
-                [1644, 410, 590, 117, 53],
-                [1658, 414, 588, 116, 53],
-              ]
-            : [
-                [1614, 237, 370, 114, 84],
-                [1644, 234, 386, 122, 88],
-                [1658, 236, 382, 121, 88],
-              ]),
-        );
-      } else {
-        toe.splice(
-          1,
-          toe.length - 1,
-          ...(i
-            ? [
-                [1616, 438, 565, 79, 48],
-                [1640, 459, 586, 73, 90],
-                [1657, 470, 581, 69, 91],
-              ]
-            : [
-                [1616, 262, 359, 86, 86],
-                [1640, 272, 380, 81, 128],
-                [1657, 279, 379, 78, 127],
-              ]),
-        );
-      }
-      loft(toe, shoe, 0, (v, s, c) => {
-        if (trainers) {
-          v.y += c * 20 * clamp((1590 - v.y) / 72);
-          return;
-        }
-        v.y -= Math.abs(s) * 5 * clamp((1640 - v.y) / 26);
-      });
-      const [, l, r, d, z] = toe.at(-1);
+    const join = 1514;
+    const start = sample(leg, join),
+      ankle = (start[1] + start[2]) * 0.5;
+    const depth = start[4],
+      toeX = i ? 78 : 30;
+    const foot = [start];
+    function ring(y, shift, width, back, front) {
+      const x = ankle + shift;
+      foot.push([y, x - width, x + width, (front - back) / 2, depth + (front + back) / 2]);
+    }
+    ring(1534, i ? -2 : -6, 34, -36, 37);
+    ring(1559, i ? -1 : -9, 35, -41, 49);
+    ring(1578, 2, 38, -42, 68);
+    ring(1593, 9, 41, -38, 91);
+    ring(1607, toeX * 0.32, 45, -16, 122);
+    ring(1621, toeX * 0.67, 48, 28, 158);
+    ring(1638, toeX * 0.91, 49, 66, 174);
+    ring(1652, toeX, 44, 80, 164);
+    ring(1661, toeX, 32, 97, 145);
+    function fit(v, s, c, y, thickness) {
+      const [, l, r, d, z] = sample(foot, y);
+      v.x = (l + r) / 2 + ((r - l) / 2 + thickness) * s;
+      v.y = y;
+      v.z = z + (d + thickness) * c;
+      v.u = v.x;
+      v.v = y;
+      v.bu = v.u;
+      v.bv = v.v;
+    }
+    if (!trainers) {
       loft(
-        [
-          [1648, l - 1, r + 1, d + 1, z],
-          [1658, l, r, d, z],
-          [1664, l + 5, r - 5, d - 5, z],
-        ],
-        sole,
+        crop(foot, join, shoes ? 1628 : 1661),
+        socks ? sock : skin,
         0,
         (v, s, c) => {
-          v.y -= Math.max(0, -c) ** 2 * (trainers ? 0 : 24);
+          fit(v, s, c, v.y, socks ? 2 : 0);
+          // Use the ankle knit all the way down inside the shoe opening.
+          if (socks && shoes) {
+            if (socks.id === "white-ruffle-cuff-knee-socks") v.detailY = -1;
+            const amount = clamp((v.y - 1514) / 31);
+            v.u = mix(v.u, (i ? 479 : 301) + s * 18, amount);
+            v.v = mix(v.v, 1460 + (v.y - 1514) * 0.35, amount);
+            v.bu = v.u;
+            v.bv = v.v;
+          }
         },
+        72,
+        2,
       );
-      if (!trainers) {
-        loft(pad(crop(foot, 1561, 1577), 4), shoe, 0, (v, s, c) => {
-          v.y += s * 5 + c * 6;
-        });
-        const x = i ? 460 : 271;
-        const cz = i ? -39 : -5;
-        loft(
-          [
-            [1550, x - 11, x + 21, 16, cz + 9],
-            [1578, x - 23, x + 26, 34, cz + 12],
-            [1600, x - 16, x + 19, 29, cz + 23],
-            [1634, x + 7, x + 32, 18, cz + 67],
-          ],
-          shoe,
-        );
-        loft(
-          [
-            [1580, x - 17, x + 17, 22, cz],
-            [1600, x - 12, x + 13, 14, cz],
-            [1661, x - 7, x + 7, 9, cz],
-          ],
-          sole,
-        );
+    } else loft(crop(foot, join, 1550), socks ? sock : skin);
+    if (!shoes) continue;
+    const heel = depth - 16;
+    const lastX = ankle + toeX;
+    function leather(v, s, c) {
+      const t = v.y / 100;
+      const edge = trainers ? 1526 + 12 * c : 1587 + 32 * c - 8 * c * c;
+      const y = mix(edge, 1650, t);
+      fit(v, s, c, y, (trainers ? 10 : 6) + 4 * Math.sin(t * PI));
+      v.z += clamp((v.y - 1593) / 32) * Math.max(0, c) * 9;
+      if (trainers) {
+        const heelWeight = clamp((y - 1559) / 82);
+        const radius = 39 + 15 * heelWeight;
+        const back = -41 - 11 * heelWeight;
+        const forward = 44 + 143 * Math.sin(heelWeight * PI * 0.5) ** 1.6;
+        const dist = mix(back, forward, 0.5 + c * 0.5);
+        v.z = depth + dist;
+        v.x = ankle + s * (radius + 5 * c) + toeX * clamp((dist - 13) / 132);
+        v.u = lastX + s * 40;
+        v.v = y;
+        v.detailY = 3;
+        v.detailX = t;
+        return;
       }
+      v.u = lastX + s * 34;
+      v.v = clamp(y, trainers ? 1525 : 1618, 1648);
+      v.bu = v.u;
+      v.bv = v.v;
+      v.detailX = t;
+      v.detailY = 1;
     }
+    loft(
+      [
+        [0, -1, 1, 1],
+        [100, -1, 1, 1],
+      ],
+      shoe,
+      0,
+      leather,
+      96,
+      2,
+    );
+    if (!trainers) {
+      // The narrow band follows the instep, including on the inside of the ankle.
+      loft(
+        [
+          [0, -1, 1, 1],
+          [15, -1, 1, 1],
+        ],
+        shoe,
+        0,
+        (v, s, c) => {
+          const t = v.y / 15;
+          fit(v, s, c, (i ? 1554 : 1541) + 4 * c + (i ? -1 : 1) * 7 * s + 15 * t, 6);
+          v.detailX = t;
+          v.detailY = 2;
+          v.bu = i ? 1 : -1;
+        },
+        80,
+        2,
+      );
+      loft(
+        [
+          [1574, ankle - 36, ankle + 34, 33, heel + 11],
+          [1599, ankle - 34, ankle + 31, 32, heel + 10],
+          [1614, ankle - 26, ankle + 24, 26, heel + 4],
+          [1656, ankle - 18, ankle + 18, 18, heel],
+          [1662, ankle - 16, ankle + 16, 17, heel],
+        ],
+        sole,
+      );
+    }
+    // Continuous outsole, rising from the toe pad towards the heel.
+    const height = trainers ? 1650 : 1596;
+    const baseX = ankle + toeX * 0.53;
+    loft(
+      [
+        [0, -1, 1, 1],
+        [15, -1, 1, 1],
+      ],
+      sole,
+      0,
+      (v, s, c) => {
+        const t = v.y / 15;
+        const along = (c + 1) * 0.5;
+        const arch = clamp((along - 0.15) / 0.55);
+        const rise = arch * arch * (3 - 2 * arch);
+        v.y = mix(height, 1648, rise) + t * 15 - 3 * Math.max(0, c) ** 8;
+        v.x = baseX + toeX * 0.54 * c + s * (53 + 8 * c - 4 * t * t);
+        if (trainers) {
+          v.y -= 3;
+          v.x = ankle + s * (55 + 5 * c - 3 * t * t) + toeX * clamp((69 + 121 * c - 13) / 132);
+          v.detailY = 3;
+        }
+        v.z = depth + 68 + c * (trainers ? 121 : 118) - c * 4 * t * t;
+      },
+      96,
+      2,
+    );
   }
   return { vertices: new Float32Array(data), indices: new Uint32Array(triangles) };
 }
 const vertex = `#version 300 es
-layout(location=4) in vec2 headData;
-out vec2 localHead;
+layout(location=4) in vec2 surfaceData;
+out vec2 detail;
 layout(location=0) in vec3 pos;
 layout(location=1) in vec4 coords;
 layout(location=2) in vec3 part;
@@ -587,6 +715,9 @@ void main(){
  p.x+=(part.y==1.?-1.:1.)*reach;
  p.z+=reach*1.18;
  }
+ if(part.y==3.){
+ p.xy=pivot(p.xy,vec2(259.,-8.),.31*smoothstep(814.,892.,y));
+ }
  if(part.y==1.){
  p.xy=pivot(p.xy,vec2(-204.,-9.),-bones.z*smoothstep(807.,874.,y));
  float flex=smoothstep(580.,664.,y);
@@ -596,8 +727,13 @@ void main(){
  }
  if(part.y==2.)p.x+=cloth.y*smoothstep(694.,1080.,y);
  float torso=1.-smoothstep(638.,964.,y);
+ bool arm=part.y==1.||part.y==3.;
+ if(arm)torso=1.;
  p.xy=pivot(p.xy,vec2(10.,490.),bones.w*(1.-smoothstep(319.,374.,y)));
  p.xy=pivot(p.xy,vec2(16.,96.),body.x*torso);
+ // Arms hang from the shoulders while the spine bends. Applying the
+ // waist weight down the forearm would bend the wrist in a bow.
+ if(arm)p.yz=pivot(p.yz,vec2(422.,0.),-body.w*.74);
  p.yz=pivot(p.yz,vec2(96.,0.),body.w*torso);
  p.xy+=vec2(body.y,-body.z)*(1.-smoothstep(790.,1510.,y));
  p.xz=pivot(p.xz,vec2(15.,0.),-yaw-cloth.z*torso);
@@ -606,12 +742,12 @@ void main(){
  mat=int(part.x);
  radial=vec2(paint.w,part.z);
  uv=coords;
- localHead=headData;
+ detail=surfaceData;
  gl_Position=vec4(p.xy/size,-p.z/1400.,1.);
 }`;
 const fragment = `#version 300 es
 precision highp float;
-in vec2 localHead;
+in vec2 detail;
 in vec3 world,base;
 in vec2 radial;
 in vec4 uv;
@@ -642,7 +778,7 @@ void main(){
  face=mix(face,other,mirror);
  float side=smoothstep(.025,.32,c);
 
- float y=localHead.x,z=localHead.y;
+ float y=detail.x,z=detail.y;
  float under=smoothstep(237.+max(0.,z)*.22,250.+max(0.,z)*.22,y)*(1.-smoothstep(46.,90.,z));
  float edge=smoothstep(239.,252.,y)*(1.-smoothstep(425.,439.,uv.z));
  float chin=smoothstep(258.,280.,y)*(1.-smoothstep(0.1,.62,c));
@@ -672,15 +808,18 @@ void main(){
  if(flags.x==2)plain=base*(1.+.17*cos(uv.y*.054)+.13*sin(uv.x*.1)+.42*seam+.52*exp(-pow(abs(uv.y-462.)/10.,2.)));
  if(flags.x==1||flags.x==2||flags.x==4||flags.x==5)dye=mix(dye,plain,rear);
  }
+ if(mat==2&&detail.y>3.5){
+ dye=mix(dye,base*(.86+.13*cos(uv.y*.058)),(1.-smoothstep(.13,.55,abs(c)))*.68);
+ }
  if(mat==3&&flags.y==1){
  float rear=1.-smoothstep(-.34,.15,c);
  float seam=1.-smoothstep(.0,.018,abs(radial.x));
  vec3 denim=base*(.92+.09*sin(uv.x*.021)+.06*cos(uv.y*.091)-.18*seam);
  if(uv.y<707.)denim*=.8;
  denim*=1.+.04*sin(uv.x*1.8)*cos(uv.y*1.8);
- if(uv.y>734.&&uv.y<808.-abs(abs(radial.x)-.48)*54.&&abs(abs(radial.x)-.48)<.275)denim*=.86;
+ if(detail.y<1.&&uv.y>734.&&uv.y<808.-abs(abs(radial.x)-.48)*54.&&abs(abs(radial.x)-.48)<.275)denim*=.86;
  float side=(1.-smoothstep(.0,.68,abs(c)))*smoothstep(860.,990.,uv.y);
- if(uv.y>890.)denim=base*(.93+.12*cos(radial.x*4.5)+.04*sin(uv.y*.038));
+ if(detail.y>1.||uv.y>890.)denim=base*(.93+.12*cos(radial.x*4.5)+.04*sin(uv.y*.038));
  dye=mix(dye,denim,max(side,rear*(1.-smoothstep(850.,980.,uv.y))));
  }
  if(mat==3&&flags.x==3)dye=mix(dye,base*(1.+.06*cos(radial.x*33.)),(1.-f)*.88*(1.-smoothstep(803.,1128.,uv.y)));
@@ -689,15 +828,52 @@ void main(){
  dye=mix(dye,base*(1.+.098*cos(c*26.+uv.y*.005)),side*.91);
  }
  if(mat==5){
- float arc=smoothstep(.1,.74,c);
- float shine=.13*exp(-pow(abs(radial.x-.41)/.23,2.));
- dye=mix(base*(.90+.14*cos(uv.y*.136))+shine,dye,arc);
+ float arc=smoothstep(.41,.9,c)*smoothstep(1597.,1626.,uv.y);
+ if(detail.y>1.5)arc=0.;
+ float shine=.12*exp(-pow(abs(radial.x-.41)/.23,2.))+.10*exp(-pow(abs(detail.x-.65)/.09,2.));
+ dye=mix(base*(.90+.14*cos(uv.y*.136))+shine,dye,arc*.83);
+ if(detail.y>.5){
+ dye*=.73+.27*smoothstep(.0,.11,detail.x);
+ dye+=vec3(.09)*exp(-pow(abs(detail.x-.15)/.048,2.));
+ }
+ }
+ if(mat==5&&detail.y>1.5&&detail.y<2.5&&c>.0&&base.g<.3){
+ float frame=max(abs(radial.x*uv.z-.54)*4.5,abs(detail.x-.5)*2.2);
+ if(frame<1.1&&frame>.72)dye=vec3(.88,.66,.39);
+ }
+ if(mat==5&&detail.y>2.5){
+  float t=detail.x;
+  float side=abs(radial.x);
+  float heel=smoothstep(-.69,-.57,c+.36*t);
+  vec3 canvas=vec3(.98,.926,.932);
+  vec3 wine=base*(.95+.15*cos(t*13.));
+  float panel=step(.11,t)*step(t,.79)*heel;
+  float stripe=1.-smoothstep(.09,.12,abs(c+.42*t-.58));
+  dye=mix(wine,canvas,panel*(1.-stripe));
+  if(c>.52 && t>.14 && t<.78){
+   // Burgundy criss-cross laces over an ivory tongue.
+   float laces=abs(sin(27.*t+2.8*side));
+   if((t<.56&&side<.7&&laces<.56)||abs(t-.66-side*.14)<.018)dye=wine*.91;
+  }
+  if(t>.81)dye=canvas*(.925+.07*cos(t*78.));
+ }
+ if(mat==7){
+  dye=detail.y>2.5?vec3(.39,.083,.144):vec3(.105,.083,.098)*(.91+.23*radial.x);
  }
  if(mat==4 && flags.z!=1){
  float side=1.-smoothstep(.06,.64,abs(c));
  vec3 knit=base;
  if(base.g<.85 && mod(uv.y,100.)<50.)knit=vec3(.995,.958,.989);
  dye=mix(dye,knit,side*.94);
+ }
+ if(mat==4&&detail.y<-.5){
+  float stocking=smoothstep(1258.,1314.,uv.y);
+  dye=mix(dye,base*(.98+.022*cos(radial.x*3.)),stocking*.96);
+ }
+ if(mat==4&&detail.y>.5){
+  float fold=cos(16.*atan(radial.x,c));
+  dye*=.94+.045*fold;
+  if(detail.x<.12 || detail.x>.94)dye*=.9;
  }
  if(mat==4&&flags.z==1){
  float arc=atan(radial.x,c)*52.;
@@ -708,8 +884,17 @@ void main(){
  float diffuse=dot(n,normalize(vec3(-.44,.51,.74)));
  float rim=pow(max(0.,1.-n.z),3.);
  float light=.855+.22*diffuse+.045*rim;
- if(mat==1)light=mix(light,1.,f*.88)-.14*rim;
- if(mat==0)light=.878+.137*diffuse-.065*rim;
+ if(mat==1)light=mix(light,1.,f*.88)-.24*rim;
+ if(mat==0){
+ float shade=1.-smoothstep(297.,374.,uv.y);
+ vec4 painted=panel(uv.xy,0);
+ float blend=smoothstep(.35,.91,c)*smoothstep(371.,391.,uv.y)*painted.a;
+ dye=mix(base,painted.rgb,blend*(detail.y>.5?.8:.0));
+ dye*=mix(vec3(1.),vec3(.96,.85,.82),shade);
+ light=.89+.136*diffuse-.24*rim;
+ dye*=mix(vec3(1.),vec3(1.,.956,.945),1.-smoothstep(.2,.84,n.z));
+ }
+ if(mat==2)light-=.05*rim;
  color=vec4(dye*light+vec3(.025,.016,.013)*rim,1.);
 }`;
 export function makeOrbit(gl) {
@@ -775,6 +960,8 @@ export function makeOrbit(gl) {
     atlas.width = W * 3;
     atlas.height = H * 2;
     const g = atlas.getContext("2d");
+    const skinMap = parts.find((p) => p.kind === "body").map;
+    g.drawImage(skinMap, 0, 0);
     if (rearHair.naturalWidth) g.drawImage(rearHair, 2 * W, H, W, H);
     const slots = [
       "head",

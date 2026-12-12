@@ -135,7 +135,7 @@ function tick(now) {
   }
   current = pose(key, t);
   current.weight = Math.min(1, t * 7, (1 - t) * 7);
-  repaint();
+  if (!spinning) repaint();
   motionFrame = requestAnimationFrame(tick);
 }
 function play(key) {
@@ -179,7 +179,8 @@ function repaint() {
   stage.dataset.rotation = String(Math.round(yaw));
 }
 function resize() {
-  const scale = Math.min(devicePixelRatio || 1, 2);
+  // Keep a small face crisp on standard-density displays as well as phones.
+  const scale = Math.min(2, Math.max(devicePixelRatio || 1, stage.clientHeight < 1000 ? 1.5 : 1));
   canvas.width = Math.max(1, Math.round(stage.clientWidth * scale));
   canvas.height = Math.max(1, Math.round(stage.clientHeight * scale));
   repaint();

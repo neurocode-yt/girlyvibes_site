@@ -295,61 +295,6 @@ void main(){
  color=vec4(ink.rgb*shade,ink.a);
 }`;
 
-// Near straight-on, ease into the original detailed illustration. Blend
-// complete premultiplied frames so sheer edges and layered seams stay intact.
-function frontBlend(gl) {
-  const program = gl.createProgram();
-  for (const [type, code] of [
-    [
-      gl.VERTEX_SHADER,
-      `#version 300 es
- out vec2 uv;
- void main(){
- uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
- gl_Position=vec4(uv*2.-1.,0.,1.);
- }`,
-    ],
-    [
-      gl.FRAGMENT_SHADER,
-      `#version 300 es
- precision highp float;
- uniform sampler2D portrait;
- in vec2 uv;
- out vec4 color;
- void main(){color=texture(portrait,uv);}`,
-    ],
-  ]) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader, code);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
-    gl.attachShader(program, shader);
-    gl.deleteShader(shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
-  const frame = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, frame);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  return {
-    capture() {
-      gl.bindTexture(gl.TEXTURE_2D, frame);
-      gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 0, 0, gl.canvas.width, gl.canvas.height, 0);
-    },
-    overlay(weight) {
-      gl.useProgram(program);
-      gl.disable(gl.DEPTH_TEST);
-      gl.bindVertexArray(null);
-      gl.bindTexture(gl.TEXTURE_2D, frame);
-      gl.blendColor(0, 0, 0, weight);
-      gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.enable(gl.DEPTH_TEST);
-    },
-  };
-}
-
 export function createModel(canvas) {
   const gl = canvas.getContext("webgl2", {
     alpha: true,
@@ -388,8 +333,7 @@ export function createModel(canvas) {
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   let meshes = [],
     orbit,
-    pending,
-    blend;
+    pending;
   function wear(parts, look, tone) {
     pending = [parts, { ...look }, tone];
     const depth = envelope(parts);
@@ -440,19 +384,17 @@ export function createModel(canvas) {
     });
   }
   function draw(degrees, h, pose) {
-    const angleFromFront = Math.abs(degrees);
-    const turning = angleFromFront > 1 && meshes.length;
-    if (turning) {
+    // Keep the original illustration for Front. Every nonzero angle uses
+    // one depth-tested model. Blending two whole dolls produced double eyes,
+    // two sets of hands and translucent soles near the front.
+    if (Math.abs(degrees) > 1e-6 && meshes.length) {
       orbit ??= makeOrbit(gl);
       if (pending) {
         orbit.wear(...pending);
         pending = null;
       }
-      if (angleFromFront >= 10) {
-        orbit.draw(degrees, h, pose);
-        return;
-      }
-      blend ??= frontBlend(gl);
+      orbit.draw(degrees, h, pose);
+      return;
     }
     gl.useProgram(program);
     for (const [key, location] of joints) gl.uniform4fv(location, pose?.[key] ?? idle);
@@ -468,12 +410,6 @@ export function createModel(canvas) {
       gl.bindVertexArray(mesh.vao);
       gl.bindTexture(gl.TEXTURE_2D, mesh.map);
       gl.drawElements(gl.TRIANGLES, mesh.n, gl.UNSIGNED_INT, 0);
-    }
-    if (turning) {
-      blend.capture();
-      orbit.draw(degrees, h, pose);
-      const t = (10 - angleFromFront) / 9;
-      blend.overlay(t * t * (3 - 2 * t));
     }
   }
   return { wear, draw, canTurn: true };
