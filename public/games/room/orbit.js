@@ -1,4 +1,4 @@
-import { portraitLight } from "./light.js";
+import { portraitLight, blinkAt } from "./light.js";
 import { createHair } from "./hair.js";
 import { portrait } from "./portrait.js";
 // A turntable built from closed cross sections. Dimensions are in original
@@ -768,7 +768,7 @@ flat in int mat;
 ${portraitLight}
 uniform bool ink;
 uniform sampler2D atlas;
-uniform sampler2D portraitMap;
+
 vec4 portraitAt(vec2 point){
  return texture(portraitMap,(point-vec2(288.,0.))/vec2(352.,352.),-.55);
 }
@@ -972,7 +972,7 @@ export function makeOrbit(gl) {
   const flags = gl.getUniformLocation(program, "flags");
   let outfit;
   const loc = Object.fromEntries(
-    ["yaw", "size", "body", "bones", "cloth", "clothWidth"].map((k) => [
+    ["blink", "yaw", "size", "body", "bones", "cloth", "clothWidth"].map((k) => [
       k,
       gl.getUniformLocation(program, k),
     ]),
@@ -1051,6 +1051,7 @@ export function makeOrbit(gl) {
     gl.uniform1f(loc.clothWidth, outfit[0] === 3 ? 72 : outfit[0] === 5 ? 25 : 0);
     gl.uniform3iv(flags, outfit);
     gl.uniform1i(portraitMap, 1);
+    gl.uniform1f(loc.blink, blinkAt(now, reduced));
     gl.uniform1f(loc.yaw, (degrees * PI) / 180);
     gl.uniform2f(loc.size, (H * 0.5 * gl.canvas.width) / h, (H * 0.5 * gl.canvas.height) / h);
     // Front uses the illustration's neck hinge, including during bows.

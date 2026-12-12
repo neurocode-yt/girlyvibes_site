@@ -9,6 +9,8 @@ def verify(base):
         page = app.new_page(viewport={"width": 1280, "height": 800})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
+        # Freeze the breeze for exact frame comparisons and silhouette sampling.
+        page.emulate_media(reduced_motion="reduce")
         page.goto(base)
 
         def ready():
@@ -16,6 +18,35 @@ def verify(base):
 
         ready()
         expect(page.locator(".turn")).to_be_visible()
+        # Isolate inertia from the ambient breeze. Compare equal timestamps
+        # with and without a spin, then check damping after a sudden stop.
+        hair = page.evaluate("""async () => {
+            const {groom, dynamics}=await import('./room/strands.js');
+            const {blinkAt}=await import('./room/light.js');
+            const style=groom(matchMedia('(pointer: coarse)').matches?.62:1);
+            const still=dynamics(style), turning=dynamics(style);
+            let peak=0, residual=0, unique=0;
+            for(let i=0;i<=96;i++){
+              const time=i*1000/30;
+              const rest=still.advance(time,0);
+              const angle=(160+Math.min(i,12)*9+180)%360-180;
+              const moving=turning.advance(time,angle);
+              if(i===14)unique=new Set(moving.filter((_,k)=>k%6===3)).size;
+              if(i===14||i===96){
+                let total=0;
+                for(let k=3;k<moving.length;k+=6)total+=Math.abs(moving[k]-rest[k]);
+                if(i===14)peak=total/style.count;
+                else residual=total/style.count;
+              }
+            }
+            const reduced=turning.advance(3352,90,null,true).every(x=>x===0);
+            return {count:style.count, peak,residual,unique,reduced,
+                    lids:blinkAt(3352,false)===1 && blinkAt(3352,true)===0};
+        }""")
+        print("Hair response and settling", hair, flush=True)
+        assert hair["reduced"] and hair["lids"] and hair["unique"] > .9*hair["count"], hair
+        assert hair["peak"] > 5 and hair["residual"] < .5, hair
+
         # Inspect the rendered silhouette over a complete revolution. This catches
         # gaps, disconnected feet and sudden clipping, but cannot judge likeness.
         stats = page.evaluate("""async () => {
@@ -152,6 +183,8 @@ def verify(base):
                     page.keyboard.press("Escape")
                     angle(value)
         assert page.locator("#model").evaluate("c=>c.toDataURL()") == front
+        page.emulate_media(reduced_motion="no-preference")
+        page.wait_for_function("front => document.querySelector('#model').toDataURL() !== front", arg=front)
         spin.click()
         expect(spin).to_have_attribute("aria-pressed", "true")
         page.wait_for_function("Math.abs(Number(document.querySelector('#stage').dataset.rotation))>100")

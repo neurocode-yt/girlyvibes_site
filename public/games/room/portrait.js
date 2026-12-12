@@ -223,5 +223,7 @@ export function scalp(angle, y, lift) {
   z = mix(z, -26 + 68 * c, drop) + lift * c * radial;
   const v = {};
   orient(v, x, y - 5 * bell(y, 54, 85) - lift * (1 - cap), z);
-  return [v.x - 470.5, 836 - Math.max(6, v.y), v.z];
+  // Round the crown without flattening flyaways at the image boundary.
+  const height = v.y < 19 ? 2 + 17 * Math.exp((v.y - 19) / 17) : v.y;
+  return [v.x - 470.5, 836 - height, v.z];
 }

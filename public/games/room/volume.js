@@ -1,4 +1,4 @@
-import { portraitLight } from "./light.js";
+import { portraitLight, blinkAt } from "./light.js";
 import { makeOrbit } from "./orbit.js";
 import { W, H } from "./wardrobe.js";
 
@@ -290,6 +290,12 @@ uniform highp int piece;
 out vec4 color;
 void main(){
  vec4 ink=texture(fabric,tex);
+ // Reuse the full-resolution portrait tile on unit 1 for the front as well.
+ vec2 faceCoord=tex*vec2(941.,1672.);
+ if(piece==5 && faceCoord.y<320. && faceCoord.x>290. && faceCoord.x<638.){
+  vec4 detail=texture(portraitMap,(faceCoord-vec2(288.,0.))/352.,-.55);
+  ink=vec4(detail.rgb*detail.a,detail.a);
+ }
  if(ink.a<.004)discard;
  vec3 normal=normalize(cross(dFdx(world),dFdy(world)));
  float light=dot(normal,normalize(vec3(-.7,.35,.65)));
@@ -328,6 +334,8 @@ export function createModel(canvas) {
     gl.getUniformLocation(program, key),
   ]);
   const piece = gl.getUniformLocation(program, "piece");
+  const blink = gl.getUniformLocation(program, "blink");
+  gl.uniform1i(gl.getUniformLocation(program, "portraitMap"), 1);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.enable(gl.CULL_FACE);
@@ -405,6 +413,7 @@ export function createModel(canvas) {
     for (const [key, location] of joints) gl.uniform4fv(location, pose?.[key] ?? idle);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform1f(blink, blinkAt(now, reduced));
     gl.uniform1f(angle, (degrees * Math.PI) / 180);
     gl.uniform2f(size, ((H / 2) * canvas.width) / h, ((H / 2) * canvas.height) / h);
     // Preserve the original wear order, even under a raised ruffle or boot.

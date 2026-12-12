@@ -27,7 +27,10 @@ vec3 strand(int j){
  float radial=dot(n,d);
  d-=n*min(radial,0.)*.98;
  d-=n*max(radial,0.)*.44;
- if(traits.w<.5)d.y=max(-10.,d.y);
+ if(traits.w<.5)d.y=max(-9.,d.y);
+ // Keep the side sweep behind the cheek, and the nape behind the neck.
+ if(traits.w<.5 && p.x< -65.)d.x=mix(d.x,min(d.x,max(0.,-74.-p.x)),1.-smoothstep(642.,697.,p.y));
+ if(traits.w>1.5)d.x*=mix(1.,.45,smoothstep(-18.,45.,p.x));
  p+=d;
  p.xy=pivot(p.xy,vec2(10.,490.),bones.w);
  p.xy=pivot(p.xy,vec2(16.,96.),body.x);
@@ -46,6 +49,8 @@ void main(){
  float width=traits.y*(1.-.94*smoothstep(.65,1.,t));
  float radius=max(.94,width*scale*.5);
  coverage=min(1.,width*scale/(radius*1.32));
+ // Stagger the fade-in of overlapping courses to avoid a seam at the roots.
+ coverage*=smoothstep(.005,.21+.21*traits.z,t);
  p.xy+=side*normal*radius/scale;
  vec3 key=normalize(vec3(-.45,.61,.76));
  vec3 halfVector=normalize(key+vec3(0.,0.,1.));
@@ -137,7 +142,11 @@ export function createHair(gl) {
     gl.disable(gl.CULL_FACE);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    // Blend subpixel fibers against the head depth without one translucent
+    // hair punching a hole in the next.
+    gl.depthMask(false);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 2 * (segments + 1), count);
+    gl.depthMask(true);
     gl.enable(gl.CULL_FACE);
   }
   return { draw, count };

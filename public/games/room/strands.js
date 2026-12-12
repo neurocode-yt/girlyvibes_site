@@ -42,9 +42,9 @@ export function groom(density = 1) {
         const flutter = loose ? 2.1 : 1;
         const curl = twist + signed() * 0.09 * flutter;
         const end = length + signed() * (loose ? 15 : 6);
-        const puff = signed() * 2.4 + (loose ? 6 : 0);
+        const puff = signed() * 4.8 + (loose ? 6 : -2);
         const shade = (1 + tone + signed() * 0.16) * (loose ? 1.09 : 1);
-        const diameter = loose ? 0.55 : 0.88 + rand() * 0.87;
+        const diameter = loose ? 0.55 : 0.77 + rand() * 0.84;
         const softness =
           (style === 0 ? 0.83 : style === 1 ? 0.97 : 1.09) *
           bounce *
@@ -55,7 +55,11 @@ export function groom(density = 1) {
           const t = j / segments;
           const wave = Math.sin(t * Math.PI);
           const angle = spline(path, t, 0) + curl * t * t + 0.024 * Math.sin(6 * t + phase) * wave;
-          const y = spline(path, t, 1) + end * t * t + offset * 4 * wave;
+          const y =
+            spline(path, t, 1) +
+            end * t * t +
+            offset * 4 * wave +
+            (style === 2 ? 15 * Math.sin(phase) * (1 - t) ** 3 : 0);
           const lift = spline(path, t, 2) + puff * wave + 2.5 * Math.cos(3 * t + phase) * wave;
           let p;
           if (front) {
@@ -140,12 +144,19 @@ export function groom(density = 1) {
     [0.28 + 0.81 * u, 137 + 20 * u, 5],
   ]);
   for (const side of [-1, 1]) {
-    section(270, 7, 2, (u) => [
+    section(260, 6, 1, (u) => [
+      [side * (0.06 + u * 2.9), 10, -2],
+      [side * (0.45 + u * 2.55), 14, 8],
+      [side * (1.04 + 1.95 * u), 25, 9],
+      [side * (1.27 + 1.79 * u), 57, 14],
+      [side * (1.44 + 1.61 * u), 101 + 34 * u, 8],
+    ]);
+    section(220, 7, 2, (u) => [
       [side * (1.39 + 1.61 * u), 211, -5],
       [side * (1.59 + 1.64 * u), 247, 7],
       [side * (1.87 + 1.41 * u), 275, 11],
       [side * (2.14 + 1.14 * u), 296 + 9 * u, 6],
-      [side * (2.16 + u), 300 + 7 * u, 12],
+      [side * (2.22 + 0.97 * u), 295 + 7 * u, 10],
     ]);
     section(880, 21, 1, (u) => [
       [side * (0.37 + 2.39 * u), 11 + 6 * u, -4],
@@ -185,11 +196,11 @@ export function groom(density = 1) {
       [side * (2.27 + u * 0.88), 279 + 14 * u, 10],
     ]);
     section(410, 10, 2, (u) => [
-      [side * (1.58 + u * 1.73), 137, -4],
+      [side * (1.58 + u * 1.73), 118, -9],
       [side * (1.74 + u * 1.46), 191, 9],
       [side * (1.83 + u * 1.42), 245, 13],
       [side * (1.91 + u * 1.22), 275, 10],
-      [side * (1.78 + u * 1.3), 286 + 14 * u, 9],
+      [side * (1.89 + u * 1.22), 286 + 14 * u, 9],
     ]);
   }
   return {
