@@ -88,7 +88,7 @@ def verify(base):
         print("360-degree sweep passed", stats, flush=True)
         # Compare small-angle renders to the supplied face. A silhouette test alone
         # can't detect sliding eyes, a shifted mouth or a low-resolution projection.
-        feature_error, profiles = page.evaluate("""async () => {
+        feature_error, profiles, seam = page.evaluate("""async () => {
            const {makeOrbit}=await import('./room/orbit.js');
            const {dress}=await import('./room/wardrobe.js');
            const {tones,groups}=await (await fetch('./room/wardrobe.json')).json();
@@ -100,11 +100,24 @@ def verify(base):
            const features={leftEye:[418,165,65,59],rightEye:[521,155,51,55],
                            nose:[492,226,40,29],smile:[476,259,67,31]};
            const worst={};
+           let seam=0;
            for(const tone of tones){
              const look={tops:groups.tops[0],bottoms:groups.bottoms[0]};
              const parts=await dress(tone,look);
              const front=parts.find(p=>p.kind==='head').map.getContext('2d');
              model.wear(parts,look,tone);
+             // The join under the jaw used to draw a hard wedge in rear
+             // three-quarter view. Measure adjacent texels inside the skin.
+             model.draw(-132,1672);
+             const neck=new Uint8Array(36*27*4);
+             gl.readPixels(428,1672-301,36,27,gl.RGBA,gl.UNSIGNED_BYTE,neck);
+             for(let y=1;y<27;y++)for(let x=1;x<36;x++){
+               const idx=4*(36*y+x);
+               if(neck[idx+3]<250)throw Error('Gap under jaw');
+               for(let k=idx;k<idx+3;k++){
+                 seam=Math.max(seam,Math.abs(neck[k]-neck[k-4]),Math.abs(neck[k]-neck[k-144]));
+               }
+             }
              // Render the full-turn geometry next to the straight-on pose, bypassing
              // the exact artwork that the Front button shows at rest.
              for(const angle of [-.01,.01]){
@@ -147,8 +160,10 @@ def verify(base):
              };
            }
            gl.getExtension('WEBGL_lose_context')?.loseContext();
-           return [worst,profiles];
+           return [worst,profiles,seam];
           }""")
+        print("Largest adjacent color step at the jaw and neck", seam, flush=True)
+        assert seam <= 12, seam
         print("Side contours", profiles, flush=True)
         for side in profiles.values():
             assert 1 <= side["lip"] <= 5 and 0 <= side["crease"] <= 4, side

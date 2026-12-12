@@ -1,4 +1,4 @@
-import { fitNeck, torso, skinNormals } from "./anatomy.js";
+import { fitNeck, torso, skinNormals, armAndHand, legContour } from "./anatomy.js";
 import { portraitLight, blinkAt } from "./light.js";
 import { createHair } from "./hair.js";
 import { portrait } from "./portrait.js";
@@ -359,7 +359,7 @@ function build(look, tone) {
         return [y, l + out, r + out, d, z || 0];
       }),
       rig = i ? 3 : 1;
-    if (!blue && !moto) loft(crop(arm, sailor ? 490 : arm[0][0], 845), skin, rig);
+    armAndHand(loft, skin, rig, crop(arm, sailor ? 490 : arm[0][0], 845), blue || moto);
     if (blue || moto || sailor) {
       const rows = crop(arm, arm[0][0], sailor ? 553 : 845);
       const sleeve = rows.map(([y, l, r, d, z]) => {
@@ -405,52 +405,6 @@ function build(look, tone) {
         v.bv = v.v;
       });
     }
-    // Taper hands from the original wrist position with distinct fingertips.
-    const palm = i
-      ? [
-          [829, 697, 744, 23, 22],
-          [867, 716, 789, 22, 31],
-          [897, 745, 798, 18, 36],
-          [911, 749, 796, 13, 38],
-        ]
-      : [
-          [832, 243, 288, 22, 23],
-          [872, 224, 286, 24, 33],
-          [906, 207, 288, 20, 37],
-          [918, 206, 282, 15, 37],
-          [927, 211, 276, 13, 38],
-        ];
-    loft(palm, skin, rig);
-    const thumb = i
-      ? [
-          [864, 714, 735, 12, 40],
-          [896, 719, 739, 9, 56],
-          [916, 728, 734, 4, 60],
-        ]
-      : [
-          [869, 268, 289, 12, 41],
-          [903, 274, 295, 10, 57],
-          [926, 277, 287, 5, 65],
-        ];
-    loft(thumb, skin, rig, null, 24);
-    for (let f = 0; f < 4; f++) {
-      const x = i ? 753 + 13 * f : 214 + 16 * f,
-        y = i ? 895 : 909,
-        len = (i ? 56 : 70) - Math.abs(2 - f) * 10;
-      const shift = i ? 11 : 6;
-      loft(
-        [
-          [y, x - 10, x + 10, 13, 37],
-          [y + len * 0.66, x - 9 + shift, x + 9 + shift, 9, 44],
-          [y + len - 6, x + shift - 7, x + shift + 6, 7, 50],
-          [y + len, x + shift - 2, x + shift + 2, 2, 50],
-        ],
-        skin,
-        rig,
-        null,
-        18,
-      );
-    }
   }
   if (denim) {
     loft(
@@ -458,7 +412,8 @@ function build(look, tone) {
         [659, 404, 595, 78],
         [710, 381, 618, 94],
         [790, 348, 643, 110],
-        [854, 345, 645, 110],
+        [841, 345, 645, 109],
+        [857, 348, 641, 105],
         [877, 357, 635, 97],
         [899, 378, 618, 85],
         [922, 420, 578, 62],
@@ -535,6 +490,13 @@ function build(look, tone) {
       );
       loft(rows, bottom, 0, (v, s) => {
         v.bu = v.u;
+        // Start the thigh inside the hip, then ease out below the pocket.
+        const blend = clamp((v.y - 820) / 101);
+        const hidden = 0.32 * (1 - blend) ** 2.5;
+        const [, l, r] = sample(leg, v.y);
+        v.x = mix(v.x, (l + r) * 0.5, hidden);
+        v.u = mix(v.x, (l + r) * 0.5, 0.14 * bell(v.y, 916, 64));
+        v.z *= 1 - hidden;
         v.bv = Math.max(v.y, 931);
         v.detailY = 2;
       });
@@ -543,9 +505,11 @@ function build(look, tone) {
         ruffle = socks?.id === "white-ruffle-cuff-knee-socks";
       const start = gown ? 1410 : pin ? 1070 : 840;
       const cuff = socks ? (fish ? start : ruffle ? 1190 : 995) : 1516;
-      if (start < cuff) loft(crop(leg, start, cuff), skin);
+      if (start < cuff) loft(crop(leg, start, cuff), skin, 0, legContour, 72, 3);
       if (socks) {
-        loft(pad(crop(leg, Math.max(start, cuff - 4), 1516), 2), sock, 0, (v, s) => {
+        loft(pad(crop(leg, Math.max(start, cuff - 4), 1516), 2), sock, 0, (v, s, c) => {
+          legContour(v, s, c);
+          v.detailY = 0;
           const [, l, r] = sample(leg, v.y);
           v.u = (l + r) * 0.5 + s * (r - l) * 0.34;
           v.bu = v.u;
@@ -858,7 +822,7 @@ vec3 complexion(vec3 p,vec3 n,vec3 albedo){
  }
  // Grazing light from the warm room, with a little skin grain locked
  // to the surface. Keep fine detail out of the distant silhouette.
- float edge=pow(clamp(1.-n.z,0.,1.),4.);
+ float edge=pow(clamp(1.-n.z,0.,1.),4.)*mix(.27,1.,smoothstep(296.,336.,y));
  tone*=1.-vec3(.16,.225,.23)*edge;
  float grain=fract(52.982*fract(dot(floor(p*1.7),vec3(.0671,.00584,.039))));
  tone+=.012*(grain-.5);
@@ -951,8 +915,11 @@ void main(){
  denim*=1.+.04*sin(uv.x*1.8)*cos(uv.y*1.8);
  if(detail.y<1.&&uv.y>734.&&uv.y<808.-abs(abs(radial.x)-.48)*54.&&abs(abs(radial.x)-.48)<.275)denim*=.86;
  float side=(1.-smoothstep(.0,.68,abs(c)))*smoothstep(860.,990.,uv.y);
- if(detail.y>1.||uv.y>890.)denim=base*(.93+.12*cos(radial.x*4.5)+.04*sin(uv.y*.038));
- dye=mix(dye,denim,max(side,rear*(1.-smoothstep(850.,980.,uv.y))));
+ denim=mix(denim,base*(.93+.04*sin(uv.y*.038)+.12*cos(radial.x*4.5)*smoothstep(896.,993.,uv.y)),max(step(1.,detail.y),smoothstep(817.,897.,uv.y)));
+ float hip=smoothstep(788.,853.,uv.y)*(1.-smoothstep(925.,981.,uv.y));
+ float backWeight=mix(rear,1.-smoothstep(-20.,65.,rest.z),hip);
+ dye=mix(dye,mix(front.rgb,denim,1.-smoothstep(.4,.98,front.a)),hip*smoothstep(-25.,15.,rest.z));
+ dye=mix(dye,denim,max(side,backWeight*(1.-smoothstep(890.,984.,uv.y))));
  }
  if(mat==3&&flags.x==3)dye=mix(dye,base*(1.+.06*cos(radial.x*33.)),(1.-f)*.88*(1.-smoothstep(803.,1128.,uv.y)));
  if(mat==3 && flags.x==3){
@@ -1014,17 +981,71 @@ void main(){
  }
  }
  float diffuse=dot(n,normalize(vec3(-.44,.51,.74)));
- float rim=pow(max(0.,1.-n.z),3.);
+ float rim=pow(clamp(1.-n.z,0.,1.),3.);
  float light=.855+.22*diffuse+.045*rim;
  if(mat==1){
  // Keep painted highlights in the portrait, shade the skull and the contour.
  light=mix(light,1.,f)-.12*rim-.18*f*abs(sin(yaw))*max(0.,.57-diffuse);
  }
  if(mat==0||mat==1){
-    float join=mat==0?1.:smoothstep(242.,272.,rest.y)*(1.-smoothstep(60.,83.,length(rest.xz)));
+    float radius=length(rest.xz);
+    float join=mat==0?1.:smoothstep(225.,254.,rest.y)*(1.-smoothstep(64.,84.,radius));
     if(join>0.){
       vec3 skin=textureLod(portraitMap,vec2(161.,259.)/352.,0.).rgb;
+      // Both surfaces share the same curved shading normal as they meet.
+      // This keeps a grazing light from tracing the edge of the neck.
+      float junction=smoothstep(231.,263.,rest.y)*(1.-smoothstep(308.,327.,rest.y))
+          *smoothstep(40.,52.,radius)*(1.-smoothstep(60.,80.,radius));
+      if(junction>0.){
+        vec3 neck=normalize(vec3(rest.x,-.73*(radius-32.),rest.z-25.));
+        float turn=yaw+cloth.z;
+        float tilt=body.x+bones.w;
+        neck.xy=mat2(cos(tilt),sin(tilt),-sin(tilt),cos(tilt))*neck.xy;
+        neck.yz=mat2(cos(body.w),sin(body.w),-sin(body.w),cos(body.w))*neck.yz;
+        neck.xz=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*neck.xz;
+        n=normalize(mix(n,neck,junction));
+      }
       vec3 bodyColor=complexion(rest,n,skin);
+      if(mat==0){
+       float y=rest.y;
+       if(detail.y==1.){
+         float lateral=abs(rest.x);
+         float belly=lobe(vec2(rest.x,y),vec2(22.,653.),vec2(4.,7.));
+         float waist=lobe(vec2(lateral,y),vec2(70.,638.),vec2(20.,57.));
+         float midriff=smoothstep(565.,604.,y)*smoothstep(10.,61.,rest.z);
+         bodyColor*=1.-midriff*(.064*waist+.18*belly);
+         float armhole=smoothstep(60.,135.,lateral)*smoothstep(363.,439.,y);
+         if(flags.x==0||flags.x==2||flags.x==4)bodyColor*=1.-.16*armhole;
+         if(flags.x==5)bodyColor*=1.-.14*lobe(vec2(lateral,y),vec2(77.,407.),vec2(20.,50.));
+         float collar=flags.x==0?445.+32.*exp(-abs((rest.x-28.)*.045))*smoothstep(0.,57.,rest.z):445.;
+         float occlusion=exp(-abs(y-collar)/9.)*smoothstep(348.,409.,y);
+         bodyColor*=1.-.108*occlusion;
+         if(flags.x==0)bodyColor*=1.-.12*lobe(vec2(y,0.),vec2(611.,0.),vec2(13.,1.));
+       }
+       if(detail.y==2.){
+        float joint=lobe(vec2(y,c),vec2(622.,-.5),vec2(26.,.85));
+        float hand=smoothstep(836.,915.,y);
+        float inner=smoothstep(.25,.95,-sign(rest.x)*radial.x);
+        float fold=exp(-abs(y-626.-radial.x*3.)*.48)*max(0.,c);
+        bodyColor*=1.-vec3(.024,.085,.082)*(joint+.48*hand)-.085*fold;
+        bodyColor*=1.-.155*inner*(1.-smoothstep(501.,684.,y));
+       }
+       if(detail.y==3.||detail.y==4.){
+         float t=detail.x;
+         float joint=exp(-abs(t-.52)*18.)+.7*exp(-abs(t-.763)*23.);
+         float crease=exp(-abs(t-.515+.02*radial.x)*106.)+exp(-abs(t-.75)*118.);
+         bodyColor*=1.-vec3(.012,.065,.062)*(.67*joint+.73*t)-.026*crease*(.2+.8*max(0.,-c));
+         bodyColor*=1.-.087*(1.-smoothstep(.19,.65,t))*(.45+.55*abs(radial.x));
+         float nail=length(vec2(radial.x/.65,(t-.886)/.084));
+         float polish=smoothstep(.58,.85,c)*(1.-smoothstep(.87,1.13,nail));
+         bodyColor=mix(bodyColor,bodyColor*vec3(.967,.805,.8)+vec3(.042,.052,.052)+.12*lobe(vec2(radial.x,t),vec2(-.27,.913),vec2(.172,.066)),polish);
+       }
+       if(detail.y==5.){
+        float knee=exp(-pow(abs(y-1132.)/36.,2.));
+        bodyColor*=1.-vec3(.022,.096,.09)*knee;
+        bodyColor*=1.-.122*(1.-smoothstep(974.,1105.,y));
+       }
+      }
       dye=mix(dye*light,bodyColor,join);
       light=1.;
     }
