@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <link rel="icon" href="/favicon.svg" />
+    <title>Girly Vibes · 3D Dressing Room</title>
+    <link rel="preload" as="image" href="./room/salon.png" />
+    <link rel="stylesheet" href="./room/room.css" />
+  </head>
+  <body>
+    <main>
+      <section id="stage">
+        <div class="shadow"></div>
+        <canvas id="model"></canvas>
+        <header>
+          <a class="round" id="exit" href="/games" data-icon="back"></a>
+          <div class="logo">Girly Vibes<span>3D Dressing Room</span></div>
+          <div class="tools">
+            <button class="round" id="reset" data-icon="reset"></button>
+            <button class="round" id="focus" data-icon="focus"></button>
+            <button class="round" id="full" data-icon="full"></button>
+          </div>
+        </header>
+        <div id="status" role="status">Getting the room ready…</div>
+        <div class="turn">
+          <button id="left" data-icon="left"></button>
+          <button id="front"></button>
+          <button id="right" data-icon="right"></button>
+        </div>
+      </section>
+      <aside>
+        <div class="title">
+          <h1>Wardrobe</h1>
+          <button class="round" id="shuffle" data-icon="shuffle"></button>
+        </div>
+        <nav></nav>
+        <div class="subtitle">
+          <h2></h2>
+          <button id="clear"></button>
+        </div>
+        <div id="pieces"></div>
+        <div class="tones">
+          <h3></h3>
+          <div id="tones"></div>
+        </div>
+      </aside>
+    </main>
+    <script type="module" src="./room/game.js"></script>
+  </body>
+</html>
