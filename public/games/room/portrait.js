@@ -138,6 +138,27 @@ export function portrait(loft, head, hair) {
       ease(240, 278, v.y) *
       (1 - ease(490, 515, v.x));
     v.x += 2.25 * bell(v.x, 516, 15) * ease(297, 315, v.y);
+    // Include the outer stroke of the right temple, cheek and chin in
+    // the surface. The studio coordinates describe its inside edge.
+    v.x +=
+      ease(548, 573, v.x) *
+      (1.45 * bell(v.y, 196, 9) +
+        2.45 * bell(v.y, 222, 8) +
+        0.95 * bell(v.y, 241, 14) +
+        1.36 * bell(v.y, 267, 19));
+    v.x += 0.8 * ease(492, 528, v.x) * bell(v.y, 304, 17);
+    v.y += ease(474, 509, v.x) * ease(280, 302, v.y) * (1.92 + 0.3 * bell(v.x, 532, 9));
+    // Follow the lower edge of the drawn jaw so its outline stays on
+    // the cheek instead of being projected onto the neck behind it.
+    v.y +=
+      (3.45 * bell(v.x, 441, 13) +
+        1.72 * bell(v.x, 458, 13) +
+        0.76 * bell(v.x, 511, 13) -
+        3.5 * bell(v.x, 415, 11)) *
+      ease(238, 273, v.y) *
+      ease(21, 61, v.z);
+    // Roll the underside away from the lower lip in both profiles.
+    v.z -= 3.8 * ease(302, 318, v.y) * ease(70, 93, v.z);
     // Landmark coordinates on the supplied drawing. Mirror just the
     // occluded temple from the visible one, beyond the outer lash.
     const center = 501 + 0.108 * (y - 202) + 5 * bell(y, 245, 18);

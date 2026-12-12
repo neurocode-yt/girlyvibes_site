@@ -27,10 +27,12 @@ const chest = [
   [294, 432, 517, 54, 13],
   [301, 434, 517, 49, 9],
   [311, 434, 517, 42, 2],
-  [327, 435, 517, 41],
-  [340, 430, 520, 43, -1],
-  [350, 419, 532, 46, -2],
-  [361, 394, 557, 51, -3],
+  [327, 434.5, 519.4, 41],
+  [337, 432.5, 519.5, 43, -1],
+  [344, 430, 520, 44, -1],
+  [350, 425.5, 522, 46, -2],
+  [356, 416, 531, 48, -2],
+  [362, 394, 553, 51, -3],
   [370, 358, 592, 55, -4],
   [382, 339, 610, 59, -4],
   [401, 332, 616, 65, -4],
@@ -236,9 +238,11 @@ function build(look, tone) {
     0,
     (v, s, c) => {
       torso(v, s, c);
+      if (v.y < 327) v.x += s * (s > 0 ? 2.4 : 0.5) * bell(v.y, 327, 11);
       // Compress only the hidden deltoid under a set-in sleeve.
       if (blue || moto || sailor) {
-        const inside = bell(v.y, 401, 37) * Math.abs(s) ** 4;
+        const seam = clamp((v.y - 350) / 32);
+        const inside = bell(v.y, 401, 37) * Math.abs(s) ** 4 * seam * seam * (3 - 2 * seam);
         v.x -= s * inside * 22;
         v.z -= c * inside * 11;
       }
@@ -774,7 +778,9 @@ void main(){
    // Taper the contour into the hair behind the visible ear.
    float behindEar=smoothstep(205.,237.,rest.y)*(1.-smoothstep(-65.,-49.,rest.x));
    float contour=1.-behindEar*(1.-smoothstep(39.,64.,surfaceData.y));
-   p+=vec3(.011,.009,.011)*(p-vec3(-5.,669.,0.))*smoothstep(56.,81.,length(rest.xz))*contour;
+   // Grow the profile stroke as the painted jawline leaves view.
+   float stroke=smoothstep(.00004,.0068,1.-cos(yaw+cloth.z)*cos(body.w));
+   p+=vec3(.011,.009,.011)*(p-vec3(-5.,669.,0.))*smoothstep(56.,81.,length(rest.xz))*contour*stroke;
  }
  // Let hands clear the wider layers of tulle and the pinafore.
  if((part.y==1.||part.y==3.) && clothWidth>0.){
@@ -879,6 +885,56 @@ out vec4 color;
 vec4 panel(vec2 xy,int index){
  vec2 offset=vec2(index%3,index/3);
  return texture(atlas,(offset+clamp(xy/vec2(941.,1672.),.002,.998))/vec2(3.,2.));
+}
+// The painted front is registered in bind space. Carry that texture with
+// the head when it moves, including the original ear, jaw ink and neck shadow.
+vec3 studioPortrait(vec3 lit,vec3 n,float facing){
+   vec2 point=vec2(rest.x+476.,rest.y);
+   // Reduce the contribution of the painted contour where the surface
+   // turns away from the original camera or was hidden behind the chin.
+   float departure=1.-facing;
+   vec3 refNormal=normalize(cross(dFdy(rest),dFdx(rest)));
+   float exposed=smoothstep(.05,.52,refNormal.z)*smoothstep(.05,.45,n.z);
+   if(mat==0){
+      // Avoid projecting the overhanging chin onto the throat.
+      float dx=max(0.,513.-point.x);
+      float limit=321.4-.052*dx-.0048*dx*dx;
+      point.y=max(point.y,limit);
+      float flank=abs(point.x-476.);
+      float throat=smoothstep(0.,.15,departure);
+      exposed=(1.-smoothstep(28.,39.,flank))*(1.-throat);
+   }
+   else if(mat==6){
+     // The lock under the ear meets the throat. Do not let the throat
+     // travel on the back of the haircut as it comes into view.
+     point.x=min(point.x,429.);
+     exposed=smoothstep(262.,278.,point.y)*(1.-smoothstep(420.,441.,rest.x+476.));
+   }
+   else {
+     exposed*=smoothstep(18.,62.,rest.z);
+     exposed*=1.-smoothstep(553.,574.,point.x)*smoothstep(195.,238.,point.y);
+     float jaw=smoothstep(248.,275.,point.y)*(1.-smoothstep(259.,305.,detail.x)*smoothstep(110.,130.,rest.z));
+     exposed*=mix(1.,smoothstep(.26,.68,refNormal.z)*smoothstep(.21,.60,n.z),jaw);
+     float lobe=(1.-smoothstep(421.,438.,point.x))*smoothstep(202.,221.,point.y);
+     exposed=mix(exposed,smoothstep(-.25,.21,refNormal.z),lobe);
+     exposed*=1.-smoothstep(268.,293.,point.y)*smoothstep(421.,435.,point.x)*(1.-smoothstep(456.,482.,point.x));
+     exposed*=1.-smoothstep(268.,307.,point.y)*smoothstep(451.,484.,point.x);
+   }
+   // The portrait tile stops at row 352. The atlas continues into
+   // the shoulders and contains the original head/body overlap.
+   vec4 painted=portraitAt(vec2(point.x,min(point.y,350.)));
+   float w=smoothstep(.81,.998,facing)*(1.-smoothstep(337.,359.,rest.y));
+   w*=mix(1.,exposed,smoothstep(.00004,.0068,departure));
+   // Match the original premultiplied color over opaque skin. Let the
+   // mesh supply the silhouette instead of darkening translucent texels.
+   float opacity=mix(1.,painted.a,smoothstep(.94,.99,painted.a));
+   vec3 pigment=illuminate(painted.rgb*opacity,point);
+   if(mat==0){
+     vec4 throat=panel(point,0);
+     pigment=mix(pigment,illuminate(throat.rgb,point),smoothstep(319.,325.,point.y)*smoothstep(.1,.8,throat.a));
+     painted.a=max(painted.a,throat.a);
+   }
+   return mix(lit,pigment,w*smoothstep(.25,.94,painted.a));
 }
 void main(){
  if(mat>=8){
@@ -1111,7 +1167,11 @@ void main(){
     }
  }
  if(mat==2)light-=.05*rim;
- color=vec4(dye*light+vec3(.025,.016,.013)*rim,1.);
+ vec3 lit=dye*light+vec3(.025,.016,.013)*rim;
+ float facing=cos(yaw+cloth.z)*cos(body.w);
+ if(facing>.81 && (mat==1||mat==6||(mat==0&&detail.y==1.&&rest.y<360.)))
+    lit=studioPortrait(lit,n,facing);
+ color=vec4(lit,1.);
 }`;
 export function makeOrbit(gl) {
   const program = gl.createProgram();
