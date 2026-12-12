@@ -22,7 +22,10 @@ const skin = 0,
   sole = 7;
 const chest = [
   [239, 425, 517, 43],
-  [283, 431, 518, 43],
+  [283, 431, 518, 50, 11],
+  [294, 432, 517, 54, 13],
+  [301, 434, 517, 49, 9],
+  [311, 434, 517, 42, 2],
   [327, 435, 517, 41],
   [343, 432, 519, 43],
   [353, 425, 526, 46],
@@ -164,6 +167,8 @@ function build(look, tone) {
     shoes ? rgb(palette[shoes.id]) : swatch,
     rgb("694536"),
     rgb("37212a"),
+    rgb("30151a"),
+    rgb("866457"),
   ];
   let faceCount = 0;
   const data = [],
@@ -706,7 +711,7 @@ layout(location=1) in vec4 coords;
 layout(location=2) in vec3 part;
 layout(location=3) in vec4 paint;
 uniform vec2 size;
-uniform float yaw,clothWidth;
+uniform float yaw,clothWidth,blink;
 uniform bool ink;
 uniform vec4 bones,body,cloth;
 out vec3 world,base;
@@ -719,8 +724,14 @@ vec2 pivot(vec2 p,vec2 o,float a){
 }
 void main(){
  vec3 p=pos;
+ if(part.x==8.){
+   p=mix(p,vec3(coords.x-470.5,836.-coords.y,coords.z),blink);
+   // Let the far lash tips disappear progressively behind the bridge.
+   float farEye=surfaceData.y*sin(yaw+cloth.z+.349066);
+   p.z-=smoothstep(.55,.98,farEye)*surfaceData.x*7.;
+ }
  float y=836.-p.y;
- if(ink)p+=vec3(.012,.011,.012)*(p-vec3(-5.,669.,0.));
+ if(ink)p+=vec3(.010,.008,.010)*(p-vec3(-5.,669.,0.));
  // Let hands clear the wider layers of tulle and the pinafore.
  if((part.y==1.||part.y==3.) && clothWidth>0.){
  float reach=smoothstep(608.,973.,y)*clothWidth;
@@ -779,6 +790,11 @@ vec4 panel(vec2 xy,int index){
  return texture(atlas,(offset+clamp(xy/vec2(941.,1672.),.002,.998))/vec2(3.,2.));
 }
 void main(){
+ if(mat>=8){
+  if(abs(sin(yaw+cloth.z))<.005)discard;
+  color=vec4(mix(base,vec3(.19,.10,.095),detail.x*.19),1.);
+  return;
+ }
  if(ink){color=vec4(mix(vec3(.32,.2,.17),base*.46+vec3(.11,.025,.04),smoothstep(160.,230.,detail.x)),1.);return;}
  vec3 n=normalize(cross(dFdx(world),dFdy(world)));
  vec3 dye=base;
@@ -796,9 +812,13 @@ void main(){
  if(mat==1){
  vec4 face=portraitAt(uv.xy);
  vec4 other=portraitAt(uv.zw);
- float mirror=smoothstep(.683,.75,radial.x)*smoothstep(119.,153.,uv.y);
+ // Light the two samples separately. Interpolating the texture coordinates
+ // would sweep the highlight on the nose right across the cheek.
+ float cheekFeather=smoothstep(209.,235.,detail.x);
+ float mirror=smoothstep(.68-.21*cheekFeather,.762+.04*cheekFeather,radial.x)*smoothstep(119.,153.,uv.y);
+ face.rgb=illuminate(face.rgb,uv.xy);
+ other.rgb=illuminate(other.rgb,uv.zw);
  face=mix(face,other,mirror);
- face.rgb=illuminate(face.rgb,mix(uv.xy,uv.zw,mirror));
  float side=smoothstep(.0,.14,c);
 
  float y=detail.x,z=detail.y;
@@ -808,12 +828,17 @@ void main(){
  float chin=smoothstep(258.,280.,y)*(1.-smoothstep(0.1,.62,c));
  vec3 skin=portraitAt(vec2(449.,259.)).rgb;
  float shade=smoothstep(247.,305.,y)*(1.-smoothstep(45.,100.,z));
- skin*=mix(vec3(1.),vec3(.90,.8,.78),shade);
+ skin*=mix(vec3(1.),vec3(.96,.895,.875),shade);
  float brow=1.-smoothstep(166.,194.,y);
  side*=mix(1.,smoothstep(.34,.69,c),brow);
  dye=mix(hair,mix(hair,face.rgb,face.a),side);
  float nape=smoothstep(0.,5.,z-36.+clamp(y-245.,0.,55.)*1.12+1.8*sin(.33*y));
  dye=mix(dye,mix(hair,skin,nape),max(under,max(edge,chin)));
+ // Diffuse occlusion along the mandible, tucked behind the cheek.
+ float jawEdge=267.+.56*(z-10.)-.0009*(z-30.)*(z-30.);
+ float jawMask=smoothstep(252.,277.,y)*smoothstep(-9.,22.,z)*(1.-smoothstep(77.,109.,z));
+ float shadow=smoothstep(-5.,6.,y-jawEdge);
+ dye*=1.-vec3(.09,.126,.12)*shadow*jawMask;
 
  }
  }else if(mat>=2&&mat<=5){
@@ -913,12 +938,16 @@ void main(){
  light=mix(light,1.,f)-.12*rim-.18*f*abs(sin(yaw))*max(0.,.57-diffuse);
  }
  if(mat==0){
- float shade=1.-smoothstep(297.,374.,uv.y);
+ float shade=1.-smoothstep(290.,363.,uv.y);
  vec4 painted=panel(uv.xy,0);
  float blend=smoothstep(.35,.91,c)*smoothstep(371.,391.,uv.y)*painted.a;
  dye=mix(base,painted.rgb,blend*(detail.y>.5?.8:.0));
- dye*=mix(vec3(1.),vec3(.96,.82,.78),shade);
- if(uv.y<360.)dye*=mix(vec3(.91,.82,.8),vec3(1.),smoothstep(273.,346.,uv.y));
+ dye*=mix(vec3(1.),vec3(.975,.89,.865),shade);
+ if(uv.y<360.){
+  dye*=mix(vec3(.96,.89,.86),vec3(1.),smoothstep(273.,346.,uv.y));
+  float contact=1.-smoothstep(280.+17.*c,306.+17.*c,uv.y);
+  dye*=mix(vec3(1.),vec3(.918,.847,.836),contact);
+ }
  light=.89+.136*diffuse-.24*rim;
  dye*=mix(vec3(1.),vec3(1.,.956,.945),1.-smoothstep(.2,.84,n.z));
  }

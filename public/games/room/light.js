@@ -16,7 +16,7 @@ uniform sampler2D portraitMap;
 // lash curve and aperture, measured on the original portrait tile.
 uniform float blink;
 vec3 eyelid(vec3 skin,vec2 p){
- if(blink<=0. || p.y>227. || p.y<171. || p.x<409. || p.x>571.)return skin;
+ if(blink<=0. || p.y>227. || p.y<171. || p.x<409. || p.x>574.)return skin;
  bool left=p.x<500.;
  float u=left?(482.-p.x)/51.:(p.x-525.)/41.;
  if(u<-.05||u>1.4)return skin;
@@ -29,8 +29,8 @@ vec3 eyelid(vec3 skin,vec2 p){
  float wing=max(u-1.,0.);
  h-=wing*(left?15.:21.);
  float height=p.y-h;
- float density=smoothstep(-.02,.104,u)*(1.-smoothstep(1.,left?1.34:1.055,u));
- float blend=smoothstep(-.075,.051,u)*(1.-smoothstep(left?1.29:1.0,left?1.43:1.044,u));
+ float density=smoothstep(-.02,.104,u)*(1.-smoothstep(1.,left?1.34:1.094,u));
+ float blend=smoothstep(-.075,.051,u)*(1.-smoothstep(left?1.29:1.032,left?1.43:1.192,u));
  float fold=left?mix(198.,193.,t)-7.*arc:mix(186.,173.,t)-7.*arc;
  float mask=blend*smoothstep(fold-3.,fold+3.,p.y)*(1.-smoothstep(-.8+blink*5.,1.+blink*7.,height-wing*38.-smoothstep(.8,1.,u)*1.7));
  // Shade the lid from the wearer's own skin and preserve the lash line.
