@@ -1,3 +1,5 @@
+import { portraitLight } from "./light.js";
+import { createHair } from "./hair.js";
 import { portrait } from "./portrait.js";
 // A turntable built from closed cross sections. Dimensions are in original
 // art coordinates. Each row is [height, left, right, half depth, forward].
@@ -229,6 +231,7 @@ function build(look, tone) {
     96,
     2,
   );
+  const headAndNeck = triangles.length;
   if (blue)
     loft(crop(chest, 565, 707), skin, 0, (v, s) => {
       v.u -= s * 10;
@@ -688,7 +691,12 @@ function build(look, tone) {
       2,
     );
   }
-  return { faceCount, vertices: new Float32Array(data), indices: new Uint32Array(triangles) };
+  return {
+    faceCount,
+    headAndNeck,
+    vertices: new Float32Array(data),
+    indices: new Uint32Array(triangles),
+  };
 }
 const vertex = `#version 300 es
 layout(location=4) in vec2 surfaceData;
@@ -757,6 +765,7 @@ in vec3 world,base;
 in vec2 radial;
 in vec4 uv;
 flat in int mat;
+${portraitLight}
 uniform bool ink;
 uniform sampler2D atlas;
 uniform sampler2D portraitMap;
@@ -789,6 +798,7 @@ void main(){
  vec4 other=portraitAt(uv.zw);
  float mirror=smoothstep(.683,.75,radial.x)*smoothstep(119.,153.,uv.y);
  face=mix(face,other,mirror);
+ face.rgb=illuminate(face.rgb,mix(uv.xy,uv.zw,mirror));
  float side=smoothstep(.0,.14,c);
 
  float y=detail.x,z=detail.y;
@@ -900,7 +910,7 @@ void main(){
  float light=.855+.22*diffuse+.045*rim;
  if(mat==1){
  // Keep painted highlights in the portrait, shade the skull and the contour.
- light=mix(light,1.,f)-.12*rim;
+ light=mix(light,1.,f)-.12*rim-.18*f*abs(sin(yaw))*max(0.,.57-diffuse);
  }
  if(mat==0){
  float shade=1.-smoothstep(297.,374.,uv.y);
@@ -969,6 +979,7 @@ export function makeOrbit(gl) {
   );
   const zero = new Float32Array(4);
   let count = 0,
+    headAndNeck = 0,
     faceCount = 0;
   const ink = gl.getUniformLocation(program, "ink");
   function wear(parts, look, tone) {
@@ -988,6 +999,7 @@ export function makeOrbit(gl) {
     ];
     count = mesh.indices.length;
     faceCount = mesh.faceCount;
+    headAndNeck = mesh.headAndNeck;
     gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
     gl.bufferData(gl.ARRAY_BUFFER, mesh.vertices, gl.STATIC_DRAW);
@@ -1028,32 +1040,51 @@ export function makeOrbit(gl) {
     gl.generateMipmap(gl.TEXTURE_2D);
     atlas.width = atlas.height = 1;
   }
-  function draw(degrees, h, pose) {
+  const hairMotion = createHair(gl);
+  function draw(degrees, h, pose, now = 0, reduced = false, front = false) {
     gl.useProgram(program);
     gl.bindVertexArray(vao);
     gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
     gl.depthRange(0, 1);
     gl.disable(gl.CULL_FACE);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.clear(front ? gl.DEPTH_BUFFER_BIT : gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(loc.clothWidth, outfit[0] === 3 ? 72 : outfit[0] === 5 ? 25 : 0);
     gl.uniform3iv(flags, outfit);
     gl.uniform1i(portraitMap, 1);
     gl.uniform1f(loc.yaw, (degrees * PI) / 180);
     gl.uniform2f(loc.size, (H * 0.5 * gl.canvas.width) / h, (H * 0.5 * gl.canvas.height) / h);
-    for (const k of ["body", "bones", "cloth"]) gl.uniform4fv(loc[k], pose?.[k] || zero);
+    // Front uses the illustration's neck hinge, including during bows.
+    // Keep the head depth pass and strand roots on that same hinge.
+    let headPose = pose;
+    if (front && pose) {
+      const [roll, x, y, pitch] = pose.body;
+      headPose = {
+        bones: pose.bones,
+        body: [roll, x + Math.sin(pose.cloth[2]) * 24, y + 397 * (1 - Math.cos(pitch)), 0],
+        cloth: zero,
+      };
+    }
+    for (const k of ["body", "bones", "cloth"]) gl.uniform4fv(loc[k], headPose?.[k] || zero);
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, portraitTexture);
     gl.activeTexture(gl.TEXTURE0);
     gl.uniform1i(ink, 0);
-    gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
-    // One thin outline around the jaw, visible only beyond the outer contour.
-    gl.enable(gl.CULL_FACE);
-    gl.cullFace(gl.FRONT);
-    gl.uniform1i(ink, 1);
-    gl.drawElements(gl.TRIANGLES, faceCount, gl.UNSIGNED_INT, 0);
-    gl.cullFace(gl.BACK);
-    gl.uniform1i(ink, 0);
+    if (front) {
+      gl.colorMask(false, false, false, false);
+      gl.drawElements(gl.TRIANGLES, headAndNeck, gl.UNSIGNED_INT, 0);
+      gl.colorMask(true, true, true, true);
+    } else {
+      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
+      // One thin outline around the jaw, visible only beyond the outer contour.
+      gl.enable(gl.CULL_FACE);
+      gl.cullFace(gl.FRONT);
+      gl.uniform1i(ink, 1);
+      gl.drawElements(gl.TRIANGLES, faceCount, gl.UNSIGNED_INT, 0);
+      gl.cullFace(gl.BACK);
+      gl.uniform1i(ink, 0);
+    }
+    hairMotion.draw(degrees, h, headPose, now, reduced, pose);
   }
   return { wear, draw };
 }

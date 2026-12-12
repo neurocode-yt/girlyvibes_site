@@ -170,7 +170,7 @@ export function portrait(loft, head, hair) {
     0,
     (v, s, c, a) => {
       const t = ease(239, 300, v.y);
-      const y = v.y + t * (8 * Math.sin(a * 15) + 4 * Math.cos(a * 10));
+      const y = v.y + t * (4 * Math.sin(a * 15) + 4 * Math.cos(a * 10));
       orient(v, v.x + t * 5 * s * Math.sin(a * 17), y, v.z + 5 * c * t * Math.sin(a * 17));
     },
     112,
@@ -179,7 +179,7 @@ export function portrait(loft, head, hair) {
   // Fine tapered ends on the short cut, around the nape.
   for (let j = -5; j <= 5; j++) {
     const angle = j * 0.294;
-    const end = 305 + 8 * Math.cos(j * 2.74) - Math.abs(j) * 1.25;
+    const end = 292 + 7 * Math.cos(j * 2.74) - Math.abs(j) * 1.25;
     loft(
       [
         [242, -16, 16, 14],
@@ -204,4 +204,24 @@ export function portrait(loft, head, hair) {
       3,
     );
   }
+}
+// Height and azimuth correspond to the same cross sections used by the
+// portrait. The lower layers follow the nape rather than the jaw.
+export function scalp(angle, y, lift) {
+  const h = clamp(y, 9, 271),
+    s = Math.sin(angle),
+    c = Math.cos(angle);
+  const f = curve(front, h),
+    b = curve(back, h),
+    w = curve(width, h);
+  const cap = clamp((h - 10) / 134, 0, 1);
+  const radial = Math.sqrt(1 - (1 - cap) ** 2);
+  const drop = ease(191, 303, y);
+  const x = s * (mix(w, 72, drop) + lift * radial);
+  let z = (b + f) * 0.5 + c * (f - b) * 0.5;
+  z += Math.max(c, 0) * s * s * 24 * ease(115, 165, h);
+  z = mix(z, -26 + 68 * c, drop) + lift * c * radial;
+  const v = {};
+  orient(v, x, y - 5 * bell(y, 54, 85) - lift * (1 - cap), z);
+  return [v.x - 470.5, 836 - Math.max(6, v.y), v.z];
 }

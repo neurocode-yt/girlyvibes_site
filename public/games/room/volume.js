@@ -1,3 +1,4 @@
+import { portraitLight } from "./light.js";
 import { makeOrbit } from "./orbit.js";
 import { W, H } from "./wardrobe.js";
 
@@ -226,7 +227,7 @@ uniform vec2 size;
 out vec2 tex;
 out vec3 world;
 uniform vec4 bones,body,cloth;
-uniform int piece;
+uniform highp int piece;
 vec2 pivot(vec2 point,vec2 joint,float angle){
  float c=cos(angle),s=sin(angle);
  return joint+mat2(c,s,-s,c)*(point-joint);
@@ -260,7 +261,7 @@ void main(){
  p.y+=bones.x*seam*pit*44.;
  }
  }
- // Head and hair are a single rigid part. Rotate at the neck, keeping
+ // Rotate the portrait and strand roots at the neck, keeping
  // the original facial proportions even at the deepest point of a bow.
  p.xy=pivot(p.xy,vec2(9.,490.),bones.w*neck);
  float torso=1.-smoothstep(626.,944.,y);
@@ -284,7 +285,8 @@ precision highp float;
 in vec2 tex;
 in vec3 world;
 uniform sampler2D fabric;
-uniform float yaw;
+${portraitLight}
+uniform highp int piece;
 out vec4 color;
 void main(){
  vec4 ink=texture(fabric,tex);
@@ -292,6 +294,7 @@ void main(){
  vec3 normal=normalize(cross(dFdx(world),dFdy(world)));
  float light=dot(normal,normalize(vec3(-.7,.35,.65)));
  float shade=1.+abs(sin(yaw))*(light-.65)*.39*(1.-smoothstep(453.,515.,world.y));
+ if(piece==5) ink.rgb=illuminate(ink.rgb,tex*vec2(941.,1672.));
  color=vec4(ink.rgb*shade,ink.a);
 }`;
 
@@ -380,21 +383,23 @@ export function createModel(canvas) {
                   (part.kind === "bottoms" && part.id !== "denim-flares")
                 ? 3
                 : 0;
-      return { vao, vbo, ibo, map, rig, n: indices.length };
+      return { vao, vbo, ibo, map, rig: part.kind === "head" ? 5 : rig, n: indices.length };
     });
   }
-  function draw(degrees, h, pose) {
+  function draw(degrees, h, pose, now, reduced) {
     // Keep the original illustration for Front. Every nonzero angle uses
     // one depth-tested model. Blending two whole dolls produced double eyes,
     // two sets of hands and translucent soles near the front.
-    if (Math.abs(degrees) > 1e-6 && meshes.length) {
+    if (meshes.length) {
       orbit ??= makeOrbit(gl);
       if (pending) {
         orbit.wear(...pending);
         pending = null;
       }
-      orbit.draw(degrees, h, pose);
-      return;
+      if (Math.abs(degrees) > 1e-6) {
+        orbit.draw(degrees, h, pose, now, reduced);
+        return;
+      }
     }
     gl.useProgram(program);
     for (const [key, location] of joints) gl.uniform4fv(location, pose?.[key] ?? idle);
@@ -411,6 +416,7 @@ export function createModel(canvas) {
       gl.bindTexture(gl.TEXTURE_2D, mesh.map);
       gl.drawElements(gl.TRIANGLES, mesh.n, gl.UNSIGNED_INT, 0);
     }
+    if (meshes.length) orbit.draw(degrees, h, pose, now, reduced, true);
   }
   return { wear, draw, canTurn: true };
 }

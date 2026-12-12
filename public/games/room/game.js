@@ -167,6 +167,12 @@ for (const [key, name] of Object.entries(names)) {
   emotes.append(btn);
 }
 
+let paintedAt = 0,
+  idleFrame;
+function breeze() {
+  if (!spinning && !current && performance.now() - paintedAt >= 32) repaint();
+  if (!reduced.matches && model.canTurn) idleFrame = requestAnimationFrame(breeze);
+}
 function repaint() {
   if (!model) return;
   const h = Math.min(
@@ -175,7 +181,8 @@ function repaint() {
   );
   const weight = current?.weight ?? 0;
   const fitted = h - Math.max(0, h - canvas.width * 1.39) * weight;
-  model.draw(yaw, fitted, current);
+  paintedAt = performance.now();
+  model.draw(yaw, fitted, current, paintedAt, reduced.matches);
   stage.dataset.rotation = String(Math.round(yaw));
 }
 function resize() {
@@ -398,4 +405,15 @@ async function init() {
   $("#reset").onclick = reset;
   reset();
 }
-init().catch(failure);
+init()
+  .then(() => {
+    if (!model.canTurn) return;
+    function motionChanged() {
+      cancelAnimationFrame(idleFrame);
+      repaint();
+      if (!reduced.matches) idleFrame = requestAnimationFrame(breeze);
+    }
+    reduced.addEventListener("change", motionChanged);
+    motionChanged();
+  })
+  .catch(failure);
