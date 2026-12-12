@@ -365,13 +365,38 @@ function build(look, tone) {
         const extra = blue ? 5 + 16 * bell(y, 778, 71) : sailor ? 9 + 14 * bell(y, 481, 50) : 5;
         return [y, l - extra, r + extra, d + extra, z || 0];
       });
-      {
+      if (blue) {
+        // Round the cap before the fabric starts to gather.
+        const cap = i
+          ? [
+              [370, 592, 599, 4],
+              [374, 576, 612, 17],
+              [386, 578, 624, 27],
+              [412, 583, 633, 39],
+              [442, 584, 638, 46],
+              [465, 567, 639, 44],
+            ]
+          : [
+              [360, 350, 357, 4],
+              [365, 333, 379, 17],
+              [377, 319, 386, 31],
+              [396, 312, 391, 40],
+              [430, 306, 392, 45],
+              [456, 303, 390, 45],
+            ];
+        sleeve.splice(
+          0,
+          sleeve.findIndex((row) => row[0] > 466),
+          ...cap,
+        );
+      } else {
         const x = i ? 586 : 356;
-        sleeve.splice(1, 1);
-        sleeve[0] = [380, x - 33, x + 33, 33];
-        sleeve.unshift(
-          [blue ? 363 : 371, x - 15, x + 15, 14],
-          [blue ? 370 : 375, x - 26, x + 26, 25],
+        sleeve.splice(
+          0,
+          2,
+          [371, x - 15, x + 15, 14],
+          [375, x - 26, x + 26, 25],
+          [380, x - 33, x + 33, 33],
         );
       }
       if (blue) sleeve.push([850, i ? 711 : 237, i ? 759 : 287, 25, 26]);
@@ -383,26 +408,44 @@ function build(look, tone) {
         end[3] = 26;
         sleeve.push([end[0] + 7, wrist - 23, wrist + 23, 23, 26]);
       }
-      loft(sleeve, top, rig, (v, s, c) => {
-        v.y += (i ? -1 : 1) * s * 8;
-        if (blue || sailor) v.y += 4 * Math.sin(6 * Math.asin(s)) * bell(v.y, 413, 55);
-        if (blue || sailor) v.z += c * 3 * Math.sin(s * 11);
-        if (blue) {
-          v.detailY = 4;
-          v.x += (i ? -1 : 1) * 3 * bell(v.y, 410, 55);
-          v.z += c * 14 * bell(v.y, 414, 61);
-          v.x += (i ? -1 : 1) * 9 * bell(v.y, 426, 62);
-          v.y += 3 * bell(v.y, 369, 17);
-          v.x += s * 6 * bell(v.y, 789, 50);
-          // Sample across the gathered sleeve without pulling in the bodice.
-          const [, l, r] = sample(arm, v.y);
-          v.u = (l + r) * 0.5 + s * (r - l) * 0.38 - (i ? 1 : -1) * bell(v.y, 520, 102) * 9;
-          v.v = Math.max(381, v.y);
-          if (i) v.u = mix(v.u, 611 + 9 * s, bell(v.v, 439, 29));
-        }
-        v.bu = v.u;
-        v.bv = v.v;
-      });
+      loft(
+        sleeve,
+        top,
+        rig,
+        (v, s, c) => {
+          const gather = blue ? clamp((v.y - 401) / 82) : 1;
+          v.y += (i ? -1 : 1) * s * 8 * gather;
+          if (blue || sailor) {
+            v.y += 4 * Math.sin(6 * Math.asin(s)) * bell(v.y, 413, 55) * gather;
+            v.z += c * 3 * Math.sin(s * 11) * gather;
+          }
+          if (blue) {
+            v.detailY = 4;
+            const puff = clamp((v.y - 442) / 69);
+            v.z += c * (14 * bell(v.y, 414, 61) + (i ? 11 : 3) * bell(v.y, 445, 33));
+            v.x += (i ? -1 : 1) * 12 * bell(v.y, 426, 62) * puff;
+            v.x += s * 6 * bell(v.y, 789, 50);
+            // Sample across the gathered sleeve without pulling in the bodice.
+            const [, l, r] = sample(arm, v.y);
+            v.u = (l + r) * 0.5 + s * (r - l) * 0.38 - (i ? 1 : -1) * bell(v.y, 520, 102) * 9;
+            v.v = Math.max(381, v.y);
+            // Anchor the painted gathers along the top of each sleeve.
+            const cap = 1 - clamp((v.y - 455) / 74);
+            const seam = i
+              ? Math.min(604, 580 + 0.46 * (v.y - 376))
+              : Math.min(396, 381 + 0.29 * (v.y - 369));
+            const inset = i
+              ? mix(seam + 2, Math.max(seam + 18, Math.min(637, v.y * 0.38 + 470)), (1 + s) / 2)
+              : Math.min(seam - 2, v.x);
+            v.u = mix(v.u, inset, cap);
+            v.v = mix(v.v, v.y, cap);
+          }
+          v.bu = v.u;
+          v.bv = v.v;
+        },
+        64,
+        blue ? 2 : 5,
+      );
     }
   }
   if (denim) {
@@ -723,11 +766,16 @@ void main(){
    float farEye=surfaceData.y*sin(yaw+cloth.z+.349066);
    p.z-=smoothstep(.55,.98,farEye)*surfaceData.x*7.;
  }
- // The flat front already contains the painted brows and lashes. Let
+ // The front texture already contains the painted brows and lashes. Let
  // the fibers emerge from that surface progressively as the head turns.
  if(part.x>=8.)p.z-=(1.-smoothstep(.0,.31,abs(sin(yaw+cloth.z))))*(part.x==8.?18.:4.);
  float y=836.-p.y;
- if(ink)p+=vec3(.011,.009,.011)*(p-vec3(-5.,669.,0.))*smoothstep(56.,81.,length(rest.xz));
+ if(ink){
+   // Taper the contour into the hair behind the visible ear.
+   float behindEar=smoothstep(205.,237.,rest.y)*(1.-smoothstep(-65.,-49.,rest.x));
+   float contour=1.-behindEar*(1.-smoothstep(39.,64.,surfaceData.y));
+   p+=vec3(.011,.009,.011)*(p-vec3(-5.,669.,0.))*smoothstep(56.,81.,length(rest.xz))*contour;
+ }
  // Let hands clear the wider layers of tulle and the pinafore.
  if((part.y==1.||part.y==3.) && clothWidth>0.){
  float reach=smoothstep(608.,973.,y)*clothWidth;
@@ -838,7 +886,10 @@ void main(){
   color=vec4(mix(base,vec3(.19,.10,.095),detail.x*.19),1.);
   return;
  }
- if(ink){color=vec4(mix(vec3(.32,.2,.17),base*.385+vec3(.13,.022,.025),smoothstep(160.,230.,detail.x)),1.);return;}
+ if(ink){
+   color=vec4(mix(vec3(.32,.2,.17),base*.385+vec3(.13,.022,.025),smoothstep(160.,230.,detail.x)),1.);
+   return;
+ }
  vec3 n=normalize(cross(dFdx(world),dFdy(world)));
  if(mat==0&&dot(uv.xyz,uv.xyz)>.01)n=normalize(uv.xyz);
  vec3 dye=base;
@@ -879,9 +930,9 @@ void main(){
  side*=mix(1.,smoothstep(.34,.69,c),brow);
  dye=mix(hair,mix(hair,face.rgb,face.a),side);
  // Keep the lobe and its painted border in front of the nape.
- float lobeMask=(1.-smoothstep(412.,424.,uv.x))*smoothstep(.0,.19,c)*(1.-smoothstep(266.,273.,rest.y));
+ float lobeMask=(1.-smoothstep(412.,424.,uv.x))*smoothstep(.0,.19,c)*(1.-smoothstep(267.,277.,rest.y));
  float nape=smoothstep(0.,7.,z-36.+clamp(y-245.,0.,55.)*1.12+1.8*sin(.33*y));
- nape*=smoothstep(394.,424.,rest.x+476.);
+ nape*=smoothstep(401.,419.,rest.x+476.);
  dye=mix(dye,mix(hair,skin,nape),max(under,max(edge,chin))*(1.-lobeMask));
  // Diffuse occlusion along the mandible, tucked behind the cheek.
  float jawEdge=267.+.56*(z-10.)-.0009*(z-30.)*(z-30.);
@@ -988,7 +1039,8 @@ void main(){
  float light=.855+.22*diffuse+.045*rim;
  if(mat==1){
  // Keep painted highlights in the portrait, shade the skull and the contour.
- light=mix(light,1.,f)-.12*rim-.18*f*abs(sin(yaw))*max(0.,.57-diffuse);
+ float ear=paintedEar(uv.xy);
+ light=mix(light,1.,f)-.12*rim*(1.-ear)-.18*f*abs(sin(yaw))*max(0.,.57-diffuse);
  }
  if(mat==0||mat==1){
     float radius=length(rest.xz);
@@ -1014,9 +1066,9 @@ void main(){
        if(detail.y==1.){
           // Preserve the soft neck values and contour of the drawing.
           float frontSkin=smoothstep(-.15,.85,cos(yaw+cloth.z))*smoothstep(283.,329.,y)*(1.-smoothstep(374.,443.,y));
-          bodyColor=mix(bodyColor,skin,frontSkin*.42);
-          float edge=(1.-smoothstep(.05,.29,abs(n.z)))*(1.-smoothstep(350.,385.,y)*.56);
-          bodyColor*=1.-vec3(.36,.45,.44)*edge*frontSkin;
+          bodyColor=mix(bodyColor,skin,frontSkin*.52);
+          float edge=(1.-smoothstep(.07,.41,abs(n.z)))*(1.-smoothstep(350.,385.,y)*.56);
+          bodyColor*=1.-vec3(.38,.49,.47)*edge*frontSkin;
          float lateral=abs(rest.x);
          float belly=lobe(vec2(rest.x,y),vec2(22.,653.),vec2(4.,7.));
          float waist=lobe(vec2(lateral,y),vec2(70.,638.),vec2(20.,57.));

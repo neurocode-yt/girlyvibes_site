@@ -6,8 +6,7 @@ export function blinkAt(ms, reduced) {
   const u = age < 82 ? age / 82 : (204 - age) / 122;
   return u * u * (3 - 2 * u);
 }
-// Shared by the original front view and the rotating head. Work in
-// portrait coordinates so light stays registered with all five complexions.
+// Light the rotating head in portrait coordinates across all five complexions.
 export const portraitLight = `
 uniform float yaw;
 uniform sampler2D portraitMap;
@@ -52,6 +51,9 @@ float lobe(vec2 point,vec2 center,vec2 radii){
  vec2 d=(point-center)/radii;
  return exp(-dot(d,d));
 }
+float paintedEar(vec2 p){
+ return smoothstep(212.,232.,p.y)*(1.-smoothstep(263.,280.,p.y))*(1.-smoothstep(403.,422.,p.x));
+}
 vec3 illuminate(vec3 skin,vec2 p){
  float turn=sin(yaw+cloth.z);
  vec2 shift=vec2(-turn*4.+(bones.w+body.x)*5.,body.w*4.);
@@ -62,6 +64,11 @@ vec3 illuminate(vec3 skin,vec2 p){
  shade*=1.-.88*socket;
  float jaw=smoothstep(283.,326.,p.y);
  float rolloff=(1.-.87*socket)*smoothstep(35.,130.,abs(p.x-493.+turn*53.));
+ // The painted ear already contains the occlusion cast by the sideburn.
+ // Avoid applying the temple gradient twice across the ear and lobe.
+ float ear=paintedEar(p);
+ rolloff*=1.-ear;
+ shade*=1.-ear;
  skin*=vec3(1.)-vec3(.095,.145,.158)*shade-vec3(.032,.054,.057)*jaw-vec3(.048,.071,.073)*rolloff;
  vec2 q=p-shift;
  float cheek=lobe(q,vec2(431.,230.),vec2(26.,14.))+lobe(q,vec2(560.,213.),vec2(15.,10.));

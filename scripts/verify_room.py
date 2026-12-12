@@ -88,17 +88,30 @@ def verify(base):
         print("360-degree sweep passed", stats, flush=True)
         # Compare small-angle renders to the supplied face. A silhouette test alone
         # can't detect sliding eyes, a shifted mouth or a low-resolution projection.
-        feature_error, profiles, seam = page.evaluate("""async () => {
-           const {makeOrbit}=await import('./room/orbit.js');
+        feature_error, profiles, seam, motion = page.evaluate("""async () => {
+           const {createModel}=await import('./room/volume.js');
+           const {pose,durations}=await import('./room/motion.js');
            const {dress}=await import('./room/wardrobe.js');
            const {tones,groups}=await (await fetch('./room/wardrobe.json')).json();
            const c=document.createElement('canvas');
            c.width=941;c.height=1672;
-           const gl=c.getContext('webgl2',{preserveDrawingBuffer:true});
-           gl.enable(gl.DEPTH_TEST);
-           const model=makeOrbit(gl);
+           const model=createModel(c);
+           const gl=c.getContext('webgl2');
+           const motion={start:0,turn:0,rest:0};
+           function portrait(angle,action){
+             model.draw(angle,1672,action,0,true);
+             const pixels=new Uint8Array(330*286*4);
+             gl.readPixels(300,1672-386,330,286,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+             if(gl.getError()!==gl.NO_ERROR||gl.isContextLost())throw Error('GL at '+angle);
+             return pixels;
+           }
+           function compare(key,a,b){
+             let sum=0;
+             for(let i=0;i<a.length;i++)sum+=Math.abs(a[i]-b[i]);
+             motion[key]=Math.max(motion[key],sum/a.length);
+           }
            const features={leftEye:[418,165,65,59],rightEye:[521,155,51,55],
-                           nose:[492,226,40,29],smile:[476,259,67,31]};
+                           ear:[375,233,35,27],nose:[492,226,40,29],smile:[476,259,67,31]};
            const worst={};
            let seam=0;
            for(const tone of tones){
@@ -118,10 +131,17 @@ def verify(base):
                  seam=Math.max(seam,Math.abs(neck[k]-neck[k-4]),Math.abs(neck[k]-neck[k-144]));
                }
              }
-             // Render the full-turn geometry next to the straight-on pose, bypassing
-             // the exact artwork that the Front button shows at rest.
-             for(const angle of [-.01,.01]){
-               model.draw(angle,1672);
+             // Exercise the renderer used by the room. Checking the mesh alone
+             // missed a swap between different faces as soon as motion began.
+             const idle=portrait(0);
+             for(const angle of [-.1,.1])compare('turn',idle,portrait(angle));
+             if(tone===tones[0]){
+               for(const name of Object.keys(durations)){
+                 for(const t of [0,1])compare('rest',idle,portrait(0,pose(name,t)));
+               }
+             }
+             for(const angle of [-.01,.01,0,360]){
+               compare(angle===0||angle===360?'rest':'start',idle,portrait(angle));
                for(const [name,[x,y,w,h]] of Object.entries(features)){
                  const reference=front.getImageData(x,y,w,h).data;
                  const actual=new Uint8Array(w*h*4);
@@ -160,8 +180,10 @@ def verify(base):
              };
            }
            gl.getExtension('WEBGL_lose_context')?.loseContext();
-           return [worst,profiles,seam];
+           return [worst,profiles,seam,motion];
           }""")
+        print("Maximum mean RGBA change in the moving portrait", motion, flush=True)
+        assert motion["start"] < .4 and motion["turn"] < 1.7 and motion["rest"] < .05, motion
         print("Largest adjacent color step at the jaw and neck", seam, flush=True)
         assert seam <= 12, seam
         print("Side contours", profiles, flush=True)
