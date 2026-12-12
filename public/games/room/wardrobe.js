@@ -115,7 +115,7 @@ export async function dress(tone, look) {
       g.globalCompositeOperation = "destination-in";
       g.drawImage(body.canvas, 0, 0);
     }
-    parts.push({ kind: item.group, map: g.canvas });
+    parts.push({ kind: item.group, id: item.id, map: g.canvas });
   });
   return parts;
 }

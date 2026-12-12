@@ -475,10 +475,22 @@ nav button[aria-pressed="true"],
     font-size: 12px;
   }
 }
-@media (orientation:portrait) and (max-height:780px) {
- .turn{bottom:34%;left:8px;transform:none;flex-direction:column}
- .turn button{min-width:32px;height:36px}
- #front{font-size:0;gap:0;padding:0}
+@media (orientation: portrait) and (max-height: 780px) {
+  .turn {
+    bottom: 34%;
+    left: 8px;
+    transform: none;
+    flex-direction: column;
+  }
+  .turn button {
+    min-width: 32px;
+    height: 36px;
+  }
+  #front {
+    font-size: 0;
+    gap: 0;
+    padding: 0;
+  }
 }
 @media (min-aspect-ratio: 2/1) {
   #stage {

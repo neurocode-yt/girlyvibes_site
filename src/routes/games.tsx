@@ -588,6 +588,13 @@ function GamesPage() {
                 <button type="button" aria-pressed={activeTab === "dressup"} onClick={() => switchTab("dressup")}>
                   <Shirt size={17} aria-hidden="true" /> {isArabic ? "تنسيق الأزياء" : "Dress-up"}
                 </button>
+                <button
+                  type="button"
+                  onClick={() => window.location.assign(`/games/dressing-room.html?lang=${lang}`)}
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-pink-100 px-3 font-bold text-pink-900 hover:bg-pink-200"
+                >
+                  <Box size={17} aria-hidden="true" /> {isArabic ? "غرفة الأزياء ثلاثية الأبعاد" : "3D Dressing Room"}
+                </button>
                 <button type="button" aria-pressed={activeTab === "hallmark"} onClick={() => switchTab("hallmark")}>
                   <Mail size={17} aria-hidden="true" /> {isArabic ? "بطاقات التهنئة" : "Greeting cards"}
                 </button>

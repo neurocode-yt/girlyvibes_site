@@ -92,10 +92,8 @@ function coverage(parts) {
 function envelope(parts) {
   const mask = coverage(parts),
     z = new Float32Array(mask.length);
-  const skirt = parts.some(
-    (p) =>
-      p.kind === "dresses" ||
-      (p.kind === "bottoms" && p.active[Math.floor(902 / dy) * cols + Math.floor(210 / dx)]),
+  const skirt = parts.find(
+    (p) => p.kind === "dresses" || (p.kind === "bottoms" && p.id !== "denim-flares"),
   );
   for (let j = 0; j < rows; j++) {
     const y = dy * j,
@@ -109,7 +107,7 @@ function envelope(parts) {
         const u = (x - axis) / radius;
         if (Math.abs(u) < 1) depth = Math.max(depth, offset + thickness * Math.sqrt(1 - u * u));
       }
-      if (skirt && y > 700) {
+      if (skirt?.active[k] && y > 700) {
         const u = (x - 492) / Math.min(427, 153 + (y - 700) * 0.39);
         const fall = Math.min(1, (y - 700) / 120);
         if (Math.abs(u) < 1)
@@ -141,9 +139,50 @@ function envelope(parts) {
   return z;
 }
 
-// Front and rear shell halves meet at the contour. UVs are orthographic,
+// Add garment-specific ease over the shared anatomical surface. Keep the
+// displacement small at seams so layered pieces still meet at either turn limit.
+function ease(id, x, y) {
+  const bell = (center, width) => Math.exp(-(((y - center) / width) ** 2));
+  const sleeve = Math.min(1, Math.max(0, (Math.abs(x - 476) - 88) / 46));
+  const fold = (n) => 1 + Math.cos(Math.atan2(x - 490, Math.max(y - 525, 100)) * n);
+  switch (id) {
+    case "blue-puff":
+      return sleeve * (7 * bell(445, 58) + 6 * bell(790, 64));
+    case "black-moto-jacket":
+      return 3 + 3 * bell(484, 95);
+    case "wine-wrap":
+      return 2 + 2 * Math.cos((y + x * 0.25) / 24);
+    case "denim-flares":
+      return 2 + 6 * bell(1512, 106);
+    case "pink-tiered-mini":
+      return 7 * bell(838, 34) + 7 * bell(937, 40);
+    case "blue-plaid-mini":
+      return 4 * fold(43) * bell(897, 170);
+    case "navy-sailor-pleated-dress":
+      return 4 * fold(38) * bell(892, 160) + 6 * bell(438, 38);
+    case "black-button-pinafore":
+      return 3 * fold(29) * bell(890, 175);
+    case "pink-gown":
+      return (6 + 5 * fold(33)) * bell(1300, 460);
+    case "black-patent-strap-mary-janes":
+      return 5 * bell(1626, 45);
+    case "burgundy-sneakers":
+      return 7 * bell(1608, 66);
+    case "mint-pearl-bow-kitten-heels":
+      return 3 * bell(1640, 34);
+    case "white-ruffle-cuff-knee-socks":
+      return 4 * bell(1198, 50);
+    case "pastel-pink-white-striped-bow-thigh-highs":
+      return 3 * bell(967, 47);
+    case "black-fishnet-tights":
+      return 0.3;
+    default:
+      return 0;
+  }
+}
+// Front and rear shell halves taper at the contour. UVs are orthographic,
 // so a zero-degree view retains every feature in the original drawing.
-function geometry(active, z, level) {
+function geometry({ active, id }, z, level) {
   const vertices = [],
     indices = [];
   const vertexIndex = new Uint32Array(active.length);
@@ -157,7 +196,7 @@ function geometry(active, z, level) {
         vertices.push(
           dx * i - W / 2,
           H / 2 - dy * j,
-          side * (z[k] + level * Math.min(1, z[k] / 70)),
+          side * (z[k] + (level + ease(id, i * dx, j * dy)) * Math.min(1, z[k] / 70)),
           i / (cols - 1),
           j / (rows - 1),
         );
@@ -251,7 +290,7 @@ export function createModel(canvas) {
       gl.deleteTexture(m.map);
     }
     meshes = parts.map((part, index) => {
-      const { vertices, indices } = geometry(part.active, depth, index * 0.9);
+      const { vertices, indices } = geometry(part, depth, index * 1.2);
       const vao = gl.createVertexArray(),
         vbo = gl.createBuffer(),
         ibo = gl.createBuffer(),
@@ -283,7 +322,10 @@ export function createModel(canvas) {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(angle, (degrees * Math.PI) / 180);
     gl.uniform2f(size, ((H / 2) * canvas.width) / h, ((H / 2) * canvas.height) / h);
-    for (const mesh of meshes) {
+    // Preserve the original wear order, even under a raised ruffle or boot.
+    // Each garment still depth-tests its own folds within its range.
+    for (const [index, mesh] of meshes.entries()) {
+      gl.depthRange(1 - (index + 1) / meshes.length, 1 - index / meshes.length);
       gl.bindVertexArray(mesh.vao);
       gl.bindTexture(gl.TEXTURE_2D, mesh.map);
       gl.drawElements(gl.TRIANGLES, mesh.n, gl.UNSIGNED_INT, 0);
