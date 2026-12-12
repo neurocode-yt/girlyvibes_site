@@ -88,7 +88,7 @@ def verify(base):
         print("360-degree sweep passed", stats, flush=True)
         # Compare small-angle renders to the supplied face. A silhouette test alone
         # can't detect sliding eyes, a shifted mouth or a low-resolution projection.
-        feature_error = page.evaluate("""async () => {
+        feature_error, profiles = page.evaluate("""async () => {
            const {makeOrbit}=await import('./room/orbit.js');
            const {dress}=await import('./room/wardrobe.js');
            const {tones,groups}=await (await fetch('./room/wardrobe.json')).json();
@@ -123,9 +123,37 @@ def verify(base):
                }
              }
            }
+           // The rest pose already turns 20 degrees. Inspect the true profiles
+           // on both sides, measuring the silhouette in native art units.
+           const profiles={};
+           for(const angle of [-110,70]){
+             model.draw(angle,1672);
+             const buffer=new Uint8Array(941*100*4);
+             gl.readPixels(0,1672-332,941,100,gl.RGBA,gl.UNSIGNED_BYTE,buffer);
+             const left=angle<0;
+             function edge(y){
+               const start=4*941*(331-y);
+               for(let i=0;i<941;i++){
+                 const x=left?i:940-i;
+                 if(buffer[start+4*x+3]>127)return left?-x:x;
+               }
+               throw Error('Missing profile at '+y);
+             }
+             const upper=edge(266),lower=edge(275),chin=edge(299);
+             profiles[angle]={
+               lip:upper-edge(259),crease:lower-edge(271),
+               chin:chin-edge(288),rounding:chin-edge(315),
+               throat:chin-edge(326)
+             };
+           }
            gl.getExtension('WEBGL_lose_context')?.loseContext();
-           return worst;
+           return [worst,profiles];
           }""")
+        print("Side contours", profiles, flush=True)
+        for side in profiles.values():
+            assert 1 <= side["lip"] <= 5 and 0 <= side["crease"] <= 4, side
+            assert 0 <= side["chin"] <= 4 and 5 <= side["rounding"] <= 15, side
+            assert 60 <= side["throat"] <= 80, side
         print("Worst mean error per RGB channel near the front", feature_error, flush=True)
         # Allow minor differences in WebGL filtering and antialiasing.
         assert max(feature_error.values()) < 6, feature_error

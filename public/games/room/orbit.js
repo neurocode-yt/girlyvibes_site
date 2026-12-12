@@ -730,6 +730,9 @@ void main(){
    float farEye=surfaceData.y*sin(yaw+cloth.z+.349066);
    p.z-=smoothstep(.55,.98,farEye)*surfaceData.x*7.;
  }
+ // The flat front already contains the painted brows and lashes. Let
+ // the fibers emerge from that surface progressively as the head turns.
+ if(part.x>=8.)p.z-=(1.-smoothstep(.0,.31,abs(sin(yaw+cloth.z))))*(part.x==8.?18.:4.);
  float y=836.-p.y;
  if(ink)p+=vec3(.010,.008,.010)*(p-vec3(-5.,669.,0.));
  // Let hands clear the wider layers of tulle and the pinafore.
@@ -791,7 +794,7 @@ vec4 panel(vec2 xy,int index){
 }
 void main(){
  if(mat>=8){
-  if(abs(sin(yaw+cloth.z))<.005)discard;
+
   color=vec4(mix(base,vec3(.19,.10,.095),detail.x*.19),1.);
   return;
  }

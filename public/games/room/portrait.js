@@ -92,7 +92,8 @@ export function portrait(loft, head, hair) {
           3 * bell(ax, 10, 7) * bell(y, 249, 5) +
           4.1 * bell(x, 0, 24) * bell(y, 270, 14) +
           3.7 * bell(x, 0, 20) * bell(y, 266, 4.5) +
-          4.1 * bell(x, 0, 18) * bell(y, 276, 5.1) -
+          4.35 * bell(x, 0, 18) * bell(y, 276, 4.85) -
+          1.15 * bell(x, 0, 18) * bell(y, 270.9, 1.94) -
           1.02 * bell(x, 0, 22) * bell(y, 286, 5.8) +
           1.95 * bell(x, 0, 25) * bell(y, 299, 10)) *
         ease(0.05, 0.5, c);
