@@ -1,3 +1,4 @@
+import { fitNeck, torso, skinNormals } from "./anatomy.js";
 import { portraitLight, blinkAt } from "./light.js";
 import { createHair } from "./hair.js";
 import { portrait } from "./portrait.js";
@@ -27,15 +28,16 @@ const chest = [
   [301, 434, 517, 49, 9],
   [311, 434, 517, 42, 2],
   [327, 435, 517, 41],
-  [343, 432, 519, 43],
-  [353, 425, 526, 46],
-  [362, 402, 546, 49],
-  [370, 365, 579, 53],
-  [377, 350, 587, 57],
-  [399, 344, 599, 64],
-  [438, 351, 603, 79],
-  [469, 369, 618, 93, 6],
-  [488, 375, 623, 98, 9],
+  [340, 430, 520, 43, -1],
+  [350, 419, 532, 46, -2],
+  [361, 394, 557, 51, -3],
+  [370, 358, 592, 55, -4],
+  [382, 339, 610, 59, -4],
+  [401, 332, 616, 65, -4],
+  [425, 344, 610, 71, -2],
+  [444, 354, 610, 80, 1],
+  [469, 369, 616, 91, 5],
+  [488, 375, 622, 98, 9],
   [504, 378, 626, 100, 10],
   [518, 379, 623, 99, 10],
   [536, 385, 613, 95, 9],
@@ -50,9 +52,10 @@ const chest = [
 ];
 const arms = [
   [
-    [375, 351, 381, 15],
+    [373, 359, 373, 7],
+    [380, 338, 386, 21],
     [389, 327, 388, 31],
-    [417, 314, 389, 39],
+    [417, 315, 389, 39],
     [451, 308, 386, 40],
     [524, 304, 377, 36],
     [583, 300, 365, 33],
@@ -63,8 +66,9 @@ const arms = [
     [845, 238, 286, 22, 24],
   ],
   [
-    [382, 562, 589, 15],
-    [404, 552, 614, 32],
+    [374, 570, 584, 6],
+    [384, 555, 605, 20],
+    [404, 550, 621, 34],
     [446, 554, 627, 37],
     [530, 563, 629, 34],
     [605, 580, 638, 31],
@@ -212,6 +216,7 @@ function build(look, tone) {
         }
       }
     }
+    if (mat === skin) skinNormals(data, start, steps, N);
     // Non-planar necklines and hems open into the outfit.
     if ((mat === top && !rig) || (mat === bottom && rig === 2)) return;
     if (mat === shoe && adjust && shoes?.id !== "burgundy-sneakers") return;
@@ -222,19 +227,24 @@ function build(look, tone) {
       triangles.push(start, start + i, start + i + 1, end, end + i + 1, end + i);
   }
   portrait(loft, head, hair);
+  fitNeck(data, triangles, faceCount);
   const waist = blue ? 610 : wine ? 730 : moto ? 713 : 671;
   // Skin and bodice sample a shared surface, including the curved neck edge.
   loft(
     crop(chest, 239, moto || sailor ? 416 : 505),
     skin,
     0,
-    (v, s) => {
-      v.u -= s * clamp((v.y - 330) / 50) * 9;
-      v.v += 12 * bell(v.y, 361, 14);
-      v.detailY = 1;
+    (v, s, c) => {
+      torso(v, s, c);
+      // Compress only the hidden deltoid under a set-in sleeve.
+      if (blue || moto || sailor) {
+        const inside = bell(v.y, 401, 37) * Math.abs(s) ** 4;
+        v.x -= s * inside * 22;
+        v.z -= c * inside * 11;
+      }
     },
-    96,
-    2,
+    128,
+    1.5,
   );
   const headAndNeck = triangles.length;
   if (blue)
@@ -257,14 +267,21 @@ function build(look, tone) {
         v.y += Math.min(0, c) * (14 - 16 * c * c) * f * f;
         v.y += 9 * s * s * (1 - f) ** 3;
       }
-      if (wine) v.y += forward * (14 * s - 8) * f ** 4;
+      if (wine) v.y += (forward * (14 * s - 8) + 5 * c) * f ** 4;
       if (gown) v.y += (forward * 11 - bell(Math.abs(s), 0.55, 0.29) * 12) * f ** 3;
-      if (moto || sailor) v.y += (forward * 28 - 8) * f ** 4;
+      if (moto || sailor) {
+        v.y += (forward * (sailor ? 26 : 21) - 6) * f ** 4;
+        v.y -= 6 * bell(Math.abs(s), 0.62, 0.29) * f ** 4;
+      }
       const [, left, right, d, z] = sample(chest, v.y);
-      const pad = moto ? 14 : sailor ? 10 : 5;
+      const pad = (moto ? 14 : sailor ? 10 : 5) * (1 - 0.72 * f ** 16);
       v.x = (left + right) * 0.5 + ((right - left) * 0.5 + pad) * s;
-      v.z = z + (d + pad + (moto ? 10 : 0)) * c;
-      if (moto || sailor || wine) v.z += c * 7;
+      v.z = z + (d + pad + (moto ? 8 * (1 - f ** 9) : 0)) * c;
+      if (moto || sailor || wine) v.z += c * (2 + 4 * (1 - f));
+      v.z +=
+        Math.max(0, c) *
+        bell(v.y, 499, 55) *
+        (7 * bell(Math.abs(s), 0.42, 0.27) - 4 * bell(s, 0, 0.2));
       if (blue) {
         v.u = 504 + s * 90;
         v.bv = 492 + (v.y - 441) * 0.63;
@@ -273,37 +290,48 @@ function build(look, tone) {
       if (pin || sailor || wine) v.bu = clamp(451 + s * 24, 429, 476);
       if (gown) v.bu = 520 + s * 52;
       if (moto) v.bu = 449 + Math.abs(s) * 23;
+      if (sailor || moto) v.u = v.x;
       if (blue) v.bu = 480 + s * 53;
       v.v = blue ? v.y + 16 * f ** 3 - 15 * (1 - f) ** 3 : v.y;
     },
     112,
     2,
   );
-  if (moto || sailor)
-    loft(
-      [
-        [347, 428, 522, 50],
-        [355, 415, 541, 59],
-        [374, 391, 557, 67],
-      ],
-      top,
-      0,
-      (v, s, c) => {
-        v.y += Math.max(0, c) * 18;
-        v.v = v.y;
-      },
-    );
-  if (pin)
-    for (const x of [405, 560])
+  if (pin) {
+    // Follow the shoulder all the way from the bodice to the back.
+    for (const side of [-1, 1]) {
       loft(
         [
-          [365, x - 11, x + 11, 49],
-          [384, x - 18, x + 18, 63],
-          [410, x - 18, x + 18, 77],
-          [462, x - 14, x + 24, 89],
+          [0, -1, 1, 1],
+          [1, -1, 1, 1],
         ],
         top,
+        0,
+        (v, s, c) => {
+          const t = 2 * v.y - 1;
+          const x = 476 + side * (78 + 8 * t * t) + s * 15;
+          let lo = 349,
+            hi = 396;
+          for (let j = 0; j < 12; j++) {
+            const mid = (hi + lo) / 2;
+            const [, l, r] = sample(chest, mid);
+            if (x < l || x > r) lo = mid;
+            else hi = mid;
+          }
+          const y = hi + (459 - hi) * t * t;
+          const [, l, r, d, z] = sample(chest, y);
+          const u = (2 * x - r - l) / (r - l);
+          const depth = Math.sqrt(Math.max(0, 1 - u * u)) * d;
+          v.x = v.u = x;
+          v.y = v.v = y - (1.3 + c * 1.15) * Math.exp(-t * t * 11);
+          v.z = z + Math.sign(t) * (depth + (2 + c * 1.1) * Math.min(1, Math.abs(t) * 5));
+          v.detailY = 3;
+        },
+        44,
+        0.01,
       );
+    }
+  }
   if (wine) {
     loft(
       [
@@ -315,7 +343,8 @@ function build(look, tone) {
     );
     loft(
       [
-        [339, 404, 445, 22, 48],
+        [333, 432, 450, 13, 33],
+        [357, 417, 460, 23, 40],
         [444, 395, 451, 21, 92],
         [554, 402, 465, 21, 101],
         [670, 394, 459, 21, 95],
@@ -339,6 +368,7 @@ function build(look, tone) {
       });
       {
         const x = i ? 586 : 356;
+        sleeve.splice(1, 1);
         sleeve[0] = [380, x - 33, x + 33, 33];
         sleeve.unshift(
           [blue ? 363 : 371, x - 15, x + 15, 14],
@@ -714,7 +744,7 @@ uniform vec2 size;
 uniform float yaw,clothWidth,blink;
 uniform bool ink;
 uniform vec4 bones,body,cloth;
-out vec3 world,base;
+out vec3 world,base,rest;
 out vec2 radial;
 out vec4 uv;
 flat out int mat;
@@ -724,6 +754,7 @@ vec2 pivot(vec2 p,vec2 o,float a){
 }
 void main(){
  vec3 p=pos;
+ rest=vec3(pos.x-5.5,836.-pos.y,pos.z);
  if(part.x==8.){
    p=mix(p,vec3(coords.x-470.5,836.-coords.y,coords.z),blink);
    // Let the far lash tips disappear progressively behind the bridge.
@@ -734,7 +765,7 @@ void main(){
  // the fibers emerge from that surface progressively as the head turns.
  if(part.x>=8.)p.z-=(1.-smoothstep(.0,.31,abs(sin(yaw+cloth.z))))*(part.x==8.?18.:4.);
  float y=836.-p.y;
- if(ink)p+=vec3(.010,.008,.010)*(p-vec3(-5.,669.,0.));
+ if(ink)p+=vec3(.010,.008,.010)*(p-vec3(-5.,669.,0.))*smoothstep(56.,81.,length(rest.xz));
  // Let hands clear the wider layers of tulle and the pinafore.
  if((part.y==1.||part.y==3.) && clothWidth>0.){
  float reach=smoothstep(608.,973.,y)*clothWidth;
@@ -769,13 +800,27 @@ void main(){
  mat=int(part.x);
  radial=vec2(paint.w,part.z);
  uv=coords;
+ if(part.x==0.){
+  vec3 n=coords.xyz;
+  if(part.y==3.)n.xy=pivot(n.xy,vec2(0.),.31*smoothstep(814.,892.,y));
+  if(part.y==1.){
+    float w=smoothstep(580.,664.,y);
+    n.xy=pivot(n.xy,vec2(0.),-bones.z*smoothstep(807.,874.,y));
+    n.yz=pivot(n.yz,vec2(0.),-cloth.x*w);
+    n.xy=pivot(n.xy,vec2(0.),-bones.y*w-bones.x*smoothstep(377.,476.,y));
+  }
+  n.xy=pivot(n.xy,vec2(0.),bones.w*(1.-smoothstep(319.,374.,y))+body.x*torso);
+  n.yz=pivot(n.yz,vec2(0.),body.w*(torso-(arm?.74:0.)));
+  n.xz=pivot(n.xz,vec2(0.),-yaw-cloth.z*torso);
+  uv.xyz=n;
+ }
  detail=surfaceData;
  gl_Position=vec4(p.xy/size,-p.z/1400.,1.);
 }`;
 const fragment = `#version 300 es
 precision highp float;
 in vec2 detail;
-in vec3 world,base;
+in vec3 world,base,rest;
 in vec2 radial;
 in vec4 uv;
 flat in int mat;
@@ -785,6 +830,39 @@ uniform sampler2D atlas;
 
 vec4 portraitAt(vec2 point){
  return texture(portraitMap,(point-vec2(288.,0.))/vec2(352.,352.),-.55);
+}
+// Use the same diffuse base, soft key and reflected room light across
+// the underside of the jaw, the throat and the rest of the body.
+vec3 complexion(vec3 p,vec3 n,vec3 albedo){
+ float y=p.y,x=abs(p.x),z=p.z;
+ float key=dot(n,normalize(vec3(-.44,.56,.73)));
+ float fill=dot(n,normalize(vec3(.77,.29,-.51)));
+ float soft=.5+.5*key;
+ float fresnel=pow(clamp(1.-n.z,0.,1.),3.);
+ float gloss=pow(max(0.,dot(n,normalize(vec3(-.24,.31,.92)))),24.);
+ vec3 light=vec3(.581,.498,.471)+soft*vec3(.445,.511,.54)+max(0.,fill)*vec3(.136,.124,.121);
+ vec3 tone=albedo*light+vec3(1.,.86,.81)*(.028*gloss+.023*fresnel);
+ if(y<420.){
+   float q=length(p.xz);
+   float shadow=1.-smoothstep(280.+.35*z,365.+.21*z,y);
+   float contact=(1.-smoothstep(38.,79.,q))*shadow;
+   tone*=1.-vec3(.059,.135,.135)*shadow-vec3(.081,.095,.084)*contact;
+   float tend=lobe(vec2(x,y),vec2(39.-.26*(y-306.),337.),vec2(9.,28.));
+   float hollow=lobe(vec2(x,y),vec2(51.,370.-.12*x),vec2(39.,9.));
+   float ridge=lobe(vec2(x,y),vec2(52.,383.-.169*x+3.*sin(.054*x)),vec2(40.,4.3));
+   float throat=lobe(vec2(x,y),vec2(0.,379.),vec2(14.,9.));
+   tone*=1.+smoothstep(3.,41.,z)*(.038*ridge-.081*hollow-.05*tend-.12*throat);
+   float spine=lobe(vec2(x,y),vec2(0.,384.),vec2(8.,32.));
+   tone*=1.-.055*spine*smoothstep(21.,45.,-z);
+   tone*=1.-.11*(1.-smoothstep(31.,66.,x))*smoothstep(28.,49.,-z)*(1.-smoothstep(310.,374.,y));
+ }
+ // Grazing light from the warm room, with a little skin grain locked
+ // to the surface. Keep fine detail out of the distant silhouette.
+ float edge=pow(clamp(1.-n.z,0.,1.),4.);
+ tone*=1.-vec3(.16,.225,.23)*edge;
+ float grain=fract(52.982*fract(dot(floor(p*1.7),vec3(.0671,.00584,.039))));
+ tone+=.012*(grain-.5);
+ return tone;
 }
 uniform ivec3 flags;
 out vec4 color;
@@ -800,6 +878,7 @@ void main(){
  }
  if(ink){color=vec4(mix(vec3(.32,.2,.17),base*.46+vec3(.11,.025,.04),smoothstep(160.,230.,detail.x)),1.);return;}
  vec3 n=normalize(cross(dFdx(world),dFdy(world)));
+ if(mat==0&&dot(uv.xyz,uv.xyz)>.01)n=normalize(uv.xyz);
  vec3 dye=base;
  float c=radial.y;
  float f=smoothstep(-.17,.20,c);
@@ -860,6 +939,7 @@ void main(){
  if(flags.x==2)plain=base*(1.+.17*cos(uv.y*.054)+.13*sin(uv.x*.1)+.42*seam+.52*exp(-pow(abs(uv.y-462.)/10.,2.)));
  if(flags.x==1||flags.x==2||flags.x==4||flags.x==5)dye=mix(dye,plain,rear);
  }
+ if(mat==2&&abs(detail.y-3.)<.1)dye=base*(1.-.19*smoothstep(.77,.99,abs(radial.x)));
  if(mat==2&&detail.y>3.5){
  dye=mix(dye,base*(.86+.13*cos(uv.y*.058)),(1.-smoothstep(.13,.55,abs(c)))*.68);
  }
@@ -940,19 +1020,14 @@ void main(){
  // Keep painted highlights in the portrait, shade the skull and the contour.
  light=mix(light,1.,f)-.12*rim-.18*f*abs(sin(yaw))*max(0.,.57-diffuse);
  }
- if(mat==0){
- float shade=1.-smoothstep(290.,363.,uv.y);
- vec4 painted=panel(uv.xy,0);
- float blend=smoothstep(.35,.91,c)*smoothstep(371.,391.,uv.y)*painted.a;
- dye=mix(base,painted.rgb,blend*(detail.y>.5?.8:.0));
- dye*=mix(vec3(1.),vec3(.975,.89,.865),shade);
- if(uv.y<360.){
-  dye*=mix(vec3(.96,.89,.86),vec3(1.),smoothstep(273.,346.,uv.y));
-  float contact=1.-smoothstep(280.+17.*c,306.+17.*c,uv.y);
-  dye*=mix(vec3(1.),vec3(.918,.847,.836),contact);
- }
- light=.89+.136*diffuse-.24*rim;
- dye*=mix(vec3(1.),vec3(1.,.956,.945),1.-smoothstep(.2,.84,n.z));
+ if(mat==0||mat==1){
+    float join=mat==0?1.:smoothstep(242.,272.,rest.y)*(1.-smoothstep(60.,83.,length(rest.xz)));
+    if(join>0.){
+      vec3 skin=textureLod(portraitMap,vec2(161.,259.)/352.,0.).rgb;
+      vec3 bodyColor=complexion(rest,n,skin);
+      dye=mix(dye*light,bodyColor,join);
+      light=1.;
+    }
  }
  if(mat==2)light-=.05*rim;
  color=vec4(dye*light+vec3(.025,.016,.013)*rim,1.);
