@@ -102,6 +102,16 @@ export async function dress(tone, look) {
         print(backing, item, image);
         backing.restore();
       }
+      // In the original rose dress the hand covered a cutout. Continue
+      // the folds beneath it so the sleeve can lift independently.
+      if(item.id==="pink-gown"){
+        backing.save();
+        backing.globalCompositeOperation="destination-over";
+        backing.clip(new Path2D("M182 948Q239 847 297 818L303 968L253 1010L188 987Z"));
+        backing.translate(-119,0);
+        print(backing,item,image);
+        backing.restore();
+      }
       parts.unshift({ kind: "lining", map: backing.canvas });
     }
     g.save();

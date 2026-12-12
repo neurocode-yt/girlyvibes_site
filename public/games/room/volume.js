@@ -224,13 +224,57 @@ uniform float yaw;
 uniform vec2 size;
 out vec2 tex;
 out vec3 world;
+uniform vec4 bones,body,cloth;
+uniform int piece;
+vec2 pivot(vec2 point,vec2 joint,float angle){
+ float c=cos(angle),s=sin(angle);
+ return joint+mat2(c,s,-s,c)*(point-joint);
+}
 void main(){
- // Turn through the neck so she keeps looking toward the player.
- // The portrait stays in its original projection, even with the body angled.
- float turn=smoothstep(836.-383.,836.-321.,position.y);
- float a=yaw*(1.-turn);
+ vec3 p=position;
+ float y=836.-position.y;
+ float x=position.x+470.5;
+ float neck=1.-smoothstep(321.,385.,y);
+ // Bind skin and the three garments that actually have a left sleeve.
+ // The torso, sash and skirts must stay behind when the hand swings away.
+ if(piece==1||piece==2||piece==4){
+ float inside=piece==4?mix(382.,338.,smoothstep(685.,863.,y)):mix(382.,315.,smoothstep(638.,817.,y));
+ float border=mix(47.,5.,smoothstep(450.,550.,y));
+ float arm=(1.-smoothstep(inside-border,inside+border,x))*smoothstep(382.,492.,y)*(1.-smoothstep(1000.,1025.,y));
+ if(piece==2)arm*=1.-smoothstep(585.,640.,y);
+ if(y>351.&&y<1026.){
+ vec2 wrist=vec2(-204.,-9.);
+ vec2 elbow=vec2(-147.,213.);
+ vec2 shoulder=vec2(-115.,407.);
+ p.xy=pivot(p.xy,wrist,-bones.z*smoothstep(807.,874.,y));
+ float flex=smoothstep(580.,664.,y);
+ // Swing the forearm in depth around the elbow before lifting the hand.
+ p.yz=pivot(p.yz,vec2(elbow.y,24.),-cloth.x*flex);
+ p.xy=pivot(p.xy,elbow,-bones.y*flex);
+ p.xy=pivot(p.xy,shoulder,-bones.x);
+ p=mix(position,p,arm);
+ // Round the transition from sleeve to bodice under a lifted arm.
+ float seam=smoothstep(335.,389.,x)*(1.-smoothstep(390.,447.,x));
+ float pit=smoothstep(440.,505.,y)*(1.-smoothstep(520.,625.,y));
+ p.y+=bones.x*seam*pit*44.;
+ }
+ }
+ // Head and hair are a single rigid part. Rotate at the neck, keeping
+ // the original facial proportions even at the deepest point of a bow.
+ p.xy=pivot(p.xy,vec2(9.,490.),bones.w*neck);
+ float torso=1.-smoothstep(626.,944.,y);
+ float lift=1.-smoothstep(790.,1510.,y);
+ p.xy=pivot(p.xy,vec2(16.,96.),body.x*torso);
+ float bend=body.w*torso;
+ float hinge=min(p.y,493.);
+ p.y-= (hinge-96.)*(1.-cos(bend));
+ p.z+=(hinge-96.)*sin(bend);
+ p.x+=body.y*lift;
+ p.y-=body.z*lift;
+ if(piece==3)p.x+=cloth.y*smoothstep(694.,1080.,y);
+ float a=(yaw+cloth.z*torso)*(1.-neck);
  float c=cos(a),s=sin(a);
- world=vec3(c*position.x+s*position.z+turn*sin(yaw)*24.,position.y,c*position.z-s*position.x);
+ world=vec3(c*p.x+s*p.z+neck*sin(yaw+cloth.z)*24.,p.y,c*p.z-s*p.x);
  gl_Position=vec4(world.xy/size,-world.z/1300.,1.);
  tex=uv;
 }`;
@@ -274,6 +318,9 @@ export function createModel(canvas) {
   gl.useProgram(program);
   const angle = gl.getUniformLocation(program, "yaw"),
     size = gl.getUniformLocation(program, "size");
+ const idle=new Float32Array(4);
+ const joints=["bones","body","cloth"].map(key=>[key,gl.getUniformLocation(program,key)]);
+ const piece=gl.getUniformLocation(program,"piece");
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.enable(gl.CULL_FACE);
@@ -314,10 +361,14 @@ export function createModel(canvas) {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      return { vao, vbo, ibo, map, n: indices.length };
+      const rig=part.id==="blue-puff"?4:part.kind==="body"||part.id==="black-moto-jacket"?1:
+ part.id==="navy-sailor-pleated-dress"?2:
+ part.kind==="dresses"||part.kind==="lining"||part.kind==="bottoms"&&part.id!=="denim-flares"?3:0;
+ return { vao, vbo, ibo, map, rig, n: indices.length };
     });
   }
-  function draw(degrees, h) {
+  function draw(degrees, h, pose) {
+    for(const [key,location] of joints)gl.uniform4fv(location,pose?.[key]??idle);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(angle, (degrees * Math.PI) / 180);
@@ -326,6 +377,7 @@ export function createModel(canvas) {
     // Each garment still depth-tests its own folds within its range.
     for (const [index, mesh] of meshes.entries()) {
       gl.depthRange(1 - (index + 1) / meshes.length, 1 - index / meshes.length);
+      gl.uniform1i(piece,mesh.rig);
       gl.bindVertexArray(mesh.vao);
       gl.bindTexture(gl.TEXTURE_2D, mesh.map);
       gl.drawElements(gl.TRIANGLES, mesh.n, gl.UNSIGNED_INT, 0);

@@ -1,9 +1,14 @@
 import { dress, thumbnail } from "./wardrobe.js";
 import { createModel } from "./volume.js";
+import {pose,durations} from "./motion.js";
 const $ = (s) => document.querySelector(s);
 const arabic = new URLSearchParams(location.search).get("lang") === "ar";
 const tr = (a, b) => (arabic ? b : a);
 const icons = {
+wave:"M6 11 4 7q-1-3 2-2l4 6-3-7q0-3 2-2l4 8-2-7q1-2 2-1l4 9 1-3q2-2 3 1l-1 7q-2 8-10 5l-8-9q0-3 2-2l4 4M18 3q3 0 4 3M2 17q1 4 5 5",
+ dance:"M9 17V5l12-3v12M9 9l12-3M9 17a3.5 3 0 1 1-7 1 3.5 3 0 1 1 7-1M21 14a3.5 3 0 1 1-7 1 3.5 3 0 1 1 7-1",
+ love:"M12 21 4 13C-3 5 7 0 12 7 17 0 27 5 20 13Z",
+ bow:"M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5ZM20 2v4m-2-2h4",
   back: "M20 12H4M11 5l-7 7 7 7",
   full: "M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6",
   small: "M9 3v6H3M15 3v6h6M15 21v-6h6M9 21v-6H3",
@@ -98,13 +103,58 @@ let model,
   drag = null,
   frame = 0;
 const preview = new Map();
+const emotes=$("#emotes"),effects=$("#effects");
+const names={wave:tr("Wave","تلويح"),dance:tr("Dance","رقص"),love:tr("Hearts","قلوب"),bow:tr("Bow","انحناء")};
+const signs={wave:"✦",dance:"♫",love:"♥",bow:"✧"};
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+let current=null, motionFrame=0,started=0;
+function stopMotion(){
+ cancelAnimationFrame(motionFrame);
+ current=null;stage.removeAttribute("data-emote");
+ for(const btn of emotes.children)btn.setAttribute("aria-pressed","false");
+ effects.replaceChildren();repaint();
+}
+function tick(now){
+ const key=stage.dataset.emote;
+ if(!key)return;
+ const t=Math.max(0,(now-started)/durations[key]);
+ if(t>=1){stopMotion();return}
+ current=pose(key,t);
+ current.weight=Math.min(1,t*7,(1-t)*7);
+ repaint();motionFrame=requestAnimationFrame(tick);
+}
+function play(key){
+ const same=stage.dataset.emote===key;
+ stopMotion();
+ if(same)return;
+ stage.dataset.emote=key;
+ emotes.querySelector('[data-move="'+key+'"]').setAttribute("aria-pressed","true");
+ if(!reduced.matches)for(let i=0;i<10;i++){
+ const star=document.createElement("span");
+ star.textContent=signs[key];
+ star.style.left=(50+(i%2?1:-1)*(12+i%3*3))+"%";
+ star.style.top=(21+i%4*10)+"%";
+ star.style.animationDelay=(durations[key]*(.07+.067*i))+"ms";
+ star.style.animationDuration=(durations[key]*.28)+"ms";
+ effects.append(star);
+ }
+ started=performance.now();motionFrame=requestAnimationFrame(tick);
+}
+for(const [key,name] of Object.entries(names)){
+ const btn=document.createElement("button");btn.dataset.move=key;btn.setAttribute("aria-pressed","false");
+ btn.innerHTML=icon(key)+"<span>"+name+"</span>";label(btn,name);
+ btn.onclick=()=>play(key);emotes.append(btn);
+}
+
 function repaint() {
   if (!model) return;
   const h = Math.min(
     canvas.height * (canvas.height < 560 * (devicePixelRatio || 1) ? 0.8 : 0.84),
     canvas.width * 1.9,
   );
-  model.draw(yaw, h);
+  const weight=current?.weight??0;
+ const fitted=h-Math.max(0,h-canvas.width*1.39)*weight;
+ model.draw(yaw*(1-.65*weight),fitted,current);
   stage.dataset.rotation = String(Math.round(yaw));
 }
 function resize() {
@@ -160,7 +210,8 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft") rotate(yaw - 6);
   if (e.key === "ArrowRight") rotate(yaw + 6);
   if (e.key === "Home") rotate(0);
-  if (e.key === "Escape" && $("aside").hidden) focusRoom();
+  if(e.key==="Escape" && current)stopMotion();
+ else if (e.key === "Escape" && $("aside").hidden) focusRoom();
 });
 function refresh() {
   for (const btn of document.querySelectorAll("[data-piece]")) {
@@ -193,7 +244,7 @@ async function update() {
     model.wear(parts);
     repaint();
     stage.setAttribute("aria-busy", "false");
-    status.hidden = true;
+    status.hidden = true;emotes.hidden=!model.canTurn;
     const outfit = look.dresses ? [look.dresses] : [look.tops, look.bottoms];
     canvas.setAttribute(
       "aria-label",
@@ -240,6 +291,7 @@ function show(key) {
   refresh();
 }
 function reset() {
+ stopMotion();
   yaw = 0;
   tone = tones[0];
   look = Object.fromEntries(

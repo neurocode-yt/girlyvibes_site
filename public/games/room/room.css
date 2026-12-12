@@ -1,3 +1,23 @@
+
+#effects{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#effects span{position:absolute;color:#ec527b;font-size:clamp(22px,3vw,46px);line-height:1;opacity:0;text-shadow:0 2px 0 #fff,0 4px 12px #c54b6b66;-webkit-text-stroke:1.5px #fff5ec;animation:float-up both ease-out}
+#effects span:nth-child(3n){color:#ff96bf;font-size:clamp(18px,2.2vw,36px)}
+[data-emote=dance] #effects span{color:#8d5bca}
+[data-emote=bow] #effects span,[data-emote=wave] #effects span{color:#ffc459}
+@keyframes float-up{0%{opacity:0;transform:translateY(22px) scale(.15) rotate(-16deg)}25%{opacity:1;transform:scale(1.1)}70%{opacity:.98}100%{opacity:0;transform:translateY(-70px) rotate(18deg) scale(.65)}}
+#emotes{position:absolute;right:max(16px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:grid;gap:10px}
+#emotes button{background:#fff9f3f5;padding:9px 6px 6px;min-width:67px;box-shadow:0 4px 0 #b8697666,0 3px 12px #85405222;border:2px solid white;border-radius:20px;flex-direction:column;gap:3px;color:#98325c;font-size:12px}
+#emotes svg{width:24px;height:24px;stroke-width:1.7}
+#emotes button:nth-child(2){color:#7752ac;background:#f6efff}
+#emotes button:nth-child(3){color:#c43267;background:#ffedf1}
+#emotes button:nth-child(4){color:#82501c;background:#ffefcf}
+#emotes button[aria-pressed=true]{background:var(--pink);color:white;box-shadow:0 0 0 2px #df7293}
+@media(max-width:960px),(max-height:600px){
+#emotes{right:9px;gap:6px;top:54%}#emotes button{min-width:0;padding:7px;border-radius:50%}#emotes svg{height:20px;width:20px}#emotes span{display:none}
+}
+@media(orientation:portrait){#emotes{top:62%;right:12px}}
+@media(orientation:landscape) and (max-height:390px){#emotes{display:flex;bottom:10px;top:auto;transform:none}}
+
 @font-face {
   font-family: Fredoka;
   src: url(/fonts/fredoka-latin-400-700-v17.woff2);
