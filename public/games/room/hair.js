@@ -124,8 +124,8 @@ export function createHair(gl) {
   attribute(2, 3, 6, 3);
   const zero = new Float32Array(4);
   const count = hair.count;
-  function draw(degrees, h, pose, now, reduced, motionPose) {
-    const state = solver.advance(now, degrees, motionPose, reduced);
+  function draw(degrees, h, pose, now, reduced) {
+    const state = solver.advance(now, degrees, pose, reduced);
     gl.bindVertexArray(vao);
     gl.useProgram(program);
     gl.bindBuffer(gl.ARRAY_BUFFER, bends);

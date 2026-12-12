@@ -125,6 +125,19 @@ export function portrait(loft, head, hair) {
     v.x -= s * bell(y, 55, 28) * 3;
     // Parting in the original side-swept hair.
     v.y += 14 * bell(v.x, 392, 11) * (1 - ease(38, 95, y)) * ease(-0.4, 0.25, c);
+    // Fit the visible cheek to the supplied portrait without moving the
+    // outer lash, or changing the forward depth of the nose and lips.
+    const sideFit = ease(556, 579, v.x);
+    v.x -= sideFit * (6.3 * bell(v.y, 224, 19) + 0.8 * bell(v.y, 239, 12));
+    v.x += 2.25 * ease(519, 552, v.x) * bell(v.y, 290, 25);
+    v.y += 1.0 * bell(v.x, 527, 12) * bell(v.y, 312, 11);
+    // Narrow the jaw beneath the visible ear. The broad underside must
+    // turn up into the lobe before it reaches the shadow on the neck.
+    v.y -=
+      (8.8 * bell(v.x, 410, 31) + 3.8 * bell(v.x, 438, 17) + 3.7 * bell(v.x, 469, 43)) *
+      ease(240, 278, v.y) *
+      (1 - ease(490, 515, v.x));
+    v.x += 2.25 * bell(v.x, 516, 15) * ease(297, 315, v.y);
     // Landmark coordinates on the supplied drawing. Mirror just the
     // occluded temple from the visible one, beyond the outer lash.
     const center = 501 + 0.108 * (y - 202) + 5 * bell(y, 245, 18);
@@ -158,8 +171,15 @@ export function portrait(loft, head, hair) {
     v.bu = mix(v.bu, earU, temple);
     v.bv = mix(v.bv, y + 7 - 10 * c, temple);
     if (s < 0) {
-      v.u = mix(v.u, v.bu, temple);
-      v.v = mix(v.v, v.bv, temple);
+      // Continue the painted lobe into the temple. The projection is
+      // fixed to the skin, even where a profile exposes the outer helix.
+      const painted =
+        (1 - ease(414, 427, v.x)) *
+        ease(-0.065, 0.25, c) *
+        ease(178, 205, y) *
+        (1 - ease(268, 281, v.y));
+      v.u = mix(mix(v.u, v.bu, temple), v.x, painted);
+      v.v = mix(mix(v.v, v.bv, temple), v.y, painted);
     }
     // The underside of the jaw is outside the illustrated face.
     // Blend its diffuse color from the cheek instead of pulling down the ear.

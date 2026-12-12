@@ -246,7 +246,6 @@ function build(look, tone) {
     128,
     1.5,
   );
-  const headAndNeck = triangles.length;
   if (blue)
     loft(crop(chest, 565, 707), skin, 0, (v, s) => {
       v.u -= s * 10;
@@ -692,7 +691,6 @@ function build(look, tone) {
   }
   return {
     faceCount,
-    headAndNeck,
     vertices: new Float32Array(data),
     indices: new Uint32Array(triangles),
   };
@@ -729,7 +727,7 @@ void main(){
  // the fibers emerge from that surface progressively as the head turns.
  if(part.x>=8.)p.z-=(1.-smoothstep(.0,.31,abs(sin(yaw+cloth.z))))*(part.x==8.?18.:4.);
  float y=836.-p.y;
- if(ink)p+=vec3(.010,.008,.010)*(p-vec3(-5.,669.,0.))*smoothstep(56.,81.,length(rest.xz));
+ if(ink)p+=vec3(.011,.009,.011)*(p-vec3(-5.,669.,0.))*smoothstep(56.,81.,length(rest.xz));
  // Let hands clear the wider layers of tulle and the pinafore.
  if((part.y==1.||part.y==3.) && clothWidth>0.){
  float reach=smoothstep(608.,973.,y)*clothWidth;
@@ -840,7 +838,7 @@ void main(){
   color=vec4(mix(base,vec3(.19,.10,.095),detail.x*.19),1.);
   return;
  }
- if(ink){color=vec4(mix(vec3(.32,.2,.17),base*.46+vec3(.11,.025,.04),smoothstep(160.,230.,detail.x)),1.);return;}
+ if(ink){color=vec4(mix(vec3(.32,.2,.17),base*.385+vec3(.13,.022,.025),smoothstep(160.,230.,detail.x)),1.);return;}
  vec3 n=normalize(cross(dFdx(world),dFdy(world)));
  if(mat==0&&dot(uv.xyz,uv.xyz)>.01)n=normalize(uv.xyz);
  vec3 dye=base;
@@ -856,13 +854,15 @@ void main(){
  dye=hair;
  if(mat==6 && detail.y>0.)dye*=.84+.17*c;
  if(mat==1){
- vec4 face=portraitAt(uv.xy);
+ vec2 feature=uv.xy;
+ feature.x=min(feature.x,574.-2.*smoothstep(218.,242.,uv.y));
+ vec4 face=portraitAt(feature);
  vec4 other=portraitAt(uv.zw);
  // Light the two samples separately. Interpolating the texture coordinates
  // would sweep the highlight on the nose right across the cheek.
  float cheekFeather=smoothstep(209.,235.,detail.x);
- float mirror=smoothstep(.68-.21*cheekFeather,.762+.04*cheekFeather,radial.x)*smoothstep(119.,153.,uv.y);
- face.rgb=illuminate(face.rgb,uv.xy);
+ float mirror=smoothstep(.76-.19*cheekFeather,.84+.015*cheekFeather,radial.x)*smoothstep(119.,153.,uv.y);
+ face.rgb=illuminate(face.rgb,feature);
  other.rgb=illuminate(other.rgb,uv.zw);
  face=mix(face,other,mirror);
  float side=smoothstep(.0,.14,c);
@@ -878,8 +878,11 @@ void main(){
  float brow=1.-smoothstep(166.,194.,y);
  side*=mix(1.,smoothstep(.34,.69,c),brow);
  dye=mix(hair,mix(hair,face.rgb,face.a),side);
- float nape=smoothstep(0.,5.,z-36.+clamp(y-245.,0.,55.)*1.12+1.8*sin(.33*y));
- dye=mix(dye,mix(hair,skin,nape),max(under,max(edge,chin)));
+ // Keep the lobe and its painted border in front of the nape.
+ float lobeMask=(1.-smoothstep(412.,424.,uv.x))*smoothstep(.0,.19,c)*(1.-smoothstep(266.,273.,rest.y));
+ float nape=smoothstep(0.,7.,z-36.+clamp(y-245.,0.,55.)*1.12+1.8*sin(.33*y));
+ nape*=smoothstep(394.,424.,rest.x+476.);
+ dye=mix(dye,mix(hair,skin,nape),max(under,max(edge,chin))*(1.-lobeMask));
  // Diffuse occlusion along the mandible, tucked behind the cheek.
  float jawEdge=267.+.56*(z-10.)-.0009*(z-30.)*(z-30.);
  float jawMask=smoothstep(252.,277.,y)*smoothstep(-9.,22.,z)*(1.-smoothstep(77.,109.,z));
@@ -1009,6 +1012,11 @@ void main(){
       if(mat==0){
        float y=rest.y;
        if(detail.y==1.){
+          // Preserve the soft neck values and contour of the drawing.
+          float frontSkin=smoothstep(-.15,.85,cos(yaw+cloth.z))*smoothstep(283.,329.,y)*(1.-smoothstep(374.,443.,y));
+          bodyColor=mix(bodyColor,skin,frontSkin*.42);
+          float edge=(1.-smoothstep(.05,.29,abs(n.z)))*(1.-smoothstep(350.,385.,y)*.56);
+          bodyColor*=1.-vec3(.36,.45,.44)*edge*frontSkin;
          float lateral=abs(rest.x);
          float belly=lobe(vec2(rest.x,y),vec2(22.,653.),vec2(4.,7.));
          float waist=lobe(vec2(lateral,y),vec2(70.,638.),vec2(20.,57.));
@@ -1107,7 +1115,6 @@ export function makeOrbit(gl) {
   );
   const zero = new Float32Array(4);
   let count = 0,
-    headAndNeck = 0,
     faceCount = 0;
   const ink = gl.getUniformLocation(program, "ink");
   function wear(parts, look, tone) {
@@ -1127,7 +1134,6 @@ export function makeOrbit(gl) {
     ];
     count = mesh.indices.length;
     faceCount = mesh.faceCount;
-    headAndNeck = mesh.headAndNeck;
     gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
     gl.bufferData(gl.ARRAY_BUFFER, mesh.vertices, gl.STATIC_DRAW);
@@ -1169,51 +1175,34 @@ export function makeOrbit(gl) {
     atlas.width = atlas.height = 1;
   }
   const hairMotion = createHair(gl);
-  function draw(degrees, h, pose, now = 0, reduced = false, front = false) {
+  function draw(degrees, h, pose, now = 0, reduced = false) {
     gl.useProgram(program);
     gl.bindVertexArray(vao);
     gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
     gl.depthRange(0, 1);
     gl.disable(gl.CULL_FACE);
-    gl.clear(front ? gl.DEPTH_BUFFER_BIT : gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(loc.clothWidth, outfit[0] === 3 ? 72 : outfit[0] === 5 ? 25 : 0);
     gl.uniform3iv(flags, outfit);
     gl.uniform1i(portraitMap, 1);
     gl.uniform1f(loc.blink, blinkAt(now, reduced));
     gl.uniform1f(loc.yaw, (degrees * PI) / 180);
     gl.uniform2f(loc.size, (H * 0.5 * gl.canvas.width) / h, (H * 0.5 * gl.canvas.height) / h);
-    // Front uses the illustration's neck hinge, including during bows.
-    // Keep the head depth pass and strand roots on that same hinge.
-    let headPose = pose;
-    if (front && pose) {
-      const [roll, x, y, pitch] = pose.body;
-      headPose = {
-        bones: pose.bones,
-        body: [roll, x + Math.sin(pose.cloth[2]) * 24, y + 397 * (1 - Math.cos(pitch)), 0],
-        cloth: zero,
-      };
-    }
-    for (const k of ["body", "bones", "cloth"]) gl.uniform4fv(loc[k], headPose?.[k] || zero);
+    for (const k of ["body", "bones", "cloth"]) gl.uniform4fv(loc[k], pose?.[k] || zero);
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, portraitTexture);
     gl.activeTexture(gl.TEXTURE0);
     gl.uniform1i(ink, 0);
-    if (front) {
-      gl.colorMask(false, false, false, false);
-      gl.drawElements(gl.TRIANGLES, headAndNeck, gl.UNSIGNED_INT, 0);
-      gl.colorMask(true, true, true, true);
-    } else {
-      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
-      // One thin outline around the jaw, visible only beyond the outer contour.
-      gl.enable(gl.CULL_FACE);
-      gl.cullFace(gl.FRONT);
-      gl.uniform1i(ink, 1);
-      gl.drawElements(gl.TRIANGLES, faceCount, gl.UNSIGNED_INT, 0);
-      gl.cullFace(gl.BACK);
-      gl.uniform1i(ink, 0);
-    }
-    hairMotion.draw(degrees, h, headPose, now, reduced, pose);
+    gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
+    // One thin outline around the jaw, visible only beyond the outer contour.
+    gl.enable(gl.CULL_FACE);
+    gl.cullFace(gl.FRONT);
+    gl.uniform1i(ink, 1);
+    gl.drawElements(gl.TRIANGLES, faceCount, gl.UNSIGNED_INT, 0);
+    gl.cullFace(gl.BACK);
+    gl.uniform1i(ink, 0);
+    hairMotion.draw(degrees, h, pose, now, reduced);
   }
   return { wear, draw };
 }
