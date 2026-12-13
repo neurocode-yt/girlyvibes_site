@@ -142,8 +142,12 @@ function loadImage(source) {
       image.onerror = reject;
       image.src = source;
     });
+    // Avoid retaining every decoded wardrobe layer after a long play session.
+    if (imageRequests.size >= 18) imageRequests.delete(imageRequests.keys().next().value);
     imageRequests.set(source, request);
-    request.catch(() => imageRequests.delete(source));
+    request.catch(() => {
+      if (imageRequests.get(source) === request) imageRequests.delete(source);
+    });
   }
   return imageRequests.get(source);
 }
@@ -391,7 +395,7 @@ async function renderStage() {
   try {
     const images = await Promise.all(stack.map(layer => loadImage(layer.file)));
     if (renderVersion !== version) return;
-    window.fitStudioShoes(stack, images);
+    window.studioFootwear.fit(stack, images);
     doll.replaceChildren(buildScene(stack));
     rendered = stack.map((layer, index) => ({ layer, image: images[index] }));
     doll.setAttribute("aria-label", stack.map(layer => layer.name).join(", "));
@@ -406,8 +410,9 @@ async function renderStage() {
     }));
     loading.hidden = true;
     watchThumbnails();
-  } catch {
+  } catch (error) {
     if (renderVersion !== version) return;
+    console.error("Unable to draw the studio layers", error);
     loading.textContent = tr("An original PNG could not be loaded.", "تعذّر تحميل إحدى صور اللعبة.");
     loading.hidden = false;
   }
@@ -416,8 +421,17 @@ async function renderStage() {
 function loadThumbnail(card) {
   const image = card.querySelector("image[data-preview]");
   if (!image) return;
-  image.setAttribute("href", image.getAttribute("data-preview"));
+  const source = image.getAttribute("data-preview");
   image.removeAttribute("data-preview");
+  const shoe = active === "shoes" && catalog.get("shoes").items.find(piece => piece.id === card.dataset.id);
+  if (!shoe) {
+    image.setAttribute("href", source);
+    return;
+  }
+  window.studioFootwear.preview(shoe).then(attributes => {
+    image.removeAttribute("clip-path");
+    for (const [key, value] of Object.entries(attributes)) image.setAttribute(key, value);
+  }).catch(() => image.setAttribute("href", source));
 }
 
 function watchThumbnails() {

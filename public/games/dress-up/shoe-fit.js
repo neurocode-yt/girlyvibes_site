@@ -3,7 +3,7 @@
 // Render the original shoe, skin and hosiery together below the ankle.
 // Coordinates are in the studio's 941 x 1672 wardrobe space. The source
 // images and their registration in the rest of the scene never change.
-window.fitStudioShoes = (() => {
+window.studioFootwear = (() => {
   const H = 1672,
     start = 1420,
     left = 180,
@@ -179,7 +179,6 @@ window.fitStudioShoes = (() => {
       "ruby-red-glitter-stilettos",
       "midnight-navy-glitter-stilettos",
       "rose-champagne-glitter-stilettos",
-      "holographic-silver-stilettos",
       "leopard-print-red-sole-stilettos",
       "forest-emerald-butterfly-wing-pumps",
       "black-crimson-lace-corset-pumps",
@@ -205,20 +204,13 @@ window.fitStudioShoes = (() => {
       "cherry-red-platform-mary-janes",
       "butter-yellow-bow-mary-janes",
       "pearl-white-platform-mary-janes",
-      "pastel-pink-platform-mary-janes",
-      "cream-daisy-buckle-block-heels",
-      "blush-criss-cross-bow-heels",
-      "sky-blue-ribbon-tie-pumps",
     ],
     narrowLeft,
     platform,
   );
   register(
     [
-      "seashell-pearl-starfish-heels",
-      "sage-floral-wedge-lace-up-sandals",
       "magenta-orchid-lace-up-heels",
-      "orange-blossom-ivory-lace-up-heels",
       "champagne-crystal-fringe-heels",
       "gold-leaf-wing-gladiator-heels",
     ],
@@ -226,7 +218,6 @@ window.fitStudioShoes = (() => {
     sandal,
     true,
   );
-  register(["ice-blue-glitter-chain-block-heels"], peepLeft, peepRight, true);
   register(
     ["lime-daisy-chunky-block-heels"],
     adjust(peepLeft, [
@@ -242,9 +233,9 @@ window.fitStudioShoes = (() => {
     adjust(peepRight, [
       [1500, 448, 505],
       [1520, 445, 504],
-      [1540, 443, 506],
-      [1560, 441, 515],
-      [1580, 455, 527],
+      [1540, 439, 506],
+      [1560, 432, 515],
+      [1580, 449, 527],
       [1598, 471, 540],
       [1618, 488, 557],
       [1638, 500, 562],
@@ -295,8 +286,6 @@ window.fitStudioShoes = (() => {
       "emerald-gold-berry-vine-heels",
       "emerald-leaf-wrap-stiletto-sandals",
       "lavender-mermaid-shell-gladiator-sandals",
-      "pastel-green-butterfly-lace-up-heels",
-      "pastel-yellow-butterfly-lace-up-heels",
     ],
     openLeft,
     adjust(sandal, [
@@ -309,11 +298,7 @@ window.fitStudioShoes = (() => {
     true,
   );
   register(
-    [
-      "lilac-platform-mary-janes",
-      "forest-green-double-strap-mary-janes",
-      "espresso-ruffle-double-strap-heels",
-    ],
+    ["lilac-platform-mary-janes", "forest-green-double-strap-mary-janes"],
     adjust(narrowLeft, [
       [1515, 255, 342],
       [1540, 260, 343],
@@ -344,24 +329,7 @@ window.fitStudioShoes = (() => {
     ]),
   );
   register(
-    ["rose-gold-crystal-slingback-pumps", "navy-celestial-slingback-pumps"],
-    adjust(heels, [
-      [1470, 282, 349],
-      [1490, 265, 342],
-      [1515, 253, 338],
-      [1540, 254, 338],
-    ]),
-    adjust(pumps, [
-      [1510, 445, 501],
-      [1530, 432, 500],
-      [1550, 425, 503],
-      [1570, 428, 511],
-      [1580, 446, 518],
-      [1590, 466, 526],
-    ]),
-  );
-  register(
-    ["lilac-black-bow-chain-heels", "burgundy-bow-chain-heels", "emerald-gold-chain-bow-heels"],
+    ["lilac-black-bow-chain-heels", "emerald-gold-chain-bow-heels"],
     openLeft,
     adjust(sandal, [
       [1508, 444, 507],
@@ -375,11 +343,7 @@ window.fitStudioShoes = (() => {
     true,
   );
   register(
-    [
-      "white-pearl-scallop-bow-flats",
-      "espresso-bow-mary-jane-flats",
-      "navy-bow-block-heel-mary-janes",
-    ],
+    ["espresso-bow-mary-jane-flats", "navy-bow-block-heel-mary-janes"],
     narrowLeft,
     adjust(wideStraps, [
       [1515, 443, 501],
@@ -392,7 +356,6 @@ window.fitStudioShoes = (() => {
   register(
     [
       "black-patent-strap-mary-janes",
-      "mint-pearl-bow-kitten-heels",
       "emerald-crystal-buckle-stilettos",
       "navy-starry-moon-chunky-heels",
       "cream-navy-scallop-bow-heels",
@@ -549,6 +512,222 @@ window.fitStudioShoes = (() => {
       [1590, 466, 526],
     ]),
   );
+  register(
+    [
+      "cream-daisy-buckle-block-heels",
+      "pastel-pink-platform-mary-janes",
+      "blush-criss-cross-bow-heels",
+    ],
+    narrowLeft,
+    adjust(platform, [
+      [1530, 438, 501],
+      [1550, 440, 505],
+      [1570, 456, 511],
+    ]),
+  );
+  register(
+    ["sky-blue-ribbon-tie-pumps"],
+    narrowLeft,
+    adjust(platform, [
+      [1530, 438, 502],
+      [1550, 440, 507],
+      [1570, 456, 513],
+      [1590, 474, 526],
+      [1606, 489, 542],
+      [1618, 502, 551],
+      [1625, 506, 550],
+    ]),
+  );
+  register(
+    ["white-pearl-scallop-bow-flats"],
+    adjust(narrowLeft, [
+      [1540, 260, 341],
+      [1560, 270, 343],
+      [1580, 279, 348],
+    ]),
+    adjust(wideStraps, [
+      [1515, 443, 501],
+      [1535, 438, 501],
+      [1550, 438, 506],
+      [1570, 452, 519],
+      [1590, 470, 535],
+    ]),
+  );
+  register(
+    ["navy-celestial-slingback-pumps"],
+    adjust(heels, [
+      [1470, 280, 349],
+      [1490, 260, 342],
+      [1515, 248, 338],
+      [1540, 254, 338],
+    ]),
+    adjust(pumps, [
+      [1530, 437, 500],
+      [1550, 436, 505],
+      [1570, 426, 515],
+      [1578, 425, 520],
+      [1590, 437, 532],
+      [1600, 455, 543],
+      [1610, 474, 552],
+      [1629, 506, 563],
+    ]),
+  );
+  register(
+    ["seashell-pearl-starfish-heels"],
+    adjust(openLeft.slice(0, -2), [
+      [1624, 267, 350],
+      [1641, 278, 358],
+      [1656, 290, 361],
+    ]),
+    adjust(sandal, [
+      [1508, 444, 505],
+      [1530, 433, 508],
+      [1548, 432, 513],
+      [1563, 439, 519],
+      [1580, 454, 524],
+      [1600, 470, 538],
+      [1620, 480, 557],
+      [1640, 481, 569],
+      [1653, 485, 565],
+      [1666, 506, 555],
+    ]),
+    true,
+  );
+  register(
+    ["sage-floral-wedge-lace-up-sandals"],
+    adjust(openLeft, [
+      [1470, 273, 349],
+      [1490, 255, 345],
+      [1510, 250, 342],
+      [1525, 250, 340],
+      [1624, 268, 351],
+      [1641, 280, 361],
+    ]),
+    adjust(sandal, [
+      [1530, 433, 501],
+      [1548, 432, 504],
+      [1580, 454, 520],
+      [1600, 471, 542],
+      [1620, 482, 562],
+      [1640, 496, 587],
+      [1653, 514, 580],
+    ]),
+    true,
+  );
+  register(
+    ["holographic-silver-stilettos"],
+    heels,
+    adjust(pumps, [
+      [1570, 445, 511],
+      [1590, 458, 525],
+      [1610, 469, 538],
+      [1629, 479, 550],
+    ]),
+  );
+  register(
+    ["orange-blossom-ivory-lace-up-heels"],
+    adjust(openLeft, [
+      [1490, 262, 342],
+      [1510, 250, 339],
+      [1525, 249, 338],
+      [1580, 262, 340],
+      [1610, 264, 345],
+      [1624, 268, 352],
+      [1641, 278, 360],
+    ]),
+    adjust(sandal, [
+      [1530, 433, 501],
+      [1548, 427, 502],
+      [1563, 431, 510],
+      [1580, 447, 523],
+      [1620, 481, 557],
+      [1640, 482, 574],
+      [1653, 495, 568],
+      [1662, 514, 555],
+    ]),
+    true,
+  );
+  register(
+    [
+      "burgundy-bow-chain-heels",
+      "pastel-green-butterfly-lace-up-heels",
+      "pastel-yellow-butterfly-lace-up-heels",
+    ],
+    openLeft,
+    adjust(sandal, [
+      [1508, 444, 508],
+      [1530, 433, 511],
+      [1548, 430, 515],
+      [1563, 438, 520],
+      [1580, 451, 529],
+      [1600, 468, 540],
+      [1620, 477, 556],
+      [1640, 484, 572],
+    ]),
+    true,
+  );
+  register(
+    ["mint-pearl-bow-kitten-heels"],
+    adjust(heels, [
+      [1490, 261, 342],
+      [1515, 250, 338],
+    ]),
+    adjust(pumps, [
+      [1530, 437, 500],
+      [1550, 427, 503],
+      [1562, 425, 506],
+      [1570, 429, 512],
+      [1590, 454, 525],
+      [1610, 477, 542],
+    ]),
+  );
+  register(
+    ["rose-gold-crystal-slingback-pumps"],
+    adjust(heels, [
+      [1470, 282, 349],
+      [1490, 257, 342],
+      [1515, 250, 338],
+      [1540, 254, 338],
+    ]),
+    adjust(pumps, [
+      [1510, 445, 501],
+      [1530, 432, 500],
+      [1550, 425, 503],
+      [1570, 428, 511],
+      [1580, 446, 518],
+      [1590, 466, 526],
+    ]),
+  );
+  register(
+    ["espresso-ruffle-double-strap-heels"],
+    adjust(narrowLeft, [
+      [1515, 255, 342],
+      [1540, 260, 343],
+      [1560, 270, 343],
+      [1580, 279, 345],
+    ]),
+    adjust(wideStraps, [
+      [1535, 438, 516],
+      [1550, 438, 524],
+      [1570, 452, 535],
+      [1590, 473, 548],
+    ]),
+  );
+  register(
+    ["ice-blue-glitter-chain-block-heels"],
+    adjust(peepLeft, [
+      [1465, 282, 351],
+      [1485, 267, 345],
+      [1605, 283, 359],
+      [1622, 294, 365],
+    ]),
+    adjust(peepRight, [
+      [1598, 484, 560],
+      [1608, 489, 569],
+      [1618, 495, 575],
+    ]),
+    true,
+  );
   function canvas(w, h) {
     const c = document.createElement("canvas");
     c.width = w;
@@ -593,11 +772,11 @@ window.fitStudioShoes = (() => {
       const ref = original[side];
       const rows = [ref[0], ref[1], ...(side ? profile.r : profile.l)];
       const end = rows.at(-1)[0];
+      const pitch = profile.open ? ((side ? 1663 : 1658) - 1550) / (end - 1550) : 1;
       for (let j = 0; j < (end - start) * scale; j++) {
         const y = start + (j + 0.5) / scale;
         // Keep the painted toes rigid across the last part of the sole.
         // Re-scaling each row at the tips would pinch the toe separators.
-        const pitch = profile.open ? ((side ? 1663 : 1658) - 1550) / (end - 1550) : 1;
         const sy = y > 1550 ? 1550 + (y - 1550) * pitch : y;
         const edge = profile.open ? Math.min(sy, side ? 1634 : 1643) : sy;
         const [a, b] = span(ref, edge);
@@ -622,23 +801,17 @@ window.fitStudioShoes = (() => {
           const k = (v * source.width + u) * 4;
           const row = source.width * 4;
           const p = source.data;
-          const weights = [
-            (1 - fx) * (1 - fy) * p[k + 3],
-            fx * (1 - fy) * p[k + 7],
-            (1 - fx) * fy * p[k + row + 3],
-            fx * fy * p[k + row + 7],
-          ];
-          const alpha = weights[0] + weights[1] + weights[2] + weights[3];
+          const tl = (1 - fx) * (1 - fy) * p[k + 3],
+            tr = fx * (1 - fy) * p[k + 7],
+            bl = (1 - fx) * fy * p[k + row + 3],
+            br = fx * fy * p[k + row + 7];
+          const alpha = tl + tr + bl + br;
           if (alpha < 1) continue;
           const d = (j * source.width + i) * 4;
           for (let ch = 0; ch < 3; ch++) {
             const x = k + ch;
             output.data[d + ch] =
-              (weights[0] * p[x] +
-                weights[1] * p[x + 4] +
-                weights[2] * p[x + row] +
-                weights[3] * p[x + row + 4]) /
-              alpha;
+              (tl * p[x] + tr * p[x + 4] + bl * p[x + row] + br * p[x + row + 4]) / alpha;
           }
           output.data[d + 3] = alpha;
         }
@@ -649,6 +822,7 @@ window.fitStudioShoes = (() => {
   // Only close enclosed extraction holes. Open sides, lace, bows and
   // gaps between the heel and sole remain transparent.
   function repairHoles(data, w, h, limit) {
+    const offsets = [-w, w, -1, 1];
     const seen = new Uint8Array(w * h),
       queue = new Int32Array(w * h);
     for (let i = 0; i < w * h; i++) {
@@ -663,7 +837,8 @@ window.fitStudioShoes = (() => {
           border = true;
           continue;
         }
-        for (const n of [k - w, k + w, k - 1, k + 1]) {
+        for (const offset of offsets) {
+          const n = k + offset;
           if (seen[n] || data[n * 4 + 3] > 120) continue;
           seen[n] = 1;
           queue[length++] = n;
@@ -706,6 +881,14 @@ window.fitStudioShoes = (() => {
   // different pose. Clear only those remnants, in wardrobe coordinates.
   const remnants = new Map([
     [
+      "orange-blossom-ivory-lace-up-heels",
+      "M280 1638Q308 1654 361 1651L358 1656Q320 1663 282 1646Z",
+    ],
+    [
+      "white-pearl-scallop-bow-flats",
+      "M266 1424H310V1458H266Z M338 1505H344V1547H338Z M337 1550H352V1580H337Z M509 1555H547V1592H509Z",
+    ],
+    [
       "sage-chunky-ankle-strap-platforms",
       "M337 1533h14v40h-14Z M421 1520h17v28h-17Z M509 1546H546V1585H505Z",
     ],
@@ -723,7 +906,10 @@ window.fitStudioShoes = (() => {
       "M310 1638Q316 1643 331 1638L338 1629L345 1631L349 1638Q376 1641 358 1653Q349 1658 343 1650Q339 1657 333 1653L329 1650Q324 1655 314 1651Z M537 1657Q535 1646 548 1642Q548 1630 552 1620Q568 1618 577 1637L575 1645Q561 1662 537 1657Z M517 1564H541V1585H517Z",
     ],
     ["lavender-glitter-chain-block-heels", "M528 1564H545V1583H528Z M569 1605L584 1618H572Z"],
-    ["ice-blue-glitter-chain-block-heels", "M519 1545H540V1576H517Z"],
+    [
+      "ice-blue-glitter-chain-block-heels",
+      "M519 1545H540V1576H517Z M306 1623Q313 1606 339 1604Q362 1602 365 1622L356 1626L310 1627Z M526 1626Q532 1605 553 1607Q570 1605 573 1616L559 1622L549 1628Z M481 1556H527L533 1575Q516 1577 497 1593Z",
+    ],
   ]);
 
   function restoreDetails(g, id) {
@@ -732,10 +918,34 @@ window.fitStudioShoes = (() => {
       g.globalCompositeOperation = "destination-out";
       g.fill(new Path2D(remnants.get(id)));
     }
+    // Complete the cropped ends of the two broken ankle bands.
+    if (id === "white-pearl-scallop-bow-flats" || id === "cream-navy-scallop-bow-heels") {
+      const pearl = id === "white-pearl-scallop-bow-flats";
+      const band = new Path2D(
+        pearl
+          ? "M282 1466Q284 1460 289 1461Q293 1476 308 1487L303 1494Q286 1482 282 1466Z"
+          : "M444 1496Q473 1509 502 1505L501 1514Q471 1518 444 1505ZM313 1474Q327 1482 344 1483L342 1491Q324 1491 312 1483Z",
+      );
+      g.globalCompositeOperation = "destination-over";
+      g.fillStyle = pearl ? "#fff7f0" : "#fcf1ce";
+      g.strokeStyle = pearl ? "#ae8f84" : "#a68d6d";
+      g.lineWidth = 1.6;
+      g.fill(band);
+      g.stroke(band);
+    }
     // Restore the missing right sneaker tongue using the existing pink
     // panel and piping colors. The bow and laces stay in front of it.
     const mint = id === "mint-pastel-heart-chunky-sneakers";
     if (mint || id === "blush-white-chunky-sneakers") {
+      if (!mint) {
+        // The left tongue also retained part of the extraction matte.
+        g.globalCompositeOperation = "source-atop";
+        const insert = g.createLinearGradient(325, 1481, 350, 1501);
+        insert.addColorStop(0, "#d5a4a4");
+        insert.addColorStop(1, "#f7d0d3");
+        g.fillStyle = insert;
+        g.fill(new Path2D("M321 1483Q343 1474 349 1487L350 1501Q343 1497 329 1497Z"));
+      }
       const y = mint ? 1516 : 1509;
       g.translate(0, y);
       const shade = g.createLinearGradient(483, 0, 522, 0);
@@ -764,17 +974,22 @@ window.fitStudioShoes = (() => {
     const p = pixels.data;
     const limit = solid.has(layer.id)
       ? 650
-      : layer.id === "beige-plaid-bow-mary-janes"
-        ? 245
-        : layer.id === "ivory-gold-lace-slingback-pumps"
-          ? 160
-          : ["rose-gold-crystal-slingback-pumps", "espresso-ruffle-double-strap-heels"].includes(
-                layer.id,
-              )
-            ? 75
-            : layer.id === "cream-lace-ruffle-ankle-bow-heels"
-              ? 435
-              : 10;
+      : ["cream-navy-scallop-bow-heels", "lime-pink-floral-ankle-heels"].includes(layer.id)
+        ? 55
+        : layer.id === "sage-floral-wedge-lace-up-sandals"
+          ? 125
+          : layer.id === "beige-plaid-bow-mary-janes"
+            ? 245
+            : layer.id === "ivory-gold-lace-slingback-pumps"
+              ? 160
+              : [
+                    "rose-gold-crystal-slingback-pumps",
+                    "espresso-ruffle-double-strap-heels",
+                  ].includes(layer.id)
+                ? 75
+                : layer.id === "cream-lace-ruffle-ankle-bow-heels"
+                  ? 435
+                  : 10;
     repairHoles(p, width, H - top, limit);
     const source = p.slice();
     const step = width * 4;
@@ -863,7 +1078,45 @@ window.fitStudioShoes = (() => {
     "cobalt-glitter-stilettos",
   ]);
 
-  return function fitStudioShoes(stack, images) {
+  // Reuse the same clean cutout for the wardrobe tile and the stage.
+  // Keep only a small working set of decoded canvases on mobile devices.
+  const cutoutCache = new Map();
+  const thumbnails = new Map();
+  function artwork(layer, image) {
+    if (!cutoutCache.has(layer.id)) {
+      const top =
+        layer.footCoverageY < 1100
+          ? 908
+          : layer.footCoverageY < 1380 || layer.id === "lavender-mermaid-shell-gladiator-sandals"
+            ? 1140
+            : 1300;
+      const shoe = cleanShoe(layer, image, top);
+      if (cutoutCache.size >= 6) cutoutCache.delete(cutoutCache.keys().next().value);
+      cutoutCache.set(layer.id, { top, shoe });
+    }
+    return cutoutCache.get(layer.id);
+  }
+  async function preview(layer) {
+    if (!thumbnails.has(layer.id)) {
+      const image = new Image();
+      image.fetchPriority = "low";
+      image.src = layer.file;
+      await image.decode();
+      const { shoe, top } = artwork(layer, image);
+      const c = canvas(Math.ceil(width / 2), Math.ceil(shoe.height / 2));
+      c.imageSmoothingQuality = "high";
+      c.drawImage(shoe, 0, 0, c.canvas.width, c.canvas.height);
+      thumbnails.set(layer.id, {
+        href: c.canvas.toDataURL(),
+        x: left,
+        y: top,
+        width,
+        height: shoe.height,
+      });
+    }
+    return thumbnails.get(layer.id);
+  }
+  function fit(stack, images) {
     const index = stack.findIndex((l) => l.group === "shoes");
     if (index < 0) return;
     const layer = stack[index];
@@ -877,8 +1130,7 @@ window.fitStudioShoes = (() => {
     const key = [layer.id, profile && body.layer.file, profile && sock?.layer.id].join("/");
     let ready = cache.get(key);
     if (!ready) {
-      const top = layer.footCoverageY < 1100 ? 908 : 1140;
-      const shoe = cleanShoe(layer, images[index], top);
+      const { top, shoe } = artwork(layer, images[index]);
       const factor = profile ? scale : 1;
       const g = canvas(width * factor, (H - top) * factor);
       if (profile) fitFeet(g, profile, body, sock, top);
@@ -907,5 +1159,6 @@ window.fitStudioShoes = (() => {
       layer.footCoverageY += 6;
     }
     images[index] = ready.canvas;
-  };
+  }
+  return { fit, preview };
 })();
