@@ -159,8 +159,7 @@ function layerGraphic(layer, frame, thumbnail = false) {
   });
   const image = svg("image", {
     [thumbnail ? "data-preview" : "href"]: layer.file,
-    width: layer.width,
-    height: layer.height,
+    ...(layer.frame ?? {width: layer.width, height: layer.height}),
     preserveAspectRatio: "xMinYMin meet",
   });
 
@@ -392,6 +391,7 @@ async function renderStage() {
   try {
     const images = await Promise.all(stack.map(layer => loadImage(layer.file)));
     if (renderVersion !== version) return;
+    window.fitStudioShoes(stack, images);
     doll.replaceChildren(buildScene(stack));
     rendered = stack.map((layer, index) => ({ layer, image: images[index] }));
     doll.setAttribute("aria-label", stack.map(layer => layer.name).join(", "));
@@ -538,7 +538,10 @@ if (embedded) {
           garment.clip(visible, "evenodd");
         }
         if (layer.clipPath) garment.clip(new Path2D(layer.clipPath), "evenodd");
-        garment.drawImage(image, 0, 0);
+        if (layer.frame) {
+          const { x, y, width: w, height: h } = layer.frame;
+          garment.drawImage(image, x, y, w, h);
+        } else garment.drawImage(image, 0, 0);
         for (const patch of layer.retouches || []) {
           garment.save();
           garment.clip(new Path2D(patch.path), "evenodd");
