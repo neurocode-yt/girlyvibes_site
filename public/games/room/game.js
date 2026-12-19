@@ -1,5 +1,5 @@
 import { dress, thumbnail } from "./wardrobe.js?v=dance2";
-import { createModel } from "./front.js?v=dance2";
+import { createModel } from "./front.js?v=arm3";
 import { pose, durations } from "./motion.js?v=dance2";
 const $ = (s) => document.querySelector(s);
 const arabic = new URLSearchParams(location.search).get("lang") === "ar";

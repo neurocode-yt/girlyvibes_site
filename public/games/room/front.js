@@ -1,4 +1,4 @@
-import { armMesh, softwareArm, xs, ys } from "./arm.js?v=dance2";
+import { armMesh, softwareArm, xs, ys } from "./arm.js?v=arm3";
 import { W, H } from "./wardrobe.js?v=dance2";
 
 export function blinkAt(ms, reduced) {
