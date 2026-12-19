@@ -291,6 +291,30 @@ function splitSleeve(g, item, sleeve) {
   };
 }
 
+// A garment change can reuse the portrait and its singing frames.
+const portraits = new WeakMap();
+function portraitFor(head) {
+  if (portraits.has(head)) return portraits.get(head);
+  // Keep the exact portrait and the same neck blend as in the 2D studio.
+  // Copy the original head at its native resolution. Its jaw, brows,
+  // lashes and hair keep the same texture for idle and every emote.
+  const portrait = document.createElement("canvas");
+  const bounds = [288, 0, 352, 360];
+  portrait.width = bounds[2] * scale;
+  portrait.height = bounds[3] * scale;
+  const face = portrait.getContext("2d");
+  face.drawImage(head, -bounds[0] * scale, 0);
+  face.globalCompositeOperation = "destination-in";
+  const fade = face.createLinearGradient(0, 1015, 0, 1125);
+  fade.addColorStop(0, "black");
+  fade.addColorStop(1, "transparent");
+  face.fillStyle = fade;
+  face.fillRect(0, 0, portrait.width, portrait.height);
+  const part = { kind: "head", map: portrait, bounds };
+  portraits.set(head, part);
+  return part;
+}
+
 export async function dress(tone, look) {
   const { tops, bottoms, dresses, socks } = look;
   // The fitting pass annotates a disposable shoe layer. Keep the source
@@ -348,22 +372,7 @@ export async function dress(tone, look) {
     ),
   );
   parts.push({ kind: "forearm", map: far.canvas });
-  // Keep the exact portrait and the same neck blend as in the 2D studio.
-  // Copy the original head at its native resolution. Its jaw, brows,
-  // lashes and hair keep the same texture for idle and every emote.
-  const portrait = document.createElement("canvas");
-  const bounds = [288, 0, 352, 360];
-  portrait.width = bounds[2] * scale;
-  portrait.height = bounds[3] * scale;
-  const face = portrait.getContext("2d");
-  face.drawImage(head, -bounds[0] * scale, 0);
-  face.globalCompositeOperation = "destination-in";
-  const fade = face.createLinearGradient(0, 1015, 0, 1125);
-  fade.addColorStop(0, "black");
-  fade.addColorStop(1, "transparent");
-  face.fillStyle = fade;
-  face.fillRect(0, 0, portrait.width, portrait.height);
-  parts.push({ kind: "body", map: body.canvas }, { kind: "head", map: portrait, bounds });
+  parts.push({ kind: "body", map: body.canvas }, portraitFor(head));
   stack.forEach((item, index) => {
     const g = surface(),
       image = images[index];

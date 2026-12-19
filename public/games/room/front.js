@@ -1,5 +1,5 @@
 import { armMesh, softwareArm, xs, ys } from "./arm.js?v=closet1";
-import { W, H } from "./wardrobe.js?v=closet3";
+import { W, H } from "./wardrobe.js?v=party1";
 
 export function blinkAt(ms, reduced) {
   if (reduced) return 0;
@@ -10,10 +10,136 @@ export function blinkAt(ms, reduced) {
   return u * u * (3 - 2 * u);
 }
 
+// Sing using a small strip from the current portrait. The smile corners
+// stay anchored. The lower lip moves down by up to six studio pixels.
+const lipFrames = 16;
+function singingFrames(head) {
+  const bounds = [474, 254, 72, 42],
+    scale = head.map.width / head.bounds[2];
+  const strip = document.createElement("canvas");
+  const w = 216,
+    h = 126;
+  strip.width = w;
+  strip.height = h * lipFrames;
+  const g = strip.getContext("2d");
+  // Each tone has slightly different paint. Follow the darkest point in
+  // a narrow band around the smile rather than drawing a second outline.
+  g.drawImage(
+    head.map,
+    (bounds[0] - head.bounds[0]) * scale,
+    bounds[1] * scale,
+    bounds[2] * scale,
+    bounds[3] * scale,
+    0,
+    0,
+    w,
+    h,
+  );
+  const pixels = g.getImageData(0, 0, w, h).data;
+  const line = [];
+  for (let j = 0; j < w; j++) {
+    const x = j / 3;
+    const center = Math.round(
+      3 * (19.25 - 0.085 * (x - 31) - 0.0042 * (x - 31) ** 2 - 0.5 * Math.cos((x - 32) * 0.21)),
+    );
+    let best = Infinity;
+    for (let row = center - 9; row <= center + 9; row++) {
+      const n = (row * w + j) * 4;
+      const shade = pixels[n] + pixels[n + 1] + pixels[n + 2];
+      if (shade < best) {
+        best = shade;
+        line[j] = (row + 0.5) / 3;
+      }
+    }
+  }
+  const seam = (x) => {
+    const j = Math.round(x * 3);
+    return (
+      (line[j - 3] +
+        line[j - 2] +
+        line[j - 1] +
+        line[j] +
+        line[j + 1] +
+        line[j + 2] +
+        line[j + 3]) /
+      7
+    );
+  };
+  g.clearRect(0, 0, w, h);
+  for (let i = 1; i < lipFrames; i++) {
+    const open = i / (lipFrames - 1);
+    g.save();
+    g.translate(0, i * h);
+    g.scale(3, 3);
+    g.beginPath();
+    g.rect(0, 0, 72, 42);
+    g.clip();
+    // Trace the painted lip line. Copy the lower lip back through a tapered
+    // opening, fading the displacement to zero at the chin and corners.
+    const depth = (x) => 6.3 * open * Math.max(0, 1 - ((x - 35) / 26) ** 2);
+    const gap = new Path2D();
+    for (let x = 9; x <= 61; x++) gap.lineTo(x, seam(x) - 0.3);
+    for (let x = 61; x >= 9; x--) gap.lineTo(x, seam(x) + depth(x) + 1.05);
+    gap.closePath();
+    const shade = g.createLinearGradient(35, 17, 36, 25);
+    shade.addColorStop(0, "#5a1a25");
+    shade.addColorStop(0.65, "#902937");
+    shade.addColorStop(1, "#dc6e70");
+    g.fillStyle = shade;
+    g.fill(gap);
+    g.save();
+    g.clip(gap);
+    const teeth = g.createLinearGradient(12, 0, 57, 0);
+    teeth.addColorStop(0, "#f8c6b100");
+    teeth.addColorStop(0.27, "#ffeedb");
+    teeth.addColorStop(0.72, "#fff4e6");
+    teeth.addColorStop(1, "#ffd3b500");
+    g.fillStyle = teeth;
+    g.globalAlpha = Math.min(1, open * 1.9);
+    g.beginPath();
+    for (let x = 12; x <= 57; x++) g.lineTo(x, seam(x) + depth(x) * 0.34 - 0.12);
+    g.lineTo(57, 8);
+    g.lineTo(12, 8);
+    g.fill();
+    g.restore();
+    for (let column = 27; column < 183; column++) {
+      const x = column / 3;
+      const y = seam(x) + 0.6,
+        delta = depth(x);
+      // Narrow columns avoid bending the rest of the face as she sings.
+      g.drawImage(
+        head.map,
+        (bounds[0] - head.bounds[0] + x) * scale,
+        (bounds[1] + y) * scale,
+        scale / 3,
+        (40 - y) * scale,
+        x,
+        y + delta,
+        1 / 3,
+        40 - y - delta,
+      );
+    }
+    g.restore();
+  }
+  return { kind: "voice", map: strip, bounds };
+}
+const lips = new WeakMap();
+function withVoice(parts) {
+  const stack = [];
+  for (const part of parts) {
+    stack.push(part);
+    if (part.kind === "head") {
+      if (!lips.has(part.map)) lips.set(part.map, singingFrames(part));
+      stack.push(lips.get(part.map));
+    }
+  }
+  return stack;
+}
+
 const lids = `
 // The lid slides over the unmodified iris. Each eye has its own canthus,
 // lash curve and aperture, measured on the original portrait tile.
-uniform float blink;
+uniform float blink, mouth;
 vec3 eyelid(vec3 skin,vec2 p){
  if(blink<=0. || p.y>227. || p.y<171. || p.x<409. || p.x>574.)return skin;
  bool left=p.x<500.;
@@ -105,7 +231,8 @@ void main(){
   // A heavily bent elbow compresses its inner edge. Implicit UV
   // derivatives there would sample a distant mip, leaking through
   // the border. Filter at the actual painted resolution of the doll.
-  vec4 ink=textureLod(paint,tex,log2(float(textureSize(paint,0).x)/(bounds.z*scale)));
+  vec2 sampleAt=piece==7 ? vec2(tex.x,(tex.y+mouth)/${lipFrames}.) : tex;
+  vec4 ink=textureLod(paint,sampleAt,log2(float(textureSize(paint,0).x)/(bounds.z*scale)));
   if(ink.a<.001)discard;
   if(piece==5 && blink>0.) ink.rgb=eyelid(ink.rgb, bounds.xy + bounds.zw*tex);
   color=ink;
@@ -113,6 +240,7 @@ void main(){
 
 function rig(part) {
   if (part.kind === "head") return 5;
+  if (part.kind === "voice") return 7;
   if (part.kind === "body") return 1;
   if (part.kind === "forearm") return 6;
   if (part.sleeve === "long") return 2;
@@ -152,6 +280,7 @@ function programFor(gl) {
       "body",
       "breeze",
       "blink",
+      "mouth",
       "piece",
       "hem",
       "reach",
@@ -197,7 +326,7 @@ function renderer(gl) {
   return {
     wear(parts) {
       for (const item of layers) gl.deleteTexture(item.texture);
-      layers = parts.map((part) => {
+      layers = withVoice(parts).map((part) => {
         const texture = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, part.map);
@@ -213,7 +342,7 @@ function renderer(gl) {
         };
       });
     },
-    draw(scale, floorY, bones, body, hem, wind, blink, lift, reach) {
+    draw(scale, floorY, bones, body, hem, wind, blink, lift, reach, mouth) {
       const { width, height } = gl.canvas;
       gl.viewport(0, 0, width, height);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -226,8 +355,10 @@ function renderer(gl) {
       gl.uniform1f(loc.reach, reach);
       gl.uniform1f(loc.breeze, wind);
       gl.uniform1f(loc.blink, blink);
+      gl.uniform1f(loc.mouth, mouth);
 
       for (const layer of layers) {
+        if (layer.piece === 7 && !mouth) continue;
         if (layer.solve) {
           gl.enableVertexAttribArray(1);
           gl.bufferData(gl.ARRAY_BUFFER, layer.solve(bones, lift), gl.DYNAMIC_DRAW);
@@ -253,12 +384,12 @@ function canvasRenderer(canvas) {
   };
   return {
     wear(parts) {
-      stack = parts.map((part) => {
+      stack = withVoice(parts).map((part) => {
         const solve = armMesh(part);
         return solve ? { ...part, arm: softwareArm(part.map, solve) } : part;
       });
     },
-    draw(scale, floorY, bones, body, hem, wind, blink, lift) {
+    draw(scale, floorY, bones, body, hem, wind, blink, lift, reach, mouth) {
       g.resetTransform();
       g.clearRect(0, 0, canvas.width, canvas.height);
       g.translate(canvas.width / 2, floorY);
@@ -268,10 +399,13 @@ function canvasRenderer(canvas) {
       g.translate(0, body[2] * 0.35);
       for (const part of stack) {
         g.save();
-        if (part.kind === "head") pivot(480, 346, -bones[3] * 0.52);
+        if (part.kind === "head" || part.kind === "voice") pivot(480, 346, -bones[3] * 0.52);
         const moving = bones[0] || bones[1] || bones[2];
         const { map, bounds = [0, 0, W, H] } = part.arm && moving ? part.arm(bones, lift) : part;
-        g.drawImage(map, ...bounds);
+        if (part.kind === "voice") {
+          const height = map.height / lipFrames;
+          if (mouth) g.drawImage(map, 0, mouth * height, map.width, height, ...bounds);
+        } else g.drawImage(map, ...bounds);
         g.restore();
       }
     },
@@ -305,6 +439,7 @@ export function createModel(canvas) {
       blinkAt(now, reduced),
       action?.lift ?? 0,
       closedCuff ? 0 : (action?.reach ?? 0),
+      Math.round((action?.mouth ?? 0) * (lipFrames - 1)),
     );
   }
   if (gl) {
