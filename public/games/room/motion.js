@@ -32,7 +32,12 @@ function birthday(t) {
       let mouth = 0;
       if (line >= 0 && line < 4) {
         const phase = beat - 2 - line * 6;
-        const onsets = line === 2 ? [0, 0.63, 1, 2, 3, 4, 5, 5.9] : [0, 0.63, 1, 2, 3, 4, 5.72];
+        // Leave a breath between the opening lines. Sustain the final vowel
+        // to the end of the last bar. See phonemes() in birthday_voice.py.
+        const onsets =
+          line === 2
+            ? [0, 0.635, 1.025, 2.02, 3.01, 4, 5.06, 5.73]
+            : [0, 0.635, 1.025, 2.02, 3.015, 4.015, line === 3 ? 5.96 : 5.52];
         const openings =
           line === 2 ? [1, 0.5, 0.69, 0.95, 0.56, 0.78, 0.65] : [1, 0.5, 0.69, 0.95, 0.39, 0.58];
         for (let i = 0; i < openings.length; i++) {

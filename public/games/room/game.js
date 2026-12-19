@@ -4,7 +4,7 @@ import { collection } from "./collection.js?v=closet1";
 import { shelves } from "./shelves.js?v=closet1";
 import { dress, thumbnail } from "./wardrobe.js?v=party1";
 import { createModel } from "./front.js?v=party1";
-import { pose, durations } from "./motion.js?v=party1";
+import { pose, durations } from "./motion.js?v=vocal1";
 const $ = (s) => document.querySelector(s);
 const arabic = new URLSearchParams(location.search).get("lang") === "ar";
 const tr = (a, b) => (arabic ? b : a);
