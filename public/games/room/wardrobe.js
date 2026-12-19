@@ -65,6 +65,57 @@ export async function thumbnail(item) {
   c.getContext("2d").drawImage(g.canvas, 8 - x0, 8 - y0);
   return c;
 }
+// Hand-shaped cutouts in the static studio artwork become exposed as
+// the arm swings away. Extend the adjacent folds in the skirt's own
+// coordinate system. The missing cloth belongs below the moving hand.
+function skirtLining(id, cloth) {
+  const under = surface();
+  const face = cloth.getContext("2d");
+  // The left edge of these wide skirts sits behind the hand.
+  under.drawImage(cloth, 145, 764, 177, 266, 145, 764, 177, 266);
+  if (id === "black-button-pinafore") {
+    under.clearRect(219, 950, 65, 55);
+    under.drawImage(cloth, 250, 870, 65, 68, 219, 950, 65, 55);
+    face.clearRect(145, 774, 168, 246);
+    return under.canvas;
+  }
+  const bridge = surface();
+  // Lower fold follows the straight seam up from below the fingertips.
+  bridge.save();
+  bridge.clip(new Path2D("M182 956Q222 889 300 896L295 1007H220L180 967Z"));
+  bridge.fillStyle = "rgb(242,195,195)";
+  bridge.fillRect(160, 900, 135, 105);
+  bridge.translate(0, 1005);
+  bridge.clip(new Path2D("M239 -110L184 10H310V-110Z"));
+  bridge.transform(1, 0, -9.7, 20, 0, 0);
+  bridge.drawImage(cloth, 0, -1007);
+  bridge.restore();
+  // Fan out the upper layer from the pleats above the wrist.
+  const hem = new Path2D("M178 960C208 915 249 924 295 918.5");
+  bridge.save();
+  const fold = new Path2D(hem);
+  fold.lineTo(316, 862);
+  fold.lineTo(322, 775);
+  fold.lineTo(170, 775);
+  fold.closePath();
+  bridge.clip(fold);
+  bridge.translate(0, 775);
+  bridge.transform(1, 0, -1.78, 3, 0, 0);
+  bridge.drawImage(cloth, 0, -775);
+  bridge.restore();
+  bridge.globalCompositeOperation = "destination-in";
+  const fade = bridge.createLinearGradient(289, 0, 316, 0);
+  fade.addColorStop(0, "black");
+  fade.addColorStop(1, "transparent");
+  bridge.fillStyle = fade;
+  bridge.fillRect(0, 0, W, H);
+  under.drawImage(bridge.canvas, 0, 0);
+  under.lineWidth = 1.8;
+  under.strokeStyle = "rgba(129,74,93,.49)";
+  under.stroke(hem);
+  face.clearRect(145, 774, 168, 246);
+  return under.canvas;
+}
 export async function dress(tone, look) {
   const { tops, bottoms, dresses, socks } = look;
   // The fitting pass annotates a disposable shoe layer. Keep the source
@@ -88,6 +139,9 @@ export async function dress(tone, look) {
     if (!item.bodyOcclusion) continue;
     body.save();
     if (item.group === "bottoms") body.clip(hipLimit);
+    // The pinafore's static hip mask crosses the resting hand. The
+    // fingers need their full original outline when lifted away.
+    if (item.id === "black-button-pinafore") exclude(body, "M160 810H298V1010H160Z");
     body.fill(new Path2D(item.bodyOcclusion), "evenodd");
     body.restore();
   }
@@ -110,22 +164,12 @@ export async function dress(tone, look) {
   stack.forEach((item, index) => {
     const g = surface(),
       image = images[index];
-    if (item.underlaps) {
+    if (item.underlaps && item.id !== "pink-gown") {
       const backing = surface();
       for (const patch of item.underlaps) {
         backing.save();
         backing.clip(new Path2D(patch.path), "evenodd");
         backing.translate(patch.x, patch.y);
-        print(backing, item, image);
-        backing.restore();
-      }
-      // In the original rose dress the hand covered a cutout. Continue
-      // the folds beneath it so the sleeve can lift independently.
-      if (item.id === "pink-gown") {
-        backing.save();
-        backing.globalCompositeOperation = "destination-over";
-        backing.clip(new Path2D("M182 948Q239 847 297 818L303 968L253 1010L188 987Z"));
-        backing.translate(-119, 0);
         print(backing, item, image);
         backing.restore();
       }
@@ -144,6 +188,9 @@ export async function dress(tone, look) {
       exclude(g, shoes.bottomOcclusions?.[bottoms.id] ?? bottoms.shoeOcclusion);
     print(g, item, image);
     g.restore();
+    if (item.id === "pink-gown" || item.id === "black-button-pinafore") {
+      parts.unshift({ kind: "lining", map: skirtLining(item.id, g.canvas) });
+    }
     // Keep sock ruffles inside the leg when covered by full-length denim.
     if (item.clipToBody || (item === socks && !dresses && bottoms.id === "denim-flares")) {
       g.globalCompositeOperation = "destination-in";

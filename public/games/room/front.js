@@ -1,3 +1,4 @@
+import { armMesh, softwareArm, xs, ys } from "./arm.js";
 import { W, H } from "./wardrobe.js?v=front1";
 
 export function blinkAt(ms, reduced) {
@@ -52,37 +53,23 @@ vec3 eyelid(vec3 skin,vec2 p){
 // away from the torso. The head moves as a rigid unit down to the jaw.
 const vertex = `#version 300 es
 layout(location=0) in vec2 uv;
+layout(location=1) in vec3 armField;
 uniform vec4 bounds, joints;
 uniform vec3 body;
 uniform vec2 viewport;
-uniform float scale, floorY, hem, breeze, lift;
+uniform float scale, floorY, hem, breeze;
 uniform highp int piece;
 out vec2 tex;
 vec2 pivot(vec2 p,vec2 origin,float a){
   float c=cos(a),s=sin(a);
   return origin+mat2(c,s,-s,c)*(p-origin);
 }
+
 void main(){
   tex=uv;
   vec2 base=bounds.xy+uv*bounds.zw;
-  vec2 p=base;
-  float y=base.y, x=base.x;
-  float arm=0.;
-  if(piece>=1 && piece<=3 && y>365. && y<1030.){
-    float inner=mix(379.,piece==2?333.:311.,smoothstep(640.,835.,y));
-    float border=mix(42.,5.,smoothstep(440.,540.,y));
-    arm=(1.-smoothstep(inner-border,inner+border,x))*smoothstep(378.,483.,y);
-    if(piece==3)arm*=1.-smoothstep(560.,615.,y);
-    // Follow the anatomical joint chain from the fingers inward. A
-    // continuous bend at the elbow keeps the sleeve cuff with the wrist.
-    p=pivot(p,vec2(265.,842.),joints.z*smoothstep(811.,874.,y));
-    // The elbow leads the wave. Project the forearm's reach while
-    // lifting it, without shortening the hand or changing the camera.
-    p+=vec2(21.,-84.)*lift*clamp((y-627.)/210.,0.,1.);
-    p=pivot(p,vec2(324.,622.),joints.y*smoothstep(568.,677.,y));
-    p=pivot(p,vec2(353.,428.),joints.x);
-    p=mix(base,p,arm);
-  }
+  vec2 p=base+armField.xy;
+  float y=base.y,x=base.x,arm=armField.z;
   if(piece==4||piece==3)p.x+=hem*smoothstep(692.,1050.,y);
   if(piece==5){
     // Let the ends of the hair respond independently of the face.
@@ -102,12 +89,16 @@ const fragment = `#version 300 es
 precision highp float;
 in vec2 tex;
 uniform sampler2D paint;
+uniform float scale;
 uniform highp int piece;
 uniform vec4 bounds;
 out vec4 color;
 ${lids}
 void main(){
-  vec4 ink=texture(paint,tex);
+  // A heavily bent elbow compresses its inner edge. Implicit UV
+  // derivatives there would sample a distant mip, leaking through
+  // the border. Filter at the actual painted resolution of the doll.
+  vec4 ink=textureLod(paint,tex,log2(float(textureSize(paint,0).x)/(bounds.z*scale)));
   if(ink.a<.001)discard;
   if(piece==5 && blink>0.) ink.rgb=eyelid(ink.rgb, bounds.xy + bounds.zw*tex);
   color=ink;
@@ -115,7 +106,8 @@ void main(){
 
 function rig(part) {
   if (part.kind === "head") return 5;
-  if (part.kind === "body" || part.id === "black-moto-jacket") return 1;
+  if (part.kind === "body") return 1;
+  if (part.id === "black-moto-jacket") return 1;
   if (part.id === "blue-puff") return 2;
   if (part.id === "navy-sailor-pleated-dress") return 3;
   if (
@@ -145,7 +137,6 @@ function programFor(gl) {
   gl.useProgram(program);
   return Object.fromEntries(
     [
-      "lift",
       "scale",
       "floorY",
       "viewport",
@@ -162,8 +153,8 @@ function programFor(gl) {
 
 // Reuse one grid for all layers. Grid vertices coincide across seams.
 function grid(gl) {
-  const cols = 152,
-    rows = 264;
+  const cols = xs.length - 1,
+    rows = ys.length - 1;
   const coords = new Float32Array((cols + 1) * (rows + 1) * 2);
   const indices = new Uint16Array(rows * cols * 6);
   let n = 0;
@@ -171,8 +162,8 @@ function grid(gl) {
     for (let x = 0; x <= cols; x++) {
       const i = y * (cols + 1) + x,
         j = i + cols + 1;
-      coords[2 * i] = x / cols;
-      coords[2 * i + 1] = y / rows;
+      coords[2 * i] = xs[x] / W;
+      coords[2 * i + 1] = ys[y] / H;
       if (x < cols && y < rows) {
         indices.set([i, j, i + 1, i + 1, j, j + 1], n);
         n += 6;
@@ -189,6 +180,8 @@ function grid(gl) {
 function renderer(gl) {
   const loc = programFor(gl),
     count = grid(gl);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -204,7 +197,12 @@ function renderer(gl) {
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         gl.generateMipmap(gl.TEXTURE_2D);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-        return { texture, piece: rig(part), bounds: part.bounds ?? [0, 0, W, H] };
+        return {
+          texture,
+          solve: armMesh(part),
+          piece: rig(part),
+          bounds: part.bounds ?? [0, 0, W, H],
+        };
       });
     },
     draw(scale, floorY, bones, body, hem, wind, blink, lift) {
@@ -219,8 +217,12 @@ function renderer(gl) {
       gl.uniform1f(loc.hem, hem);
       gl.uniform1f(loc.breeze, wind);
       gl.uniform1f(loc.blink, blink);
-      gl.uniform1f(loc.lift, lift);
+
       for (const layer of layers) {
+        if (layer.solve) {
+          gl.enableVertexAttribArray(1);
+          gl.bufferData(gl.ARRAY_BUFFER, layer.solve(bones, lift), gl.DYNAMIC_DRAW);
+        } else gl.disableVertexAttribArray(1);
         gl.uniform4fv(loc.bounds, layer.bounds);
         gl.uniform1i(loc.piece, layer.piece);
         gl.bindTexture(gl.TEXTURE_2D, layer.texture);
@@ -230,8 +232,8 @@ function renderer(gl) {
   };
 }
 
-// Canvas-only devices still use the same layered art and emote clock.
-// Isolate the hand and its sleeve together so the cuffs follow the wrist.
+// Keep the high-resolution portrait and the same articulated sleeve
+// when WebGL is unavailable. Whole-body motion is simplified here.
 function canvasRenderer(canvas) {
   const g = canvas.getContext("2d");
   let stack = [];
@@ -240,42 +242,11 @@ function canvasRenderer(canvas) {
     g.rotate(r);
     g.translate(-x, -y);
   };
-  function drawPart({ map, bounds = [0, 0, W, H] }) {
-    g.drawImage(map, ...bounds);
-  }
   return {
     wear(parts) {
       stack = parts.map((part) => {
-        const type = rig(part);
-        if (type < 1 || type > 3) return part;
-        // The circular caps overlap at the shoulder, elbow and wrist.
-        // Cut the background with the path itself, including edge alpha.
-        const edge = type === 2 ? 332 : 312;
-        const limb = new Path2D(
-          `M165 432L305 432Q326 395 356 400Q387 403 386 436L379 544L371 635L${edge} 821L305 1013H165Z`,
-        );
-        const sleeve = document.createElement("canvas");
-        sleeve.width = W;
-        sleeve.height = H;
-        const ctx = sleeve.getContext("2d");
-        const extent = type === 3 ? 580 : 1015;
-        ctx.clip(limb);
-        ctx.drawImage(part.map, 0, 0, W, extent, 0, 0, W, extent);
-        const torso = document.createElement("canvas");
-        torso.width = W;
-        torso.height = H;
-        const rest = torso.getContext("2d");
-        rest.drawImage(part.map, 0, 0);
-        rest.beginPath();
-        rest.rect(0, 0, W, extent);
-        rest.clip();
-        rest.globalCompositeOperation = "destination-out";
-        rest.fill(
-          new Path2D(
-            `M165 426L303 426Q340 447 355 466 Q365 479 379 515L386 567L371 635L${edge} 821L305 1013H165Z`,
-          ),
-        );
-        return { ...part, original: part.map, map: torso, sleeve };
+        const solve = armMesh(part);
+        return solve ? { ...part, arm: softwareArm(part.map, solve) } : part;
       });
     },
     draw(scale, floorY, bones, body, hem, wind, blink, lift) {
@@ -289,34 +260,14 @@ function canvasRenderer(canvas) {
       for (const part of stack) {
         g.save();
         if (part.kind === "head") pivot(480, 346, -bones[3] * 0.52);
-        if (part.sleeve && bones[0]) {
-          drawPart(part);
-          function section(path, top, h) {
-            g.save();
-            g.clip(new Path2D(path));
-            g.drawImage(part.sleeve, 145, top, 258, h, 145, top, 258, h);
-            g.restore();
-          }
-          pivot(353, 428, bones[0]);
-          section("M160 351H400V589H362C362 675 286 675 286 589H160Z", 355, 310);
-          pivot(324, 622, bones[1]);
-          g.save();
-          g.translate(324, 627);
-          g.transform(1, 0, lift * 0.1, 1 - lift * 0.4, 0, 0);
-          g.translate(-324, -627);
-          section("M284 639C284 568 364 568 364 639L313 828Q260 902 217 825Z", 573, 312);
-          g.restore();
-          g.translate(21 * lift, -84 * lift);
-          pivot(265, 842, bones[2]);
-          section("M230 851C230 808 305 808 305 851V1010H168V851Z", 810, 206);
-        } else if (part.sleeve) g.drawImage(part.original, 0, 0);
-        else drawPart(part);
+        const moving = bones[0] || bones[1] || bones[2];
+        const { map, bounds = [0, 0, W, H] } = part.arm && moving ? part.arm(bones, lift) : part;
+        g.drawImage(map, ...bounds);
         g.restore();
       }
     },
   };
 }
-
 export function createModel(canvas) {
   const gl = canvas.getContext("webgl2", {
     alpha: true,

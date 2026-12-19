@@ -1,0 +1,252 @@
+// All positions are in the studio's original coordinate space. Concentrate
+// vertices around the elbow and the narrow gap between sleeve and bodice.
+const range = (a, end, by) =>
+  Array.from({ length: Math.ceil((end - a) / by) }, (_, i) => a + by * i);
+export const xs = [
+  ...range(0, 160, 16),
+  ...range(160, 280, 8),
+  ...range(280, 404, 4),
+  ...range(404, 448, 11),
+  ...range(448, 941, 12),
+  941,
+];
+export const ys = [
+  ...range(0, 352, 8),
+  ...range(352, 512, 5),
+  ...range(512, 716, 3),
+  ...range(716, 1016, 6),
+  ...range(1016, 1672, 12),
+  1672,
+];
+
+const smooth = (a, b, v) => {
+  const u = Math.max(0, Math.min(1, (v - a) / (b - a)));
+  return u * u * (3 - 2 * u);
+};
+const mix = (a, b, t) => a + (b - a) * t;
+// Underarm contact height, inner seam, inside elbow half-width.
+const cuts = {
+  body: [517, 378, 37],
+  "blue-puff": [527, 378, 43],
+  "black-moto-jacket": [540, 381, 40],
+  "navy-sailor-pleated-dress": [534, 385, 37],
+};
+const ct = Math.cos(0.215),
+  st = Math.sin(0.215);
+export function armMesh(part) {
+  const name = part.id ?? part.kind;
+  if (!Object.hasOwn(cuts, name)) return null;
+  const [pit, seam, inside] = cuts[name];
+  const short = name === "navy-sailor-pleated-dress";
+  const cuff = name === "blue-puff" ? 335 : 308;
+  const field = new Float32Array(xs.length * ys.length * 3);
+  const rows = [];
+  const strip = part.map.getContext("2d").getImageData(208, 516, 132, 228).data;
+  for (let j = ys.indexOf(352); ys[j] < (short ? 602 : 1016); j++) {
+    const y = ys[j],
+      d = y - pit;
+    const edge = mix(seam + Math.min(6, Math.max(0, d * 0.14)), cuff, smooth(626, 832, y));
+    const border = mix(29, 2, smooth(-70, 0, d));
+    const rise = Math.max(0, y - 366),
+      pull = 8 * smooth(410, 535, y) * (1 - smooth(535, 613, y));
+    // Read the painted contour once. The width along a bent elbow should
+    // not oscillate as the narrower, straight elbow rolls into a crease.
+    let correction = 0;
+    if (y >= 519 && y < 744 && !short) {
+      let i = 0;
+      const a = (y - 516) * 132 * 4 + 3;
+      while (i < 132 && strip[a + i * 4] < 128) i++;
+      const alpha = strip[a + i * 4],
+        prev = strip[a + i * 4 - 4];
+      const x = 208 + i - 0.5 + (128 - prev) / Math.max(1, alpha - prev);
+      correction =
+        (-inside - (x - 325) * ct - (y - 622) * st) *
+        smooth(519, 562, y) *
+        (1 - smooth(687, 742, y));
+    }
+    const points = [];
+    for (let i = xs.indexOf(160); xs[i] < 448; i++) {
+      const x = xs[i],
+        k = 3 * (j * xs.length + i);
+      const weight =
+        (1 - smooth(edge - border, edge + border, x)) * (short ? 1 - smooth(570, 600, y) : 1);
+      const inner = smooth(308, seam, x + 0.16 * (y - 510));
+      const flex = mix(smooth(437, 553, y), smooth(pit, pit + 93, y), inner);
+      const socketX = -0.38 * rise * (1 - inner) - pull;
+      const socketY = -0.32 * rise;
+      const torsoX = -pull * (1 - smooth(seam, seam + 35, x));
+      const torsoY = socketY * (1 - smooth(pit, pit + 63, y)) * (1 - smooth(seam, seam + 43, x));
+      let dx = mix(torsoX, socketX * (1 - flex), weight);
+      let dy = mix(torsoY, socketY * (1 - flex), weight);
+      if (short) {
+        const band = smooth(421, 525, y) * weight;
+        dy += band * (x - 340) * 0.24;
+        dx -= band * (1 - inner) * 8;
+        dy += band * (1 - inner) * 10;
+        dx -= band * inner * 10;
+      }
+      if (!weight && !dx && !dy) continue;
+      field[k + 2] = weight;
+      points.push({ k, x, dx, dy, follow: weight * flex });
+    }
+    rows.push({ y, points, correction, reach: smooth(665, 840, y), wrist: smooth(808, 881, y) });
+  }
+  function solve([swing, bend, hand], lift) {
+    const c = Math.cos(swing),
+      s = Math.sin(swing),
+      a = swing / 0.63;
+    const cb = Math.cos(bend),
+      sb = Math.sin(bend),
+      tan = Math.tan(0.5 * bend);
+    const round = smooth(0.2, 1.7, bend);
+    for (const { y, points, correction, reach, wrist } of rows) {
+      const cw = Math.cos(hand * wrist),
+        sw = Math.sin(hand * wrist);
+      for (const { k, x, dx, dy, follow } of points) {
+        // The sleeve and the hand share the wrist transform.
+        let px = 264 + cw * (x - 264) - sw * (y - 841) + 19 * lift * reach;
+        let py = 841 + sw * (x - 264) + cw * (y - 841) - 62 * lift * reach;
+        if (bend > 0 && y > 490) {
+          // Rotate into the forearm axis. Replace the corner between bones
+          // with a tangent arc. The outside rounds over the elbow tip, while
+          // the inside follows a smaller, continuous fold with no crossed UVs.
+          let u = ct * (px - 325) + st * (py - 622),
+            v = ct * (py - 622) - st * (px - 325);
+          u += correction * round * (1 - smooth(-30, 0, u));
+          const r = mix(inside + 7, 18, smooth(-18, 35, u));
+          const run = r * tan;
+          if (v >= run) {
+            const dx = u * cb - v * sb;
+            v = u * sb + v * cb;
+            u = dx;
+          } else if (v > -run) {
+            const angle = bend * 0.5 * (1 + v / run);
+            v = (u + r) * Math.sin(angle) - run;
+            u = (u + r) * Math.cos(angle) - r;
+          }
+          px = 325 + ct * u - st * v;
+          py = 622 + st * u + ct * v;
+        }
+        // The shoulder cap stays continuous with the collar. The inside
+        // seam reaches the arm at a different height on each sleeve.
+        field[k] = dx * a + follow * (361 + c * (px - 361) - s * (py - 416) - x);
+        field[k + 1] = dy * a + follow * (416 + s * (px - 361) + c * (py - 416) - y);
+      }
+    }
+    return field;
+  }
+  return solve;
+}
+
+// Canvas 2D has no textured mesh primitive. Rasterize just the arm patch
+// using the same grid and joint positions as WebGL. Pixel centres use
+// half-open spans so there are no antialiasing cracks between triangles.
+export function softwareArm(map, solve) {
+  const margin = 96,
+    right = 448,
+    top = 352,
+    bottom = 1016,
+    width = right + margin;
+  const layer = document.createElement("canvas");
+  layer.width = map.width + margin;
+  layer.height = map.height;
+  const g = layer.getContext("2d");
+  g.drawImage(map, margin, 0);
+  const pixels = g.getImageData(0, 0, width, bottom);
+  const src = pixels.data.slice(),
+    dst = pixels.data;
+  const still = pixels.data.slice(0, width * top * 4);
+  const points = [],
+    cells = [],
+    stride = xs.length;
+  for (let j = ys.indexOf(top); ys[j] <= bottom; j++) {
+    for (let i = xs.indexOf(160); xs[i] <= right; i++) {
+      const u = xs[i] + margin,
+        v = ys[j],
+        id = j * stride + i;
+      points[id] = { u, v, x: u, y: v, id };
+      if (u === width || v === bottom) continue;
+      // Transparent quads cover the empty space between arm and waist.
+      let visible = false;
+      for (let y = v - 1; y <= ys[j + 1] && !visible; y++)
+        for (let x = u - 1; x <= xs[i + 1] + margin; x++)
+          if (src[(width * y + x) * 4 + 3]) {
+            visible = true;
+            break;
+          }
+      if (visible) cells.push(id);
+    }
+  }
+  const vertices = points.filter(Boolean);
+  function triangle(a, b, c) {
+    const bx = b.x - a.x,
+      by = b.y - a.y,
+      cx = c.x - a.x,
+      cy = c.y - a.y;
+    const det = bx * cy - by * cx;
+    if (Math.abs(det) < 0.0001) return;
+    const du = ((b.u - a.u) * cy - (c.u - a.u) * by) / det;
+    const dv = ((b.v - a.v) * cy - (c.v - a.v) * by) / det;
+    const eu = ((c.u - a.u) * bx - (b.u - a.u) * cx) / det;
+    const ev = ((c.v - a.v) * bx - (b.v - a.v) * cx) / det;
+    let lo = a,
+      mid = b,
+      hi = c;
+    if (lo.y > mid.y) [lo, mid] = [mid, lo];
+    if (mid.y > hi.y) [mid, hi] = [hi, mid];
+    if (lo.y > mid.y) [lo, mid] = [mid, lo];
+    const end = Math.min(bottom, Math.ceil(hi.y - 0.5));
+    for (let y = Math.max(0, Math.ceil(lo.y - 0.5)); y < end; y++) {
+      const scan = y + 0.5,
+        l = scan < mid.y ? lo : mid,
+        h = scan < mid.y ? mid : hi;
+      const x0 = lo.x + ((hi.x - lo.x) * (scan - lo.y)) / (hi.y - lo.y);
+      const x1 = l.x + ((h.x - l.x) * (scan - l.y)) / (h.y - l.y);
+      const start = Math.max(0, Math.ceil(Math.min(x0, x1) - 0.5));
+      const stop = Math.min(width, Math.ceil(Math.max(x0, x1) - 0.5));
+      let u = a.u + (start + 0.5 - a.x) * du + (scan - a.y) * eu - 0.5;
+      let v = a.v + (start + 0.5 - a.x) * dv + (scan - a.y) * ev - 0.5;
+      for (let x = start; x < stop; x++, u += du, v += dv) {
+        const i = Math.floor(u),
+          j = Math.floor(v),
+          fx = u - i,
+          fy = v - j;
+        const k = (j * width + i) * 4,
+          m = k + 4 * width;
+        const tl = (1 - fx) * (1 - fy) * src[k + 3],
+          tr = fx * (1 - fy) * src[k + 7];
+        const bl = (1 - fx) * fy * src[m + 3],
+          br = fx * fy * src[m + 7];
+        const alpha = tl + tr + bl + br;
+        if (alpha < 0.5) continue;
+        const target = (y * width + x) * 4;
+        for (let channel = 0; channel < 3; channel++) {
+          const p = k + channel,
+            q = m + channel;
+          dst[target + channel] =
+            (src[p] * tl + src[p + 4] * tr + src[q] * bl + src[q + 4] * br) / alpha;
+        }
+        dst[target + 3] = alpha;
+      }
+    }
+  }
+  return (bones, lift) => {
+    const field = solve(bones, lift);
+    dst.fill(0);
+    dst.set(still);
+    for (const p of vertices) {
+      p.x = p.u + field[p.id * 3];
+      p.y = p.v + field[p.id * 3 + 1];
+    }
+    for (const k of cells) {
+      const a = points[k],
+        b = points[k + stride],
+        c = points[k + 1],
+        d = points[k + stride + 1];
+      triangle(a, b, c);
+      triangle(c, b, d);
+    }
+    g.putImageData(pixels, 0, 0);
+    return { map: layer, bounds: [-margin, 0, layer.width, layer.height] };
+  };
+}

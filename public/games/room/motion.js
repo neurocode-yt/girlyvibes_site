@@ -17,9 +17,9 @@ export function pose(key, t) {
   switch (key) {
     case "wave": {
       const flutter = hold(t, 0.34, 0.68) * Math.sin(5 * tau * (t - 0.22));
-      bones[0] = rad * 45 * hold(t, 0.29, 0.7);
-      bones[1] = rad * (116 * hold(t, 0.275, 0.725) + flutter * 6);
-      bones[2] = rad * (9 * pulse + flutter * 17);
+      bones[0] = rad * 36 * hold(t, 0.32, 0.68);
+      bones[1] = rad * (111 * hold(t, 0.243, 0.757) + flutter * 5);
+      bones[2] = rad * (11 * pulse + flutter * 15);
       bones[3] = rad * 7 * pulse;
       body[0] = rad * 2.5 * pulse;
       body[1] = 12 * pulse;
@@ -61,6 +61,6 @@ export function pose(key, t) {
       break;
     }
   }
-  const lift = key === "wave" ? Math.sin(Math.PI * hold(t, 0.275, 0.725)) : 0;
+  const lift = key === "wave" ? Math.sin(Math.PI * hold(t, 0.243, 0.757)) : 0;
   return { bones, body, hem, lift };
 }
