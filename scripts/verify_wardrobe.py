@@ -53,7 +53,7 @@ REVIEW = r"""async ({group,indices,move,large})=>{
     }
     const btn=$("#pieces").children[index%size];
     if(btn?.dataset.piece!==item.id)throw Error("Inaccessible "+item.id);
-    await until(()=>btn.querySelector("canvas"),item.id);
+    await until(()=>btn.querySelector("canvas,img"),item.id);
     if(btn.getAttribute("aria-pressed")!=="true")btn.click();
     await ready();
     if(!model.getAttribute("aria-label").includes(item.name) || btn.getAttribute("aria-pressed")!=="true")

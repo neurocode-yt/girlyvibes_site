@@ -5,8 +5,31 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="/favicon.svg" />
     <title>Girly Vibes · Dressing Room</title>
-    <link rel="preload" as="image" href="./room/salon.png" />
-    <link rel="stylesheet" href="./room/room.css?v=closet1" />
+    <!-- Start the opening look while the wardrobe index downloads. -->
+    <link
+      rel="preload"
+      as="image"
+      href="./dress-up/assets/skin-tones/1 (2).webp"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="./dress-up/assets/skin-tones/1.webp"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="./dress-up/assets/original-wardrobe/tops-dresses/blue-puff.webp"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="./dress-up/assets/original-wardrobe/bottoms/blue-plaid-mini.webp"
+    />
+    <link rel="preload" as="image" href="./room/salon.png" fetchpriority="low" />
+    <link rel="stylesheet" href="./room/room.css?v=closet2" />
   </head>
   <body>
     <main>
@@ -54,6 +77,6 @@
     </main>
     <script src="./dress-up/catalog.js?v=43"></script>
     <script src="./dress-up/shoe-fit.js?v=1"></script>
-    <script type="module" src="./room/game.js?v=closet1"></script>
+    <script type="module" src="./room/game.js?v=closet2"></script>
   </body>
 </html>

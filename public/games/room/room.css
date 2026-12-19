@@ -496,7 +496,7 @@ nav button[aria-pressed="true"],
   font-size: clamp(12px, 1vw, 14px);
   line-height: 1.15;
 }
-.piece canvas {
+.piece :is(canvas, img) {
   width: 100%;
   height: 0;
   flex: 1;
@@ -609,7 +609,7 @@ nav button[aria-pressed="true"],
     text-align: center;
     border-radius: 14px;
   }
-  .piece canvas {
+  .piece :is(canvas, img) {
     width: 100%;
     flex: 1;
     height: 0;

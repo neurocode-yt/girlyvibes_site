@@ -403,6 +403,20 @@ function show(key) {
   measureFilters();
   filter(old?.index ?? 0, old?.start ?? Math.max(0, groups[key].indexOf(look[key])));
 }
+// Browsing a rack should never fetch six full-resolution garments.
+// Newly added items still work before their small cards are generated.
+async function previewCard(item) {
+  const card = new Image();
+  card.alt = "";
+  card.fetchPriority = "low";
+  card.src = new URL("./cards/" + encodeURIComponent(item.id) + ".webp", import.meta.url);
+  try {
+    await card.decode();
+    return card;
+  } catch {
+    return thumbnail(item);
+  }
+}
 function drawPage(number) {
   const key = tab,
     [, , en, ar] = categories[key];
@@ -435,7 +449,7 @@ function drawPage(number) {
       btn.querySelector("span").textContent = name;
       if (!preview.has(item.id)) {
         if (preview.size >= 48) preview.delete(preview.keys().next().value);
-        preview.set(item.id, thumbnail(item));
+        preview.set(item.id, previewCard(item));
       }
       preview
         .get(item.id)
