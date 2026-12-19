@@ -6,13 +6,22 @@ const smooth = (a, b, t) => {
 };
 const hold = (t, rise, fall) => smooth(0, rise, t) * (1 - smooth(fall, 1, t));
 const rad = Math.PI / 180;
-export const durations = { wave: 2600, dance: 3950, love: 2500, bow: 2450 };
+export const durations = {
+  wave: 2600,
+  dance: 3950,
+  disco: 4200,
+  sway: 4800,
+  love: 2500,
+  bow: 2450,
+};
 export function pose(key, t) {
   // Shoulder, elbow, wrist and neck are in-plane joints. A single
   // translation and lean move the entire upper outfit as a unit.
   const bones = [0, 0, 0, 0],
     body = [0, 0, 0];
-  let hem = 0;
+  let hem = 0,
+    lift = 0,
+    reach = 0;
   const pulse = hold(t, 0.24, 0.73);
   switch (key) {
     case "wave": {
@@ -23,6 +32,7 @@ export function pose(key, t) {
       bones[3] = rad * 7 * pulse;
       body[0] = rad * 2.5 * pulse;
       body[1] = 12 * pulse;
+      lift = Math.sin(Math.PI * hold(t, 0.243, 0.757));
       break;
     }
     case "dance": {
@@ -38,6 +48,44 @@ export function pose(key, t) {
       body[1] = 29 * swing * weight;
       body[2] = -18 * bounce * weight;
       hem = 18 * Math.sin(beat - 0.8) * weight;
+      reach = (9 + 8 * swing) * rad * weight;
+      break;
+    }
+    case "disco": {
+      // Two pairs of high accents. Flex the elbow before lifting the
+      // shoulder so the hand clears the edge of narrow phone screens.
+      const beat = tau * 4 * t;
+      const weight = hold(t, 0.13, 0.87);
+      const accent = hold(t, 0.18, 0.82);
+      const pop = 0.5 - 0.5 * Math.cos(beat);
+      const hip = Math.sin(beat * 0.5 - 0.7);
+      bones[0] = rad * (24 + 14 * pop) * accent;
+      bones[1] = rad * (103 + 9 * pop) * weight;
+      bones[2] = rad * (13 - 15 * Math.cos(beat - 0.54)) * weight;
+      bones[3] = rad * 6 * Math.sin(beat - 0.65) * weight;
+      body[0] = rad * (2 - 3 * hip) * weight;
+      body[1] = 30 * hip * weight;
+      body[2] = (12 - 36 * pop) * weight;
+      hem = 17 * Math.sin(beat * 0.5 - 1.45) * weight;
+      reach = rad * (16 - 11 * pop) * weight;
+      lift = Math.sin(Math.PI * weight);
+      break;
+    }
+    case "sway": {
+      // Alternating weight shifts. The wrists and hem trail the hips.
+      const beat = tau * 2 * t,
+        weight = hold(t, 0.16, 0.84);
+      const step = Math.sin(beat),
+        follow = Math.sin(beat - 0.7);
+      bones[0] = rad * (12 - 8 * follow) * weight;
+      bones[1] = rad * (19 - 13 * step) * weight;
+      bones[2] = rad * 15 * Math.sin(beat - 1.25) * weight;
+      bones[3] = rad * 8.5 * Math.sin(beat - 0.95) * weight;
+      body[0] = rad * 5.4 * step * weight;
+      body[1] = -43 * follow * weight;
+      body[2] = 14 * Math.cos(2 * beat) * weight;
+      hem = 23 * Math.sin(beat - 1.4) * weight;
+      reach = rad * (14 + 12 * step) * weight;
       break;
     }
     case "love": {
@@ -61,6 +109,5 @@ export function pose(key, t) {
       break;
     }
   }
-  const lift = key === "wave" ? Math.sin(Math.PI * hold(t, 0.243, 0.757)) : 0;
-  return { bones, body, hem, lift };
+  return { bones, body, hem, lift, reach };
 }

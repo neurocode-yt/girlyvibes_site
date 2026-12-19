@@ -145,6 +145,23 @@ export async function dress(tone, look) {
     body.fill(new Path2D(item.bodyOcclusion), "evenodd");
     body.restore();
   }
+  // Split the far forearm from the hip before moving it. The seam
+  // follows the painted inner contour and then the transparent gap.
+  const far = surface();
+  far.clip(
+    new Path2D(
+      "M567 548H838V968H694L659 805L638 754Q625 733 617 713C603 688 581 679 575 650L567 577Z",
+    ),
+  );
+  far.drawImage(body.canvas, 0, 0);
+  if (!dresses && (tops.id === "blue-puff" || tops.id === "black-moto-jacket"))
+    far.clearRect(566, 603, 268, 174);
+  body.fill(
+    new Path2D(
+      "M579 563H842V968H694L659 805L638 754Q625 733 617 713C603 688 581 679 575 650L579 598Z",
+    ),
+  );
+  parts.push({ kind: "forearm", map: far.canvas });
   // Keep the exact portrait and the same neck blend as in the 2D studio.
   // Copy the original head at its native resolution. Its jaw, brows,
   // lashes and hair keep the same texture for idle and every emote.
@@ -176,6 +193,10 @@ export async function dress(tone, look) {
       parts.unshift({ kind: "lining", map: backing.canvas });
     }
     g.save();
+    if (item.id === "black-moto-jacket") {
+      // This edge was covered by the waist in the static pose.
+      exclude(g, "M579 720L615 697Q626 728 645 765L614 772Z");
+    }
     if (item === socks) {
       exclude(g, shoes?.sockOcclusion ?? shoes?.bodyOcclusion);
       if (shoes?.footCoverageY) {

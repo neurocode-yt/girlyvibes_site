@@ -1,5 +1,5 @@
-import { armMesh, softwareArm, xs, ys } from "./arm.js";
-import { W, H } from "./wardrobe.js?v=front1";
+import { armMesh, softwareArm, xs, ys } from "./arm.js?v=dance2";
+import { W, H } from "./wardrobe.js?v=dance2";
 
 export function blinkAt(ms, reduced) {
   if (reduced) return 0;
@@ -57,7 +57,7 @@ layout(location=1) in vec3 armField;
 uniform vec4 bounds, joints;
 uniform vec3 body;
 uniform vec2 viewport;
-uniform float scale, floorY, hem, breeze;
+uniform float scale, floorY, hem, breeze, reach;
 uniform highp int piece;
 out vec2 tex;
 vec2 pivot(vec2 p,vec2 origin,float a){
@@ -70,6 +70,13 @@ void main(){
   vec2 base=bounds.xy+uv*bounds.zw;
   vec2 p=base+armField.xy;
   float y=base.y,x=base.x,arm=armField.z;
+  // The far arm is partly hidden behind the waist. Keep the upper
+  // sleeve rooted and let its forearm counterbalance the dance.
+  if((piece==6||piece==2)&&x>568.&&y>560.&&y<958.){
+    float free=smoothstep(580.,627.,x)*smoothstep(578.,699.,y);
+    p=pivot(p,vec2(608.,626.),-reach*free);
+    arm=max(arm,free);
+  }
   if(piece==4||piece==3)p.x+=hem*smoothstep(692.,1050.,y);
   if(piece==5){
     // Let the ends of the hair respond independently of the face.
@@ -107,7 +114,8 @@ void main(){
 function rig(part) {
   if (part.kind === "head") return 5;
   if (part.kind === "body") return 1;
-  if (part.id === "black-moto-jacket") return 1;
+  if (part.kind === "forearm") return 6;
+  if (part.id === "black-moto-jacket") return 2;
   if (part.id === "blue-puff") return 2;
   if (part.id === "navy-sailor-pleated-dress") return 3;
   if (
@@ -147,6 +155,7 @@ function programFor(gl) {
       "blink",
       "piece",
       "hem",
+      "reach",
     ].map((k) => [k, gl.getUniformLocation(program, k)]),
   );
 }
@@ -205,7 +214,7 @@ function renderer(gl) {
         };
       });
     },
-    draw(scale, floorY, bones, body, hem, wind, blink, lift) {
+    draw(scale, floorY, bones, body, hem, wind, blink, lift, reach) {
       const { width, height } = gl.canvas;
       gl.viewport(0, 0, width, height);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -215,6 +224,7 @@ function renderer(gl) {
       gl.uniform4fv(loc.joints, bones);
       gl.uniform3fv(loc.body, body);
       gl.uniform1f(loc.hem, hem);
+      gl.uniform1f(loc.reach, reach);
       gl.uniform1f(loc.breeze, wind);
       gl.uniform1f(loc.blink, blink);
 
@@ -235,7 +245,7 @@ function renderer(gl) {
 // Keep the high-resolution portrait and the same articulated sleeve
 // when WebGL is unavailable. Whole-body motion is simplified here.
 function canvasRenderer(canvas) {
-  const g = canvas.getContext("2d");
+  const g = canvas.getContext("2d", { willReadFrequently: true });
   let stack = [];
   const pivot = (x, y, r) => {
     g.translate(x, y);
@@ -294,6 +304,7 @@ export function createModel(canvas) {
       wind,
       blinkAt(now, reduced),
       action?.lift ?? 0,
+      action?.reach ?? 0,
     );
   }
   if (gl) {

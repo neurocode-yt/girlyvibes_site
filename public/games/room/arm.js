@@ -150,10 +150,11 @@ export function softwareArm(map, solve) {
   const layer = document.createElement("canvas");
   layer.width = map.width + margin;
   layer.height = map.height;
-  const g = layer.getContext("2d");
+  const g = layer.getContext("2d", { willReadFrequently: true });
   g.drawImage(map, margin, 0);
   const pixels = g.getImageData(0, 0, width, bottom);
-  const src = pixels.data.slice(),
+  // Include a border texel for bilinear reads on the last row and column.
+  const src = g.getImageData(0, 0, width + 1, bottom + 1).data,
     dst = pixels.data;
   const still = pixels.data.slice(0, width * top * 4);
   const points = [],
@@ -170,7 +171,7 @@ export function softwareArm(map, solve) {
       let visible = false;
       for (let y = v - 1; y <= ys[j + 1] && !visible; y++)
         for (let x = u - 1; x <= xs[i + 1] + margin; x++)
-          if (src[(width * y + x) * 4 + 3]) {
+          if (src[((width + 1) * y + x) * 4 + 3]) {
             visible = true;
             break;
           }
@@ -211,8 +212,8 @@ export function softwareArm(map, solve) {
           j = Math.floor(v),
           fx = u - i,
           fy = v - j;
-        const k = (j * width + i) * 4,
-          m = k + 4 * width;
+        const k = (j * (width + 1) + i) * 4,
+          m = k + 4 * (width + 1);
         const tl = (1 - fx) * (1 - fy) * src[k + 3],
           tr = fx * (1 - fy) * src[k + 7];
         const bl = (1 - fx) * fy * src[m + 3],

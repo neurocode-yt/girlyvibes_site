@@ -1,6 +1,6 @@
-import { dress, thumbnail } from "./wardrobe.js?v=front1";
-import { createModel } from "./front.js";
-import { pose, durations } from "./motion.js?v=front1";
+import { dress, thumbnail } from "./wardrobe.js?v=dance2";
+import { createModel } from "./front.js?v=dance2";
+import { pose, durations } from "./motion.js?v=dance2";
 const $ = (s) => document.querySelector(s);
 const arabic = new URLSearchParams(location.search).get("lang") === "ar";
 const tr = (a, b) => (arabic ? b : a);
@@ -8,6 +8,8 @@ const icons = {
   wave: "M6 11 4 7q-1-3 2-2l4 6-3-7q0-3 2-2l4 8-2-7q1-2 2-1l4 9 1-3q2-2 3 1l-1 7q-2 8-10 5l-8-9q0-3 2-2l4 4M18 3q3 0 4 3M2 17q1 4 5 5",
   dance:
     "M9 17V5l12-3v12M9 9l12-3M9 17a3.5 3 0 1 1-7 1 3.5 3 0 1 1 7-1M21 14a3.5 3 0 1 1-7 1 3.5 3 0 1 1 7-1",
+  disco: "M5 4l2 4 4 1-4 2-2 4-1-4-3-2 3-1Z M16 2v5 M13.5 4.5h5 M16 9l2 5 5 1-5 2-2 5-2-5-4-2 4-1Z",
+  sway: "M2 8c6-9 14 6 20-3M2 14c6-9 14 6 20-3M2 20c6-9 14 6 20-3",
   love: "M12 21 4 13C-3 5 7 0 12 7 17 0 27 5 20 13Z",
   bow: "M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5ZM20 2v4m-2-2h4",
   back: "M20 12H4M11 5l-7 7 7 7",
@@ -100,12 +102,14 @@ const emotes = $("#emotes"),
 const names = {
   wave: tr("Wave", "تلويح"),
   dance: tr("Dance", "رقص"),
+  disco: tr("Disco", "ديسكو"),
+  sway: tr("Sway", "تمايل"),
   love: tr("Hearts", "قلوب"),
   bow: tr("Bow", "انحناء"),
 };
 emotes.setAttribute("aria-label", tr("Emotes", "الحركات"));
 emotes.dir = arabic ? "rtl" : "ltr";
-const signs = { wave: "✦", dance: "♫", love: "♥", bow: "✧" };
+const signs = { wave: "✦", dance: "♫", disco: "✦", sway: "♪", love: "♥", bow: "✧" };
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let current = null,
   motionFrame = 0,

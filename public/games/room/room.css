@@ -20,6 +20,7 @@
   color: #ff96bf;
   font-size: clamp(18px, 2.2vw, 36px);
 }
+[data-emote="disco"] #effects span,
 [data-emote="dance"] #effects span {
   color: #8d5bca;
 }
@@ -77,11 +78,22 @@
   color: #7042a0;
   background: #eee3ff;
 }
-#emotes button:nth-child(3) {
+[data-emote="sway"] #effects span {
+  color: #329088;
+}
+#emotes [data-move="disco"] {
+  color: #245996;
+  background: #e0edff;
+}
+#emotes [data-move="sway"] {
+  color: #206e67;
+  background: #dbf5ed;
+}
+#emotes [data-move="love"] {
   color: #bd275d;
   background: #ffdfed;
 }
-#emotes button:nth-child(4) {
+#emotes [data-move="bow"] {
   color: #82501c;
   background: #ffedc6;
 }
@@ -114,9 +126,42 @@
     bottom: max(20px, env(safe-area-inset-bottom));
   }
 }
-@media (max-width: 350px), (max-height: 440px) {
+#stage {
+  container-type: inline-size;
+}
+@container (max-width: 675px) {
   #emotes button {
-    width: 44px;
+    min-width: 0;
+    padding: 8px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  #emotes {
+    gap: 4px;
+  }
+}
+@container (max-width: 530px) {
+  #emotes button {
+    flex-direction: column;
+    min-width: 0;
+    width: clamp(39px, 14cqi, 61px);
+    padding: 5px 1px;
+    gap: 2px;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+}
+@container (max-width: 314px) {
+  #emotes button {
+    width: 13cqi;
+  }
+  #emotes span {
+    display: none;
+  }
+}
+@media (max-height: 440px) {
+  #emotes button {
+    width: min(44px, 13cqi);
     height: 32px;
     padding: 5px;
   }

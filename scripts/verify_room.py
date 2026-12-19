@@ -6,9 +6,9 @@ from playwright.sync_api import sync_playwright, expect
 # Reproject the unmodified source through just the neck and torso joints.
 # A replacement face, change of scale, or slipping UVs will fail this check.
 PORTRAIT = """async () => {
-  const {createModel, blinkAt} = await import('./room/front.js');
-  const {dress,load} = await import('./room/wardrobe.js?v=front1');
-  const {pose,durations} = await import('./room/motion.js?v=front1');
+  const {createModel, blinkAt} = await import('./room/front.js?v=dance2');
+  const {dress,load} = await import('./room/wardrobe.js?v=dance2');
+  const {pose,durations} = await import('./room/motion.js?v=dance2');
   const {tones,groups}=await (await fetch('./room/wardrobe.json')).json();
   const output=document.createElement('canvas');
   output.width=1100; output.height=1672;
@@ -86,7 +86,95 @@ PORTRAIT = """async () => {
 }"""
 
 
-def verify(url):
+# Optional exhaustive visual regression. Render a uniform timeline without
+# requestAnimationFrame skipping poses on a slow test machine.
+FRAMES = """async ({software,fps}) => {
+  const {createModel}=await import('./room/front.js?v=dance2');
+  const {armMesh, xs, ys}=await import('./room/arm.js?v=dance2');
+  const {pose,durations}=await import('./room/motion.js?v=dance2');
+  const {dress}=await import('./room/wardrobe.js?v=dance2');
+  const {tones,groups:g}=await (await fetch('./room/wardrobe.json')).json();
+  const out=document.createElement("canvas"),W=356,H=560,S=540/1672;
+  out.width=W;out.height=H;
+  const model=createModel(out);
+  model.resize(540,550);
+  const ctx=out.getContext(software?"2d":"webgl2");
+  const rgba=new Uint8Array(4*W*H);
+  let total=0;
+  const problems=[];
+  const alpha=(x,y)=>rgba[((software?y:H-1-y)*W+x)*4+3];
+  const closest=(points,t)=>points.reduce((i,v,j)=>Math.abs(points[i]-t)<Math.abs(v-t)?i:j,0);
+  // Multiple points along both bones including the elbow apex, the
+  // wrist and palm. Test output alpha too, not just joint positions.
+  const samples=[[352,435],[346,478],[340,525],[336,562],[330,600],
+    [325,622],[317,650],[311,678],[300,710],[288,750],[276,785],
+    [264,839],[249,891],[242,917]].map(([u,v])=>{
+    const i=closest(xs,u),j=closest(ys,v);
+    return [xs[i],ys[j],3*(j*xs.length+i)];
+  });
+  for(const [index,item] of [...g.tops,...g.dresses].entries()){
+    const look={tops:g.tops[index],dresses:g.dresses[index-3],bottoms:g.bottoms[index%3],
+                socks:g.socks[index%3],shoes:g.shoes[index%3]};
+    const parts=await dress(tones[index%tones.length],look);
+    model.wear(parts);
+    const solve=armMesh(parts.find(part=>part.kind==="body"));
+    for(const [key,ms] of Object.entries(durations)){
+      const frames=Math.ceil(ms*fps/1000);
+      let last,rest, maxDelta=0;
+      const failed=new Set();
+      for(let step=0;step<=frames;step++){
+        const fail=note=>{
+          if(failed.has(note))return;
+          failed.add(note);
+          problems.push([item.id,key,step,note]);
+        };
+        const motion=pose(key,step/frames);
+        model.draw(motion,0,true);
+        if(software)rgba.set(ctx.getImageData(0,0,W,H).data);
+        else ctx.readPixels(0,0,W,H,ctx.RGBA,ctx.UNSIGNED_BYTE,rgba);
+        if(!step)rest=rgba.slice();
+        if(step===frames&&!rest.every((v,i)=>Math.abs(v-rgba[i])<=1))fail("end pose");
+        for(let y=0;y<H;y++)if(alpha(1,y)>60||alpha(W-2,y)>60)fail("clipped side");
+        for(let x=0;x<W;x++)if(alpha(x,1)>60||alpha(x,H-2)>60)fail("clipped top/bottom");
+        const field=solve(motion.bones,motion.lift);
+        const [lean,dx,dy]=motion.body;
+        const turn=software?-.24*lean+dx/1672:-lean;
+        const c=Math.cos(turn),s=Math.sin(turn);
+        const ox=software?470.5:487,oy=software?1672:739;
+        const track=[];
+        for(const [x,y,k] of samples){
+          const u=x+field[k]-ox,v=y+field[k+1]-oy;
+          const px=W/2+S*(ox-470.5+c*u-s*v+(software?0:dx));
+          const py=550+S*(oy-1672+s*u+c*v+(software ? .35*dy : dy));
+          track.push([px,py]);
+          // A small disk around the centreline must be solid at every
+          // sample. Cracked elbow caps and disconnected wrists fail here.
+          for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++)
+            if(i*i+j*j<=9&&!(alpha(Math.floor(px)+i,Math.floor(py)+j)>190))fail("broken arm near "+y);
+        }
+        for(let i=1;i<track.length;i++){
+          const [x0,y0]=track[i-1],[x1,y1]=track[i];
+          for(let t=.1;t<1;t+=.1)if(!(alpha(Math.floor(x0+(x1-x0)*t),Math.floor(y0+(y1-y0)*t))>190))
+            fail("gap between joints");
+        }
+        if(last)track.forEach(([x,y],i)=>{
+           const speed=Math.hypot(x-last[i][0],y-last[i][1]);
+           maxDelta=Math.max(speed,maxDelta);
+           if(speed>1100/fps)fail("jump between frames");
+        });
+        last=track;
+        total++;
+      }
+      await new Promise(resolve=>setTimeout(resolve,0));
+      if(failed.size)console.log(item.id,key,Array.from(failed).join(', '),maxDelta.toFixed(1));
+    }
+    console.log("Checked "+item.id+": "+total+" frames");
+  }
+  return {total,problems};
+}"""
+
+
+def verify(url, frames):
     retired = ("orbit.js", "volume.js", "portrait.js", "hair.js", "hair.png",
                "strands.js", "anatomy.js", "light.js")
     with sync_playwright() as pw:
@@ -110,7 +198,7 @@ def verify(url):
             page.goto(url.split("?")[0]+("?lang=ar" if software else "?lang=en"))
             ready()
             expect(page.locator(".turn,#front,#left,#right,#spin,[data-rotation]")).to_have_count(0)
-            expect(page.locator("[data-move]")).to_have_count(4)
+            expect(page.locator("[data-move]")).to_have_count(6)
             expect(page).to_have_title(
                 "Girly Vibes · غرفة الأزياء" if software else "Girly Vibes · Dressing Room")
             resting = frame()
@@ -122,7 +210,7 @@ def verify(url):
             page.mouse.move(box["width"]*.1, 340, steps=5)
             page.mouse.up()
             assert frame() == resting, "The retired controls still change the pose"
-            for key in ["wave", "dance", "love", "bow"]:
+            for key in ["wave", "dance", "disco", "sway", "love", "bow"]:
                 button = page.locator(f"[data-move={key}]")
                 button.click()
                 expect(stage).to_have_attribute("data-emote", key)
@@ -133,7 +221,7 @@ def verify(url):
                 assert frame() == resting, key + " did not restore the original pose"
             if not software:
                 scores = page.evaluate(PORTRAIT)
-                print("Maximum mean RGB error on five tones at rest and in four poses", scores, flush=True)
+                print("Maximum mean RGB error on five tones at rest and in six poses", scores, flush=True)
                 assert max(scores.values()) < 5, scores
                 for group in ["tops", "bottoms", "shoes", "socks", "dresses"]:
                     page.locator(f"[data-key={group}]").click()
@@ -172,6 +260,12 @@ def verify(url):
                 page.wait_for_function("!!document.fullscreenElement", timeout=5000)
                 page.locator("#full").click()
                 page.wait_for_function("!document.fullscreenElement", timeout=5000)
+            if frames:
+                page.on('console', lambda msg: print(msg.text, flush=True)
+                        if msg.text.startswith("Checked ") else None)
+                result = page.evaluate(FRAMES, {"software": software, "fps": 60})
+                assert not result["problems"], result
+                print("Verified", result["total"], "rendered frames at 60 Hz", flush=True)
             assert not errors, errors
             app.close()
             print("Passed", "Canvas 2D / Arabic" if software else "WebGL / English", flush=True)
@@ -180,4 +274,7 @@ def verify(url):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("url", nargs="?", default="http://127.0.0.1:8793/games/dressing-room.html")
-    verify(parser.parse_args().url)
+    parser.add_argument("--frames", action="store_true",
+                        help="Render every move at 60 Hz with each top and dress in both renderers.")
+    args = parser.parse_args()
+    verify(args.url, args.frames)
