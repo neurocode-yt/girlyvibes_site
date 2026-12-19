@@ -1,3 +1,5 @@
+import { collection } from "./collection.js?v=closet1";
+import { shelves } from "./shelves.js?v=closet1";
 import { dress, thumbnail } from "./wardrobe.js?v=dance2";
 import { createModel } from "./front.js?v=arm3";
 import { pose, durations } from "./motion.js?v=dance2";
@@ -5,6 +7,8 @@ const $ = (s) => document.querySelector(s);
 const arabic = new URLSearchParams(location.search).get("lang") === "ar";
 const tr = (a, b) => (arabic ? b : a);
 const icons = {
+  next: "M9 5l7 7-7 7",
+  previous: "M15 5l-7 7 7 7",
   wave: "M6 11 4 7q-1-3 2-2l4 6-3-7q0-3 2-2l4 8-2-7q1-2 2-1l4 9 1-3q2-2 3 1l-1 7q-2 8-10 5l-8-9q0-3 2-2l4 4M18 3q3 0 4 3M2 17q1 4 5 5",
   dance:
     "M9 17V5l12-3v12M9 9l12-3M9 17a3.5 3 0 1 1-7 1 3.5 3 0 1 1 7-1M21 14a3.5 3 0 1 1-7 1 3.5 3 0 1 1 7-1",
@@ -62,7 +66,7 @@ const categories = {
     ["أزرق ملكي", "أحمر توتي", "سترة جلدية"],
   ],
   bottoms: [
-    tr("Bottoms", "تنورات"),
+    tr("Bottoms", "قطع سفلية"),
     "#e7edff",
     ["Sky plaid", "Denim flares", "Pink tiers"],
     ["مربعات سماوية", "جينز واسع", "طبقات وردية"],
@@ -274,20 +278,131 @@ function choose(key, item) {
   look[key] = optional && look[key] === item ? null : item;
   update();
 }
+const compact = matchMedia("(max-aspect-ratio: 1/1), (max-height: 620px)");
+const sizeOfPage = () => (compact.matches ? 3 : 6);
+const pages = $("#pages"),
+  filters = $("#filters"),
+  pieces = $("#pieces");
+const browsing = new Map();
+label(pages, tr("Jump to items", "انتقلي إلى القطع"));
+label(filters, tr("Styles", "الأنماط"));
+for (const [id, step, name] of [
+  ["previous", -1, tr("Previous items", "القطع السابقة")],
+  ["next", 1, tr("Next items", "القطع التالية")],
+]) {
+  const btn = $("#" + id);
+  btn.innerHTML = icon(id);
+  label(btn, name);
+  btn.onclick = () => turn(step);
+}
+pages.onchange = () => drawPage(Number(pages.value));
+compact.addEventListener("change", () => {
+  const { start, items } = browsing.get(tab) || {};
+  if (items)
+    drawPage(
+      Math.floor(
+        (items.indexOf(look[tab]) >= start &&
+        items.indexOf(look[tab]) < start + (compact.matches ? 6 : 3)
+          ? items.indexOf(look[tab])
+          : start) / sizeOfPage(),
+      ),
+    );
+});
+function turn(step) {
+  drawPage((pages.selectedIndex + step + pages.length) % pages.length);
+}
+let touch;
+pieces.addEventListener(
+  "touchstart",
+  (e) => {
+    touch = e.touches.length === 1 ? e.touches[0] : null;
+  },
+  { passive: true },
+);
+pieces.addEventListener(
+  "touchend",
+  (e) => {
+    if (!touch) return;
+    const dx = e.changedTouches[0].clientX - touch.clientX;
+    if (
+      Math.abs(dx) > 42 &&
+      Math.abs(dx) > 1.5 * Math.abs(e.changedTouches[0].clientY - touch.clientY)
+    ) {
+      e.preventDefault();
+      turn((arabic ? 1 : -1) * Math.sign(dx));
+    }
+    touch = null;
+  },
+  { passive: false },
+);
+filters.addEventListener(
+  "wheel",
+  (e) => {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && filters.scrollWidth > filters.clientWidth) {
+      filters.scrollLeft += e.deltaY * (arabic ? -1 : 1);
+      e.preventDefault();
+    }
+  },
+  { passive: false },
+);
 function show(key) {
   tab = key;
-  const [title, tile, en, ar] = categories[key];
+  const [title, tile] = categories[key];
   for (const b of $("nav").children) b.setAttribute("aria-pressed", String(b.dataset.key === key));
-  $("h2").textContent = title;
-  $("#pieces").style.setProperty("--tile", tile);
-  $("#pieces").replaceChildren(
-    ...groups[key].map((item, index) => {
+  $("h2").textContent = title + " · " + groups[key].length;
+  const bins = shelves(key, groups[key], tr);
+  const old = browsing.get(key);
+  function filter(index, start = 0) {
+    const bin = bins[index];
+    browsing.set(key, { ...bin, index, start });
+    for (const [i, b] of Array.from(filters.children).entries())
+      b.setAttribute("aria-pressed", String(i === index));
+    filters.children[index].scrollIntoView({ block: "nearest", inline: "nearest" });
+    pieces.style.setProperty("--tile", bin.color || tile);
+    drawPage(Math.floor(start / sizeOfPage()));
+  }
+  filters.replaceChildren(
+    ...bins.map(({ name, color, items }, i) => {
+      const btn = document.createElement("button");
+      btn.textContent = name;
+      btn.title = name + " · " + items.length;
+      btn.style.background = color || tile;
+      btn.onclick = () => filter(i);
+      return btn;
+    }),
+  );
+  filter(old?.index ?? 0, old?.start ?? Math.max(0, groups[key].indexOf(look[key])));
+}
+function drawPage(number) {
+  const key = tab,
+    [, , en, ar] = categories[key];
+  const state = browsing.get(key);
+  const { items } = state;
+  const size = sizeOfPage();
+  const start = number * size;
+  state.start = start;
+  const count = Math.ceil(items.length / size);
+  pages.replaceChildren(
+    ...Array.from({ length: count }, (_, i) => {
+      const end = Math.min(items.length, (i + 1) * size);
+      return new Option(
+        (i * size + 1 === end ? end : i * size + 1 + "–" + end) + " / " + items.length,
+        i,
+      );
+    }),
+  );
+  pages.selectedIndex = number;
+  $("#previous").disabled = $("#next").disabled = count === 1;
+  pieces.replaceChildren(
+    ...items.slice(start, start + size).map((item) => {
+      const index = groups[key].indexOf(item);
       const btn = document.createElement("button");
       btn.className = "piece";
       btn.dataset.piece = item.id;
-      const name = (arabic ? ar : en)[index];
+      const name = (arabic ? ar : en)[index] || item.name;
       label(btn, name);
-      btn.innerHTML = "<span>" + name + "</span><i>" + icon("check") + "</i>";
+      btn.innerHTML = '<span dir="auto"></span><i>' + icon("check") + "</i>";
+      btn.querySelector("span").textContent = name;
       if (!preview.has(item.id)) {
         if (preview.size >= 48) preview.delete(preview.keys().next().value);
         preview.set(item.id, thumbnail(item));
@@ -314,6 +429,7 @@ function reset() {
   look = Object.fromEntries(
     Object.entries(groups).map(([k, v]) => [k, k === "dresses" ? null : v[0]]),
   );
+  browsing.clear();
   show("tops");
   update();
 }
@@ -321,7 +437,7 @@ async function init() {
   model = createModel(canvas);
   new ResizeObserver(resize).observe(stage);
   resize();
-  ({ groups, tones } = await (await fetch(new URL("./wardrobe.json", import.meta.url))).json());
+  ({ groups, tones } = collection(window.GIRLY_VIBES_CATALOG));
   for (const [key, [name, color]] of Object.entries(categories)) {
     const btn = document.createElement("button");
     btn.innerHTML = icon(key);
@@ -346,6 +462,7 @@ async function init() {
   $("#shuffle").onclick = () => {
     for (const [k, v] of Object.entries(groups)) look[k] = v[Math.floor(Math.random() * v.length)];
     if (Math.random() < 0.6) look.dresses = null;
+    browsing.clear();
     show(look.dresses ? "dresses" : "tops");
     update();
   };

@@ -9,7 +9,7 @@ PORTRAIT = """async () => {
   const {createModel, blinkAt} = await import('./room/front.js?v=arm3');
   const {dress,load} = await import('./room/wardrobe.js?v=dance2');
   const {pose,durations} = await import('./room/motion.js?v=dance2');
-  const {tones,groups}=await (await fetch('./room/wardrobe.json')).json();
+  const {tones,groups}=(await import('./room/collection.js?v=closet1')).collection(window.GIRLY_VIBES_CATALOG);
   const output=document.createElement('canvas');
   output.width=1100; output.height=1672;
   const model=createModel(output);
@@ -93,7 +93,7 @@ FRAMES = """async ({software,fps}) => {
   const {armMesh, xs, ys}=await import('./room/arm.js?v=arm3');
   const {pose,durations}=await import('./room/motion.js?v=dance2');
   const {dress}=await import('./room/wardrobe.js?v=dance2');
-  const {tones,groups:g}=await (await fetch('./room/wardrobe.json')).json();
+  const {tones,groups:g}=(await import('./room/collection.js?v=closet1')).collection(window.GIRLY_VIBES_CATALOG);
   const out=document.createElement("canvas"),W=356,H=560,S=540/1672;
   out.width=W;out.height=H;
   const model=createModel(out);
@@ -112,8 +112,8 @@ FRAMES = """async ({software,fps}) => {
     const i=closest(xs,u),j=closest(ys,v);
     return [xs[i],ys[j],3*(j*xs.length+i)];
   });
-  for(const [index,item] of [...g.tops,...g.dresses].entries()){
-    const look={tops:g.tops[index],dresses:g.dresses[index-3],bottoms:g.bottoms[index%3],
+  for(const [index,item] of [...g.tops.slice(0,3),...g.dresses.slice(0,3)].entries()){
+    const look={tops:index<3?item:null,dresses:index>=3?item:null,bottoms:g.bottoms[index%3],
                 socks:g.socks[index%3],shoes:g.shoes[index%3]};
     const parts=await dress(tones[index%tones.length],look);
     model.wear(parts);
@@ -243,7 +243,7 @@ def verify(url, frames):
                 assert max(scores.values()) < 5, scores
                 for group in ["tops", "bottoms", "shoes", "socks", "dresses"]:
                     page.locator(f"[data-key={group}]").click()
-                    expect(page.locator(".piece")).to_have_count(3)
+                    expect(page.locator(".piece")).to_have_count(6)
                     for index in (1, 2, 0):
                         page.locator(".piece").nth(index).click()
                         ready()
@@ -293,6 +293,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("url", nargs="?", default="http://127.0.0.1:8793/games/dressing-room.html")
     parser.add_argument("--frames", action="store_true",
-                        help="Render every move at 60 Hz with each top and dress in both renderers.")
+                        help="Render every move at 60 Hz with each featured top and dress in both renderers.")
     args = parser.parse_args()
     verify(args.url, args.frames)

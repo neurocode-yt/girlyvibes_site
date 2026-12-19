@@ -343,7 +343,7 @@ aside {
   flex-direction: column;
   background: var(--cream);
   padding: clamp(16px, 2vw, 32px);
-  gap: clamp(10px, 2vh, 24px);
+  gap: clamp(7px, 1.35vh, 18px);
   box-shadow: -5px 0 24px #7a354524;
   z-index: 1;
   overflow: auto;
@@ -360,7 +360,7 @@ h2 {
     Tajawal;
 }
 h2 {
-  font-size: 23px;
+  font-size: 19px;
 }
 h3 {
   font-size: 14px;
@@ -399,38 +399,99 @@ nav button[aria-pressed="true"],
   color: var(--pink);
   height: 30px;
 }
+#filters,
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+#filters {
+  overflow-x: auto;
+  padding: 2px 0 5px;
+  scrollbar-width: thin;
+  scrollbar-color: #eac1cf transparent;
+}
+#filters button {
+  height: 30px;
+  border-radius: 20px;
+  padding: 0 12px;
+  font-size: 13px;
+  flex: none;
+}
+#filters button[aria-pressed="true"],
+#filters button:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--pink);
+  color: #98214c;
+  outline: none;
+}
+.pager {
+  justify-content: center;
+}
+.pager button,
+.pager select {
+  height: 34px;
+  border-radius: 20px;
+  color: #a32954;
+  background: #fce6ec;
+}
+.pager button {
+  width: 38px;
+}
+.pager button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+[dir="rtl"] .pager svg {
+  transform: scaleX(-1);
+}
+.pager select {
+  padding: 0 9px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  direction: ltr;
+  text-align: center;
+  cursor: pointer;
+}
 #pieces {
   display: grid;
   min-height: 0;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: repeat(3, minmax(85px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(78px, 1fr));
+  gap: 9px;
   flex: 1;
 }
 .piece {
   position: relative;
   height: 100%;
   overflow: hidden;
-  background: linear-gradient(110deg, var(--tile), white);
+  background: linear-gradient(125deg, var(--tile), white);
   border: 2px solid #f3e2de;
-  border-radius: 22px;
-  padding: 9px;
-  gap: 12px;
+  border-radius: 18px;
+  padding: 7px;
+  gap: 4px;
   min-height: 0;
-  text-align: start;
-  font-size: clamp(14px, 1.15vw, 18px);
-  line-height: 1.25;
+  text-align: center;
+  flex-direction: column;
+  font-size: clamp(12px, 1vw, 14px);
+  line-height: 1.15;
 }
 .piece canvas {
-  min-width: 0;
-  width: 49%;
-  height: 100%;
+  width: 100%;
+  height: 0;
+  flex: 1;
   min-height: 0;
   object-fit: contain;
-  filter: drop-shadow(0 5px 3px #83465429);
+  filter: drop-shadow(0 3px 2px #83465425);
 }
 .piece span {
-  flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 .piece i {
   position: absolute;
@@ -474,7 +535,7 @@ nav button[aria-pressed="true"],
   aside {
     width: 100%;
     padding: 10px 14px max(12px, env(safe-area-inset-bottom));
-    gap: 9px;
+    gap: 5px;
     overflow: visible;
     border-radius: 22px 22px 0 0;
     margin-top: -12px;
@@ -586,21 +647,49 @@ nav button[aria-pressed="true"],
   }
   #pieces {
     gap: 4px;
-    grid-template-rows: repeat(3, minmax(54px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: minmax(74px, 1fr);
   }
   .piece {
     font-size: 12px;
     padding: 4px;
     border-radius: 12px;
   }
-  .piece canvas {
-    width: 36%;
-  }
+
   .tones {
     padding: 4px 0;
   }
   h3 {
     font-size: 12px;
+  }
+}
+@media (max-aspect-ratio: 1/1), (max-height: 620px) {
+  #filters {
+    padding: 0;
+    scrollbar-width: none;
+  }
+  #filters button {
+    height: 28px;
+    font-size: 12px;
+  }
+  .piece {
+    font-size: 11px;
+  }
+  .pager button,
+  .pager select {
+    height: 29px;
+  }
+  .pager select {
+    font-size: 13px;
+  }
+  .piece i {
+    top: 3px;
+    right: 3px;
+    padding: 2px;
+  }
+  .piece i svg {
+    width: 13px;
+    height: 13px;
   }
 }
 @media (min-aspect-ratio: 2/1) {
