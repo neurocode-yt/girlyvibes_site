@@ -1,5 +1,5 @@
 import { birthdayScene } from "./birthday.js?v=party1";
-import { createSoundtrack } from "./sound.js?v=party1";
+import { createSoundtrack } from "./sound.js?v=vocal1";
 import { collection } from "./collection.js?v=closet1";
 import { shelves } from "./shelves.js?v=closet1";
 import { dress, thumbnail } from "./wardrobe.js?v=party1";
@@ -283,7 +283,12 @@ for (const [key, name] of Object.entries(names)) {
   btn.dataset.move = key;
   btn.setAttribute("aria-pressed", "false");
   btn.innerHTML = icon(key) + "<span>" + name + "</span>";
-  label(btn, name);
+  label(
+    btn,
+    key === "birthday"
+      ? tr("Birthday · Sung by CHiAKi (DiffSinger)", "ميلاد · غناء CHiAKi (DiffSinger)")
+      : name,
+  );
   btn.onclick = () => play(key);
   emotes.append(btn);
 }

@@ -86,6 +86,7 @@ def verify(url):
         page.keyboard.press("Escape")
         ended()
         page.set_viewport_size({"width": 390, "height": 844})
+        assert "CHiAKi" in page.locator("[data-move=birthday]").get_attribute("title")
         n = play("birthday")
         expect(party).to_be_visible()
         page.wait_for_timeout(durations["birthday"]+350)
