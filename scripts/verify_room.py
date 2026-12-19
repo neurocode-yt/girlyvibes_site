@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright, expect
 # Reproject the unmodified source through just the neck and torso joints.
 # A replacement face, change of scale, or slipping UVs will fail this check.
 PORTRAIT = """async () => {
-  const {createModel, blinkAt} = await import('./room/front.js?v=dance2');
+  const {createModel, blinkAt} = await import('./room/front.js?v=arm3');
   const {dress,load} = await import('./room/wardrobe.js?v=dance2');
   const {pose,durations} = await import('./room/motion.js?v=dance2');
   const {tones,groups}=await (await fetch('./room/wardrobe.json')).json();
@@ -89,8 +89,8 @@ PORTRAIT = """async () => {
 # Optional exhaustive visual regression. Render a uniform timeline without
 # requestAnimationFrame skipping poses on a slow test machine.
 FRAMES = """async ({software,fps}) => {
-  const {createModel}=await import('./room/front.js?v=dance2');
-  const {armMesh, xs, ys}=await import('./room/arm.js?v=dance2');
+  const {createModel}=await import('./room/front.js?v=arm3');
+  const {armMesh, xs, ys}=await import('./room/arm.js?v=arm3');
   const {pose,durations}=await import('./room/motion.js?v=dance2');
   const {dress}=await import('./room/wardrobe.js?v=dance2');
   const {tones,groups:g}=await (await fetch('./room/wardrobe.json')).json();
@@ -141,6 +141,24 @@ FRAMES = """async ({software,fps}) => {
         const turn=software?-.24*lean+dx/1672:-lean;
         const c=Math.cos(turn),s=Math.sin(turn);
         const ox=software?470.5:487,oy=software?1672:739;
+        // Measure across the bare upper arm, perpendicular to the bone.
+        // Its painted width 120 units below the shoulder is about 71.
+        // Allow two screen pixels for sampling both edges on this grid.
+        if(item.id==='wine-wrap'){
+          const axis=motion.bones[0]+turn+Math.atan2(361-325,622-416);
+          const ux=Math.cos(axis),uy=Math.sin(axis);
+          const sx=ox+c*(361-ox)-s*(416-oy)+(software?0:dx);
+          const sy=oy+s*(361-ox)+c*(416-oy)+(software ? .35*dy : dy);
+          const x=W/2+S*(sx-470.5-120*uy),y=550+S*(sy-1672+120*ux);
+          let width=0;
+          for(const dir of [-1,1]){
+            for(let r=.25;r<55*S;r+=.5){
+              if(alpha(Math.floor(x+dir*r*ux),Math.floor(y+dir*r*uy))<128)break;
+              width+=.5;
+            }
+          }
+          if(Math.abs(width-71*S)>2)fail("upper arm width "+width);
+        }
         const track=[];
         for(const [x,y,k] of samples){
           const u=x+field[k]-ox,v=y+field[k+1]-oy;
