@@ -1,15 +1,18 @@
-"""Render the room's music and a synthetic singing voice with NumPy and ffmpeg.
+"""Mix the room's instrumental themes and birthday song with NumPy and ffmpeg.
 
-Run from the repo root. No voice recordings, soundfonts, or external audio needed.
+Run from the repo root. Use --vocal with the WAV created by birthday_voice.py
+for the birthday song, or --emotes to render the six instrumental themes.
 """
+import argparse
 from pathlib import Path
 from subprocess import run
 import os
+import wave
 import numpy as np
 
 RATE = 44100
 OUTPUT = Path("public/games/room/music")
-OUTPUT.mkdir(exist_ok=True)
+OUTPUT.mkdir(parents=True, exist_ok=True)
 rng = np.random.default_rng(32)
 tau = 2 * np.pi
 
@@ -80,8 +83,10 @@ def save(name, track, echo=.16):
     # Early reflections and a diffuse stereo tail with a clean loop boundary.
     stereo = []
     for side in (-1,1):
-        tail = time(.83)
-        ir = rng.normal(size=len(tail))*np.exp(-7*tail)*ramp(tail/.04)
+        song = name == "birthday"
+        tail = time(1.45 if song else .83)
+        decay = 5.2 if song else 7
+        ir = rng.normal(size=len(tail))*np.exp(-decay*tail)*ramp(tail/.04)
         ir /= np.linalg.norm(ir)
         size = len(track)+len(ir)
         room = np.fft.irfft(np.fft.rfft(track,size)*np.fft.rfft(ir,size),size)[:len(track)]
@@ -92,112 +97,59 @@ def save(name, track, echo=.16):
     mix = np.tanh(mix*.15/np.sqrt(np.mean(mix**2)))
     t = time(len(track)/RATE)
     mix *= (ramp(t/.009)*ramp((t[-1]-t)/.052))[:,None]
+    metadata = []
+    if name == "birthday":
+        metadata = ["-metadata", "title=Happy Birthday",
+                    "-metadata", "artist=CHiAKi (DiffSinger)",
+                    "-metadata", "album=Girly Vibes",
+                    "-metadata", "comment=Vocal by CHiAKi • https://chiaki.ch/en/character/chiaki"]
     run([os.getenv("FFMPEG","ffmpeg"),"-loglevel","error","-y","-f","f32le","-ar",str(RATE),
-         "-ac","2","-i","pipe:0","-codec:a","libmp3lame","-b:a","128k",
+         "-ac","2","-i","pipe:0","-codec:a","libmp3lame","-b:a","128k", *metadata,
          str(OUTPUT / (name+".mp3"))],input=mix.astype("<f4").tobytes(),check=True)
     print(name, round(len(track)/RATE,3),flush=True)
 
 
-# Resonances at the start and end of each vowel. Drive a bank of
-# harmonics through these moving resonances, with a small aspirated onset.
-vowels = {
-    "ae": (880,1830,2920), "ih": (455,2400,3100), "ee": (350,2680,3300),
-    "er": (565,1490,1790), "eh": (660,2160,2920), "ey": (515,2270,3050),
-    "oo": (395,970,2530), "oh": (560,1090,2520), "ah": (850,1310,2900),
-    "r": (480,1360,1670), "n": (300,1370,2650), "f": (465,1610,2540),
-}
-words = {
-    "hap": ("h","ae","ae","p"), "py": ("p","ih","ee",""),
-    "birth": ("b","er","r","th"), "day": ("d","eh","ee",""),
-    "to": ("t","oh","oo",""), "you": ("y","oo","oo",""),
-    "dear": ("d","ee","r",""), "best": ("b","eh","eh","st"),
-    "friend": ("fr","eh","n","d"),
-}
-consonants = {
-    "h": (.088,1600,700,.22), "p": (.033,2700,1500,.22),
-    "b": (.04,1060,650,.2), "d": (.037,3300,1420,.28),
-    "th": (.082,5050,2200,.08), "st": (.085,6900,1700,.18),
-    "t": (.06,5300,2100,.23), "fr": (.071,3500,1840,.14)
-}
-B = .54
+BEAT = .54
 
 
-def sing(track, beat, beats, pitch, syllable, previous, backing=False):
-    first, left, right, last = words[syllable]
-    at = beat*B
-    end = (beat+beats)*B
-    duration = end-at-({"p":.05,"th":.09,"st":.1,"d":.06}.get(last,.033))
-    if syllable=="py":
-        duration += .015
-        at -= .022
-    if not backing:
-        for cons, pos in [(first,at),(last,end)]:
-            if cons in consonants and not (last=="p" and cons=="p"):
-                length,center,width,amp=consonants[cons]
-                t=time(length)
-                env=ramp(t/.004)*ramp((length-t)/.015)
-                if cons in ["p","b","d","t"]:
-                    env*=np.exp(-28*t)
-                put(track,pos-length,noise(t,center,width)*env*amp)
-    t=time(duration)
-    ratio=t/duration
-    glide = np.clip(previous-pitch,-2.7,2.7)
-    cents = (glide-.54)*(1-ramp(t/.073))-.4*ramp((ratio-.78)/.23)
-    cents += .127*np.sin(tau*5.45*t+beat)*ramp((t-.085)/.18)
-    cents += .025*np.sin(tau*2.15*t+beat)
-    f=hz(pitch+cents)
-    f*=1+.004*np.interp(t,t[::175],rng.normal(size=len(t[::175])))
-    phase=tau*np.cumsum(f)/RATE
-    blend=ramp((ratio-.43)/.5)
-    if syllable=="day":
-        blend=ramp((ratio-.53)/.45)
-    formants=np.column_stack([a+(b-a)*blend for a,b in zip(vowels[left],vowels[right])])
-    if first in ("y","fr"):
-        w=ramp(t/.102)[:,None]
-        formants=w*formants+(1-w)*np.array(vowels["ee" if first=="y" else "r"])
-    onset={"d":[245,1960,3010],"b":[310,1040,2340],"p":[440,1880,2900],"t":[350,1830,2860]}
-    if first in onset:
-        w=ramp(t/.061)[:,None]
-        formants=w*formants+(1-w)*np.array(onset[first])
-    if first=="b":
-        u=time(.047)
-        put(track,at-.045,np.sin(tau*hz(pitch)*u)*.11*ramp(u/.025))
-    formants*=(1.033 if backing else .965)*(1+.02*np.sin(ratio*np.pi*1.1))[:,None]
-    signal=np.zeros(len(t))
-    for k in range(1, int(6300/hz(pitch))+1):
-        freq=k*f
-        gain=.58/k**1.95
-        for j,(width,strength) in enumerate(((114,1), (136,.33),(169,.2))):
-            gain+=strength/(1+((freq-formants[:,j])/width)**2)
-        gain+=.044/(1+((freq-3850)/340)**2)+.028/(1+((freq-4750)/410)**2)
-        signal+=gain*np.sin(k*phase+.28*k**1.36+.04*k*np.sin(22*t))
-    signal/=max(np.sqrt(np.mean(signal**2)),.001)
-    signal+=(.051+.085*(1-ramp(t/.079)))*noise(t,2700,1250)
-    level={"hap":.91,"py":.78,"day":.95,"to":.72,"you":.92}.get(syllable,1.)
-    env=ramp(t/.03)*ramp((duration-t)/min(.123,duration*.3))
-    env*=1-.29*ratio+.064*np.sin(5*tau*t)
-    put(track,at,level*signal*env*(.13 if backing else .38))
+def vocal_track(file):
+    with wave.open(str(file), "rb") as stream:
+        if (stream.getnchannels(), stream.getsampwidth(), stream.getframerate()) != (1, 2, RATE):
+            raise ValueError("Expected a mono 16-bit 44.1 kHz lead")
+        audio = np.frombuffer(stream.readframes(stream.getnframes()), "<i2").astype(float) / 32768
+    if len(audio) != round(30 * BEAT * RATE) or np.max(np.abs(audio)) < .001:
+        raise ValueError("Expected a 30-beat birthday vocal")
+    t = time(30 * BEAT)
+    # Keep the intro and music-box ending free of vocoder noise.
+    audio *= ramp((t-.46)/.17) * ramp((14.38-t)/.23)
+    # Clear the sub-bass and keep the sibilants gentle.
+    freq = np.fft.rfftfreq(len(audio), 1/RATE)
+    eq = ramp((freq-80)/100) * (1 - .19 * ramp((freq-5200)/3200))
+    audio = np.fft.irfft(np.fft.rfft(audio) * eq, len(audio))
+    # Level loud notes over a 100 ms window, preserving consonant attacks.
+    half = RATE // 20
+    power = np.cumsum(np.pad(audio**2, (half, half)))
+    rms = np.sqrt(np.maximum(0, (power[2*half:] - power[:-2*half]) / (half*2)))
+    ref = np.quantile(rms, .83)
+    if ref < .0001:
+        raise ValueError("Vocal track is silent")
+    audio *= (ref / np.maximum(.54 * ref, rms)) ** .30
+    # Tuck the intake of breath behind each pickup, keeping the opening H.
+    for onset in (2, 8, 14):
+        start = onset * BEAT
+        duration = .51 if onset == 2 else .245
+        duck = ramp((t-start+duration)/.045) * ramp((start-.045-t)/.063)
+        audio *= 1 - .79 * duck
+    for end in (7.52, 13.52, 25.96):
+        to_end = end * BEAT - t
+        release = ramp((.245-to_end)/.245) * ramp((to_end+.058)/.058)
+        audio *= 1 - .48 * release
+    return audio * (.192 / np.sqrt(np.mean(audio**2)))
 
 
-def birthday():
-    mix=time(30*B)*0
-    phrase=["hap","py","birth","day","to","you"]
-    phrases=[
-        (2,phrase,[60,60,62,60,65,64]),
-        (8,phrase,[60,60,62,60,67,65]),
-        (14,phrase[:4]+["dear","best","friend"],[60,60,72,69,65,64,62]),
-        (20,phrase,[70,70,69,65,67,65])]
-    for start,lyrics,melody in phrases:
-        # Two pickup syllables lead into each downbeat.
-        lengths=[.63,.37,1,1,1,1.75] if start!=14 else [.63,.37,1,1,1,1,.94]
-        prev=melody[0]
-        pos=start
-        for word,pitch,length in zip(lyrics,melody,lengths):
-            sing(mix,pos,length,pitch,word,prev)
-            sing(mix,pos+.029,length,pitch-.09,word,prev,True)
-            note(mix,pos*B,pitch+12,.6,.147)
-            pos+=length
-            prev=pitch
+def birthday(lead):
+    B = BEAT
+    mix = vocal_track(lead)
     chords=[(41,57,60,65),(41,57,60,65),(36,55,58,64),(36,55,58,64),
             (41,57,60,65),(41,57,60,65),(46,53,58,62),(41,57,60,65),
             (41,57,60,65),(41,57,60,65)]
@@ -212,7 +164,7 @@ def birthday():
             drum(mix,start+beat*B,"hat",.16)
     for pos,pitch in [(0,65),(.5,69),(1,72),(1.5,77),(26.5,65),(27,69),(27.5,72),(28,77),(28.5,81)]:
         note(mix,pos*B,pitch,1.1,.28)
-    save("birthday",mix,.235)
+    save("birthday",mix,.26)
 
 
 
@@ -276,5 +228,12 @@ def emotes():
 
 
 if __name__=="__main__":
-    birthday()
-    emotes()
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--vocal", type=Path)
+    mode.add_argument("--emotes", action="store_true")
+    args = parser.parse_args()
+    if args.vocal:
+        birthday(args.vocal)
+    else:
+        emotes()
