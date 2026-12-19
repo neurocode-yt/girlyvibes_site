@@ -112,8 +112,12 @@ FRAMES = """async ({software,fps}) => {
     const i=closest(xs,u),j=closest(ys,v);
     return [xs[i],ys[j],3*(j*xs.length+i)];
   });
-  for(const [index,item] of [...g.tops.slice(0,3),...g.dresses.slice(0,3)].entries()){
-    const look={tops:index<3?item:null,dresses:index>=3?item:null,bottoms:g.bottoms[index%3],
+  const samplesById=['lavender-peplum','burgundy-fur-jacket','burgundy-floral-sheer-sleeve-crop-top',
+                     'opal-gown','lavender-fur-gown','midnight-sheer-gown'];
+  const pieces=[...g.tops.slice(0,3),...g.dresses.slice(0,3),
+                ...samplesById.map(id=>[...g.tops,...g.dresses].find(item=>item.id===id))];
+  for(const [index,item] of pieces.entries()){
+    const look={tops:item.group==="tops"?item:null,dresses:item.group==="dresses"?item:null,bottoms:g.bottoms[index%3],
                 socks:g.socks[index%3],shoes:g.shoes[index%3]};
     const parts=await dress(tones[index%tones.length],look);
     model.wear(parts);
@@ -258,6 +262,26 @@ def verify(url, frames):
                 page.wait_for_function("still=>document.querySelector('#model').toDataURL()!==still",
                                        arg=resting, timeout=12000)
                 page.emulate_media(reduced_motion="reduce")
+            # Reach the last page from the first and preserve that item on rotation.
+            page.locator('[data-key="tops"]').click()
+            page.locator('#previous').click()
+            last = page.evaluate("()=>GIRLY_VIBES_CATALOG.layers.filter(i=>i.group==='tops').at(-1).id")
+            piece = page.locator(f'[data-piece="{last}"]')
+            piece.click()
+            ready()
+            expect(piece).to_have_attribute("aria-pressed", "true")
+            page.set_viewport_size({"width":390,"height":844})
+            expect(piece).to_have_attribute("aria-pressed", "true")
+            page.locator("#next").click()
+            expect(page.locator(".piece").first).to_have_attribute("data-piece", "blue-puff")
+            page.locator("#filters button").nth(1).click()
+            expect(page.locator("#filters button").nth(1)).to_have_attribute("aria-pressed", "true")
+            page.locator('[data-key="shoes"]').click()
+            page.locator("#clear").click()
+            ready()
+            expect(page.locator("#clear")).to_be_hidden()
+            page.locator("#reset").click()
+            ready()
             for w,h in [(320,568),(390,844),(850,390),(1280,720)]:
                 page.set_viewport_size({"width":w,"height":h})
                 page.wait_for_timeout(140)
@@ -293,6 +317,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("url", nargs="?", default="http://127.0.0.1:8793/games/dressing-room.html")
     parser.add_argument("--frames", action="store_true",
-                        help="Render every move at 60 Hz with each featured top and dress in both renderers.")
+                        help="Render every move at 60 Hz with the original outfits and six additional sleeve types in both renderers.")
     args = parser.parse_args()
     verify(args.url, args.frames)

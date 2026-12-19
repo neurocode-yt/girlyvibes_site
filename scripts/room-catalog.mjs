@@ -2,6 +2,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import assert from "node:assert/strict";
 import { collection } from "../public/games/room/collection.js";
+import { shelves } from "../public/games/room/shelves.js";
 const games = new URL("../public/games/", import.meta.url);
 const input = readFileSync(new URL("dress-up/catalog.js", games), "utf8");
 const { tones, layers } = JSON.parse(
@@ -27,6 +28,16 @@ for (const [group, items] of Object.entries(groups)) {
     assert.ok(item.name && item.id, "Missing garment name or ID");
     assert.deepEqual([item.width, item.height], [941, 1672], item.id);
     check(item.file);
+  }
+  for (const translate of [(en) => en, (_, ar) => ar]) {
+    const [all, ...categories] = shelves(group, items, translate);
+    assert.equal(all.items.length, items.length);
+    const byStyle = categories.flatMap((bin) => bin.items.map((piece) => piece.id));
+    assert.deepEqual(
+      byStyle.sort(),
+      items.map((piece) => piece.id).sort(),
+      group + " shelf coverage",
+    );
   }
   console.log(group, items.length);
 }
