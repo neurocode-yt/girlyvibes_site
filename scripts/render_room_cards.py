@@ -20,7 +20,7 @@ Promise.all(JSON.parse(fs.readFileSync(0, "utf8")).map(async ([id, data])=>{
 })).catch(err=>{console.error(err);process.exitCode=1});
 """
 CARDS = """async ids => {
-  const { thumbnail } = await import("./room/wardrobe.js?v=closet1");
+  const { thumbnail } = await import("./room/wardrobe.js?v=closet3");
   const items=GIRLY_VIBES_CATALOG.layers;
   const cards=[];
   for (const id of ids) {

@@ -1,5 +1,5 @@
 import { armMesh, softwareArm, xs, ys } from "./arm.js?v=closet1";
-import { W, H } from "./wardrobe.js?v=closet1";
+import { W, H } from "./wardrobe.js?v=closet3";
 
 export function blinkAt(ms, reduced) {
   if (reduced) return 0;
