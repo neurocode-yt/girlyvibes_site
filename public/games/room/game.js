@@ -1,3 +1,4 @@
+import { birthdayScene } from "./birthday.js?v=party1";
 import { createSoundtrack } from "./sound.js?v=party1";
 import { collection } from "./collection.js?v=closet1";
 import { shelves } from "./shelves.js?v=closet1";
@@ -179,11 +180,13 @@ function stopMotion() {
   sound.stop();
   current = null;
   stop.disabled = true;
+  const party = stage.dataset.emote === "birthday";
   stage.removeAttribute("data-emote");
   stage.removeAttribute("data-waiting");
   for (const btn of emotes.children) btn.setAttribute("aria-pressed", "false");
   effects.replaceChildren();
-  repaint();
+  if (party) resize();
+  else repaint();
 }
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && stage.dataset.emote) stopMotion();
@@ -246,6 +249,11 @@ function play(key) {
   stopMotion();
   if (same) return;
   stage.dataset.emote = key;
+  if (key === "birthday") {
+    if (!$("#party").childElementCount)
+      birthdayScene($("#party"), tr("Happy Birthday!", "عيد ميلاد سعيد!"));
+    resize();
+  }
   stop.disabled = false;
   emotes.querySelector('[data-move="' + key + '"]').setAttribute("aria-pressed", "true");
   waiting = true;
@@ -283,11 +291,17 @@ function resize() {
   // through every pose, even on a narrow phone with the wardrobe open.
   const dock = stage.querySelector("#emotes");
   const bottom = parseFloat(getComputedStyle(dock).bottom) + dock.offsetHeight + 6;
-  const top = width > 540 && height > 620 ? 42 : 16;
+  const top =
+    stage.dataset.emote === "birthday"
+      ? Math.min(85, Math.max(43, height * 0.105))
+      : width > 540 && height > 620
+        ? 42
+        : 16;
   const room = Math.max(1, height - top - bottom);
   const artHeight = Math.min(room, width * 1.52);
   const foot = top + (room + artHeight) / 2;
   stage.style.setProperty("--floor", foot + "px");
+  stage.style.setProperty("--art", artHeight + "px");
   stage.style.setProperty("--shadow", artHeight * 0.35 + "px");
   canvas.width = Math.max(1, Math.round(width * density));
   canvas.height = Math.max(1, Math.round(height * density));

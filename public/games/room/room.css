@@ -869,3 +869,159 @@ nav button[aria-pressed="true"],
     background-position: center 75%;
   }
 }
+
+#party {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: none;
+  overflow: hidden;
+  background: linear-gradient(140deg, #ffc7fb53, transparent 57%, #b0deff4f);
+}
+[data-emote="birthday"] #party {
+  display: block;
+}
+#party svg {
+  position: absolute;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 5px 4px #8a375d29);
+}
+#party .balloons {
+  width: min(26%, calc(var(--art) * 0.38));
+  top: max(6%, 40px);
+  transform-origin: center bottom;
+  animation: balloon-sway 5s infinite alternate ease-in-out;
+}
+#party .west {
+  left: -1%;
+}
+#party .east {
+  right: 0;
+  animation-delay: -3.6s;
+  scale: -1 1;
+}
+#party .presents,
+#party .cake {
+  top: var(--floor);
+  width: min(23%, calc(var(--art) * 0.31));
+  transform: translateY(-95%);
+}
+#party .presents {
+  left: 4%;
+}
+#party .cake {
+  right: 5%;
+}
+#party .flame {
+  animation: glow 0.52s alternate infinite ease-in-out;
+  transform-origin: 0 44px;
+}
+#party i {
+  position: absolute;
+  top: -5%;
+  width: 6px;
+  height: 14px;
+  border-radius: 2px;
+  animation: shower linear infinite;
+}
+#party i:nth-child(3n) {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+#party .wish {
+  position: absolute;
+  width: max-content;
+  left: 50%;
+  top: calc(max(43px, min(85px, 10.5%)) * 0.49);
+  transform: translate(-50%, -50%) rotate(-3deg);
+  color: #ca3367;
+  letter-spacing: -0.02em;
+  font:
+    700 min(5.6cqi, 52px)/1 Fredoka,
+    Tajawal,
+    sans-serif;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.16em #fffaf0;
+  filter: drop-shadow(0 3px 0 #a9466199);
+}
+#party .wish::before,
+#party .wish::after {
+  content: "✦";
+  color: #f7ad32;
+  font-size: 0.75em;
+  vertical-align: middle;
+  margin: 0 0.35em;
+}
+[data-emote="birthday"] .logo {
+  visibility: hidden;
+}
+@keyframes balloon-sway {
+  from {
+    rotate: -3deg;
+  }
+  to {
+    rotate: 3deg;
+    translate: 0 -9px;
+  }
+}
+@keyframes shower {
+  0% {
+    top: -5%;
+    transform: translateX(-18px) rotate(20deg);
+  }
+  100% {
+    top: 105%;
+    transform: translateX(28px) rotate(475deg) rotateY(345deg);
+  }
+}
+@keyframes glow {
+  to {
+    transform: scale(0.92, 1.17) skewX(5deg);
+  }
+}
+@container (max-width:620px) {
+  #party .presents {
+    left: 1%;
+  }
+  #party .cake {
+    right: 2%;
+  }
+  #party .balloons {
+    width: 27%;
+  }
+  #party .wish {
+    font-size: 6.2cqi;
+  }
+  #party i {
+    width: 4px;
+    height: 9px;
+  }
+  #party .east {
+    top: 23%;
+  }
+  [data-emote="birthday"] .tools {
+    flex-direction: column;
+  }
+  [data-emote="birthday"] header {
+    align-items: flex-start;
+  }
+}
+@media (max-height: 500px) {
+  #party .wish {
+    font-size: min(5cqi, 29px);
+  }
+  #party .east {
+    right: 5%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #party i {
+    display: none;
+  }
+  #party .balloons,
+  #party .flame {
+    animation: none;
+  }
+}
