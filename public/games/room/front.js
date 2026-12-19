@@ -1,4 +1,4 @@
-import { armMesh, softwareArm, xs, ys } from "./arm.js?v=arm3";
+import { armMesh, softwareArm, xs, ys } from "./arm.js?v=closet1";
 import { W, H } from "./wardrobe.js?v=dance2";
 
 export function blinkAt(ms, reduced) {
@@ -115,8 +115,7 @@ function rig(part) {
   if (part.kind === "head") return 5;
   if (part.kind === "body") return 1;
   if (part.kind === "forearm") return 6;
-  if (part.id === "black-moto-jacket") return 2;
-  if (part.id === "blue-puff") return 2;
+  if (part.sleeve === "long") return 2;
   if (part.id === "navy-sailor-pleated-dress") return 3;
   if (
     part.kind === "lining" ||

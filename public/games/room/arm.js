@@ -31,18 +31,45 @@ const cuts = {
   "black-moto-jacket": [540, 381, 40],
   "navy-sailor-pleated-dress": [534, 385, 37],
 };
+// Probe the painted sleeve after applying the studio clip path. Long ribbons,
+// flared skirts and side bows can cross the wrist, so test at the shoulder
+// and elbow instead. The featured pieces keep their tuned seams.
+export function sleeveFor(item, g) {
+  if (item.group === "dresses") {
+    if (item.id === "navy-sailor-pleated-dress") return "short";
+    if (item.id === "opal-gown" || item.id === "midnight-sheer-gown") return "puff";
+    if (item.id === "lavender-fur-gown" || item.id === "rose-fur-collar-coat-dress") return "long";
+    return null;
+  }
+  if (item.group !== "tops" || item.id === "pastel-pink-black-ribbon-lace-up-corset") return null;
+  const w = 106;
+  const samples = g.getImageData(244, 400, w, 251).data;
+  const fabric = (y) => {
+    let solid = 0;
+    for (let x = 0; x < w; x++) if (samples[((y - 400) * w + x) * 4 + 3] > 65) solid++;
+    return solid >= 14;
+  };
+  if ([590, 610, 630, 650].filter(fabric).length >= 3) return "long";
+  if ([400, 420, 440, 460, 480, 500, 520, 540].filter(fabric).length >= 2)
+    return fabric(590) ? "puff" : "short";
+  return null;
+}
+
 const ct = Math.cos(0.215),
   st = Math.sin(0.215);
 export function armMesh(part) {
   const name = part.id ?? part.kind;
-  if (!Object.hasOwn(cuts, name)) return null;
-  const [pit, seam, inside] = cuts[name];
-  const short = name === "navy-sailor-pleated-dress";
-  const cuff = name === "blue-puff" ? 335 : 308;
+  const tuned = Object.hasOwn(cuts, name);
+  if (!tuned && !part.sleeve) return null;
+  const short =
+    part.sleeve === "short" || part.sleeve === "puff" || name === "navy-sailor-pleated-dress";
+  const end = part.sleeve === "puff" ? 689 : 602;
+  const [pit, seam, inside] = cuts[name] ?? [537, 385, 43];
+  const cuff = tuned ? (name === "blue-puff" ? 335 : 308) : 357;
   const field = new Float32Array(xs.length * ys.length * 3);
   const rows = [];
   const strip = part.map.getContext("2d").getImageData(208, 516, 132, 228).data;
-  for (let j = ys.indexOf(352); ys[j] < (short ? 602 : 1016); j++) {
+  for (let j = ys.indexOf(352); ys[j] < (short ? end : 1016); j++) {
     const y = ys[j],
       d = y - pit;
     const edge = mix(seam + Math.min(6, Math.max(0, d * 0.14)), cuff, smooth(626, 832, y));
@@ -59,21 +86,27 @@ export function armMesh(part) {
       const alpha = strip[a + i * 4],
         prev = strip[a + i * 4 - 4];
       const x = 208 + i - 0.5 + (128 - prev) / Math.max(1, alpha - prev);
-      correction =
-        (-inside - (x - 325) * ct - (y - 622) * st) *
-        smooth(519, 562, y) *
-        (1 - smooth(687, 742, y));
+      const shift = -inside - (x - 325) * ct - (y - 622) * st;
+      if (i > 0 && i < 132)
+        correction =
+          (tuned ? shift : Math.max(-12, Math.min(14, shift))) *
+          smooth(519, 562, y) *
+          (1 - smooth(687, 742, y));
     }
     // Lifting the shoulder otherwise spreads the two edges apart.
     // Offset each along the arm normal, fading out before the forearm.
     const outerTaper = 9 * smooth(368, 446, y) * (1 - smooth(446, 559, y));
     const innerTaper = 12 * smooth(452, 545, y) * (1 - smooth(550, 655, y));
+    if (part.split && y > 609) break;
     const points = [];
-    for (let i = xs.indexOf(160); xs[i] < 448; i++) {
+    for (let i = xs.indexOf(96); xs[i] < 448; i++) {
       const x = xs[i],
         k = 3 * (j * xs.length + i);
-      const weight =
-        (1 - smooth(edge - border, edge + border, x)) * (short ? 1 - smooth(570, 600, y) : 1);
+      let weight =
+        (1 - smooth(edge - border, edge + border, x)) *
+        (short ? 1 - smooth(end - 32, end - 2, y) : 1);
+      if (part.split) weight *= 1 - smooth(512, 534, y);
+      if (part.kind === "sleeve") weight = mix(weight, 1, smooth(512, 535, y));
       const inner = smooth(308, seam, x + 0.16 * (y - 510));
       const flex = mix(smooth(437, 553, y), smooth(pit, pit + 93, y), inner);
       const socketX = -0.38 * rise * (1 - inner) - pull;
@@ -82,7 +115,7 @@ export function armMesh(part) {
       const torsoY = socketY * (1 - smooth(pit, pit + 63, y)) * (1 - smooth(seam, seam + 43, x));
       let dx = mix(torsoX, socketX * (1 - flex), weight);
       let dy = mix(torsoY, socketY * (1 - flex), weight);
-      if (short) {
+      if (short && part.sleeve !== "puff") {
         const band = smooth(421, 525, y) * weight;
         dy += band * (x - 340) * 0.24;
         dx -= band * (1 - inner) * 8;
@@ -175,7 +208,7 @@ export function softwareArm(map, solve) {
     cells = [],
     stride = xs.length;
   for (let j = ys.indexOf(top); ys[j] <= bottom; j++) {
-    for (let i = xs.indexOf(160); xs[i] <= right; i++) {
+    for (let i = xs.indexOf(96); xs[i] <= right; i++) {
       const u = xs[i] + margin,
         v = ys[j],
         id = j * stride + i;

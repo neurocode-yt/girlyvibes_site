@@ -1,3 +1,4 @@
+import { sleeveFor } from "./arm.js?v=closet1";
 // All artwork shares the original studio's 941 x 1672 coordinate space.
 // Keep the pieces separate for the joint weights on each sleeve.
 export const W = 941,
@@ -154,6 +155,54 @@ function skirtLining(id, cloth) {
   face.clearRect(145, 774, 168, 246);
   return under.canvas;
 }
+// The sleeve and bodice share one drawing. Split the lower part at the
+// armhole so no triangles stretch from a rising elbow to a stationary waist.
+// Prefer the gap in the actual ink over the nominal seam on loose sleeves.
+function splitSleeve(g, item, sleeve) {
+  if (!["long", "puff"].includes(sleeve) || ["blue-puff", "black-moto-jacket"].includes(item.id))
+    return null;
+  const lift = surface();
+  const end = sleeve === "puff" ? (item.id === "opal-gown" ? 677 : 650) : 1016;
+  const seam = new Path2D("M0 512H380");
+  const band = g.getImageData(280, 512, 144, end - 512).data;
+  let last = 380;
+  for (let y = 514; y < end; y += 2) {
+    let x = Math.round(382 - Math.max(0, y - 589) * 0.22);
+    if (y >= 836) x = 342;
+    if (item.id === "opal-gown") x = 403;
+    if (item.id === "midnight-sheer-gown") x = 394 - Math.max(0, y - 572) * 0.41;
+    if (item.id === "rose-fur-collar-coat-dress" || item.id === "lavender-fur-gown")
+      x = Math.round(381 - Math.max(0, y - 545) * 0.24);
+    let best = Infinity,
+      edge = x;
+    for (let i = Math.max(284, x - 32); i < Math.min(420, x + 32); i++) {
+      const k = ((y - 512) * 144 + Math.round(i) - 280) * 4 + 3;
+      const alpha = (band[k - 8] + band[k] + band[k + 8]) / 3;
+      const score = alpha * 0.14 + Math.abs(x - i) + 0.4 * Math.abs(last - i);
+      if (score < best) {
+        best = score;
+        edge = i;
+      }
+    }
+    last += Math.max(-2, Math.min(2, edge - last));
+    seam.lineTo(last, y);
+  }
+  seam.lineTo(0, end);
+  seam.closePath();
+  // Overlap the joined row through the texture filter footprint.
+  const overlap = new Path2D(seam);
+  overlap.rect(0, 506, 380, 6);
+  lift.save();
+  lift.clip(overlap);
+  lift.drawImage(g.canvas, 0, 0);
+  lift.restore();
+  g.save();
+  g.globalCompositeOperation = "destination-out";
+  g.fill(seam);
+  g.restore();
+  return { kind: "sleeve", map: lift.canvas, sleeve };
+}
+
 export async function dress(tone, look) {
   const { tops, bottoms, dresses, socks } = look;
   // The fitting pass annotates a disposable shoe layer. Keep the source
@@ -268,7 +317,10 @@ export async function dress(tone, look) {
       g.drawImage(body.canvas, 0, 0);
     }
     const trousers = item === bottoms && /trousers|jeans|flares|corduroys|cargos/.test(item.id);
-    parts.push({ kind: item.group, id: item.id, map: g.canvas, trousers });
+    const sleeve = sleeveFor(item, g);
+    const lifted = splitSleeve(g, item, sleeve);
+    parts.push({ kind: item.group, id: item.id, map: g.canvas, trousers, sleeve, split: !!lifted });
+    if (lifted) parts.push(lifted);
   });
   return parts;
 }
