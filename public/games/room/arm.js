@@ -64,6 +64,10 @@ export function armMesh(part) {
         smooth(519, 562, y) *
         (1 - smooth(687, 742, y));
     }
+    // Lifting the shoulder otherwise spreads the two edges apart.
+    // Offset each along the arm normal, fading out before the forearm.
+    const outerTaper = 9 * smooth(368, 446, y) * (1 - smooth(446, 559, y));
+    const innerTaper = 12 * smooth(452, 545, y) * (1 - smooth(550, 655, y));
     const points = [];
     for (let i = xs.indexOf(160); xs[i] < 448; i++) {
       const x = xs[i],
@@ -87,7 +91,11 @@ export function armMesh(part) {
       }
       if (!weight && !dx && !dy) continue;
       field[k + 2] = weight;
-      points.push({ k, x, dx, dy, follow: weight * flex });
+      // Carry the inner edge into the socket so the painted crease stays
+      // continuous where the arm meets the torso.
+      const socket = (1 - smooth(seam, seam + 43, x)) * (1 - smooth(pit, pit + 29, y));
+      const taper = Math.max(weight, socket) * mix(outerTaper, -innerTaper, inner);
+      points.push({ k, x, dx, dy, follow: weight * flex, taper });
     }
     rows.push({ y, points, correction, reach: smooth(665, 840, y), wrist: smooth(808, 881, y) });
   }
@@ -98,11 +106,16 @@ export function armMesh(part) {
     const cb = Math.cos(bend),
       sb = Math.sin(bend),
       tan = Math.tan(0.5 * bend);
+    const raised = 1 - Math.pow(1 - Math.min(1, Math.max(0, swing / 0.55)), 2.5);
+    // The painted arm is already inclined about ten degrees at rest.
+    const axis = swing + Math.atan2(361 - 325, 622 - 416);
+    const normalX = raised * Math.cos(axis),
+      normalY = raised * Math.sin(axis);
     const round = smooth(0.2, 1.7, bend);
     for (const { y, points, correction, reach, wrist } of rows) {
       const cw = Math.cos(hand * wrist),
         sw = Math.sin(hand * wrist);
-      for (const { k, x, dx, dy, follow } of points) {
+      for (const { k, x, dx, dy, follow, taper } of points) {
         // The sleeve and the hand share the wrist transform.
         let px = 264 + cw * (x - 264) - sw * (y - 841) + 19 * lift * reach;
         let py = 841 + sw * (x - 264) + cw * (y - 841) - 62 * lift * reach;
@@ -129,8 +142,9 @@ export function armMesh(part) {
         }
         // The shoulder cap stays continuous with the collar. The inside
         // seam reaches the arm at a different height on each sleeve.
-        field[k] = dx * a + follow * (361 + c * (px - 361) - s * (py - 416) - x);
-        field[k + 1] = dy * a + follow * (416 + s * (px - 361) + c * (py - 416) - y);
+        field[k] = taper * normalX + dx * a + follow * (361 + c * (px - 361) - s * (py - 416) - x);
+        field[k + 1] =
+          taper * normalY + dy * a + follow * (416 + s * (px - 361) + c * (py - 416) - y);
       }
     }
     return field;
