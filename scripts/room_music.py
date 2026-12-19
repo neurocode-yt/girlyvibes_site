@@ -215,5 +215,66 @@ def birthday():
     save("birthday",mix,.235)
 
 
+
+def emotes():
+    # Each clip covers four motion cycles. The first resolves by itself
+    # for Once. The following phrases answer it during continuous play.
+    themes = {
+        "wave": (2.6, "bell", [72,76,79,84,0,79,76,72], [48,53,45,55]),
+        "dance": (3.95, "pluck", [76,0,79,81,0,79,74,76,72,0,74,76,79,0,72,0], [48,45,41,43]),
+        "disco": (4.2, "keys", [69,0,72,76,0,79,76,0,74,0,76,0,72,71,69,0], [45,41,50,52]),
+        "sway": (4.8, "keys", [74,0,78,81,0,83,81,0,76,0,78,74], [50,47,43,45]),
+        "love": (2.5, "bell", [76,79,83,0,81,79,76,0], [48,45,41,43]),
+        "bow": (2.45, "pluck", [79,78,74,71,69,0,67,0], [43,47,48,50]),
+    }
+    for name, (length, instrument, tune, bass) in themes.items():
+        mix = time(4*length)*0
+        step = length/len(tune)
+        for cycle, root in enumerate(bass):
+            start = cycle*length
+            third = 3 if root in [45,47] or (root==50 and name=="disco") else 4
+            chord = [root+12,root+12+third,root+19]
+            if name=="love":
+                chord.append(root+23 if third==4 else root+22)
+            for j, pitch in enumerate(chord):
+                note(mix,start+j*.035,pitch,length*.88,.152,"pad")
+            for j,pitch in enumerate(tune):
+                if not pitch:
+                    continue
+                at=start+j*step
+                if cycle==1 and j%3==0:
+                    pitch=chord[j%len(chord)]+12
+                if cycle==2 and j%4==0:
+                    note(mix,at+step*.53,pitch+12,.53,.115,"bell")
+                if cycle==3 and j>=len(tune)-3:
+                    pitch=chord[(len(tune)-j-1)%3]+12
+                note(mix,at,pitch,min(.89,length-j*step),.32 if j%2==0 else .245,instrument)
+            if name in ("dance","disco"):
+                for beat in range(8):
+                    at=start+2*beat*step
+                    if name=="disco" or beat%4 in (0,2,3):
+                        drum(mix,at,"kick",.57)
+                    if beat%2:
+                        drum(mix,at+.008,"snap",.59)
+                    drum(mix,at+step,"hat",.43)
+                    note(mix,at+(step if name=="disco" else 0),root+(12 if beat%4==3 else 0),
+                         step*.95,.36,"bass")
+                    if beat%2==0:
+                        for pitch in chord:
+                            note(mix,at+step,pitch,.2,.11,"keys")
+            else:
+                note(mix,start,root,.85,.31,"bass")
+                note(mix,start+length/2,root+7,.64,.22,"bass")
+                if name=="sway":
+                    for i in range(4):
+                        drum(mix,start+step*(3*i+1),"hat",.21)
+                        note(mix,start+step*(3*i+2),chord[i%3],.6,.18,"pluck")
+                if name=="love":
+                    for beat in [0, .21, 1.25, 1.46]:
+                        drum(mix,start+beat,"kick",.19)
+        save(name,mix)
+
+
 if __name__=="__main__":
     birthday()
+    emotes()
