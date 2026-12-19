@@ -162,6 +162,9 @@ export function armMesh(part) {
         // The sleeve and the hand share the wrist transform.
         let px = 264 + cw * (x - 264) - sw * (y - 841) + 19 * lift * reach;
         let py = 841 + sw * (x - 264) + cw * (y - 841) - 62 * lift * reach;
+        // Oversized tees stop just above the elbow. Gather the hem on
+        // the upper arm so the wrist can rise past the sleeve opening.
+        if (part.looseTee) py -= 37 * round * smooth(512, 615, y);
         if (bend > 0 && y > 490 && part.sleeve !== "puff") {
           // Rotate into the forearm axis. Replace the corner between bones
           // with a tangent arc. The outside rounds over the elbow tip, while

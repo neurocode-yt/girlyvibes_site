@@ -252,7 +252,12 @@ function splitSleeve(g, item, sleeve) {
   g.globalCompositeOperation = "destination-out";
   g.fill(seam);
   g.restore();
-  return { kind: "sleeve", map: lift.canvas, sleeve };
+  return {
+    kind: "sleeve",
+    map: lift.canvas,
+    sleeve,
+    looseTee: sleeve === "puff" && item.group === "tops",
+  };
 }
 
 export async function dress(tone, look) {
