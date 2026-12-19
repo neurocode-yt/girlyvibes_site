@@ -37,7 +37,8 @@ const cuts = {
 export function sleeveFor(item, g) {
   if (item.group === "dresses") {
     if (item.id === "navy-sailor-pleated-dress") return "short";
-    if (item.id === "opal-gown" || item.id === "midnight-sheer-gown") return "puff";
+    if (item.id === "opal-gown") return "puff";
+    if (item.id === "midnight-sheer-gown") return "ribbon";
     if (item.id === "lavender-fur-gown" || item.id === "rose-fur-collar-coat-dress") return "long";
     return null;
   }
@@ -61,6 +62,7 @@ export function armMesh(part) {
   const name = part.id ?? part.kind;
   const tuned = Object.hasOwn(cuts, name);
   if (!tuned && !part.sleeve) return null;
+  const ribbon = part.sleeve === "ribbon";
   const short =
     part.sleeve === "short" || part.sleeve === "puff" || name === "navy-sailor-pleated-dress";
   const end = part.sleeve === "puff" ? 689 : 602;
@@ -99,7 +101,7 @@ export function armMesh(part) {
     const innerTaper = 12 * smooth(452, 545, y) * (1 - smooth(550, 655, y));
     if (part.split && y > 609) break;
     const points = [];
-    for (let i = xs.indexOf(96); xs[i] < 448; i++) {
+    for (let i = ribbon ? 0 : xs.indexOf(96); xs[i] < 448; i++) {
       const x = xs[i],
         k = 3 * (j * xs.length + i);
       let weight =
@@ -115,6 +117,14 @@ export function armMesh(part) {
       const torsoY = socketY * (1 - smooth(pit, pit + 63, y)) * (1 - smooth(seam, seam + 43, x));
       let dx = mix(torsoX, socketX * (1 - flex), weight);
       let dy = mix(torsoY, socketY * (1 - flex), weight);
+      if (ribbon) {
+        // The sash hangs from the shoulder bow. Lift its knot with the
+        // upper arm and let the tail fall freely, clear of the wrist.
+        const drape = (1 - smooth(547, 920, y)) * (1 - smooth(342, 407, x)) * smooth(360, 532, y);
+        field[k + 2] = drape;
+        points.push({ k, x, dx: -94 * drape, dy: -58 * drape, follow: 0, taper: 0 });
+        continue;
+      }
       if (short && part.sleeve !== "puff") {
         const band = smooth(421, 525, y) * weight;
         dy += band * (x - 340) * 0.24;
@@ -152,7 +162,7 @@ export function armMesh(part) {
         // The sleeve and the hand share the wrist transform.
         let px = 264 + cw * (x - 264) - sw * (y - 841) + 19 * lift * reach;
         let py = 841 + sw * (x - 264) + cw * (y - 841) - 62 * lift * reach;
-        if (bend > 0 && y > 490) {
+        if (bend > 0 && y > 490 && part.sleeve !== "puff") {
           // Rotate into the forearm axis. Replace the corner between bones
           // with a tangent arc. The outside rounds over the elbow tip, while
           // the inside follows a smaller, continuous fold with no crossed UVs.
@@ -208,7 +218,7 @@ export function softwareArm(map, solve) {
     cells = [],
     stride = xs.length;
   for (let j = ys.indexOf(top); ys[j] <= bottom; j++) {
-    for (let i = xs.indexOf(96); xs[i] <= right; i++) {
+    for (let i = 0; xs[i] <= right; i++) {
       const u = xs[i] + margin,
         v = ys[j],
         id = j * stride + i;

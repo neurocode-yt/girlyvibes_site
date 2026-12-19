@@ -155,6 +155,48 @@ function skirtLining(id, cloth) {
   face.clearRect(145, 774, 168, 246);
   return under.canvas;
 }
+// At rest the near hand is cut out of the supplied gowns. Continue each
+// skirt edge between the visible pleats, sampling the same row of cloth.
+// Keep this narrow panel underneath the animated hand, even mid-dance.
+const folds = {
+  "ice-gown": [860, 281, 1000, 246],
+  "evergreen-gown": [780, 304, 960, 202],
+  "violet-gown": [780, 308, 960, 178],
+  "piano-dress": [810, 293, 980, 223],
+  "opal-gown": [780, 301, 1000, 140],
+  "starfall-gown": [800, 294, 980, 199],
+  "champagne-lace-gown": [800, 296, 980, 199],
+  "lavender-fur-gown": [761, 338, 960, 197, 351],
+};
+function continueFold(g, [start, from, finish, to, cuffDonor]) {
+  const lining = surface();
+  const edge = (y) => from + ((to - from) * (y - start)) / (finish - start);
+  const path = new Path2D();
+  path.moveTo(from, start);
+  path.lineTo(to, finish);
+  path.lineTo(322, finish);
+  path.lineTo(322, start);
+  path.closePath();
+  lining.drawImage(g.canvas, 96, start, 228, 1016 - start, 96, start, 228, 1016 - start);
+  lining.save();
+  lining.clip(path);
+  for (let y = start; y < finish; y++) {
+    const x = edge(y);
+    // Ease out of the deep fur cuff into the natural folds below it.
+    const donor = Math.max(x + 5, 298, cuffDonor ? cuffDonor - Math.max(0, y - 828) * 0.85 : 0);
+    lining.drawImage(g.canvas, donor, y, 400 - donor, 1, x, y, 400 - x, 1);
+  }
+  lining.restore();
+  // Ease back into the original folds beneath the fingertips.
+  for (let y = finish; y < 1000; y++) {
+    const left = to + (y - finish) * 0.92;
+    const donor = 298 - (y - finish) * 0.39;
+    lining.drawImage(g.canvas, donor, y, 400 - donor, 1, left, y, 400 - left, 1);
+  }
+  g.clearRect(96, start, 222, 1016 - start);
+  return lining.canvas;
+}
+
 // The sleeve and bodice share one drawing. Split the lower part at the
 // armhole so no triangles stretch from a rising elbow to a stationary waist.
 // Prefer the gap in the actual ink over the nominal seam on loose sleeves.
@@ -162,7 +204,9 @@ function splitSleeve(g, item, sleeve) {
   if (!["long", "puff"].includes(sleeve) || ["blue-puff", "black-moto-jacket"].includes(item.id))
     return null;
   const lift = surface();
-  const end = sleeve === "puff" ? (item.id === "opal-gown" ? 677 : 650) : 1016;
+  const end =
+    { "opal-gown": 646, "lavender-fur-gown": 857, "rose-fur-collar-coat-dress": 872 }[item.id] ??
+    (sleeve === "puff" ? 650 : 1016);
   const seam = new Path2D("M0 512H380");
   const band = g.getImageData(280, 512, 144, end - 512).data;
   let last = 380;
@@ -170,7 +214,7 @@ function splitSleeve(g, item, sleeve) {
     let x = Math.round(382 - Math.max(0, y - 589) * 0.22);
     if (y >= 836) x = 342;
     if (item.id === "opal-gown") x = 403;
-    if (item.id === "midnight-sheer-gown") x = 394 - Math.max(0, y - 572) * 0.41;
+
     if (item.id === "rose-fur-collar-coat-dress" || item.id === "lavender-fur-gown")
       x = Math.round(381 - Math.max(0, y - 545) * 0.24);
     let best = Infinity,
@@ -186,6 +230,14 @@ function splitSleeve(g, item, sleeve) {
     }
     last += Math.max(-2, Math.min(2, edge - last));
     seam.lineTo(last, y);
+  }
+  // Trace the scalloped ends where a cuff touches the skirt.
+  if (item.id === "rose-fur-collar-coat-dress") {
+    seam.quadraticCurveTo(275, 918, 241, 902);
+    seam.lineTo(160, 900);
+  } else if (item.id === "opal-gown") {
+    seam.quadraticCurveTo(344, 655, 310, 670);
+    seam.lineTo(260, 666);
   }
   seam.lineTo(0, end);
   seam.closePath();
@@ -226,9 +278,9 @@ export async function dress(tone, look) {
     if (!item.bodyOcclusion) continue;
     body.save();
     if (item.group === "bottoms") body.clip(hipLimit);
-    // The pinafore's static hip mask crosses the resting hand. The
+    // Some static hip masks cross the resting hand. The
     // fingers need their full original outline when lifted away.
-    if (item.id === "black-button-pinafore") exclude(body, "M160 810H298V1010H160Z");
+    if (item.group === "dresses") exclude(body, "M160 810H298V1010H160Z");
     body.fill(new Path2D(item.bodyOcclusion), "evenodd");
     body.restore();
   }
@@ -279,7 +331,7 @@ export async function dress(tone, look) {
   stack.forEach((item, index) => {
     const g = surface(),
       image = images[index];
-    if (item.underlaps && item.id !== "pink-gown") {
+    if (item.underlaps && item.id !== "pink-gown" && !folds[item.id]) {
       const backing = surface();
       for (const patch of item.underlaps) {
         backing.save();
@@ -292,6 +344,8 @@ export async function dress(tone, look) {
     }
     g.save();
     for (const patch of item.underlaps || []) if (patch.behindBody) exclude(g, patch.path);
+    if (item.id === "mauve-bow-tie-flared-dress")
+      exclude(g, "M313 590H363L370 649L329 700L294 758H280Z");
     if (item.id === "black-moto-jacket") {
       // This edge was covered by the waist in the static pose.
       exclude(g, "M579 720L615 697Q626 728 645 765L614 772Z");
@@ -321,6 +375,21 @@ export async function dress(tone, look) {
     const lifted = splitSleeve(g, item, sleeve);
     parts.push({ kind: item.group, id: item.id, map: g.canvas, trousers, sleeve, split: !!lifted });
     if (lifted) parts.push(lifted);
+    if (item.id === "opal-gown") {
+      // Smooth the upper pleat that touched the lower edge of the puff.
+      g.save();
+      g.globalCompositeOperation = "destination-out";
+      g.fill(new Path2D("M245 631H367Q339 677 331 719H245Z"));
+      g.restore();
+    }
+    if (item.id === "rose-fur-collar-coat-dress") {
+      // Continue the coat's own pleat behind the lifted fur cuff.
+      g.save();
+      g.clip(new Path2D("M316 784Q280 883 274 915L320 930L341 784Z"));
+      g.drawImage(g.canvas, 331, 784, 42, 146, 274, 784, 67, 146);
+      g.restore();
+    }
+    if (folds[item.id]) parts.unshift({ kind: "lining", map: continueFold(g, folds[item.id]) });
   });
   return parts;
 }

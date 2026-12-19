@@ -287,6 +287,7 @@ export function createModel(canvas) {
   let scale = 1,
     floorY = H,
     parts = [],
+    closedCuff = false,
     last;
   function draw(action, now, reduced) {
     last = [action, now, reduced];
@@ -299,11 +300,11 @@ export function createModel(canvas) {
       floorY,
       bones,
       [lean, x, y - 2.2 * breath],
-      action?.hem ?? 0,
+      closedCuff ? 0 : (action?.hem ?? 0),
       wind,
       blinkAt(now, reduced),
       action?.lift ?? 0,
-      action?.reach ?? 0,
+      closedCuff ? 0 : (action?.reach ?? 0),
     );
   }
   if (gl) {
@@ -316,6 +317,9 @@ export function createModel(canvas) {
   }
   return {
     wear(layers) {
+      // These coat sleeves and skirts are painted as one continuous piece.
+      // Their far wrist stays with the hip during the counter-swing.
+      closedCuff = layers.some((p) => p.kind === "dresses" && p.sleeve === "long");
       parts = layers;
       paint.wear(parts);
     },
