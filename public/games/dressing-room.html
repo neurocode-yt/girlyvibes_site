@@ -4,19 +4,19 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="/favicon.svg" />
-    <title>Girly Vibes · 3D Dressing Room</title>
+    <title>Girly Vibes · Dressing Room</title>
     <link rel="preload" as="image" href="./room/salon.png" />
-    <link rel="stylesheet" href="./room/room.css" />
+    <link rel="stylesheet" href="./room/room.css?v=front1" />
   </head>
   <body>
     <main>
-      <section id="stage">
+      <section id="stage" aria-busy="true">
         <div class="shadow"></div>
         <div id="effects" aria-hidden="true"></div>
         <canvas id="model"></canvas>
         <header>
           <a class="round" id="exit" href="/games" data-icon="back"></a>
-          <div class="logo">Girly Vibes<span>3D Dressing Room</span></div>
+          <div class="logo">Girly Vibes<span>Dressing Room</span></div>
           <div class="tools">
             <button class="round" id="reset" data-icon="reset"></button>
             <button class="round" id="focus" data-icon="focus"></button>
@@ -25,12 +25,6 @@
         </header>
         <div id="status" role="status">Getting the room ready…</div>
         <div id="emotes" role="group" aria-label="Emotes" hidden></div>
-        <div class="turn">
-          <button id="left" data-icon="left"></button>
-          <button id="front"></button>
-          <button id="right" data-icon="right"></button>
-          <button id="spin" aria-pressed="false">360°</button>
-        </div>
       </section>
       <aside>
         <div class="title">
@@ -49,6 +43,7 @@
         </div>
       </aside>
     </main>
-    <script type="module" src="./room/game.js"></script>
+    <script src="./dress-up/shoe-fit.js?v=1"></script>
+    <script type="module" src="./room/game.js?v=front1"></script>
   </body>
 </html>

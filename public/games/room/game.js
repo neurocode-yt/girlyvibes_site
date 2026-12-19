@@ -1,6 +1,6 @@
-import { dress, thumbnail } from "./wardrobe.js";
-import { createModel } from "./volume.js";
-import { pose, durations } from "./motion.js";
+import { dress, thumbnail } from "./wardrobe.js?v=front1";
+import { createModel } from "./front.js";
+import { pose, durations } from "./motion.js?v=front1";
 const $ = (s) => document.querySelector(s);
 const arabic = new URLSearchParams(location.search).get("lang") === "ar";
 const tr = (a, b) => (arabic ? b : a);
@@ -16,9 +16,6 @@ const icons = {
   reset: "M3 4v6h6M4 10a8.5 8.5 0 1 1 1 7",
   focus: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0",
   shuffle: "M3 6h2q3 0 5 4l4 6q1 2 4 2h3M17 14l4 4-4 4M3 18h2q2 0 4-3M14 8q1-2 4-2h3M17 2l4 4-4 4",
-  left: "M14 5l-7 7 7 7",
-  right: "M10 5l7 7-7 7",
-  turn: "M5 9c-6 3-2 8 7 8s13-5 7-8M8 14l4 3-4 3M9 10V6l3-2 3 2v4",
   tops: "M8 3a4 4 0 0 0 8 0l6 4-3 5-2-1v10H7V11l-2 1-3-5Z",
   bottoms: "M6 3h12l2 18h-6l-2-11-2 11H4ZM6 7h12",
   dresses: "M8 2l4 3 4-3 1 5-2 3 6 10q-9 4-18 0l6-10-2-3ZM9 10h6",
@@ -43,19 +40,16 @@ const labels = {
   full: tr("Full screen", "ملء الشاشة"),
   focus: tr("Hide wardrobe", "إخفاء الخزانة"),
   shuffle: tr("Surprise me", "إطلالة عشوائية"),
-  left: tr("Turn left", "إلى اليسار"),
-  right: tr("Turn right", "إلى اليمين"),
-  front: tr("Front view", "من الأمام"),
 };
 for (const [id, title] of Object.entries(labels)) {
   const el = $("#" + id);
   label(el, title);
-  el.innerHTML = icon(el.dataset.icon || "turn");
+  el.innerHTML = icon(el.dataset.icon);
 }
-$("#front").append(tr("Front", "الأمام"));
 $("h1").textContent = tr("Wardrobe", "الخزانة");
 $("h3").textContent = tr("Skin tone", "لون البشرة");
-$(".logo span").textContent = tr("3D Dressing Room", "غرفة الأزياء ثلاثية الأبعاد");
+$(".logo span").textContent = tr("Dressing Room", "غرفة الأزياء");
+document.title = "Girly Vibes · " + $(".logo span").textContent;
 $("aside").dir = arabic ? "rtl" : "ltr";
 document.documentElement.lang = arabic ? "ar" : "en";
 const categories = {
@@ -99,10 +93,7 @@ let model,
   look,
   tone,
   version = 0,
-  tab = "tops",
-  yaw = 0,
-  drag = null,
-  frame = 0;
+  tab = "tops";
 const preview = new Map();
 const emotes = $("#emotes"),
   effects = $("#effects");
@@ -112,6 +103,8 @@ const names = {
   love: tr("Hearts", "قلوب"),
   bow: tr("Bow", "انحناء"),
 };
+emotes.setAttribute("aria-label", tr("Emotes", "الحركات"));
+emotes.dir = arabic ? "rtl" : "ltr";
 const signs = { wave: "✦", dance: "♫", love: "♥", bow: "✧" };
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let current = null,
@@ -134,8 +127,7 @@ function tick(now) {
     return;
   }
   current = pose(key, t);
-  current.weight = Math.min(1, t * 7, (1 - t) * 7);
-  if (!spinning) repaint();
+  repaint(now);
   motionFrame = requestAnimationFrame(tick);
 }
 function play(key) {
@@ -169,86 +161,34 @@ for (const [key, name] of Object.entries(names)) {
 
 let paintedAt = 0,
   idleFrame;
-function breeze() {
-  if (!spinning && !current && performance.now() - paintedAt >= 32) repaint();
-  if (!reduced.matches && model.canTurn) idleFrame = requestAnimationFrame(breeze);
+function breeze(now) {
+  if (!current && now - paintedAt >= 32) repaint(now);
+  if (!reduced.matches) idleFrame = requestAnimationFrame(breeze);
 }
-function repaint() {
+function repaint(now = performance.now()) {
   if (!model) return;
-  const h = Math.min(
-    canvas.height * (canvas.height < 560 * (devicePixelRatio || 1) ? 0.8 : 0.84),
-    canvas.width * 1.9,
-  );
-  const weight = current?.weight ?? 0;
-  const fitted = h - Math.max(0, h - canvas.width * 1.39) * weight;
-  paintedAt = performance.now();
-  model.draw(yaw, fitted, current, paintedAt, reduced.matches);
-  stage.dataset.rotation = String(Math.round(yaw));
+  paintedAt = now;
+  model.draw(current, now, reduced.matches);
 }
 function resize() {
-  // Keep a small face crisp on standard-density displays as well as phones.
-  const scale = Math.min(2, Math.max(devicePixelRatio || 1, stage.clientHeight < 1000 ? 1.5 : 1));
-  canvas.width = Math.max(1, Math.round(stage.clientWidth * scale));
-  canvas.height = Math.max(1, Math.round(stage.clientHeight * scale));
+  const density = Math.min(2, Math.max(devicePixelRatio || 1, 1.5));
+  const width = stage.clientWidth;
+  const height = stage.clientHeight;
+  // Reserve the dock before the first frame. The scale stays identical
+  // through every pose, even on a narrow phone with the wardrobe open.
+  const dock = stage.querySelector("#emotes");
+  const bottom = parseFloat(getComputedStyle(dock).bottom) + dock.offsetHeight + 6;
+  const top = width > 540 && height > 620 ? 42 : 16;
+  const room = Math.max(1, height - top - bottom);
+  const artHeight = Math.min(room, width * 1.52);
+  const foot = top + (room + artHeight) / 2;
+  stage.style.setProperty("--floor", foot + "px");
+  stage.style.setProperty("--shadow", artHeight * 0.35 + "px");
+  canvas.width = Math.max(1, Math.round(width * density));
+  canvas.height = Math.max(1, Math.round(height * density));
+  model.resize(artHeight * density, foot * density);
   repaint();
 }
-function rotate(next) {
-  if (!model?.canTurn) return;
-  stopSpin();
-  yaw = ((((next + 180) % 360) + 360) % 360) - 180;
-  cancelAnimationFrame(frame);
-  frame = requestAnimationFrame(repaint);
-}
-const spin = $("#spin");
-let spinning = 0;
-function stopSpin() {
-  cancelAnimationFrame(spinning);
-  spinning = 0;
-  spin.setAttribute("aria-pressed", "false");
-  spin.textContent = "360°";
-  label(spin, tr("Turn all the way around", "دوران كامل"));
-}
-stopSpin();
-spin.onclick = () => {
-  if (spinning) {
-    stopSpin();
-    return;
-  }
-  if (reduced.matches) {
-    rotate(yaw + 90);
-    return;
-  }
-  const from = yaw;
-  let start;
-  spin.setAttribute("aria-pressed", "true");
-  spin.textContent = "Ⅱ";
-  label(spin, tr("Pause rotation", "إيقاف الدوران"));
-  function step(now) {
-    start ??= now;
-    const t = Math.min(1, (now - start) / 6500);
-    yaw = ((from + 360 * t + 540) % 360) - 180;
-    repaint();
-    if (t < 1) spinning = requestAnimationFrame(step);
-    else stopSpin();
-  }
-  spinning = requestAnimationFrame(step);
-};
-$("#left").onclick = () => rotate(yaw - 45);
-$("#right").onclick = () => rotate(yaw + 45);
-$("#front").onclick = () => rotate(0);
-canvas.onpointerdown = (e) => {
-  if (!model?.canTurn) return;
-  stopSpin();
-  canvas.setPointerCapture(e.pointerId);
-  drag = { x: e.clientX, start: yaw };
-};
-canvas.onpointermove = (e) => {
-  if (drag)
-    rotate(drag.start + (e.clientX - drag.x) * (360 / Math.min(680, stage.clientWidth * 0.86)));
-};
-canvas.onlostpointercapture = () => {
-  drag = null;
-};
 function focusRoom() {
   const panel = $("aside");
   panel.hidden = !panel.hidden;
@@ -273,11 +213,7 @@ $("#full").onclick = async () => {
 };
 if (!document.fullscreenEnabled) $("#full").hidden = true;
 window.addEventListener("keydown", (e) => {
-  if (e.key === "ArrowLeft") rotate(yaw - 6);
-  if (e.key === "ArrowRight") rotate(yaw + 6);
-  if (e.key === "Home") rotate(0);
-  if (e.key === "Escape" && spinning) stopSpin();
-  else if (e.key === "Escape" && current) stopMotion();
+  if (e.key === "Escape" && stage.dataset.emote) stopMotion();
   else if (e.key === "Escape" && $("aside").hidden) focusRoom();
 });
 function refresh() {
@@ -306,13 +242,16 @@ async function update() {
   refresh();
   stage.setAttribute("aria-busy", "true");
   try {
-    const parts = await dress(tone, look);
+    const parts = await dress(tone, { ...look });
     if (current !== version) return;
-    model.wear(parts, look, tone);
+    model.wear(parts);
     repaint();
     stage.setAttribute("aria-busy", "false");
     status.hidden = true;
-    emotes.hidden = !model.canTurn;
+    if (emotes.hidden) {
+      emotes.hidden = false;
+      resize();
+    }
     const outfit = look.dresses ? [look.dresses] : [look.tops, look.bottoms];
     canvas.setAttribute(
       "aria-label",
@@ -359,9 +298,7 @@ function show(key) {
   refresh();
 }
 function reset() {
-  stopSpin();
   stopMotion();
-  yaw = 0;
   tone = tones[0];
   look = Object.fromEntries(
     Object.entries(groups).map(([k, v]) => [k, k === "dresses" ? null : v[0]]),
@@ -371,7 +308,6 @@ function reset() {
 }
 async function init() {
   model = createModel(canvas);
-  $(".turn").hidden = !model.canTurn;
   new ResizeObserver(resize).observe(stage);
   resize();
   ({ groups, tones } = await (await fetch(new URL("./wardrobe.json", import.meta.url))).json());
@@ -407,7 +343,6 @@ async function init() {
 }
 init()
   .then(() => {
-    if (!model.canTurn) return;
     function motionChanged() {
       cancelAnimationFrame(idleFrame);
       repaint();

@@ -46,82 +46,84 @@
 }
 #emotes {
   position: absolute;
-  right: max(16px, env(safe-area-inset-right));
-  top: 50%;
-  transform: translateY(-50%);
-  display: grid;
-  gap: 10px;
+  left: 50%;
+  bottom: max(15px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  background: #fffaf5f2;
+  border: 2px solid white;
+  border-radius: 26px;
+  box-shadow:
+    0 4px 0 #b8697644,
+    0 6px 18px #85405226;
 }
 #emotes button {
-  background: #fff9f3f5;
-  padding: 9px 6px 6px;
-  min-width: 67px;
-  box-shadow:
-    0 4px 0 #b8697666,
-    0 3px 12px #85405222;
-  border: 2px solid white;
-  border-radius: 20px;
-  flex-direction: column;
-  gap: 3px;
+  min-width: 68px;
+  padding: 9px 15px;
+  gap: 6px;
+  border-radius: 21px;
+  font-size: 14px;
   color: #98325c;
-  font-size: 12px;
+  background: #ffe3e9;
 }
 #emotes svg {
-  width: 24px;
-  height: 24px;
+  width: 21px;
+  height: 21px;
   stroke-width: 1.7;
 }
 #emotes button:nth-child(2) {
-  color: #7752ac;
-  background: #f6efff;
+  color: #7042a0;
+  background: #eee3ff;
 }
 #emotes button:nth-child(3) {
-  color: #c43267;
-  background: #ffedf1;
+  color: #bd275d;
+  background: #ffdfed;
 }
 #emotes button:nth-child(4) {
   color: #82501c;
-  background: #ffefcf;
+  background: #ffedc6;
 }
 #emotes button[aria-pressed="true"] {
   background: var(--pink);
   color: white;
-  box-shadow: 0 0 0 2px #df7293;
+  box-shadow:
+    0 0 0 2px white,
+    0 0 0 3px #df7293;
 }
-@media (max-width: 960px), (max-height: 600px) {
+@media (max-width: 840px), (max-height: 620px), (orientation: portrait) {
   #emotes {
-    right: 9px;
-    gap: 6px;
-    top: 54%;
+    gap: 4px;
+    padding: 4px;
+    bottom: max(8px, env(safe-area-inset-bottom));
   }
   #emotes button {
     min-width: 0;
-    padding: 7px;
-    border-radius: 50%;
+    padding: 8px;
+    font-size: 12px;
+    gap: 4px;
   }
   #emotes svg {
-    height: 20px;
-    width: 20px;
+    width: 18px;
+    height: 18px;
+  }
+}
+@media (orientation: portrait) {
+  #emotes {
+    bottom: max(20px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 350px), (max-height: 440px) {
+  #emotes button {
+    width: 44px;
+    height: 32px;
+    padding: 5px;
   }
   #emotes span {
     display: none;
   }
 }
-@media (orientation: portrait) {
-  #emotes {
-    top: 62%;
-    right: 12px;
-  }
-}
-@media (orientation: landscape) and (max-height: 390px) {
-  #emotes {
-    display: flex;
-    bottom: 10px;
-    top: auto;
-    transform: none;
-  }
-}
-
 @font-face {
   font-family: Fredoka;
   src: url(/fonts/fredoka-latin-400-700-v17.woff2);
@@ -214,25 +216,20 @@ svg {
   height: 100%;
   position: absolute;
   inset: 0;
-  touch-action: none;
-  cursor: grab;
-}
-#model:active {
-  cursor: grabbing;
+  pointer-events: none;
 }
 .shadow {
   position: absolute;
-  width: min(32%, 32vh);
+  width: var(--shadow, 32vh);
   height: 5%;
-  bottom: 8%;
-  left: 49%;
-  transform: translateX(-50%);
+  top: var(--floor, 90%);
+  left: 48%;
+  transform: translate(-50%, -58%);
   background: radial-gradient(ellipse, #743a4470, transparent 69%);
   filter: blur(3px);
 }
 header,
 .tools,
-.turn,
 .title,
 .subtitle,
 .tones,
@@ -255,7 +252,6 @@ header > * {
   margin-left: auto;
 }
 .round,
-.turn,
 #status {
   border-radius: 99px;
   background: #fffcf5f5;
@@ -287,55 +283,13 @@ header > * {
   text-transform: uppercase;
   margin-top: 3px;
 }
-#status,
-.turn {
+#status {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  padding: 2px;
-  bottom: max(1.6%, env(safe-area-inset-bottom));
-  gap: 0;
-}
-#status {
   bottom: 46%;
   padding: 13px 22px;
   text-align: center;
-  font-size: 14px;
-}
-.turn button {
-  height: 38px;
-  min-width: 44px;
-  border-radius: 24px;
-}
-#spin {
-  padding: 0 12px;
-  color: white;
-  background: #b73666;
-  min-width: 62px;
-  font-size: 15px;
-}
-#spin[aria-pressed="true"] {
-  background: #7f3159;
-}
-@media (orientation: portrait) and (max-height: 780px) {
-  #spin {
-    min-width: 35px;
-    padding: 0 4px;
-    font-size: 12px;
-  }
-}
-@media (orientation: landscape) and (max-height: 620px) {
-  #spin {
-    min-width: 36px;
-    padding: 0 5px;
-    font-size: 11px;
-  }
-}
-#front {
-  gap: 7px;
-  padding: 0 12px;
-  background: #fce6e9;
-  color: #9b375d;
   font-size: 14px;
 }
 aside {
@@ -552,12 +506,6 @@ nav button[aria-pressed="true"],
   #tones {
     gap: 14px;
   }
-  .turn {
-    bottom: 15px;
-  }
-  .turn button {
-    height: 30px;
-  }
 }
 @media (orientation: landscape) and (max-height: 620px) {
   aside {
@@ -603,41 +551,11 @@ nav button[aria-pressed="true"],
   .piece canvas {
     width: 36%;
   }
-  .turn {
-    left: 12px;
-    transform: none;
-    bottom: 10px;
-  }
-  .turn button {
-    min-width: 30px;
-    height: 30px;
-  }
-  #front {
-    font-size: 11px;
-    padding: 0 6px;
-  }
   .tones {
     padding: 4px 0;
   }
   h3 {
     font-size: 12px;
-  }
-}
-@media (orientation: portrait) and (max-height: 780px) {
-  .turn {
-    bottom: 34%;
-    left: 8px;
-    transform: none;
-    flex-direction: column;
-  }
-  .turn button {
-    min-width: 32px;
-    height: 36px;
-  }
-  #front {
-    font-size: 0;
-    gap: 0;
-    padding: 0;
   }
 }
 @media (min-aspect-ratio: 2/1) {

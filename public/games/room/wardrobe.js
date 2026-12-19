@@ -1,5 +1,5 @@
 // All artwork shares the original studio's 941 x 1672 coordinate space.
-// Render the masked parts separately so they can be worn as separate meshes.
+// Keep the pieces separate for the joint weights on each sleeve.
 export const W = 941,
   H = 1672;
 const scale = 3.125;
@@ -37,7 +37,10 @@ function exclude(g, path) {
 }
 function print(g, item, image) {
   if (item.clipPath) g.clip(new Path2D(item.clipPath), "evenodd");
-  g.drawImage(image, 0, 0);
+  if (item.frame) {
+    const { x, y, width, height } = item.frame;
+    g.drawImage(image, x, y, width, height);
+  } else g.drawImage(image, 0, 0);
 }
 export async function thumbnail(item) {
   const g = surface();
@@ -63,16 +66,24 @@ export async function thumbnail(item) {
   return c;
 }
 export async function dress(tone, look) {
-  const { tops, bottoms, dresses, socks, shoes } = look;
+  const { tops, bottoms, dresses, socks } = look;
+  // The fitting pass annotates a disposable shoe layer. Keep the source
+  // catalogue and its wardrobe thumbnails independent of the selected tone.
+  const shoes = look.shoes ? { ...look.shoes } : null;
   const stack = [socks, shoes, ...(dresses ? [dresses] : [bottoms, tops])].filter(Boolean);
   const [skin, head, ...images] = await Promise.all(
     [tone.image, tone.preview, ...stack.map((x) => x.file)].map(load),
   );
+  const bodyLayer = { part: "body", file: tone.image, offsetX: tone.bodyOffsetX || 0 };
+  const fitted = [skin, ...images];
+  window.studioFootwear.fit([bodyLayer, ...stack], fitted);
+  if (shoes) images[stack.indexOf(shoes)] = fitted[stack.indexOf(shoes) + 1];
   const parts = [];
   const body = surface();
   body.drawImage(skin, tone.bodyOffsetX / scale, 0, skin.width / scale, H);
   body.globalCompositeOperation = "destination-out";
   body.fillRect(0, 0, W, 1015 / scale);
+  if (shoes?.footCoverageY) body.fillRect(0, shoes.footCoverageY, W, H);
   for (const item of stack) {
     if (!item.bodyOcclusion) continue;
     body.save();
@@ -81,18 +92,21 @@ export async function dress(tone, look) {
     body.restore();
   }
   // Keep the exact portrait and the same neck blend as in the 2D studio.
-  const portrait = surface();
-  portrait.drawImage(head, 0, 0, head.width / scale, H);
-  portrait.globalCompositeOperation = "destination-in";
-  const fade = portrait.createLinearGradient(0, 1015 / scale, 0, 1125 / scale);
+  // Copy the original head at its native resolution. Its jaw, brows,
+  // lashes and hair keep the same texture for idle and every emote.
+  const portrait = document.createElement("canvas");
+  const bounds = [288, 0, 352, 360];
+  portrait.width = bounds[2] * scale;
+  portrait.height = bounds[3] * scale;
+  const face = portrait.getContext("2d");
+  face.drawImage(head, -bounds[0] * scale, 0);
+  face.globalCompositeOperation = "destination-in";
+  const fade = face.createLinearGradient(0, 1015, 0, 1125);
   fade.addColorStop(0, "black");
   fade.addColorStop(1, "transparent");
-  portrait.fillStyle = fade;
-  portrait.fillRect(0, 0, W, H);
-  parts.push(
-    { kind: "body", map: body.canvas },
-    { kind: "head", map: portrait.canvas, source: head, scale },
-  );
+  face.fillStyle = fade;
+  face.fillRect(0, 0, portrait.width, portrait.height);
+  parts.push({ kind: "body", map: body.canvas }, { kind: "head", map: portrait, bounds });
   stack.forEach((item, index) => {
     const g = surface(),
       image = images[index];
@@ -118,7 +132,14 @@ export async function dress(tone, look) {
       parts.unshift({ kind: "lining", map: backing.canvas });
     }
     g.save();
-    if (item === socks) exclude(g, shoes?.sockOcclusion ?? shoes?.bodyOcclusion);
+    if (item === socks) {
+      exclude(g, shoes?.sockOcclusion ?? shoes?.bodyOcclusion);
+      if (shoes?.footCoverageY) {
+        g.beginPath();
+        g.rect(0, 0, W, shoes.footCoverageY);
+        g.clip();
+      }
+    }
     if (item === shoes && !dresses)
       exclude(g, shoes.bottomOcclusions?.[bottoms.id] ?? bottoms.shoeOcclusion);
     print(g, item, image);
