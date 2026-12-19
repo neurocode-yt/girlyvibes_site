@@ -133,6 +133,7 @@ $("#playback").setAttribute("aria-label", tr("Playback", "التشغيل"));
 let current = null,
   motionFrame = 0,
   started = 0,
+  audioTime = null,
   cycle = 0,
   performanceId = 0;
 let repeat = false,
@@ -168,6 +169,9 @@ music.onclick = () => {
   enabled = !enabled;
   settings();
   if (!enabled) {
+    performanceId++;
+    if (audioTime) started = performance.now() - audioTime();
+    audioTime = null;
     sound.stop();
     startClock();
   } else if (stage.dataset.emote) playMusic(stage.dataset.emote);
@@ -175,6 +179,7 @@ music.onclick = () => {
 stop.onclick = stopMotion;
 function stopMotion() {
   performanceId++;
+  audioTime = null;
   waiting = false;
   cancelAnimationFrame(motionFrame);
   sound.stop();
@@ -209,7 +214,7 @@ function sparkle(key) {
 function tick(now) {
   const key = stage.dataset.emote;
   if (!key) return;
-  const turn = Math.max(0, now - started) / durations[key];
+  const turn = Math.max(0, audioTime ? audioTime() : now - started) / durations[key];
   if (Math.floor(turn) !== cycle) {
     if (!repeat) {
       stopMotion();
@@ -233,14 +238,24 @@ function startClock() {
 }
 async function playMusic(key) {
   const id = performanceId;
+  let timeout;
   try {
-    await sound.play(key, () => (waiting ? 0 : performance.now() - started), durations[key]);
+    const clock = await Promise.race([
+      sound.play(key, () => (waiting ? 0 : performance.now() - started), durations[key]),
+      new Promise((_, reject) => {
+        timeout = setTimeout(() => reject(Error("Audio timeout")), 12000);
+      }),
+    ]);
+    if (id === performanceId) audioTime = clock;
   } catch {
     if (id === performanceId && enabled) {
+      sound.stop();
       enabled = false;
       settings();
       label(music, tr("Audio unavailable. Tap to retry", "تعذر تشغيل الصوت، حاولي مجدداً"));
     }
+  } finally {
+    clearTimeout(timeout);
   }
   if (id === performanceId) startClock();
 }
@@ -257,10 +272,11 @@ function play(key) {
   stop.disabled = false;
   emotes.querySelector('[data-move="' + key + '"]').setAttribute("aria-pressed", "true");
   waiting = true;
-  // Hold the first lyric until the voice is available on a cold connection.
-  if (key === "birthday" && enabled) stage.dataset.waiting = "true";
-  else startClock();
-  if (enabled) playMusic(key);
+  // Keep the first beat even when a short performance is downloaded on demand.
+  if (enabled) {
+    stage.dataset.waiting = "true";
+    playMusic(key);
+  } else startClock();
 }
 for (const [key, name] of Object.entries(names)) {
   const btn = document.createElement("button");

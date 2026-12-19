@@ -32,6 +32,16 @@ export function createSoundtrack() {
     previous.volume.gain.setTargetAtTime(0, now, 0.009);
     previous.source.stop(now + 0.044);
   }
+  async function decode(key, token) {
+    if (buffers.has(key)) return buffers.get(key);
+    const compressed = await fetchClip(key);
+    if (active !== token) return;
+    const buffer = await context.decodeAudioData(compressed.slice(0));
+    if (active !== token) return;
+    if (buffers.size >= 2) buffers.delete(buffers.keys().next().value);
+    buffers.set(key, buffer);
+    return buffer;
+  }
   async function play(key, elapsed, duration) {
     stop();
     const token = {};
@@ -40,17 +50,7 @@ export function createSoundtrack() {
     if (!Audio) throw Error("Audio unavailable");
     context ??= new Audio({ latencyHint: "interactive" });
     // Start unlocking audio synchronously inside the click handler.
-    const resumed = context.resume();
-    let buffer = buffers.get(key);
-    if (!buffer) {
-      const compressed = await fetchClip(key);
-      if (active !== token) return;
-      buffer = await context.decodeAudioData(compressed.slice(0));
-      if (active !== token) return;
-      if (buffers.size >= 2) buffers.delete(buffers.keys().next().value);
-      buffers.set(key, buffer);
-    }
-    await resumed;
+    const [, buffer] = await Promise.all([context.resume(), decode(key, token)]);
     if (active !== token) return;
     const source = context.createBufferSource(),
       volume = context.createGain();
@@ -67,8 +67,11 @@ export function createSoundtrack() {
       volume.disconnect();
     };
     Object.assign(token, { source, volume });
-    const offset = (elapsed() / 1000) % length;
-    source.start(0, offset * source.playbackRate.value);
+    const startAt = context.currentTime,
+      from = elapsed();
+    source.start(startAt, ((from / 1000) % length) * source.playbackRate.value);
+    // Audio and performance.now() can drift during a long continuous session.
+    return () => from + (context.currentTime - startAt) * 1000;
   }
   return { warm, play, stop };
 }

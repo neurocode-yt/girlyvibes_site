@@ -223,7 +223,7 @@
   color: white;
   background: #bd396a;
 }
-#stage[data-waiting] button[data-move="birthday"] svg {
+#stage[data-waiting] button[data-move][aria-pressed="true"] svg {
   border-radius: 50%;
   stroke: transparent;
   border: 2px solid #ffffff60;
