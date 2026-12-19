@@ -6,8 +6,8 @@ from playwright.sync_api import sync_playwright, expect
 # Reproject the unmodified source through just the neck and torso joints.
 # A replacement face, change of scale, or slipping UVs will fail this check.
 PORTRAIT = """async () => {
-  const {createModel, blinkAt} = await import('./room/front.js?v=arm3');
-  const {dress,load} = await import('./room/wardrobe.js?v=dance2');
+  const {createModel, blinkAt} = await import('./room/front.js?v=closet1');
+  const {dress,load} = await import('./room/wardrobe.js?v=closet1');
   const {pose,durations} = await import('./room/motion.js?v=dance2');
   const {tones,groups}=(await import('./room/collection.js?v=closet1')).collection(window.GIRLY_VIBES_CATALOG);
   const output=document.createElement('canvas');
@@ -89,10 +89,10 @@ PORTRAIT = """async () => {
 # Optional exhaustive visual regression. Render a uniform timeline without
 # requestAnimationFrame skipping poses on a slow test machine.
 FRAMES = """async ({software,fps}) => {
-  const {createModel}=await import('./room/front.js?v=arm3');
-  const {armMesh, xs, ys}=await import('./room/arm.js?v=arm3');
+  const {createModel}=await import('./room/front.js?v=closet1');
+  const {armMesh, xs, ys}=await import('./room/arm.js?v=closet1');
   const {pose,durations}=await import('./room/motion.js?v=dance2');
-  const {dress}=await import('./room/wardrobe.js?v=dance2');
+  const {dress}=await import('./room/wardrobe.js?v=closet1');
   const {tones,groups:g}=(await import('./room/collection.js?v=closet1')).collection(window.GIRLY_VIBES_CATALOG);
   const out=document.createElement("canvas"),W=356,H=560,S=540/1672;
   out.width=W;out.height=H;
