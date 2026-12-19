@@ -45,6 +45,14 @@ function print(g, item, image) {
     const { x, y, width, height } = item.frame;
     g.drawImage(image, x, y, width, height);
   } else g.drawImage(image, 0, 0);
+  for (const patch of item.retouches || []) {
+    g.save();
+    g.clip(new Path2D(patch.path));
+    g.translate(patch.x, patch.y);
+    if (item.clipPath) g.clip(new Path2D(item.clipPath), "evenodd");
+    g.drawImage(image, 0, 0);
+    g.restore();
+  }
 }
 export async function thumbnail(item) {
   const image = new Image();
@@ -175,6 +183,17 @@ export async function dress(tone, look) {
     body.fill(new Path2D(item.bodyOcclusion), "evenodd");
     body.restore();
   }
+  // Preserve the studio's small skin corrections beneath fitted sleeves.
+  const fits = stack.flatMap((item) => item.bodyFits || []);
+  for (const fit of fits) if (fit.replace) body.fill(new Path2D(fit.replace));
+  for (const fit of fits) {
+    body.save();
+    body.globalCompositeOperation = "source-over";
+    body.clip(new Path2D(fit.path));
+    body.transform(1, 0, fit.shear || 0, 1, fit.x, 0);
+    body.drawImage(skin, tone.bodyOffsetX / scale, 0, skin.width / scale, H);
+    body.restore();
+  }
   // Split the far forearm from the hip before moving it. The seam
   // follows the painted inner contour and then the transparent gap.
   const far = surface();
@@ -223,6 +242,7 @@ export async function dress(tone, look) {
       parts.unshift({ kind: "lining", map: backing.canvas });
     }
     g.save();
+    for (const patch of item.underlaps || []) if (patch.behindBody) exclude(g, patch.path);
     if (item.id === "black-moto-jacket") {
       // This edge was covered by the waist in the static pose.
       exclude(g, "M579 720L615 697Q626 728 645 765L614 772Z");
