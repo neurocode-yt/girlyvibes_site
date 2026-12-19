@@ -242,12 +242,13 @@ export async function dress(tone, look) {
     if (item.id === "pink-gown" || item.id === "black-button-pinafore") {
       parts.unshift({ kind: "lining", map: skirtLining(item.id, g.canvas) });
     }
-    // Keep sock ruffles inside the leg when covered by full-length denim.
-    if (item.clipToBody || (item === socks && !dresses && bottoms.id === "denim-flares")) {
+    // Use the studio hem masks for covered sock cuffs, including flares and maxis.
+    if (item.clipToBody || (item === socks && !dresses && bottoms.shoeOcclusion)) {
       g.globalCompositeOperation = "destination-in";
       g.drawImage(body.canvas, 0, 0);
     }
-    parts.push({ kind: item.group, id: item.id, map: g.canvas });
+    const trousers = item === bottoms && /trousers|jeans|flares|corduroys|cargos/.test(item.id);
+    parts.push({ kind: item.group, id: item.id, map: g.canvas, trousers });
   });
   return parts;
 }

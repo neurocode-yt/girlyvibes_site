@@ -121,7 +121,7 @@ function rig(part) {
   if (
     part.kind === "lining" ||
     part.kind === "dresses" ||
-    (part.kind === "bottoms" && part.id !== "denim-flares")
+    (part.kind === "bottoms" && !part.trousers)
   )
     return 4;
   return 0;
