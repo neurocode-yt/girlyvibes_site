@@ -288,13 +288,20 @@ function show(key) {
       const name = (arabic ? ar : en)[index];
       label(btn, name);
       btn.innerHTML = "<span>" + name + "</span><i>" + icon("check") + "</i>";
-      if (!preview.has(item.id)) preview.set(item.id, thumbnail(item));
+      if (!preview.has(item.id)) {
+        if (preview.size >= 48) preview.delete(preview.keys().next().value);
+        preview.set(item.id, thumbnail(item));
+      }
       preview
         .get(item.id)
         .then((c) => {
           if (btn.isConnected) btn.prepend(c);
         })
-        .catch(failure);
+        .catch(() => {
+          preview.delete(item.id);
+          // A failed card can still be selected and loaded on the doll.
+          if (btn.isConnected) btn.classList.add("unavailable");
+        });
       btn.onclick = () => choose(key, item);
       return btn;
     }),

@@ -6,19 +6,23 @@ const scale = 3.125;
 const hipLimit = new Path2D("M0 0H941V540H568V650C568 675 613 690 629.5 738L670 796H941V1672H0Z");
 const cache = new Map();
 export function load(file) {
-  if (!cache.has(file)) {
+  // Refresh frequently worn layers while paging through the closet.
+  if (cache.has(file)) {
+    const ready = cache.get(file);
+    cache.delete(file);
+    cache.set(file, ready);
+  } else {
+    if (cache.size >= 14) cache.delete(cache.keys().next().value);
     const im = new Image();
     im.src = new URL("../dress-up/" + file, import.meta.url);
-    cache.set(
-      file,
-      im
-        .decode()
-        .then(() => im)
-        .catch((e) => {
-          cache.delete(file);
-          throw e;
-        }),
-    );
+    const request = im
+      .decode()
+      .then(() => im)
+      .catch((e) => {
+        if (cache.get(file) === request) cache.delete(file);
+        throw e;
+      });
+    cache.set(file, request);
   }
   return cache.get(file);
 }
@@ -43,26 +47,52 @@ function print(g, item, image) {
   } else g.drawImage(image, 0, 0);
 }
 export async function thumbnail(item) {
-  const g = surface();
-  print(g, item, await load(item.file));
+  const image = new Image();
+  if (item.group === "shoes") {
+    const { href } = await window.studioFootwear.preview({
+      ...item,
+      file: new URL("../dress-up/" + item.file, import.meta.url).href,
+    });
+    image.src = href;
+  } else {
+    image.fetchPriority = "low";
+    image.src = new URL("../dress-up/" + item.file, import.meta.url);
+  }
+  await image.decode();
+  const g = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  // Sample at half scale for the grid. Don't retain a full wearable per card.
+  const w = Math.ceil(image.width / 2),
+    h = Math.ceil(image.height / 2);
+  g.canvas.width = w;
+  g.canvas.height = h;
+  g.scale(0.5, 0.5);
+  if (item.group === "shoes") g.drawImage(image, 0, 0);
+  else print(g, item, image);
   // The card uses the bounds only for its preview. Never move the wearable.
-  const pixels = g.getImageData(0, 0, W, H).data;
-  let x0 = W,
-    y0 = H,
+  const pixels = g.getImageData(0, 0, w, h).data;
+  let x0 = w,
+    y0 = h,
     x1 = 0,
     y1 = 0;
-  for (let y = 0; y < H; y += 3)
-    for (let x = 0; x < W; x += 3)
-      if (pixels[(y * W + x) * 4 + 3] > 60) {
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++)
+      if (pixels[(y * w + x) * 4 + 3] > 60) {
         x0 = Math.min(x, x0);
         x1 = Math.max(x, x1);
         y0 = Math.min(y, y0);
         y1 = Math.max(y, y1);
       }
   const c = document.createElement("canvas");
-  c.width = x1 - x0 + 16;
-  c.height = y1 - y0 + 16;
-  c.getContext("2d").drawImage(g.canvas, 8 - x0, 8 - y0);
+  if (x0 > x1 || y0 > y1) throw Error("Empty preview " + item.id);
+  const width = x1 - x0 + 8,
+    height = y1 - y0 + 8;
+  const ratio = Math.min(1, 224 / Math.max(width, height));
+  c.width = Math.ceil(width * ratio);
+  c.height = Math.ceil(height * ratio);
+  const ctx = c.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(g.canvas, x0 - 4, y0 - 4, width, height, 0, 0, c.width, c.height);
+  g.canvas.width = 0;
   return c;
 }
 // Hand-shaped cutouts in the static studio artwork become exposed as
