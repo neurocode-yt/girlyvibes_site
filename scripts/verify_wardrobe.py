@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 REVIEW = r"""async ({group,indices,move,large})=>{
   const $=s=>document.querySelector(s);
   const {collection}=await import('./room/collection.js?v=closet1');
-  const {durations}=await import('./room/motion.js?v=dance2');
+  const {durations}=await import('./room/motion.js?v=party1');
   const items=collection(window.GIRLY_VIBES_CATALOG).groups[group];
   const stage=$("#stage"), model=$("#model"), pager=$("#pages");
   const until=async(test,description)=>{
@@ -21,6 +21,7 @@ REVIEW = r"""async ({group,indices,move,large})=>{
   const ready=()=>until(()=>stage.getAttribute('aria-busy')==="false","outfit");
   const reset=async()=>{ $("#reset").click();await ready(); };
   await reset();
+  if ($("#music").getAttribute("aria-pressed")==="true") $("#music").click();
   if(group==="shoes" || group==="socks"){
     $('button[data-key="'+(group==="shoes"?"socks":"shoes")+'"]').click();
     $("#clear").click();await ready();
@@ -39,10 +40,7 @@ REVIEW = r"""async ({group,indices,move,large})=>{
   const g=sheet.getContext('2d',{willReadFrequently:true});
   g.fillStyle='#393346';g.fillRect(0,0,sheet.width,sheet.height);
   g.font='13px Arial';g.imageSmoothingQuality='high';
-  const foot=parseFloat(stage.style.getPropertyValue('--floor'));
   const density=model.height/stage.clientHeight;
-  const top=stage.clientWidth>540&&stage.clientHeight>620?42:16;
-  const scale=(foot-top)*density/1672;
   const size=$("#pieces").childElementCount;
   const results=[];
   for(const [i,index] of indices.entries()){
@@ -59,8 +57,12 @@ REVIEW = r"""async ({group,indices,move,large})=>{
     if(!model.getAttribute("aria-label").includes(item.name) || btn.getAttribute("aria-pressed")!=="true")
       throw Error("Wrong outfit "+item.id);
     const dx=i%cols*width,dy=Math.floor(i/cols)*(height+22);
-    const capture=()=>g.drawImage(model,model.width*.5+(x-470.5)*scale,foot*density+(y-1672)*scale,
-      w*scale,h*scale,dx,dy,width,height);
+    const capture=()=>{
+      const foot=parseFloat(stage.style.getPropertyValue('--floor'));
+      const scale=parseFloat(stage.style.getPropertyValue('--art'))*density/1672;
+      g.drawImage(model,model.width*.5+(x-470.5)*scale,foot*density+(y-1672)*scale,
+        w*scale,h*scale,dx,dy,width,height);
+    };
     capture();
     const rest=g.getImageData(dx,dy,width,height);
     if(move!=="idle"){
@@ -119,7 +121,7 @@ if __name__ == "__main__":
     parser.add_argument("--url", default="http://127.0.0.1:8753/games/dressing-room.html")
     parser.add_argument("--groups", nargs="+", default=["tops","dresses","bottoms","socks","shoes"])
     parser.add_argument("--indices", type=int, nargs="+", help="Zero-based item numbers within the group")
-    parser.add_argument("--pose", choices=["idle","dance","wave","disco","bow","love","sway"])
+    parser.add_argument("--pose", choices=["idle","dance","wave","disco","bow","love","sway","birthday"])
     parser.add_argument("--large", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
     run(parser.parse_args())

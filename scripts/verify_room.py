@@ -6,9 +6,9 @@ from playwright.sync_api import sync_playwright, expect
 # Reproject the unmodified source through just the neck and torso joints.
 # A replacement face, change of scale, or slipping UVs will fail this check.
 PORTRAIT = """async () => {
-  const {createModel, blinkAt} = await import('./room/front.js?v=closet3');
-  const {dress,load} = await import('./room/wardrobe.js?v=closet3');
-  const {pose,durations} = await import('./room/motion.js?v=dance2');
+  const {createModel, blinkAt} = await import('./room/front.js?v=party1');
+  const {dress,load} = await import('./room/wardrobe.js?v=party1');
+  const {pose,durations} = await import('./room/motion.js?v=party1');
   const {tones,groups}=(await import('./room/collection.js?v=closet1')).collection(window.GIRLY_VIBES_CATALOG);
   const output=document.createElement('canvas');
   output.width=1100; output.height=1672;
@@ -21,7 +21,7 @@ PORTRAIT = """async () => {
   const worst={};
   const check=(pass,msg)=>{if(!pass)throw new Error(msg)};
   const pivot=(x,y,r)=>{ctx.translate(x,y); ctx.rotate(r); ctx.translate(-x,-y)};
-  const cases = [null,...Object.keys(durations).map(key=>pose(key,.42))];
+  const cases = [null,...Object.keys(durations).map(key=>pose(key,key==="birthday"?.465:.42))];
   const look=Object.fromEntries(Object.entries(groups).map(([key,list])=>[key,key==='dresses'?null:list[0]]));
   for (const tone of tones) {
     const parts=await dress(tone,look);
@@ -35,6 +35,24 @@ PORTRAIT = """async () => {
     tileCtx.drawImage(source,-900,0);
     const b=tileCtx.getImageData(0,0,1100,995).data;
     check(a.every((v,i)=>v===b[i]),'Paint changed '+tone.id);
+    // Compare identical singing poses with the mouth shut and open. Only
+    // the region surrounding the lips should differ, for every skin tone.
+    const sing=pose('birthday',2.28/30);
+    const pixels=mouth=>{
+      model.draw({...sing,mouth},0,true);
+      const rgba=new Uint8Array(1100*450*4);
+      gl.readPixels(0,1672-450,1100,450,gl.RGBA,gl.UNSIGNED_BYTE,rgba);
+      return rgba;
+    };
+    const shut=pixels(0), open=pixels(sing.mouth);
+    const changed=[];
+    for(let i=0;i<open.length;i+=4)if(Math.abs(open[i]-shut[i])>5)
+      changed.push([i/4%1100, Math.floor(i/4400)]);
+    check(changed.length>110,'Missing mouth motion '+tone.id);
+    for(const j of [0,1]){
+      const values=changed.map(p=>p[j]);
+      check(Math.max(...values)-Math.min(...values)<(j?45:75),'Singing changed face '+tone.id);
+    }
     for (const action of cases) {
       const [angle,tx,ty]=action?.body??[0,0,0];
       ctx.resetTransform();
@@ -89,10 +107,10 @@ PORTRAIT = """async () => {
 # Optional exhaustive visual regression. Render a uniform timeline without
 # requestAnimationFrame skipping poses on a slow test machine.
 FRAMES = """async ({software,fps}) => {
-  const {createModel}=await import('./room/front.js?v=closet3');
+  const {createModel}=await import('./room/front.js?v=party1');
   const {armMesh, xs, ys}=await import('./room/arm.js?v=closet1');
-  const {pose,durations}=await import('./room/motion.js?v=dance2');
-  const {dress}=await import('./room/wardrobe.js?v=closet3');
+  const {pose,durations}=await import('./room/motion.js?v=party1');
+  const {dress}=await import('./room/wardrobe.js?v=party1');
   const {tones,groups:g}=(await import('./room/collection.js?v=closet1')).collection(window.GIRLY_VIBES_CATALOG);
   const out=document.createElement("canvas"),W=356,H=560,S=540/1672;
   out.width=W;out.height=H;
@@ -220,7 +238,7 @@ def verify(url, frames):
             page.goto(url.split("?")[0]+("?lang=ar" if software else "?lang=en"))
             ready()
             expect(page.locator(".turn,#front,#left,#right,#spin,[data-rotation]")).to_have_count(0)
-            expect(page.locator("[data-move]")).to_have_count(6)
+            expect(page.locator("[data-move]")).to_have_count(7)
             expect(page).to_have_title(
                 "Girly Vibes · غرفة الأزياء" if software else "Girly Vibes · Dressing Room")
             resting = frame()
@@ -232,10 +250,11 @@ def verify(url, frames):
             page.mouse.move(box["width"]*.1, 340, steps=5)
             page.mouse.up()
             assert frame() == resting, "The retired controls still change the pose"
-            for key in ["wave", "dance", "disco", "sway", "love", "bow"]:
+            for key in ["wave", "dance", "disco", "sway", "love", "bow", "birthday"]:
                 button = page.locator(f"[data-move={key}]")
                 button.click()
                 expect(stage).to_have_attribute("data-emote", key)
+                page.wait_for_function('!document.querySelector("#stage").dataset.waiting')
                 page.wait_for_timeout(630)
                 assert frame() != resting, key
                 page.keyboard.press("Escape")
@@ -243,7 +262,7 @@ def verify(url, frames):
                 assert frame() == resting, key + " did not restore the original pose"
             if not software:
                 scores = page.evaluate(PORTRAIT)
-                print("Maximum mean RGB error on five tones at rest and in six poses", scores, flush=True)
+                print("Maximum mean RGB error on five tones at rest and in seven poses", scores, flush=True)
                 assert max(scores.values()) < 5, scores
                 for group in ["tops", "bottoms", "shoes", "socks", "dresses"]:
                     page.locator(f"[data-key={group}]").click()
@@ -282,17 +301,24 @@ def verify(url, frames):
             expect(page.locator("#clear")).to_be_hidden()
             page.locator("#reset").click()
             ready()
-            for w,h in [(320,568),(390,844),(850,390),(1280,720)]:
+            page.locator("#music").click()
+            page.locator("#loop").click()
+            page.locator("[data-move=birthday]").click()
+            for w,h in [(320,568),(390,844),(850,390),(950,700),(1024,768),(1280,720)]:
                 page.set_viewport_size({"width":w,"height":h})
                 page.wait_for_timeout(140)
                 assert page.evaluate("""()=> {
                   const dock=document.querySelector('#emotes').getBoundingClientRect();
                   const panel=document.querySelector('aside').getBoundingClientRect();
-                  return dock.left>=0 && dock.right<=innerWidth && dock.bottom<=innerHeight &&
+                  const wish=document.querySelector(".wish").getBoundingClientRect();
+                  const reset=document.querySelector("#reset").getBoundingClientRect();
+                  const exit=document.querySelector("#exit").getBoundingClientRect();
+                  return exit.right<wish.left && wish.right<reset.left && dock.left>=0 && dock.right<=innerWidth && dock.bottom<=innerHeight &&
                     (dock.right<=panel.left || dock.bottom<=panel.top) &&
                     [...document.querySelectorAll('#pieces,.piece')].every(el=>
                       el.scrollWidth<=el.clientWidth+1 && el.scrollHeight<=el.clientHeight+1);
                 }"""), (w,h)
+            page.locator("#stop").click()
             page.locator("#focus").click()
             expect(page.locator("aside")).to_be_hidden()
             page.locator("#focus").click()

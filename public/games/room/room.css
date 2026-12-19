@@ -1001,6 +1001,8 @@ nav button[aria-pressed="true"],
   #party .east {
     top: 23%;
   }
+}
+@container (max-width:805px) {
   [data-emote="birthday"] .tools {
     flex-direction: column;
   }
