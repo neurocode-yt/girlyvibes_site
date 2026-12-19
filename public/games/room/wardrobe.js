@@ -166,9 +166,8 @@ const folds = {
   "opal-gown": [780, 301, 1000, 140],
   "starfall-gown": [800, 294, 980, 199],
   "champagne-lace-gown": [800, 296, 980, 199],
-  "lavender-fur-gown": [761, 338, 960, 197, 351],
 };
-function continueFold(g, [start, from, finish, to, cuffDonor]) {
+function continueFold(g, [start, from, finish, to]) {
   const lining = surface();
   const edge = (y) => from + ((to - from) * (y - start)) / (finish - start);
   const path = new Path2D();
@@ -182,8 +181,7 @@ function continueFold(g, [start, from, finish, to, cuffDonor]) {
   lining.clip(path);
   for (let y = start; y < finish; y++) {
     const x = edge(y);
-    // Ease out of the deep fur cuff into the natural folds below it.
-    const donor = Math.max(x + 5, 298, cuffDonor ? cuffDonor - Math.max(0, y - 828) * 0.85 : 0);
+    const donor = Math.max(x + 5, 298);
     lining.drawImage(g.canvas, donor, y, 400 - donor, 1, x, y, 400 - x, 1);
   }
   lining.restore();
@@ -195,6 +193,39 @@ function continueFold(g, [start, from, finish, to, cuffDonor]) {
   }
   g.clearRect(96, start, 222, 1016 - start);
   return lining.canvas;
+}
+
+// The winter gown has a long, straight embroidered panel. Continue
+// its lower fold up behind the cuff and feather along the pleat.
+function winterLining(g) {
+  const panel = surface();
+  panel.save();
+  panel.beginPath();
+  panel.rect(115, 725, 290, 277);
+  panel.clip();
+  panel.translate(0, 1002);
+  panel.transform(1, 0, 1.465, -1.85, 0, 0);
+  panel.drawImage(g.canvas, 0, -1002);
+  panel.restore();
+  panel.globalCompositeOperation = "destination-in";
+  const along = panel.createLinearGradient(255, 1002, 310, 1029);
+  along.addColorStop(0, "black");
+  along.addColorStop(1, "transparent");
+  panel.fillStyle = along;
+  panel.fillRect(0, 0, W, H);
+  const top = panel.createLinearGradient(0, 725, 0, 780);
+  top.addColorStop(0, "transparent");
+  top.addColorStop(1, "black");
+  panel.fillStyle = top;
+  panel.fillRect(0, 0, W, H);
+  const under = surface();
+  g.clearRect(125, 924, 106, 54);
+  g.drawImage(panel.canvas, 0, 0);
+  // Only the narrow strip touched by the hand belongs behind the body.
+  // Keep the opaque front panel over the hip even at the widest swing.
+  under.drawImage(g.canvas, 100, 707, 222, 312, 100, 707, 222, 312);
+  g.clearRect(100, 707, 218, 312);
+  return under.canvas;
 }
 
 // The sleeve and bodice share one drawing. Split the lower part at the
@@ -336,7 +367,12 @@ export async function dress(tone, look) {
   stack.forEach((item, index) => {
     const g = surface(),
       image = images[index];
-    if (item.underlaps && item.id !== "pink-gown" && !folds[item.id]) {
+    if (
+      item.underlaps &&
+      item.id !== "pink-gown" &&
+      item.id !== "lavender-fur-gown" &&
+      !folds[item.id]
+    ) {
       const backing = surface();
       for (const patch of item.underlaps) {
         backing.save();
@@ -350,7 +386,9 @@ export async function dress(tone, look) {
     g.save();
     for (const patch of item.underlaps || []) if (patch.behindBody) exclude(g, patch.path);
     if (item.id === "mauve-bow-tie-flared-dress")
-      exclude(g, "M313 590H363L370 649L329 700L294 758H280Z");
+      exclude(g, "M306 569H369L371 662 Q343 695 310 755H276Z");
+    if (item.id === "lavender-fur-gown")
+      exclude(g, "M742 810L755 822H800V960H770Q731 858 716 836Z");
     if (item.id === "black-moto-jacket") {
       // This edge was covered by the waist in the static pose.
       exclude(g, "M579 720L615 697Q626 728 645 765L614 772Z");
@@ -394,6 +432,7 @@ export async function dress(tone, look) {
       g.drawImage(g.canvas, 331, 784, 42, 146, 274, 784, 67, 146);
       g.restore();
     }
+    if (item.id === "lavender-fur-gown") parts.unshift({ kind: "lining", map: winterLining(g) });
     if (folds[item.id]) parts.unshift({ kind: "lining", map: continueFold(g, folds[item.id]) });
   });
   return parts;
