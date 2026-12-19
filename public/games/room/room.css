@@ -399,6 +399,23 @@ nav button[aria-pressed="true"],
   color: var(--pink);
   height: 30px;
 }
+.styles {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+#more-styles {
+  color: var(--pink);
+  flex: none;
+  width: 28px;
+  height: 30px;
+}
+#more-styles svg {
+  width: 18px;
+}
+[dir="rtl"] #more-styles svg {
+  transform: scaleX(-1);
+}
 #filters,
 .pager {
   display: flex;
@@ -409,8 +426,9 @@ nav button[aria-pressed="true"],
 #filters {
   overflow-x: auto;
   padding: 2px 0 5px;
-  scrollbar-width: thin;
-  scrollbar-color: #eac1cf transparent;
+  min-width: 0;
+  flex: 1;
+  scrollbar-width: none;
 }
 #filters button {
   height: 30px;
@@ -681,6 +699,15 @@ nav button[aria-pressed="true"],
   }
   .pager select {
     font-size: 13px;
+    padding: 0 3px;
+  }
+  .pager #clear {
+    font-size: 12px;
+    padding-inline: 3px;
+    width: auto;
+  }
+  .pager button {
+    width: 34px;
   }
   .piece i {
     top: 3px;

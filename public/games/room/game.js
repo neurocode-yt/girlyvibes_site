@@ -234,7 +234,7 @@ function refresh() {
     btn.setAttribute("aria-pressed", String(btn.dataset.tone === tone.id));
   $("#clear").hidden = !["socks", "shoes", "dresses"].includes(tab) || !look[tab];
   $("#clear").textContent =
-    tab === "dresses" ? tr("Wear separates", "قطعتان") : tr("Remove", "إزالة");
+    tab === "dresses" && !compact.matches ? tr("Wear separates", "قطعتان") : tr("Remove", "إزالة");
 }
 function failure(e) {
   console.error(e);
@@ -284,6 +284,39 @@ const pages = $("#pages"),
   filters = $("#filters"),
   pieces = $("#pieces");
 const browsing = new Map();
+function placeClear() {
+  $(compact.matches ? ".pager" : ".subtitle").append($("#clear"));
+}
+placeClear();
+const more = $("#more-styles");
+label(more, tr("More styles", "المزيد من الأنماط"));
+more.innerHTML = icon("next");
+more.onclick = () => {
+  const max = filters.scrollWidth - filters.clientWidth;
+  const end = Math.abs(filters.scrollLeft) >= max - 2;
+  const bounds = filters.getBoundingClientRect();
+  const next = Array.from(filters.children).find((btn) => {
+    const box = btn.getBoundingClientRect();
+    return arabic ? box.left < bounds.left - 1 : box.right > bounds.right + 1;
+  });
+  const side = arabic ? "right" : "left";
+  const distance =
+    end || !next
+      ? 0
+      : Math.abs(
+          next.getBoundingClientRect()[side] -
+            filters.firstElementChild.getBoundingClientRect()[side],
+        );
+  filters.scrollTo({
+    left: arabic ? -distance : distance,
+    behavior: reduced.matches ? "instant" : "smooth",
+  });
+};
+function measureFilters() {
+  if (!filters.clientWidth) return;
+  more.hidden = filters.scrollWidth <= filters.parentElement.clientWidth;
+}
+new ResizeObserver(measureFilters).observe(filters.parentElement);
 label(pages, tr("Jump to items", "انتقلي إلى القطع"));
 label(filters, tr("Styles", "الأنماط"));
 for (const [id, step, name] of [
@@ -297,16 +330,12 @@ for (const [id, step, name] of [
 }
 pages.onchange = () => drawPage(Number(pages.value));
 compact.addEventListener("change", () => {
-  const { start, items } = browsing.get(tab) || {};
-  if (items)
-    drawPage(
-      Math.floor(
-        (items.indexOf(look[tab]) >= start &&
-        items.indexOf(look[tab]) < start + (compact.matches ? 6 : 3)
-          ? items.indexOf(look[tab])
-          : start) / sizeOfPage(),
-      ),
-    );
+  placeClear();
+  const state = browsing.get(tab);
+  if (!state) return;
+  const selected = state.items.indexOf(look[tab]);
+  const visible = selected >= state.start && selected < state.start + pieces.childElementCount;
+  drawPage(Math.floor((visible ? selected : state.start) / sizeOfPage()));
 });
 function turn(step) {
   drawPage((pages.selectedIndex + step + pages.length) % pages.length);
@@ -371,6 +400,7 @@ function show(key) {
       return btn;
     }),
   );
+  measureFilters();
   filter(old?.index ?? 0, old?.start ?? Math.max(0, groups[key].indexOf(look[key])));
 }
 function drawPage(number) {
@@ -415,7 +445,7 @@ function drawPage(number) {
         .catch(() => {
           preview.delete(item.id);
           // A failed card can still be selected and loaded on the doll.
-          if (btn.isConnected) btn.classList.add("unavailable");
+          if (btn.isConnected) btn.title = tr("Select to load ", "اختاري لتحميل ") + name;
         });
       btn.onclick = () => choose(key, item);
       return btn;
