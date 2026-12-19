@@ -29,7 +29,7 @@
       href="./dress-up/assets/original-wardrobe/bottoms/blue-plaid-mini.webp"
     />
     <link rel="preload" as="image" href="./room/salon.png" fetchpriority="low" />
-    <link rel="stylesheet" href="./room/room.css?v=closet2" />
+    <link rel="stylesheet" href="./room/room.css?v=party1" />
   </head>
   <body>
     <main>
@@ -47,6 +47,11 @@
           </div>
         </header>
         <div id="status" role="status">Getting the room ready…</div>
+        <div id="playback" role="group" hidden>
+          <button id="loop" aria-pressed="false"></button>
+          <button id="music" aria-pressed="true"></button>
+          <button id="stop" disabled></button>
+        </div>
         <div id="emotes" role="group" aria-label="Emotes" hidden></div>
       </section>
       <aside>
@@ -77,6 +82,6 @@
     </main>
     <script src="./dress-up/catalog.js?v=43"></script>
     <script src="./dress-up/shoe-fit.js?v=1"></script>
-    <script type="module" src="./room/game.js?v=closet3"></script>
+    <script type="module" src="./room/game.js?v=party1"></script>
   </body>
 </html>

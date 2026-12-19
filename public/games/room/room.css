@@ -169,6 +169,150 @@
     display: none;
   }
 }
+/* Playback stays on stage in full screen and with the wardrobe closed. */
+#playback {
+  position: absolute;
+  left: max(16px, env(safe-area-inset-left));
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: #fffaf4f5;
+  border: 2px solid white;
+  box-shadow:
+    0 5px 0 #a14f672e,
+    0 8px 22px #8d39532b;
+  border-radius: 30px;
+  padding: 5px;
+}
+#playback button {
+  flex-direction: column;
+  gap: 1px;
+  border-radius: 23px;
+  width: 54px;
+  height: 54px;
+  font-size: 12px;
+  color: #9e315a;
+  line-height: 1.2;
+}
+#playback #stop svg {
+  width: 17px;
+  fill: currentColor;
+}
+#playback #loop {
+  background: #ffe3ed;
+}
+#playback #loop[aria-pressed="true"] {
+  color: white;
+  background: #b63465;
+}
+#playback #music[aria-pressed="true"] {
+  background: #e2f5ee;
+  color: #236b64;
+}
+#playback button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+#emotes button[data-move="birthday"] {
+  color: #ac412c;
+  background: #ffe2ce;
+}
+#emotes button[data-move="birthday"][aria-pressed="true"] {
+  color: white;
+  background: #bd396a;
+}
+#stage[data-waiting] button[data-move="birthday"] svg {
+  border-radius: 50%;
+  stroke: transparent;
+  border: 2px solid #ffffff60;
+  border-top-color: white;
+  animation: loading-song 0.9s linear infinite;
+}
+@keyframes loading-song {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@container (max-width:790px) {
+  #emotes button {
+    min-width: 0;
+    padding: 8px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  #emotes {
+    gap: 4px;
+  }
+}
+@container (max-width:620px) {
+  #emotes button {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 11px;
+    line-height: 1.25;
+    width: min(12.75cqi, 69px);
+    padding: 5px 0;
+  }
+  #playback {
+    left: 10px;
+    padding: 3px;
+    gap: 3px;
+  }
+  #playback button {
+    width: 42px;
+    height: 44px;
+    font-size: 10px;
+  }
+  #playback svg {
+    width: 19px;
+    height: 19px;
+  }
+}
+@container (max-width:419px) {
+  #emotes button {
+    font-size: 10px;
+    width: 12.35cqi;
+  }
+  #emotes {
+    gap: 2px;
+  }
+  #playback {
+    left: 7px;
+  }
+  #playback button {
+    width: 35px;
+    height: 39px;
+    font-size: 9px;
+  }
+}
+@container (max-width:365px) {
+  #emotes span {
+    display: none;
+  }
+  #emotes button {
+    height: 35px;
+  }
+}
+@media (max-height: 440px) {
+  #playback {
+    left: 8px;
+    padding: 3px;
+    gap: 2px;
+  }
+  #playback button {
+    height: 34px;
+    width: 34px;
+  }
+  #playback button span {
+    display: none;
+  }
+  #emotes button {
+    width: min(45px, 12cqi);
+    height: 33px;
+  }
+}
 @font-face {
   font-family: Fredoka;
   src: url(/fonts/fredoka-latin-400-700-v17.woff2);

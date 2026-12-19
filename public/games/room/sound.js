@@ -1,0 +1,74 @@
+// A single music source follows the stage clock. Cache compressed files,
+// and keep decoded audio for only the last two performances.
+export function createSoundtrack() {
+  let context, active;
+  const clips = new Map(),
+    buffers = new Map();
+  function fetchClip(key) {
+    if (!clips.has(key)) {
+      const url = new URL("./music/" + key + ".mp3", import.meta.url);
+      const request = fetch(url, { priority: "low" })
+        .then((response) => {
+          if (!response.ok) throw Error("Missing soundtrack " + key);
+          return response.arrayBuffer();
+        })
+        .catch((e) => {
+          clips.delete(key);
+          throw e;
+        });
+      clips.set(key, request);
+    }
+    return clips.get(key);
+  }
+  function warm(key) {
+    fetchClip(key).catch(() => {}); // Retry on the next user gesture.
+  }
+  function stop() {
+    const previous = active;
+    active = null;
+    if (!previous?.source) return;
+    const now = context.currentTime;
+    previous.volume.gain.cancelScheduledValues(now);
+    previous.volume.gain.setTargetAtTime(0, now, 0.009);
+    previous.source.stop(now + 0.044);
+  }
+  async function play(key, elapsed, duration) {
+    stop();
+    const token = {};
+    active = token;
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) throw Error("Audio unavailable");
+    context ??= new Audio({ latencyHint: "interactive" });
+    // Start unlocking audio synchronously inside the click handler.
+    const resumed = context.resume();
+    let buffer = buffers.get(key);
+    if (!buffer) {
+      const compressed = await fetchClip(key);
+      if (active !== token) return;
+      buffer = await context.decodeAudioData(compressed.slice(0));
+      if (active !== token) return;
+      if (buffers.size >= 2) buffers.delete(buffers.keys().next().value);
+      buffers.set(key, buffer);
+    }
+    await resumed;
+    if (active !== token) return;
+    const source = context.createBufferSource(),
+      volume = context.createGain();
+    source.buffer = buffer;
+    source.loop = true;
+    // Match the source length exactly even if the decoder adds MP3 padding.
+    const length = (duration * (key === "birthday" ? 1 : 4)) / 1000;
+    source.playbackRate.value = buffer.duration / length;
+    volume.gain.value = 0;
+    volume.gain.linearRampToValueAtTime(0.71, context.currentTime + 0.025);
+    source.connect(volume).connect(context.destination);
+    source.onended = () => {
+      source.disconnect();
+      volume.disconnect();
+    };
+    Object.assign(token, { source, volume });
+    const offset = (elapsed() / 1000) % length;
+    source.start(0, offset * source.playbackRate.value);
+  }
+  return { warm, play, stop };
+}

@@ -1,12 +1,20 @@
+import { createSoundtrack } from "./sound.js?v=party1";
 import { collection } from "./collection.js?v=closet1";
 import { shelves } from "./shelves.js?v=closet1";
 import { dress, thumbnail } from "./wardrobe.js?v=closet3";
 import { createModel } from "./front.js?v=closet3";
-import { pose, durations } from "./motion.js?v=dance2";
+import { pose, durations } from "./motion.js?v=party1";
 const $ = (s) => document.querySelector(s);
 const arabic = new URLSearchParams(location.search).get("lang") === "ar";
 const tr = (a, b) => (arabic ? b : a);
 const icons = {
+  loop: "M12 12C9 8 8 7 6 7a5 5 0 0 0 0 10c4 0 8-10 12-10a5 5 0 0 1 0 10c-2 0-3-1-6-5Z",
+  once: "M8 5h9a4 4 0 0 1 4 4v2M5 2 2 5l3 3M2 5h6M16 19H7a4 4 0 0 1-4-4v-2m16 3 3 3-3 3m3-3h-6M11 10l1.5-1v6",
+  sound: "M4 9h4l5-4v14l-5-4H4zM16 9q3 3 0 6m2-9q6 6 0 12",
+  mute: "M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6",
+  stop: "M6 5h12q1 0 1 1v12q0 1-1 1H6q-1 0-1-1V6q0-1 1-1Z",
+  birthday:
+    "M3 21V11c0-1 1-2 2-2h14q2 0 2 2v10H3ZM3 14q3 4 6 0 3 4 6 0 3 4 6 0M7 9V6m5 3V5m5 4V6M7 3V2m5 0V1m5 2V2",
   next: "M9 5l7 7-7 7",
   previous: "M15 5l-7 7 7 7",
   wave: "M6 11 4 7q-1-3 2-2l4 6-3-7q0-3 2-2l4 8-2-7q1-2 2-1l4 9 1-3q2-2 3 1l-1 7q-2 8-10 5l-8-9q0-3 2-2l4 4M18 3q3 0 4 3M2 17q1 4 5 5",
@@ -110,52 +118,141 @@ const names = {
   sway: tr("Sway", "تمايل"),
   love: tr("Hearts", "قلوب"),
   bow: tr("Bow", "انحناء"),
+  birthday: tr("Birthday", "ميلاد"),
 };
 emotes.setAttribute("aria-label", tr("Emotes", "الحركات"));
 emotes.dir = arabic ? "rtl" : "ltr";
-const signs = { wave: "✦", dance: "♫", disco: "✦", sway: "♪", love: "♥", bow: "✧" };
+const signs = { wave: "✦", dance: "♫", disco: "✦", sway: "♪", love: "♥", bow: "✧", birthday: "♫" };
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const sound = createSoundtrack();
+const loop = $("#loop"),
+  music = $("#music"),
+  stop = $("#stop");
+$("#playback").setAttribute("aria-label", tr("Playback", "التشغيل"));
 let current = null,
   motionFrame = 0,
-  started = 0;
+  started = 0,
+  cycle = 0,
+  performanceId = 0;
+let repeat = false,
+  enabled = true,
+  waiting = false;
+function tool(btn, id, text, title) {
+  btn.innerHTML = icon(id) + "<span>" + text + "</span>";
+  label(btn, title);
+}
+function settings() {
+  tool(
+    loop,
+    repeat ? "loop" : "once",
+    repeat ? tr("Loop", "تكرار") : tr("Once", "مرة"),
+    repeat ? tr("Turn off infinite loop", "إيقاف التكرار") : tr("Loop continuously", "تكرار مستمر"),
+  );
+  loop.setAttribute("aria-pressed", String(repeat));
+  tool(
+    music,
+    enabled ? "sound" : "mute",
+    enabled ? tr("Music", "موسيقى") : tr("Muted", "صامت"),
+    enabled ? tr("Mute music", "كتم الموسيقى") : tr("Enable music", "تشغيل الموسيقى"),
+  );
+  music.setAttribute("aria-pressed", String(enabled));
+}
+tool(stop, "stop", tr("Stop", "إيقاف"), tr("Stop performance", "إيقاف الحركة"));
+settings();
+loop.onclick = () => {
+  repeat = !repeat;
+  settings();
+};
+music.onclick = () => {
+  enabled = !enabled;
+  settings();
+  if (!enabled) {
+    sound.stop();
+    startClock();
+  } else if (stage.dataset.emote) playMusic(stage.dataset.emote);
+};
+stop.onclick = stopMotion;
 function stopMotion() {
+  performanceId++;
+  waiting = false;
   cancelAnimationFrame(motionFrame);
+  sound.stop();
   current = null;
+  stop.disabled = true;
   stage.removeAttribute("data-emote");
+  stage.removeAttribute("data-waiting");
   for (const btn of emotes.children) btn.setAttribute("aria-pressed", "false");
   effects.replaceChildren();
   repaint();
 }
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && stage.dataset.emote) stopMotion();
+});
+window.addEventListener("pagehide", stopMotion);
+function sparkle(key) {
+  effects.replaceChildren();
+  if (reduced.matches) return;
+  const count = key === "birthday" ? 32 : 10;
+  for (let i = 0; i < count; i++) {
+    const star = document.createElement("span");
+    star.textContent = signs[key];
+    star.style.left = 50 + (i % 2 ? 1 : -1) * (12 + (i % 3) * 3) + "%";
+    star.style.top = 21 + (i % 4) * 10 + "%";
+    star.style.animationDelay = durations[key] * (0.065 + (0.7 * i) / count) + "ms";
+    star.style.animationDuration = Math.min(1450, durations[key] * 0.28) + "ms";
+    effects.append(star);
+  }
+}
 function tick(now) {
   const key = stage.dataset.emote;
   if (!key) return;
-  const t = Math.max(0, (now - started) / durations[key]);
-  if (t >= 1) {
-    stopMotion();
-    return;
+  const turn = Math.max(0, now - started) / durations[key];
+  if (Math.floor(turn) !== cycle) {
+    if (!repeat) {
+      stopMotion();
+      return;
+    }
+    cycle = Math.floor(turn);
+    sparkle(key);
   }
-  current = pose(key, t);
+  current = pose(key, turn - cycle);
   repaint(now);
   motionFrame = requestAnimationFrame(tick);
+}
+function startClock() {
+  if (!waiting) return;
+  waiting = false;
+  stage.removeAttribute("data-waiting");
+  started = performance.now();
+  cycle = 0;
+  sparkle(stage.dataset.emote);
+  motionFrame = requestAnimationFrame(tick);
+}
+async function playMusic(key) {
+  const id = performanceId;
+  try {
+    await sound.play(key, () => (waiting ? 0 : performance.now() - started), durations[key]);
+  } catch {
+    if (id === performanceId && enabled) {
+      enabled = false;
+      settings();
+      label(music, tr("Audio unavailable. Tap to retry", "تعذر تشغيل الصوت، حاولي مجدداً"));
+    }
+  }
+  if (id === performanceId) startClock();
 }
 function play(key) {
   const same = stage.dataset.emote === key;
   stopMotion();
   if (same) return;
   stage.dataset.emote = key;
+  stop.disabled = false;
   emotes.querySelector('[data-move="' + key + '"]').setAttribute("aria-pressed", "true");
-  if (!reduced.matches)
-    for (let i = 0; i < 10; i++) {
-      const star = document.createElement("span");
-      star.textContent = signs[key];
-      star.style.left = 50 + (i % 2 ? 1 : -1) * (12 + (i % 3) * 3) + "%";
-      star.style.top = 21 + (i % 4) * 10 + "%";
-      star.style.animationDelay = durations[key] * (0.07 + 0.067 * i) + "ms";
-      star.style.animationDuration = durations[key] * 0.28 + "ms";
-      effects.append(star);
-    }
-  started = performance.now();
-  motionFrame = requestAnimationFrame(tick);
+  waiting = true;
+  // Hold the first lyric until the voice is available on a cold connection.
+  if (key === "birthday" && enabled) stage.dataset.waiting = "true";
+  else startClock();
+  if (enabled) playMusic(key);
 }
 for (const [key, name] of Object.entries(names)) {
   const btn = document.createElement("button");
@@ -258,6 +355,9 @@ async function update() {
     status.hidden = true;
     if (emotes.hidden) {
       emotes.hidden = false;
+      $("#playback").hidden = false;
+      if (enabled && !navigator.connection?.saveData)
+        for (const key of Object.keys(names)) sound.warm(key);
       resize();
     }
     const outfit = look.dresses ? [look.dresses] : [look.tops, look.bottoms];

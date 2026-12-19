@@ -13,8 +13,44 @@ export const durations = {
   sway: 4800,
   love: 2500,
   bow: 2450,
+  birthday: 16200,
 };
+// Thirty beats at 540 ms per beat, with four vocal phrases and a piano tag.
+function birthday(t) {
+  const beat = 30 * t;
+  let position = 0;
+  for (const [key, length] of [
+    ["wave", 7],
+    ["sway", 6],
+    ["love", 6],
+    ["dance", 7],
+    ["bow", 4],
+  ]) {
+    if (beat < position + length || key === "bow") {
+      const action = pose(key, Math.min(1, (beat - position) / length));
+      const line = Math.floor((beat - 2) / 6);
+      let mouth = 0;
+      if (line >= 0 && line < 4) {
+        const phase = beat - 2 - line * 6;
+        const onsets = line === 2 ? [0, 0.63, 1, 2, 3, 4, 5, 5.9] : [0, 0.63, 1, 2, 3, 4, 5.72];
+        const openings =
+          line === 2 ? [1, 0.5, 0.69, 0.95, 0.56, 0.78, 0.65] : [1, 0.5, 0.69, 0.95, 0.39, 0.58];
+        for (let i = 0; i < openings.length; i++) {
+          const a = onsets[i],
+            b = onsets[i + 1];
+          mouth +=
+            openings[i] *
+            smooth(a - 0.07, a + 0.11, phase) *
+            (1 - smooth(b - 0.23, b - 0.025, phase));
+        }
+      }
+      return { ...action, mouth };
+    }
+    position += length;
+  }
+}
 export function pose(key, t) {
+  if (key === "birthday") return birthday(t);
   // Shoulder, elbow, wrist and neck are in-plane joints. A single
   // translation and lean move the entire upper outfit as a unit.
   const bones = [0, 0, 0, 0],
