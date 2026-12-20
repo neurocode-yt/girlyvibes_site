@@ -7,7 +7,7 @@ export function createSoundtrack() {
   function fetchClip(key) {
     if (!clips.has(key)) {
       const url = new URL("./music/" + key + ".mp3", import.meta.url);
-      if (key === "birthday") url.searchParams.set("v", "vocal1");
+      if (key === "birthday") url.searchParams.set("v", "harmony1");
       const request = fetch(url, { priority: "low" })
         .then((response) => {
           if (!response.ok) throw Error("Missing soundtrack " + key);
