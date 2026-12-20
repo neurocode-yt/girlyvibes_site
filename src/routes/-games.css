@@ -544,6 +544,7 @@
   }
 }
 
-.arcade-stage {
+/* Keep the footer from moving the new game above the fixed header. */
+html:has(.story-arcade) {
   overflow-anchor: none;
 }

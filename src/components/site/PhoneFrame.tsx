@@ -40,7 +40,7 @@ export function PhoneFrame({ children, className = "", notch = "rose", glow = fa
         }
         className="relative"
       >
-        <div className="relative mx-auto w-[min(76vw,244px)] aspect-[9/19] rounded-[44px] bg-[#1a1014] p-2.5 shadow-2xl">
+        <div className="relative mx-auto w-[min(76vw,236px)] aspect-[9/19] rounded-[44px] bg-[#1a1014] p-2.5 shadow-2xl">
           <div
             className={`relative w-full h-full rounded-[36px] overflow-hidden ${notchClass[notch]}`}
           >

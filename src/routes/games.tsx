@@ -693,15 +693,15 @@ function GamesPage() {
             </div>
           </div>
 
-          <div className="w-full max-w-6xl flex justify-center arcade-stage">
+          <div className="w-full max-w-6xl flex justify-center">
             <AnimatePresence mode="wait">
               {activeTab === "hallmark" && (
                 <motion.div
                   key="hallmark"
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ type: "spring", stiffness: 100 }}
+                  exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                  transition={{ duration: 0.22, ease: "easeOut" }}
                   className="w-full grid lg:grid-cols-[1.1fr_1.3fr] gap-8 bg-white/70 dark:bg-zinc-950/70 p-6 md:p-8 rounded-[36px] border border-[color:var(--border)] backdrop-blur shadow-glow"
                 >
                   {/* Greeting card preview */}
@@ -982,8 +982,8 @@ function GamesPage() {
                   key="tamagotchi"
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ type: "spring", stiffness: 100 }}
+                  exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                  transition={{ duration: 0.22, ease: "easeOut" }}
                   className="w-full max-w-5xl bg-white/70 dark:bg-zinc-950/70 p-6 md:p-8 rounded-[36px] border border-[color:var(--border)] backdrop-blur shadow-glow grid md:grid-cols-[1.1fr_1.3fr] gap-8 items-start"
                 >
                   <div className="flex flex-col items-center w-full">

@@ -1147,7 +1147,14 @@ summary {
   display: grid;
   place-items: center;
 }
-.gallery-controls button:hover {
+.gallery-controls:not(:has(button:enabled)) {
+  display: none;
+}
+.gallery-controls button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.gallery-controls button:enabled:hover {
   background: var(--paper);
 }
 [dir="rtl"] .gallery-controls button {

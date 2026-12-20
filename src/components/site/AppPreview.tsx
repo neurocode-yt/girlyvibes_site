@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import read from "@/assets/app-preview/read-v1.webp";
 import activities from "@/assets/app-preview/activities-v1.webp";
@@ -14,6 +14,27 @@ export function AppPreview() {
   const isAr = lang === "ar";
 
   const gallery = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: false });
+  useEffect(() => {
+    const el = gallery.current;
+    if (!el) return;
+    const update = () => {
+      const offset = Math.abs(el.scrollLeft);
+      const start = offset < 1;
+      const end = offset + el.clientWidth >= el.scrollWidth - 1;
+      setEdges((old) => (old.start === start && old.end === end ? old : { start, end }));
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
+    el.addEventListener("scroll", update, { passive: true });
+    update();
+    return () => {
+      el.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
+  }, [lang]);
+
   function move(direction: number) {
     const el = gallery.current;
     const item = el?.querySelector(".snap-center");
@@ -71,6 +92,7 @@ export function AppPreview() {
           type="button"
           aria-controls="phone-gallery"
           aria-label={isAr ? "الشاشة السابقة" : "Previous screen"}
+          disabled={edges.start}
           onClick={() => move(-1)}
         >
           <ChevronLeft />
@@ -79,6 +101,7 @@ export function AppPreview() {
           type="button"
           aria-controls="phone-gallery"
           aria-label={isAr ? "الشاشة التالية" : "Next screen"}
+          disabled={edges.end}
           onClick={() => move(1)}
         >
           <ChevronRight />
