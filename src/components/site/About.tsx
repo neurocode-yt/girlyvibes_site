@@ -1,9 +1,12 @@
 import { motion } from "framer-motion";
 import { useI18n } from "@/lib/i18n";
+import read from "@/assets/app-preview/read-v1.webp";
+import activities from "@/assets/app-preview/activities-v1.webp";
+import saved from "@/assets/app-preview/saved-v1.webp";
 import { Section } from "./Decor";
 import { ThreeDTilt } from "./ThreeDTilt";
 import {
-  Sparkles, Sun, Moon, BookOpen, Heart, Image as ImageIcon,
+  Sparkles, BookOpen, Heart, Image as ImageIcon,
   Gamepad2, Youtube, LayoutGrid, NotebookPen, ListChecks,
 } from "lucide-react";
 
@@ -20,7 +23,7 @@ const features = [
 ];
 
 export function About() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   return (
     <Section id="about" className="bg-[color:var(--background)]">
       <div className="grid lg:grid-cols-[1fr_1.2fr] gap-12 items-center">
@@ -36,20 +39,19 @@ export function About() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {[Sun, Moon, Heart, Sparkles, BookOpen, NotebookPen].map((Icon, i) => (
-            <ThreeDTilt key={i} maxRotation={15} scale={1.05}>
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.06 }}
-                className="aspect-square rounded-3xl glass grid place-items-center text-[color:var(--rose-deep)] h-full"
-              >
-                <Icon className="w-7 h-7" />
-              </motion.div>
-            </ThreeDTilt>
-          ))}
+        <div className="memory-book">
+          <a href="#sticker-locker">
+            <img src={activities} alt="" loading="lazy" width={384} height={384} />
+            {lang === "ar" ? "زيّني" : "Decorate"}
+          </a>
+          <a href="#calm">
+            <img src={read} alt="" loading="lazy" width={384} height={384} />
+            {lang === "ar" ? "استرخي" : "Unwind"}
+          </a>
+          <a href="#features">
+            <img src={saved} alt="" loading="lazy" width={384} height={384} />
+            {lang === "ar" ? "استكشفي" : "Explore"}
+          </a>
         </div>
       </div>
     </Section>
@@ -57,11 +59,11 @@ export function About() {
 }
 
 export function Features() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   return (
     <Section id="features" className="bg-[color:var(--rose-soft)]/30">
       <div className="text-center mb-14">
-        <p className="text-xs font-medium tracking-widest uppercase text-[color:var(--rose-deep)]">✿ Features</p>
+        <p className="text-xs font-medium tracking-widest uppercase text-[color:var(--rose-deep)]">✿ {lang === "ar" ? "المزايا" : "Features"}</p>
         <h2 className="mt-3 text-3xl md:text-5xl font-semibold text-[color:var(--mauve)] text-balance">
           {t("features.title")}
         </h2>
@@ -75,9 +77,9 @@ export function Features() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.5, delay: (i % 3) * 0.08 }}
-              className="group relative p-6 rounded-3xl bg-white border border-[color:var(--border)] shadow-card overflow-hidden h-full"
+              className="group relative p-6 rounded-3xl bg-card border border-[color:var(--border)] shadow-card overflow-hidden h-full"
             >
-              <div className={`absolute -top-12 -right-12 w-40 h-40 rounded-full bg-gradient-to-br ${tone} opacity-70 blur-2xl group-hover:scale-110 transition-transform duration-700`} />
+              <div className={`absolute -top-12 -right-12 w-40 h-40 rounded-full bg-gradient-to-br ${tone} opacity-70 dark:opacity-15 blur-2xl group-hover:scale-110 transition-transform duration-700`} />
               <div className="relative">
                 <div className="w-12 h-12 rounded-2xl bg-rose-gradient grid place-items-center text-white shadow-glow">
                   <Icon className="w-5 h-5" />

@@ -93,18 +93,18 @@ export function CalmRoom() {
 
   return (
     <Section id="calm">
-      <div className="relative overflow-hidden rounded-[40px] bg-gradient-to-br from-[#3a2230] via-[#52304a] to-[#7a3f5e] p-5 text-white sm:p-8 lg:p-14">
+      <div className="relative overflow-hidden rounded-[40px] bg-gradient-to-br from-[#3a2230] via-[#52304a] to-[#7a3f5e] p-5 text-[#fff] sm:p-8 lg:p-14">
         <Blob className="-end-20 -top-20 size-[400px]" color="oklch(0.78 0.12 0 / 0.35)" />
         <div className="relative grid gap-6 lg:grid-cols-2 lg:gap-x-12">
           <div className="lg:col-start-1 lg:row-start-1 lg:self-end">
             <h2 className="text-balance text-3xl font-semibold md:text-5xl">{t("calm.title")}</h2>
-            <p className="mt-3 text-pretty text-lg leading-relaxed text-white/90">
+            <p className="mt-3 text-pretty text-lg leading-relaxed text-[#fff]/90">
               {t("calm.lead")}
             </p>
           </div>
 
           <div className="rounded-[28px] border border-[#FFE3EE]/25 bg-[#311D2B] p-4 text-center sm:p-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-            <h3 className="text-xl font-semibold text-white">{t("calm.guide")}</h3>
+            <h3 className="text-xl font-semibold text-[#fff]">{t("calm.guide")}</h3>
             <p className="mt-1 text-sm text-[#EEDCE7]">{t("calm.timing")}</p>
 
             <div className="my-4 grid min-h-40 place-items-center overflow-hidden py-2">
@@ -143,7 +143,7 @@ export function CalmRoom() {
               <button
                 type="button"
                 onClick={toggleClock}
-                className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#FFE3EE] px-5 py-2.5 font-semibold text-[#321D2B] transition-colors hover:bg-white focus-visible:outline-white"
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#FFE3EE] px-5 py-2.5 font-semibold text-[#321D2B] transition-colors hover:bg-[#fff] focus-visible:outline-white"
               >
                 {playing ? (
                   <Pause aria-hidden="true" className="size-4" />
@@ -156,7 +156,7 @@ export function CalmRoom() {
                 type="button"
                 onClick={restart}
                 disabled={!clock.started}
-                className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-white/35 px-4 py-2.5 font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-white disabled:cursor-default disabled:opacity-50"
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#fff]/35 px-4 py-2.5 font-semibold text-[#fff] transition-colors hover:bg-[#fff]/15 focus-visible:outline-white disabled:cursor-default disabled:opacity-50"
               >
                 <RotateCcw aria-hidden="true" className="size-4" />
                 {t("calm.restart")}
@@ -168,14 +168,14 @@ export function CalmRoom() {
               {cardKeys.map((key) => (
                 <li
                   key={key}
-                  className="flex items-start gap-2 rounded-2xl border border-white/20 bg-white/10 p-3"
+                  className="flex items-start gap-2 rounded-2xl border border-[#fff]/20 bg-[#fff]/10 p-3"
                 >
                   <Heart aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#FFD9E7]" />
                   {t(key)}
                 </li>
               ))}
             </ul>
-            <p className="mt-6 max-w-lg text-sm leading-relaxed text-white/85">
+            <p className="mt-6 max-w-lg text-sm leading-relaxed text-[#fff]/85">
               {t("calm.disclaimer")}
             </p>
           </div>

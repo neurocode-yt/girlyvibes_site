@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
+import { Ribbon } from "./Ribbon";
 import { Section, Blob, HeartIcon } from "./Decor";
 
 // Set these to the real store URLs once the app is published —
@@ -79,12 +80,10 @@ export function Footer() {
       <div className="max-w-7xl mx-auto rounded-[32px] bg-card border border-[color:var(--border)] p-8 md:p-12">
         <div className="grid md:grid-cols-[1.4fr_1fr_1fr] gap-8">
           <div>
-            <div className="flex items-center gap-2 font-display text-xl text-[color:var(--rose-deep)] font-semibold">
-              <span className="w-8 h-8 rounded-full bg-rose-gradient grid place-items-center text-white">
-                <HeartIcon className="w-4 h-4" />
-              </span>
-              Girly Vibes
-            </div>
+            <Link to="/" className="signature" dir="ltr">
+              <Ribbon />
+              <bdi>Girly Vibes</bdi>
+            </Link>
             <p className="mt-3 text-sm text-[color:var(--mauve)]/70 max-w-xs">{t("footer.tagline")}</p>
             <button
               onClick={() => setLang(lang === "ar" ? "en" : "ar")}

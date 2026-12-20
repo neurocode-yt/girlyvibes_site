@@ -508,7 +508,9 @@ function GamesPage() {
   const openGame = (tab: typeof activeTab) => {
     switchTab(tab);
     window.history.replaceState(window.history.state, "", "#" + tab);
-    document.getElementById("now-playing")?.scrollIntoView();
+    requestAnimationFrame(() => {
+      document.getElementById("now-playing")?.scrollIntoView({ behavior: "instant" });
+    });
   };
 
   const switchTab = (tab: typeof activeTab) => {
@@ -605,7 +607,7 @@ function GamesPage() {
             </div>
           </div>
 
-          <div className="w-full max-w-6xl flex justify-center">
+          <div className="w-full max-w-6xl flex justify-center arcade-stage">
             <AnimatePresence mode="wait">
               {activeTab === "hallmark" && (
                 <motion.div

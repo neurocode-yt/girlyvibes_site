@@ -110,7 +110,7 @@ export function Widgets() {
   return (
     <Section id="widgets" className="bg-[color:var(--rose-soft)]/30">
       <div className="text-center mb-12">
-        <p className="text-xs font-medium tracking-widest uppercase text-[color:var(--rose-deep)]">✿ Widgets</p>
+        <p className="text-xs font-medium tracking-widest uppercase text-[color:var(--rose-deep)]">✿ {lang === "ar" ? "الأدوات" : "Widgets"}</p>
         <h2 className="mt-3 text-3xl md:text-5xl font-semibold text-[color:var(--mauve)]">{t("widgets.title")}</h2>
         <p className="mt-3 text-[color:var(--mauve)]/70">{t("widgets.lead")}</p>
       </div>

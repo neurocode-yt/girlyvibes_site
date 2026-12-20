@@ -52,17 +52,19 @@ export const applyTheme = (themeName: string | null, isDark?: boolean) => {
   const th = themes.find((t) => t.n === themeName);
   if (!th) return;
 
+  clearInlineThemeStyles(root);
   root.setAttribute("data-selected-theme", themeName);
   localStorage.setItem("gv-selected-theme", themeName);
   root.style.setProperty("--glow", th.c[1]);
 
-  if (dark) {
-    root.style.setProperty("--background", "#1e141a");
+  const velvet = th.n === "Black Velvet";
+  if (dark || velvet) {
+    root.style.setProperty("--background", velvet ? th.c[0] : "#1e141a");
     root.style.setProperty("--card", "#2a1c25");
     root.style.setProperty("--mauve", "#fbe4ec");
     root.style.setProperty("--foreground", "#fbe4ec");
     root.style.setProperty("--rose-soft", "#32202c");
-    root.style.setProperty("--rose-deep", th.c[2]);
+    root.style.setProperty("--rose-deep", velvet ? "#efbad2" : th.c[1]);
     root.style.setProperty("--primary", th.c[2]);
     root.style.setProperty("--accent", th.c[1]);
     root.style.setProperty("--blush", th.c[1]);
@@ -73,7 +75,7 @@ export const applyTheme = (themeName: string | null, isDark?: boolean) => {
     root.style.setProperty("--accent", th.c[1]);
     root.style.setProperty("--blush", th.c[1]);
     root.style.setProperty("--rose-soft", th.c[0]);
-    root.style.setProperty("--rose-deep", th.c[2]);
+    root.style.setProperty("--rose-deep", `color-mix(in srgb, ${th.c[2]} 72%, #321d28)`);
     root.style.setProperty("--primary", th.c[2]);
     root.style.setProperty("--border", th.c[1]);
     root.style.setProperty("--mauve", "#321d28");

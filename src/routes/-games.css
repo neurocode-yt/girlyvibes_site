@@ -46,34 +46,6 @@
   font-size: clamp(2.65rem, 5vw, 4.8rem);
 }
 
-.games-masthead p {
-  max-width: 40rem;
-  margin-block-start: 0.65rem;
-  color: var(--atelier-text);
-  text-wrap: pretty;
-}
-
-.games-masthead-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.65rem 1rem;
-  margin-block-start: 1rem;
-}
-
-.games-switcher {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.25rem;
-  padding: 0.3rem;
-  border: 1px solid var(--atelier-line);
-  border-radius: 1rem;
-  background: var(--atelier-paper);
-}
-
-.games-switcher button,
 .atelier button {
   min-height: 2.75rem;
   border: 1px solid var(--atelier-line);
@@ -85,23 +57,12 @@
   overflow-wrap: anywhere;
 }
 
-.games-switcher button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding-inline: 0.7rem;
-  border-color: transparent;
-  font-size: 0.93rem;
-}
-
-.games-switcher button[aria-pressed="true"],
 .atelier button[aria-pressed="true"] {
   border-color: var(--atelier-accent);
   background: var(--atelier-rose);
   color: var(--atelier-accent);
 }
 
-.games-switcher button:hover,
 .atelier button:not(:disabled):hover {
   background: var(--atelier-rose);
 }
@@ -209,8 +170,7 @@
   padding: 0.4rem 0.7rem;
 }
 
-.atelier button svg,
-.games-switcher button svg {
+.atelier button svg {
   flex: none;
 }
 
@@ -582,4 +542,8 @@
   main:has(> .story-arcade) {
     padding-top: calc(var(--bar) + 1.2rem);
   }
+}
+
+.arcade-stage {
+  overflow-anchor: none;
 }

@@ -25,7 +25,7 @@ export function GlowPoints() {
       </div>
 
       <div className="max-w-3xl mx-auto rounded-[36px] bg-white p-6 md:p-10 shadow-card border border-[color:var(--border)] relative overflow-hidden">
-        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#FBE4EC] to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[color:var(--rose-soft)] to-transparent" />
 
         <div className="relative">
           <h3 className="mb-8 text-lg font-semibold">{t("glow.example")}</h3>
@@ -50,7 +50,7 @@ export function GlowPoints() {
                   <p className="mt-2 text-sm font-medium text-[color:var(--mauve)]">{u.name}</p>
                   <p className="text-xs text-[color:var(--mauve)]/60">{u.pts} ✨</p>
                   <p className="text-[10px] text-[color:var(--rose-deep)] mt-0.5 italic">"{u.msg}"</p>
-                  <div className={`${heights[i]} mt-3 rounded-t-2xl bg-gradient-to-t from-[#F7C9D9] to-[#FBE4EC] border-x border-t border-[color:var(--border)] grid place-items-center font-display text-[color:var(--rose-deep)]`}>
+                  <div className={`${heights[i]} mt-3 rounded-t-2xl bg-gradient-to-t from-[color:var(--thread)] to-[color:var(--rose-soft)] border-x border-t border-[color:var(--border)] grid place-items-center font-display text-[color:var(--rose-deep)]`}>
                     #{u.rank}
                   </div>
                 </motion.div>

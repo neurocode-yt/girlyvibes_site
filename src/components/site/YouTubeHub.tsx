@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { type ComponentProps, useMemo, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { useI18n } from "@/lib/i18n";
@@ -106,6 +106,18 @@ async function loadChannel(signal: AbortSignal): Promise<YTPayload> {
   return FALLBACK_YOUTUBE_DATA;
 }
 
+function ChannelPicture({ src, ...props }: ComponentProps<"img">) {
+  const [failed, setFailed] = useState(false);
+  // An offline visitor can still browse saved titles and playlists.
+  if (failed || !src) {
+    return <span aria-hidden="true" className={`channel-cover ${props.className}`} />;
+  }
+  return <img {...props} src={src} onError={() => setFailed(true)}
+    ref={(el) => {
+      if (el?.complete && el.naturalWidth === 0) setFailed(true);
+    }} />;
+}
+
 export function YouTubeHub() {
   const { t, lang } = useI18n();
   const isAr = lang === "ar";
@@ -153,7 +165,7 @@ export function YouTubeHub() {
         {channel && (
           <div className="mt-6 inline-flex max-w-full flex-wrap items-center justify-center gap-3 rounded-3xl border border-[color:var(--border)] bg-[color:var(--card)] p-3 shadow-sm sm:rounded-full sm:px-5">
             {channel.thumbnail && (
-              <img
+              <ChannelPicture
                 src={channel.thumbnail}
                 alt=""
                 className="w-9 h-9 rounded-full"
@@ -198,7 +210,7 @@ export function YouTubeHub() {
           className="group mb-10 grid overflow-hidden rounded-3xl border border-[color:var(--border)] bg-[color:var(--card)] shadow-card transition-colors hover:bg-[color:var(--rose-soft)]/40 md:grid-cols-[1.15fr_1fr]"
         >
           <div className="relative aspect-video bg-[color:var(--rose-soft)]">
-            <img
+            <ChannelPicture
               src={featured.thumbnail}
               alt=""
               loading="lazy"
@@ -209,7 +221,7 @@ export function YouTubeHub() {
               aria-hidden="true"
               className="absolute inset-0 grid place-items-center bg-black/20"
             >
-              <span className="grid size-14 place-items-center rounded-full bg-white text-[#7B3D54] shadow-card">
+              <span className="grid size-14 place-items-center rounded-full bg-[#fff] text-[#7B3D54] shadow-card">
                 <Play className="size-6 fill-current" />
               </span>
             </div>
@@ -316,14 +328,14 @@ function VideoCard({ v, i, isAr }: { v: YTVideo; i: number; isAr: boolean }) {
       {/* Inner Card Content */}
       <div className="rounded-[18px] overflow-hidden bg-white border border-[#FFD6E3]/40 shadow-sm h-full flex flex-col">
         <div className="relative aspect-video overflow-hidden bg-[color:var(--blush)]">
-          <img
+          <ChannelPicture
             src={v.thumbnail}
             alt=""
             loading="lazy"
             decoding="async"
             className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500"
           />
-          <div className="absolute bottom-2 end-2 px-1.5 py-0.5 rounded bg-black/80 text-white text-[10px] font-medium">
+          <div className="absolute bottom-2 end-2 px-1.5 py-0.5 rounded bg-black/80 text-[#fff] text-[10px] font-medium">
             {formatDuration(v.duration)}
           </div>
           <div className="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 transition bg-black/30">
@@ -366,7 +378,7 @@ function PlaylistCard({ p, i, isAr }: { p: YTPlaylist; i: number; isAr: boolean 
       <div className="rounded-[14px] overflow-hidden bg-white border border-[#FFD6E3]/30 h-full flex flex-col">
         <div className="relative aspect-video overflow-hidden">
           {p.thumbnail ? (
-            <img
+            <ChannelPicture
               src={p.thumbnail}
               alt=""
               loading="lazy"
@@ -377,7 +389,7 @@ function PlaylistCard({ p, i, isAr }: { p: YTPlaylist; i: number; isAr: boolean 
             <div className="absolute inset-0 bg-gradient-to-br from-[#FFD6E3] to-[#F4A4C0]" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-          <div className="absolute bottom-2 end-2 px-2 py-0.5 rounded bg-black/80 text-white text-[10px] font-medium flex items-center gap-1">
+          <div className="absolute bottom-2 end-2 px-2 py-0.5 rounded bg-black/80 text-[#fff] text-[10px] font-medium flex items-center gap-1">
             <Play className="w-2.5 h-2.5 fill-current" /> {p.itemCount}
           </div>
         </div>

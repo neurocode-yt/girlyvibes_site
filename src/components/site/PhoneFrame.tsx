@@ -38,7 +38,7 @@ export function PhoneFrame({ children, className = "", notch = "rose", glow = fa
         transition={reduceMotion ? { duration: 0 } : { duration: 6, repeat: Infinity, ease: "easeInOut" }}
         className="relative"
       >
-        <div className="relative mx-auto w-[280px] md:w-[320px] aspect-[9/19] rounded-[44px] bg-[#1a1014] p-2.5 shadow-2xl">
+        <div className="relative mx-auto w-[min(76vw,244px)] aspect-[9/19] rounded-[44px] bg-[#1a1014] p-2.5 shadow-2xl">
           <div className={`relative w-full h-full rounded-[36px] overflow-hidden ${notchClass[notch]}`}>
             {/* Dynamic island */}
             <div className="absolute top-3 left-1/2 -translate-x-1/2 w-20 h-5 rounded-full bg-black/60 z-20" />

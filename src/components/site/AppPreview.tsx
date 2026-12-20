@@ -1,3 +1,8 @@
+import { useRef } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import read from "@/assets/app-preview/read-v1.webp";
+import activities from "@/assets/app-preview/activities-v1.webp";
+import saved from "@/assets/app-preview/saved-v1.webp";
 import { motion } from "framer-motion";
 import { useI18n } from "@/lib/i18n";
 import { Section } from "./Decor";
@@ -7,6 +12,16 @@ import { BookOpen, Heart, NotebookPen, Sparkles, Image as ImageIcon } from "luci
 export function AppPreview() {
   const { lang } = useI18n();
   const isAr = lang === "ar";
+
+  const gallery = useRef<HTMLDivElement>(null);
+  function move(direction: number) {
+    const el = gallery.current;
+    const item = el?.querySelector(".snap-center");
+    if (!el || !item) return;
+    const distance = item.getBoundingClientRect().width + 24;
+    el.scrollBy({ left: direction * (isAr ? -distance : distance),
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  }
 
   const screens = [
     { notch: "rose" as const, render: <LeaderboardMock isAr={isAr} /> },
@@ -19,7 +34,7 @@ export function AppPreview() {
   return (
     <Section id="preview" className="overflow-hidden">
       <div className="text-center mb-12">
-        <p className="text-xs font-medium tracking-widest uppercase text-[color:var(--rose-deep)]">✿ Inside the app</p>
+        <p className="text-xs font-medium tracking-widest uppercase text-[color:var(--rose-deep)]">✿ {isAr ? "داخل التطبيق" : "Inside the app"}</p>
         <h2 className="mt-3 text-3xl md:text-5xl font-semibold text-[color:var(--mauve)]">
           {isAr ? "نظرة لطيفة جوّه التطبيق" : "A soft peek inside"}
         </h2>
@@ -27,7 +42,7 @@ export function AppPreview() {
 
       {/* overflow-y-hidden keeps the floating phones from making this container
           vertically scrollable, which would trap page scrolling on wheel/touch */}
-      <div className="overflow-x-auto overflow-y-hidden overscroll-x-contain pt-2 pb-8 -mx-5 px-5 scroll-ps-5 snap-x">
+      <div ref={gallery} id="phone-gallery" className="overflow-x-auto overflow-y-hidden overscroll-x-contain pt-2 pb-8 -mx-5 px-5 scroll-ps-5 snap-x">
         <div className="flex gap-6 min-w-max">
           {screens.map((s, i) => (
             <motion.div
@@ -42,6 +57,10 @@ export function AppPreview() {
             </motion.div>
           ))}
         </div>
+      </div>
+      <div className="gallery-controls">
+        <button type="button" aria-controls="phone-gallery" aria-label={isAr ? "الشاشة السابقة" : "Previous screen"} onClick={() => move(-1)}><ChevronLeft /></button>
+        <button type="button" aria-controls="phone-gallery" aria-label={isAr ? "الشاشة التالية" : "Next screen"} onClick={() => move(1)}><ChevronRight /></button>
       </div>
     </Section>
   );
@@ -86,7 +105,9 @@ function ReadMock({ isAr }: { isAr: boolean }) {
         <span>{isAr ? "قراءة" : "Read"}</span>
         <BookOpen className="w-3 h-3" />
       </div>
-      <div className="mt-3 aspect-video rounded-xl bg-gradient-to-br from-[#F7C9D9] to-[#C88AA0]" />
+      <div className="mt-3 aspect-video rounded-xl bg-white/60">
+        <img className="mx-auto w-1/2" src={read} alt="" loading="lazy" />
+      </div>
       <p className="mt-3 text-sm font-display leading-snug">
         {isAr ? "خمس عادات بسيطة بتغير يومك 🌸" : "5 small habits that change your day 🌸"}
       </p>
@@ -122,6 +143,7 @@ function NotesMock({ isAr }: { isAr: boolean }) {
       <div className="mt-2 p-2.5 rounded-xl bg-white/80 text-[10px] leading-relaxed">
         {isAr ? "بدأت أحب روتيني الجديد ✨" : "I'm starting to love my new routine ✨"}
       </div>
+      <img className="w-1/2 mx-auto mt-4" src={saved} alt="" loading="lazy" />
     </div>
   );
 }
@@ -134,15 +156,9 @@ function VisionMock({ isAr }: { isAr: boolean }) {
         <ImageIcon className="w-3.5 h-3.5" />
       </div>
       <div className="mt-3 grid grid-cols-3 gap-1.5">
-        {[
-          "from-[#F7C9D9] to-[#C88AA0]",
-          "from-[#FBE4EC] to-[#F7C9D9]",
-          "from-[#FFE0E9] to-[#FFC2D6]",
-          "from-[#FCE5EE] to-[#F8CFE0]",
-          "from-[#FBDAE6] to-[#F4BBCF]",
-          "from-[#FDE8EE] to-[#F5BCCD]",
-        ].map((c, i) => (
-          <div key={i} className={`aspect-square rounded-lg bg-gradient-to-br ${c}`} />
+        {["/products/cover-small.webp", activities, "/story/sunrise.webp", read,
+          "/products/accessories.webp", saved].map((src) => (
+          <img key={src} src={src} alt="" loading="lazy" className="w-full aspect-square rounded-lg bg-white/60 object-cover" />
         ))}
       </div>
       <p className="mt-3 text-[10px] text-center text-[color:var(--mauve)]/70 italic">

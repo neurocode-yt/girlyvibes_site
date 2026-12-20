@@ -5,11 +5,13 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
+import { Ribbon } from "@/components/site/Ribbon";
 import { CursorTrail } from "@/components/site/CursorTrail";
 import { applyTheme } from "@/lib/theme";
 import { useEffect } from "react";
@@ -99,8 +101,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
   }),
   shellComponent: RootShell,
@@ -131,7 +131,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
                   if (selectedTheme) {
                     document.documentElement.setAttribute('data-selected-theme', selectedTheme);
                   }
-                  var lang = localStorage.getItem('gv-lang');
+                  var lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('gv-lang');
                   if (lang !== 'ar' && lang !== 'en') lang = 'ar';
                   document.documentElement.lang = lang;
                   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -149,6 +149,15 @@ function RootShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+function NavigationProgress() {
+  const pending = useRouterState({ select: (state) => state.status === "pending" });
+  return pending ? (
+    <div className="ribbon-progress" aria-hidden="true">
+      <Ribbon />
+    </div>
+  ) : null;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useEffect(() => {
@@ -161,6 +170,7 @@ function RootComponent() {
       <I18nProvider>
         <MotionConfig reducedMotion="user">
           <Outlet />
+          <NavigationProgress />
           <CursorTrail />
 
           <CozyAudioPlayer />
