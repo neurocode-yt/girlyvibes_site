@@ -4,6 +4,7 @@
 @import "./fonts.css";
 @import "./story.css";
 @import "./app-welcome.css";
+@import "./day-night.css";
 
 @custom-variant dark (&:is(.dark *));
 

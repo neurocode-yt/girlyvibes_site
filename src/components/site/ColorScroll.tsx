@@ -112,11 +112,17 @@ export function ColorScroll() {
       }
     };
 
+    const refreshPalette = () => {
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      updateColors();
+    };
+    window.addEventListener("gv-palette-reset", refreshPalette);
     window.addEventListener("scroll", handleScroll, { passive: true });
     reducedMotion.addEventListener("change", syncMotionPreference);
     syncMotionPreference();
 
     return () => {
+      window.removeEventListener("gv-palette-reset", refreshPalette);
       window.removeEventListener("scroll", handleScroll);
       reducedMotion.removeEventListener("change", syncMotionPreference);
       if (frame !== undefined) cancelAnimationFrame(frame);

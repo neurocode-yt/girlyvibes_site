@@ -1,0 +1,207 @@
+/* One accessible switch, two glass drops. Keep day on the left in both languages. */
+.day-night {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-height: 44px;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  border-radius: 99px;
+  -webkit-tap-highlight-color: transparent;
+}
+.ribbon-settings .day-night:hover {
+  background: transparent;
+}
+.sky-pair {
+  --size: 37px;
+  --lit: #ffda98;
+  --tint: #fff7f0;
+  --glyph: #8d4226;
+  --spring: cubic-bezier(0.25, 1.48, 0.42, 1);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, var(--size));
+  gap: 5px;
+  height: var(--size);
+  place-items: center;
+  isolation: isolate;
+  pointer-events: none;
+  color: var(--cherry);
+}
+.dark .sky-pair {
+  --lit: #d5afff;
+  --tint: #fff2fb;
+  --glyph: #542667;
+}
+.sky-drops {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.sky-drops span {
+  position: absolute;
+  inset-block: 0;
+  width: var(--size);
+  border-radius: 99px;
+  background: linear-gradient(145deg, #ffffff45, #ff9eac14 68%, #fdabd02b);
+  box-shadow:
+    inset 0 1px 2px #ffffffa8,
+    inset 0 -1px 2px #ef9ac348,
+    inset 0 0 0 1px var(--thread),
+    0 2px 6px #5b21471c;
+}
+.sky-drops span:first-child {
+  left: 0;
+}
+.sky-drops span:last-child {
+  right: 0;
+}
+html:not(.dark) .sky-drops span:first-child,
+.dark .sky-drops span:last-child,
+.sky-pair[data-merging] .sky-drops span:first-child {
+  background: linear-gradient(150deg, white, var(--lit) 72%, var(--tint));
+  box-shadow:
+    inset 0 1px 2px white,
+    inset 0 -2px 3px #85345c39,
+    0 2px 5px #5f275127,
+    0 0 12px color-mix(in srgb, var(--lit) 45%, transparent);
+}
+.sky-pair svg {
+  width: 55%;
+  height: 55%;
+  stroke-width: 1.9;
+}
+html:not(.dark) .sky-sun,
+.dark .sky-moon,
+.sky-pair[data-merging] svg {
+  color: var(--glyph);
+  fill: var(--tint);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sky-drops span {
+    transition:
+      width 430ms var(--spring),
+      opacity 180ms;
+  }
+  .sky-pair svg {
+    transition:
+      color 180ms,
+      rotate 500ms ease-out,
+      scale 220ms;
+  }
+  .day-night:hover .sky-sun {
+    rotate: 45deg;
+  }
+  .day-night:hover .sky-moon {
+    rotate: -18deg;
+  }
+  .day-night:active .sky-drops span,
+  .sky-pair[data-merging] .sky-drops span {
+    width: 100%;
+    transition: width 190ms cubic-bezier(0.4, 0, 0.18, 1);
+  }
+  .sky-pair[data-merging] .sky-drops {
+    animation: sky-fuse 530ms ease-out both;
+  }
+  .sky-pair[data-merging] .sky-drops span:last-child {
+    opacity: 0;
+    transition:
+      width 210ms,
+      opacity 140ms 80ms;
+  }
+  .sky-pair[data-merging] svg {
+    scale: 0.88;
+  }
+  .sky-pair[data-merging] .sky-sun {
+    rotate: 120deg;
+  }
+  .sky-pair[data-merging] .sky-moon {
+    rotate: -40deg;
+  }
+}
+@keyframes sky-fuse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(0.78, 1.09);
+  }
+  62% {
+    transform: scale(1.07, 0.98);
+    filter: brightness(1.16) drop-shadow(0 0 12px var(--lit));
+  }
+}
+@media (max-width: 700px) {
+  .ribbon-settings .sky-pair {
+    --size: clamp(23px, 7.7vw, 33px);
+    gap: 3px;
+  }
+}
+@media (max-width: 359px) {
+  .ribbon-header .story-width {
+    width: 96%;
+  }
+  .ambient-player {
+    inset-inline-end: 2%;
+  }
+}
+@media (forced-colors: active) {
+  html:not(.dark) .sky-sun,
+  .dark .sky-moon {
+    outline: 2px solid Highlight;
+    border-radius: 50%;
+  }
+}
+
+/* One radius drives both masks and their bright seam, even on a slow frame. */
+@property --sky-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: -32px;
+}
+@keyframes sky-reveal {
+  to {
+    --sky-radius: var(--sky-end);
+  }
+}
+html[data-sky-reveal]::view-transition {
+  pointer-events: none;
+}
+html[data-sky-reveal]::view-transition-group(root),
+html[data-sky-reveal]::view-transition-old(root),
+html[data-sky-reveal]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-sky-reveal]::view-transition-image-pair(root) {
+  animation: sky-reveal 880ms cubic-bezier(0.33, 0.05, 0.22, 1) both;
+  background: radial-gradient(
+    circle at var(--sky-origin),
+    var(--sky-deep) calc(var(--sky-radius) - 44px),
+    var(--sky-bright) calc(var(--sky-radius) - 8px),
+    var(--sky-glint) var(--sky-radius),
+    var(--sky-bright) calc(var(--sky-radius) + 4px),
+    var(--sky-deep) calc(var(--sky-radius) + 32px)
+  );
+}
+html[data-sky-reveal]::view-transition-old(root) {
+  mask-image: radial-gradient(
+    circle at var(--sky-origin),
+    transparent var(--sky-radius),
+    black calc(var(--sky-radius) + 27px)
+  );
+}
+html[data-sky-reveal]::view-transition-new(root) {
+  z-index: 1;
+  mask-image: radial-gradient(
+    circle at var(--sky-origin),
+    black calc(var(--sky-radius) - 52px),
+    #000b calc(var(--sky-radius) - 10px),
+    transparent var(--sky-radius)
+  );
+}

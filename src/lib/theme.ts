@@ -48,8 +48,9 @@ export const applyTheme = (themeName: string | null, isDark?: boolean) => {
 
   if (!themeName) {
     clearInlineThemeStyles(root);
-    localStorage.removeItem("gv-selected-theme");
-    window.dispatchEvent(new Event("scroll"));
+    if (isDark === undefined) localStorage.removeItem("gv-selected-theme");
+    // Set the current scroll colors before the theme transition takes its snapshot.
+    window.dispatchEvent(new Event("gv-palette-reset"));
     return;
   }
 
@@ -58,7 +59,7 @@ export const applyTheme = (themeName: string | null, isDark?: boolean) => {
 
   clearInlineThemeStyles(root);
   root.setAttribute("data-selected-theme", themeName);
-  localStorage.setItem("gv-selected-theme", themeName);
+  if (isDark === undefined) localStorage.setItem("gv-selected-theme", themeName);
   root.style.setProperty("--glow", th.c[1]);
 
   const velvet = th.n === "Black Velvet";

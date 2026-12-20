@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Globe, Menu, Moon, Sun, X, ChevronDown } from "lucide-react";
+import { Globe, Menu, MoonStar, Sun, X, ChevronDown } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { applyTheme } from "@/lib/theme";
+import { prepareSweep, sweepTheme } from "@/lib/themeSweep";
 import { Ribbon } from "./Ribbon";
 
 const sectionLinks = [
@@ -118,6 +119,40 @@ function NavigationLinks({
   );
 }
 
+function ThemeSwitch({
+  dark,
+  label,
+  onClick,
+  showLabel = false,
+}: {
+  dark: boolean;
+  label: string;
+  onClick: (event: MouseEvent<HTMLButtonElement>) => void;
+  showLabel?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      className="day-night"
+      aria-label={label}
+      aria-pressed={dark}
+      onPointerEnter={prepareSweep}
+      onFocus={prepareSweep}
+      onClick={onClick}
+    >
+      <span className="sky-pair" dir="ltr" aria-hidden="true">
+        <span className="sky-drops">
+          <span />
+          <span />
+        </span>
+        <Sun className="sky-sun" />
+        <MoonStar className="sky-moon" />
+      </span>
+      {showLabel && label}
+    </button>
+  );
+}
+
 export function Header() {
   const { t, lang, setLang } = useI18n();
   const home = useHomePath();
@@ -146,14 +181,21 @@ export function Header() {
     };
   }, []);
 
-  const toggleTheme = () => {
-    const nextMode = dark ? "light" : "dark";
+  const toggleTheme = (event: MouseEvent<HTMLButtonElement>) => {
     const root = document.documentElement;
-    setThemeMode(nextMode);
-    root.dataset.themeMode = nextMode;
-    root.classList.toggle("dark", nextMode === "dark");
-    localStorage.setItem("gv-theme-mode", nextMode);
-    applyTheme(localStorage.getItem("gv-selected-theme"), nextMode === "dark");
+    const nextMode = root.classList.contains("dark") ? "light" : "dark";
+    const pair = event.currentTarget.querySelector<HTMLElement>(".sky-pair")!;
+    void sweepTheme(pair, nextMode, () => {
+      root.dataset.themeMode = nextMode;
+      root.classList.toggle("dark", nextMode === "dark");
+      setThemeMode(nextMode);
+      applyTheme(root.dataset.selectedTheme ?? null, nextMode === "dark");
+      try {
+        localStorage.setItem("gv-theme-mode", nextMode);
+      } catch {
+        // The switch still works in a session with disabled storage.
+      }
+    });
   };
 
   const toggleLanguage = () => setLang(otherLanguage);
@@ -183,19 +225,7 @@ export function Header() {
               <NavigationLinks />
             </nav>
             <div className="ribbon-settings">
-              <button
-                type="button"
-                className={`${controlClass} inline-flex`}
-                onClick={toggleTheme}
-                aria-pressed={dark}
-                aria-label={t("nav.darkMode")}
-              >
-                {dark ? (
-                  <Sun aria-hidden="true" className="size-5" />
-                ) : (
-                  <Moon aria-hidden="true" className="size-5" />
-                )}
-              </button>
+              <ThemeSwitch dark={dark} label={t("nav.darkMode")} onClick={toggleTheme} />
               <button
                 type="button"
                 className={`${controlClass} inline-flex px-2 text-sm font-semibold`}
@@ -251,19 +281,12 @@ export function Header() {
                 <NavigationLinks compact onNavigate={closeForNavigation} />
               </nav>
               <div className="mt-4 flex flex-wrap gap-2 border-t border-[color:var(--border)] pt-4">
-                <button
-                  type="button"
-                  className={`${controlClass} inline-flex px-3 text-sm font-semibold`}
-                  aria-pressed={dark}
+                <ThemeSwitch
+                  dark={dark}
+                  label={t("nav.darkMode")}
                   onClick={toggleTheme}
-                >
-                  {dark ? (
-                    <Sun aria-hidden="true" className="size-4" />
-                  ) : (
-                    <Moon aria-hidden="true" className="size-4" />
-                  )}
-                  {t("nav.darkMode")}
-                </button>
+                  showLabel
+                />
                 <button
                   type="button"
                   className={`${controlClass} inline-flex px-3 text-sm font-semibold`}
