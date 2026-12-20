@@ -228,7 +228,7 @@ summary {
 }
 /* The room sits underneath the greeting, with the original doll rendered separately. */
 .storybook {
-  margin-top: var(--bar);
+  margin-top: 0;
   position: relative;
   isolation: isolate;
   background: var(--paper);
@@ -305,20 +305,20 @@ summary {
 .little-title span:first-child {
   margin-inline-start: -0.17em;
 }
-.welcome h1 {
+.welcome h2 {
   font: 600 clamp(62px, 6.25vw, 99px)/1.055 var(--title);
   letter-spacing: -0.05em;
   color: var(--ink);
   margin-block: 16px 22px;
 }
-.welcome h1 em {
+.welcome h2 em {
   display: block;
   font-weight: 600;
   font-style: italic;
   color: var(--berry);
   line-height: 1.17;
 }
-.welcome h1 svg {
+.welcome h2 svg {
   display: inline-block;
   width: 0.66em;
   vertical-align: baseline;
@@ -443,13 +443,13 @@ summary {
   font-size: clamp(17px, 1.48vw, 23px);
   letter-spacing: 0;
 }
-[dir="rtl"] .welcome h1 {
+[dir="rtl"] .welcome h2 {
   font-weight: 700;
   letter-spacing: 0;
   line-height: 1.25;
   margin-block-start: 4px;
 }
-[dir="rtl"] .welcome h1 em {
+[dir="rtl"] .welcome h2 em {
   font-style: normal;
   line-height: 1.25;
 }
@@ -457,7 +457,7 @@ summary {
   line-height: 1.8;
   max-width: 22em;
 }
-[dir="rtl"] .welcome h1 svg {
+[dir="rtl"] .welcome h2 svg {
   transform: scaleX(-1) rotate(7deg);
   width: 0.55em;
 }
@@ -784,7 +784,7 @@ summary {
   .story-layout {
     min-height: 462px;
   }
-  .welcome h1 {
+  .welcome h2 {
     font-size: 6.6vw;
   }
   .welcome p {
@@ -904,12 +904,12 @@ summary {
     font-size: 11px;
     letter-spacing: 0.17em;
   }
-  .welcome h1 {
+  .welcome h2 {
     font-size: clamp(46px, 11.7vw, 65px);
     line-height: 1.05;
     margin-block: 10px 14px;
   }
-  .welcome h1 em {
+  .welcome h2 em {
     line-height: 1.23;
   }
   .welcome p {
@@ -1017,7 +1017,7 @@ summary {
   .scene-label {
     border-radius: 0 0 14px 14px;
   }
-  [dir="rtl"] .welcome h1 {
+  [dir="rtl"] .welcome h2 {
     margin: 0 0 12px;
     font-size: clamp(45px, 10vw, 58px);
   }
@@ -1039,7 +1039,7 @@ summary {
   .ribbon-settings button:nth-child(2) {
     padding: 0 6px;
   }
-  .welcome h1 {
+  .welcome h2 {
     font-size: 12vw;
   }
   .satin-button {

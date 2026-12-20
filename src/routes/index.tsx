@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
+import { PlayCorner } from "@/components/site/PlayCorner";
 import { Discover } from "@/components/site/Explore";
 import { Hero } from "@/components/site/Hero";
 import { About, Features } from "@/components/site/About";
@@ -57,11 +58,12 @@ function Index() {
         <Header />
         <main className="home-story" id="main-content" tabIndex={-1}>
           <Hero />
-          <Discover />
-          <Maryam />
-          <AppPreview />
           <About />
           <Features />
+          <Maryam />
+          <AppPreview />
+          <PlayCorner />
+          <Discover />
           <StickerPlayground />
           <CalmRoom />
           <GlowPoints />

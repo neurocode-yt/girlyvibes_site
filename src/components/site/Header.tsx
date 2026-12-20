@@ -7,11 +7,14 @@ import { applyTheme } from "@/lib/theme";
 import { Ribbon } from "./Ribbon";
 
 const sectionLinks = [
+  { id: "about", label: "about.title" },
   { id: "preview", label: "nav.features" },
+  { id: "play", label: "nav.games" },
   { id: "sticker-locker", label: "stickers.title" },
   { id: "glow", label: "nav.glow" },
   { id: "youtube", label: "nav.youtube" },
   { id: "themes", label: "themes.title" },
+  { id: "widgets", label: "features.widgets.t" },
   { id: "updates", label: "nav.updates" },
   { id: "download", label: "nav.download" },
   { id: "faq", label: "nav.faq" },
@@ -66,31 +69,31 @@ function NavigationLinks({
           ? ar
             ? "الألوان"
             : "Themes"
-          : item.id === "preview"
+          : item.id === "play"
             ? ar
-              ? "اكتشفي التطبيق"
-              : "App preview"
-            : t(item.label)}
+              ? "جرّبي الإطلالات"
+              : "Try an outfit"
+            : item.id === "preview"
+              ? ar
+                ? "اكتشفي التطبيق"
+                : "App preview"
+              : t(item.label)}
     </a>
   ));
   return (
     <>
-      <Link
-        to="/"
-        activeOptions={{ exact: true, includeSearch: false, includeHash: false }}
-        onClick={onNavigate}
-      >
-        {ar ? "الرئيسية" : "Home"}
-      </Link>
-      <Link to="/games" activeOptions={{ includeSearch: false }} onClick={onNavigate}>
-        {ar ? "الألعاب" : "Games"}
-      </Link>
+      <a href="/#features" onClick={onNavigate}>
+        {t("nav.features")}
+      </a>
       <a href="/#maryam" onClick={onNavigate}>
         {t("maryam.title")}
       </a>
       <a href="/#calm" onClick={onNavigate}>
         {t("nav.calm")}
       </a>
+      <Link to="/games" activeOptions={{ includeSearch: false }} onClick={onNavigate}>
+        {ar ? "الألعاب" : "Games"} <span aria-hidden="true">🎮</span>
+      </Link>
       <Link to="/products" activeOptions={{ includeSearch: false }} onClick={onNavigate}>
         {t("nav.products")}
       </Link>
@@ -102,10 +105,7 @@ function NavigationLinks({
             {ar ? "المزيد" : "More"}
             <ChevronDown size={14} aria-hidden />
           </summary>
-          <div>
-            {extra}
-            <a href="/#features">{ar ? "مزايا التطبيق" : "App features"}</a>
-          </div>
+          <div>{extra}</div>
         </details>
       )}
     </>
@@ -199,6 +199,9 @@ export function Header() {
                 <span lang={otherLanguage}>{otherLanguage === "en" ? "EN" : "العربية"}</span>
               </button>
 
+              <a href="/#download" className="app-status">
+                {t("nav.download")}
+              </a>
               <Dialog.Trigger asChild>
                 <button
                   type="button"
@@ -239,9 +242,6 @@ export function Header() {
               </div>
               <nav aria-label={t("nav.label")} className="drawer-links mt-4 grid gap-1">
                 <NavigationLinks compact onNavigate={closeForNavigation} />
-                <a href="/#features" onClick={closeForNavigation}>
-                  {t("nav.features")}
-                </a>
               </nav>
               <div className="mt-4 flex flex-wrap gap-2 border-t border-[color:var(--border)] pt-4">
                 <button

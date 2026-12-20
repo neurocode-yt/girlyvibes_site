@@ -1,0 +1,826 @@
+/* The app and its original home screen lead the page. */
+.ribbon-links {
+  gap: clamp(15px, 1.56vw, 26px);
+  font-size: clamp(14px, 1.07vw, 16px);
+}
+.app-status {
+  display: none;
+  white-space: nowrap;
+  background: var(--rose-soft);
+  color: var(--cherry);
+  border: 1px solid var(--thread);
+  padding: 0 1em;
+  min-height: 44px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 800;
+  border-radius: 99px;
+}
+.app-status:hover {
+  background: var(--thread);
+  color: var(--ink);
+}
+@media (min-width: 1290px) {
+  .app-status {
+    display: inline-flex;
+  }
+}
+.ribbon-more > div {
+  max-height: calc(100dvh - var(--bar) - 18px);
+  overflow: auto;
+}
+.app-welcome {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  margin-top: var(--bar);
+  background: var(--icing);
+  --bubble: Fredoka, Nunito, sans-serif;
+}
+.app-wallpaper,
+.app-blush {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.app-wallpaper {
+  left: 37%;
+  background: url("/story/sunrise.webp") center/cover;
+}
+.dark .app-wallpaper {
+  background-image: url("/story/moonlight.webp");
+}
+.app-blush {
+  background:
+    radial-gradient(ellipse at 2% 48%, var(--icing) 10%, transparent 44%),
+    linear-gradient(
+      96deg,
+      var(--paper) 6%,
+      var(--icing) 35%,
+      color-mix(in srgb, var(--icing) 90%, transparent) 43%,
+      transparent 70%
+    ),
+    linear-gradient(145deg, transparent 45%, #ffc1dc44);
+}
+.app-blush:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#e5678c35 0.85px, transparent 1px) 0 0/16px 16px;
+  mask-image: linear-gradient(110deg, black, transparent 37%);
+}
+[dir="rtl"] .app-wallpaper {
+  inset-inline: 37% 0;
+  transform: scaleX(-1);
+}
+[dir="rtl"] .app-blush {
+  transform: scaleX(-1);
+}
+.app-layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: 51% 49%;
+  align-items: center;
+  min-height: clamp(635px, 47vw, 744px);
+  padding-block: 34px 58px;
+}
+.app-intro {
+  padding-inline-start: 2.3%;
+  z-index: 2;
+}
+.app-eyebrow {
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--cherry);
+  font-size: 14px;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+.app-eyebrow svg {
+  width: 38px;
+  rotate: -8deg;
+  filter: drop-shadow(0 3px 3px #ac305522);
+}
+.app-intro h1 {
+  margin: 14px 0 24px;
+  font: 600 clamp(42px, 4.38vw, 69px)/1.05 var(--bubble);
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+.app-intro h1 > span {
+  display: block;
+}
+.app-intro h1 em {
+  position: relative;
+  display: block;
+  width: fit-content;
+  font: 700 1.4em/1.15 var(--hand);
+  letter-spacing: -0.05em;
+  color: var(--berry);
+  rotate: -2.5deg;
+  margin-block: 0 8px;
+  text-shadow: 0 4px 0 var(--icing);
+}
+.app-intro h1 em:after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  width: 69%;
+  height: 0.16em;
+  bottom: -0.095em;
+  border-radius: 50%;
+  border-top: 0.043em solid #f387ab88;
+  rotate: -1.4deg;
+}
+.app-intro h1 svg {
+  display: inline-block;
+  width: 0.68em;
+  margin-inline-start: 0.15em;
+  vertical-align: middle;
+  rotate: 12deg;
+  color: #eb7597;
+}
+.app-intro > p {
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--ink);
+  font-size: clamp(16px, 1.32vw, 20px);
+  max-width: 29em;
+  text-wrap: pretty;
+}
+.intro-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-block: 26px;
+}
+.intro-actions .satin-button {
+  padding: 13px clamp(14px, 1.38vw, 23px);
+  font-size: clamp(15px, 1.17vw, 18px);
+  min-height: 52px;
+  gap: 8px;
+}
+.intro-actions .availability {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0;
+  margin-inline-start: 6px;
+  color: var(--cherry);
+  font-weight: 800;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-decoration-color: var(--thread);
+}
+.intro-actions .availability:hover {
+  text-decoration-color: currentColor;
+}
+.app-promises {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  align-items: center;
+}
+.app-promises li {
+  white-space: nowrap;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--ink);
+  font-size: clamp(13px, 1vw, 15px);
+  font-weight: 700;
+}
+.app-promises svg {
+  color: var(--berry);
+}
+.app-promises li + li:before {
+  content: "";
+  height: 5px;
+  width: 5px;
+  margin-inline: 4px 7px;
+  background: var(--thread);
+  border-radius: 50%;
+}
+[dir="rtl"] .app-intro h1 {
+  font-family: Tajawal, sans-serif;
+  font-weight: 800;
+  letter-spacing: 0;
+  font-size: clamp(42px, 4.8vw, 78px);
+  line-height: 1.24;
+}
+[dir="rtl"] .app-intro h1 em {
+  font-size: 1.17em;
+  letter-spacing: 0;
+  line-height: 1.34;
+  rotate: 1deg;
+}
+[dir="rtl"] .app-eyebrow {
+  font-size: 19px;
+  letter-spacing: 0;
+}
+[dir="rtl"] .app-intro > p {
+  font-size: clamp(17px, 1.45vw, 22px);
+  line-height: 1.75;
+  max-width: 26em;
+}
+[dir="rtl"] .app-promises li {
+  font-size: clamp(13px, 1.08vw, 16px);
+}
+[dir="rtl"] .intro-actions .availability {
+  font-size: 16px;
+}
+.app-scene {
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+}
+.phone-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: fit-content;
+}
+.phone-halo {
+  position: absolute;
+  inset: -20% -50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, #fff9f0c9, transparent);
+}
+.dark .phone-halo {
+  background: radial-gradient(closest-side, #f089e257, transparent);
+}
+.pocket-tilt {
+  position: relative;
+  rotate: 4.5deg;
+}
+.pocket {
+  --phone-ink: #572039;
+  --phone-card: #fffdfb;
+  --phone-soft: #fff5f6;
+  --phone-line: #f0c7d6;
+  --phone-link: #b03361;
+  width: clamp(271px, 20.3vw, 313px);
+  font:
+    500 clamp(13px, 0.99vw, 15.3px)/1.28 Nunito,
+    Tajawal,
+    sans-serif;
+  position: relative;
+  padding: 6px;
+  isolation: isolate;
+  background: linear-gradient(
+    130deg,
+    #ffe8ea,
+    #ef84ad 19%,
+    #fff1f4 34%,
+    #faabc6 58%,
+    #d35988 76%,
+    #fbc9d2
+  );
+  border: 1px solid #bc5d81;
+  border-radius: 3.12em;
+  box-shadow:
+    inset 1px 2px 0 #fff9,
+    3px 4px #b85c7d,
+    5px 6px #f6c1cb,
+    6px 7px 1px #ab536e,
+    10px 26px 40px -10px #84244f73,
+    1px 4px 10px #40131e32;
+}
+.pocket:before,
+.pocket:after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 23%;
+  width: 4px;
+  height: 9%;
+  border-radius: 4px 0 0 4px;
+  background: linear-gradient(#f67da2, #ffd4d4, #c86582);
+  border: 1px solid #b25e76;
+}
+.pocket:before {
+  left: -4px;
+  box-shadow: 0 3.85em #e990ac;
+}
+.pocket:after {
+  top: 31%;
+  height: 13%;
+  right: -8px;
+  border-radius: 0 4px 4px 0;
+}
+.dark .pocket {
+  --phone-ink: #fff1ed;
+  --phone-card: #402735;
+  --phone-soft: #301d2b;
+  --phone-line: #74455a;
+  --phone-link: #ffacca;
+}
+.phone-glass {
+  position: relative;
+  color: var(--phone-ink);
+  background: var(--phone-soft);
+  border: 0.39em solid #3b2031;
+  border-radius: 2.7em;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #8d4658;
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 1/1.936;
+}
+.phone-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82em;
+  padding: 0.84em 1.9em 0.6em;
+  position: relative;
+}
+.phone-status span {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  height: 1.55em;
+  width: 5.7em;
+  border-radius: 3rem;
+  background: #321e2b;
+}
+.phone-status > div {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.pocket-panel {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.54em;
+  padding: 0.24em 0.83em 0.4em;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.pocket-panel > :is(button, div) {
+  border: 1px solid var(--phone-line);
+  border-radius: 1.1em;
+  display: flex;
+  align-items: center;
+  background: var(--phone-card);
+  text-align: start;
+}
+.pocket-panel button:focus-visible,
+.pocket-panel a:focus-visible {
+  outline: 2px solid var(--phone-link);
+  outline-offset: 1px;
+}
+.pocket-panel .phone-hello {
+  position: relative;
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, #ff71ae 20%, var(--phone-card)),
+    color-mix(in srgb, #ffaabf 36%, var(--phone-card))
+  );
+  display: block;
+  padding: 0.78em 1em;
+}
+.phone-hello strong {
+  display: block;
+  line-height: 1.14;
+  font-family: Fredoka, sans-serif;
+  font-size: 1.66em;
+  font-weight: 600;
+  text-align: left;
+}
+[dir="rtl"] .phone-hello strong {
+  text-align: right;
+}
+.phone-hello svg {
+  position: absolute;
+  inset-inline-end: 0.68em;
+  width: 3.2em;
+  bottom: 0.65em;
+  rotate: 9deg;
+  filter: drop-shadow(0 2px 3px #b5346752);
+}
+.pocket-panel .pocket-todo {
+  display: block;
+  padding: 0.64em 1em;
+}
+.water-task,
+.completed-step {
+  display: flex;
+  align-items: center;
+  gap: 0.52em;
+  font-size: 0.94em;
+  text-align: start;
+  min-height: 2.1em;
+  width: 100%;
+}
+.water-task span:first-child {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.25em;
+  height: 1.25em;
+  border-radius: 0.36em;
+  border: 1.5px solid var(--phone-link);
+}
+.water-task span:last-child {
+  margin-inline-start: auto;
+}
+.water-task[aria-pressed="true"] {
+  color: var(--phone-link);
+  text-decoration: line-through;
+}
+.water-task[aria-pressed="true"] span:first-child {
+  background: var(--phone-link);
+  color: var(--phone-soft);
+}
+.phone-shortcut {
+  gap: 0.81em;
+  padding: 0.2em 0.78em;
+  flex: 1 0 4em;
+}
+.phone-shortcut img {
+  width: 3.5em;
+  height: 3.5em;
+  object-fit: contain;
+}
+.phone-shortcut svg {
+  color: var(--phone-link);
+  margin-inline-start: auto;
+}
+[dir="rtl"] :is(.phone-shortcut, .phone-back) svg {
+  rotate: 180deg;
+}
+.pocket-panel .phone-shortcut:nth-child(3) {
+  background: color-mix(in srgb, #ffa279 15%, var(--phone-card));
+}
+.pocket-panel .phone-shortcut:nth-child(4) {
+  background: color-mix(in srgb, #ccb2f9 18%, var(--phone-card));
+}
+.pocket-panel .phone-shortcut:nth-child(5) {
+  background: color-mix(in srgb, #ff95b3 15%, var(--phone-card));
+}
+.pocket-panel .pocket-routine {
+  padding: 0.75em 1em;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.54em;
+}
+.pocket-routine > span {
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+  font-size: 0.9em;
+}
+.pocket-routine b {
+  display: block;
+  font-size: 1.24em;
+}
+.pocket-routine svg,
+.completed-step svg {
+  color: var(--phone-link);
+}
+.task-progress {
+  display: block;
+  width: 100%;
+  height: 0.58em;
+  border-radius: 2em;
+  background: var(--phone-line);
+  overflow: hidden;
+}
+.task-progress i {
+  background: linear-gradient(90deg, #eb6c96, #c83169);
+  height: 100%;
+  border-radius: 2em;
+  transition: width 0.2s;
+}
+.phone-home-bar {
+  margin: 0.34em auto 0.56em;
+  background: var(--phone-ink);
+  height: 0.26em;
+  width: 32%;
+  border-radius: 1em;
+}
+.pocket-panel .phone-back {
+  gap: 0.32em;
+  padding: 0.45em 0.65em;
+  align-self: flex-start;
+  color: var(--phone-link);
+  font-weight: 800;
+}
+.pocket-panel .phone-detail {
+  flex-direction: column;
+  gap: 0.8em;
+  align-items: stretch;
+  padding: 1em;
+}
+.phone-detail img {
+  margin: auto;
+  width: 5em;
+}
+.phone-detail h3 {
+  font-size: 1.4em;
+  font-weight: 600;
+  color: var(--phone-link);
+  text-align: center;
+}
+.phone-detail ol {
+  list-style: decimal;
+  padding-inline-start: 1.4em;
+  font-size: 0.93em;
+}
+.phone-detail li + li {
+  margin-top: 0.4em;
+}
+.phone-detail a,
+.phone-detail button:not(.water-task) {
+  padding: 0.75em 0.6em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.85em;
+  gap: 0.45em;
+  background: var(--phone-soft);
+  border: 1px solid var(--phone-line);
+  color: var(--phone-link);
+  font-weight: 800;
+}
+.pocket-panel :is(a, button):hover {
+  box-shadow: inset 0 0 0 1.5px var(--phone-line);
+}
+.pocket-note {
+  position: absolute;
+  right: 115%;
+  top: 28%;
+  rotate: -12deg;
+  color: #a82653;
+  font: 700 2rem/1 var(--hand);
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 1px white;
+  pointer-events: none;
+}
+.pocket-note svg {
+  width: 70px;
+  margin: 5px 0 0 auto;
+}
+.dark .pocket-note {
+  color: #ffbfda;
+  text-shadow: 0 1px #552047;
+}
+.phone-stage figcaption {
+  position: relative;
+  font-size: 12px;
+  line-height: 1.45;
+  margin-top: 27px;
+  padding: 5px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--thread);
+  background: color-mix(in srgb, var(--icing) 94%, transparent);
+  font-weight: 700;
+  color: var(--ink);
+}
+.bunny-sticker {
+  width: clamp(106px, 10.4vw, 165px);
+  position: absolute;
+  left: calc(50% + clamp(77px, 7.2vw, 135px));
+  bottom: 11%;
+  rotate: 10deg;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 0 white) drop-shadow(3px 0 0 white) drop-shadow(-3px -2px 0 white)
+    drop-shadow(0 7px 6px #95334838);
+}
+.bunny-ribbon {
+  position: absolute;
+  width: 31%;
+  left: 58%;
+  top: 17%;
+  rotate: 14deg;
+}
+.flutter-friend {
+  position: absolute;
+  width: clamp(46px, 4.9vw, 78px);
+  right: calc(50% + 104px);
+  bottom: 19%;
+  rotate: -19deg;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 4px #b225613d);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pocket-tilt {
+    animation: pocket-float 6s infinite ease-in-out alternate;
+  }
+  .bunny-sticker {
+    animation: pocket-float 3.5s ease-in-out infinite alternate-reverse;
+  }
+  .flutter-friend {
+    animation: pocket-float 2.8s ease-in-out infinite alternate;
+  }
+  .phone-detail {
+    animation: page-arrival 0.21s ease-out;
+  }
+}
+@keyframes pocket-float {
+  from {
+    translate: 0 -4px;
+  }
+  to {
+    translate: 0 5px;
+  }
+}
+
+.home-story .app-welcome ~ #about {
+  background: var(--icing);
+}
+.home-story #maryam {
+  padding-top: clamp(40px, 5vw, 64px);
+}
+.home-story > section[id]:not(#home) h2 {
+  font-family: Fredoka, Nunito, sans-serif;
+  font-weight: 550;
+  letter-spacing: -0.022em;
+}
+[dir="rtl"] .home-story > section[id]:not(#home) h2 {
+  font-family: var(--title);
+  letter-spacing: 0;
+  font-weight: 700;
+}
+.home-story .app-welcome ~ #about h2 {
+  font-size: clamp(1.62rem, 2.34vw, 2.34rem);
+}
+@media (max-width: 1240px) {
+  .pocket-note {
+    font-size: 26px;
+    right: 110%;
+  }
+  .intro-actions .availability {
+    margin-inline-start: 0;
+  }
+  .app-promises {
+    gap: 6px;
+  }
+  .app-promises li + li:before {
+    margin-inline: 1px 3px;
+  }
+}
+@media (max-width: 1023px) {
+  .app-intro {
+    padding-inline-start: 0;
+  }
+  .app-intro h1 {
+    font-size: 4.79vw;
+  }
+  .app-intro > p {
+    font-size: 16px;
+  }
+  .pocket-note {
+    display: none;
+  }
+  .app-promises {
+    gap: 8px 12px;
+  }
+  .app-promises li + li:before {
+    display: none;
+  }
+  .intro-actions {
+    gap: 10px;
+    margin-block: 20px 14px;
+  }
+  .intro-actions .satin-button {
+    min-height: 44px;
+    font-size: 14px;
+    padding: 11px 13px;
+  }
+  .bunny-sticker {
+    width: 94px;
+    left: calc(50% + 84px);
+    bottom: 7%;
+  }
+  .app-wallpaper {
+    left: 31%;
+  }
+  [dir="rtl"] .app-wallpaper {
+    inset-inline: 31% 0;
+  }
+}
+@media (max-width: 760px) {
+  .app-layout {
+    display: flex;
+    flex-direction: column;
+    padding: 30px 0 46px;
+    gap: 28px;
+  }
+  .app-intro {
+    width: 100%;
+    text-align: center;
+  }
+  .app-eyebrow {
+    font-size: 12px;
+  }
+  .app-eyebrow svg {
+    width: 32px;
+  }
+  .app-intro h1 {
+    font-size: clamp(31px, 9.05vw, 53px);
+    margin: 10px 0 18px;
+  }
+  .app-intro h1 em,
+  .app-intro > p {
+    margin-inline: auto;
+  }
+  .app-intro > p {
+    max-width: 28em;
+    font-size: clamp(15px, 3.9vw, 17px);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  [dir="rtl"] .app-intro > p {
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  [dir="rtl"] .app-intro h1 {
+    font-size: clamp(36px, 9.5vw, 56px);
+  }
+  .intro-actions,
+  .app-promises {
+    justify-content: center;
+  }
+  .intro-actions {
+    margin-block: 18px 10px;
+  }
+  .intro-actions .availability {
+    width: 100%;
+    justify-content: center;
+    padding: 6px 0;
+  }
+  .app-promises {
+    gap: 6px 11px;
+  }
+  .app-promises li {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .app-promises svg {
+    width: 13px;
+  }
+  .app-scene {
+    width: 100%;
+  }
+  .app-wallpaper,
+  [dir="rtl"] .app-wallpaper {
+    inset: auto 0 0;
+    height: 645px;
+  }
+  .app-blush {
+    background: linear-gradient(
+      var(--paper),
+      var(--icing) calc(100% - 628px),
+      color-mix(in srgb, var(--icing) 93%, transparent) calc(100% - 580px),
+      transparent calc(100% - 417px)
+    );
+  }
+  .pocket-tilt {
+    rotate: 2deg;
+  }
+  .bunny-sticker {
+    width: clamp(80px, 19vw, 110px);
+    left: min(calc(100% - 72px), calc(50% + 95px));
+  }
+  .flutter-friend {
+    bottom: 69%;
+    right: min(calc(100% - 40px), calc(50% + 114px));
+  }
+  .app-welcome > div[aria-hidden="true"] > span:nth-child(3n) {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .intro-actions .satin-button {
+    font-size: 13px;
+    padding-inline: 11px;
+    gap: 5px;
+  }
+  .pocket {
+    width: 254px;
+    font-size: 12.35px;
+  }
+  .bunny-sticker {
+    width: 67px;
+    left: calc(100% - 62px);
+    bottom: 4%;
+  }
+  .flutter-friend {
+    width: 37px;
+    right: calc(50% + 107px);
+  }
+  .app-promises {
+    gap: 4px 8px;
+  }
+}

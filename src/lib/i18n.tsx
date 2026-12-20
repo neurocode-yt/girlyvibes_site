@@ -22,7 +22,9 @@ const ar: Dict = {
   "nav.download": "توفر التطبيق",
 
   "hero.eyebrow": "مساحتك الخاصة 🩷",
-  "hero.title": "مساحتك اللطيفة للجلو أب والهدوء.",
+  "hero.opening": "مساحتك اللطيفة",
+  "hero.middle": "",
+  "hero.accent": "للجلو أب والهدوء.",
   "hero.subtitle":
     "روتينك وقراءاتك ويومياتك ولحظات هدوءك في مكان واحد. ومع مريم تقدري تفضفضي أو تقسّمي هدفك لخطوات صغيرة.",
   "hero.cta.features": "اكتشفي المزايا",
@@ -224,7 +226,9 @@ const en: Dict = {
   "nav.download": "App availability",
 
   "hero.eyebrow": "Your soft little space 🩷",
-  "hero.title": "Glow up, calm down, and feel like yourself again.",
+  "hero.opening": "Glow up, calm down,",
+  "hero.middle": "and feel like",
+  "hero.accent": "yourself again.",
   "hero.subtitle":
     "Keep your routines, reads, diary, and quiet moments in one place. Talk things through with Maryam or break a goal into smaller steps.",
   "hero.cta.features": "Explore Features",
