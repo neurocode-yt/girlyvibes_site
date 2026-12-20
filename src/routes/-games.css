@@ -518,3 +518,68 @@
     height: clamp(28rem, 40vw, 35rem);
   }
 }
+
+.games-masthead.story-arcade {
+  max-width: 72rem;
+  margin-block-end: 1rem;
+}
+[dir] .games-masthead.story-arcade h1 {
+  font-family: var(--title);
+  margin-block: 0 1.5rem;
+}
+.game-caption {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--thread);
+  padding-top: 1.25rem;
+  margin-top: 2.4rem;
+}
+.game-caption h2 {
+  font: 600 clamp(1.4rem, 2.3vw, 2rem)/1.4 var(--title);
+  color: var(--ink);
+}
+.arcade-covers .scene-link[aria-pressed="true"] {
+  outline: 2px solid var(--berry);
+  outline-offset: 3px;
+}
+.arcade-covers .scene-cover {
+  aspect-ratio: 2.05;
+}
+.arcade-covers .scene-illustration {
+  bottom: auto;
+  width: 100%;
+  aspect-ratio: 1.53;
+  top: 50%;
+  translate: 0 -50%;
+}
+.arcade-covers [data-place="room"] .scene-illustration:after {
+  top: 15%;
+}
+.arcade-covers .scene-label {
+  padding-block: 0.65rem;
+}
+@media (max-width: 600px) {
+  .game-caption {
+    margin-top: 1.75rem;
+    padding-top: 0.9rem;
+  }
+  .game-caption h2 {
+    font-size: 1.16rem;
+  }
+  .game-caption .games-coins {
+    font-size: 0.8rem;
+    padding-inline: 0.6rem;
+    min-height: 2rem;
+    gap: 0.3rem;
+  }
+  .story-arcade .ribbon-divider {
+    display: none;
+  }
+  main:has(> .story-arcade) {
+    padding-top: calc(var(--bar) + 1.2rem);
+  }
+}

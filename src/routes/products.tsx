@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { BookHeart, Heart, Lamp, Ribbon, ShoppingBag } from "lucide-react";
+import { Ribbon as SatinBow } from "@/components/site/Ribbon";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Download";
 import { useI18n, type Lang } from "@/lib/i18n";
@@ -142,6 +143,7 @@ function ProductsPage() {
             </a>
           </div>
           <div className="products-hero-photo">
+            <SatinBow className="shop-ribbon" />
             <img
               src="/products/cover.webp"
               srcSet="/products/cover-small.webp 640w, /products/cover.webp 1120w"

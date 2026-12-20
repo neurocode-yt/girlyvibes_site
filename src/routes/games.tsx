@@ -1,12 +1,14 @@
 import { useState, useEffect, useRef } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
+import { Explore, destinations } from "@/components/site/Explore";
+import { Ribbon } from "@/components/site/Ribbon";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Download";
 import { Blob } from "@/components/site/Decor";
 import { renderGreetingCard } from "@/lib/greetingCard";
 import { motion, AnimatePresence } from "framer-motion";
-import { Camera, Coins, Heart, Box, Rabbit, Mail, Shirt, Sparkles, Zap } from "lucide-react";
+import { Camera, Coins, Heart, Box, Sparkles, Zap } from "lucide-react";
 import { captureDressUp, LayeredDressUp } from "@/components/site/LayeredDressUp";
 import {
   copyPortrait,
@@ -489,6 +491,26 @@ function GamesPage() {
     }
   };
 
+  // A direct link to Coco or Cards should never load the wardrobe iframe.
+  const [gameReady, setGameReady] = useState(false);
+  useEffect(() => {
+    const target = window.location.hash.slice(1);
+    const fromCover = target === "dressup" || target === "hallmark" || target === "tamagotchi";
+    if (fromCover) setActiveTab(target);
+    setGameReady(true);
+    if (!fromCover) return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById("now-playing")?.scrollIntoView({ behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  const openGame = (tab: typeof activeTab) => {
+    switchTab(tab);
+    window.history.replaceState(window.history.state, "", "#" + tab);
+    document.getElementById("now-playing")?.scrollIntoView();
+  };
+
   const switchTab = (tab: typeof activeTab) => {
     if (tab === activeTab) return;
     playSynthSound("click");
@@ -570,38 +592,12 @@ function GamesPage() {
 
         <main id="main-content" tabIndex={-1} className="w-full pt-28 pb-12 px-4 flex-grow flex flex-col items-center">
           
-          <div className="games-masthead">
-            <h1>
-              {activeTab === "dressup"
-                ? (isArabic ? "استوديو تنسيق الأزياء" : "The Dress-Up Studio")
-                : t("games.title")}
-            </h1>
-            {activeTab === "dressup" && (
-              <p>
-                {isArabic
-                  ? "اختاري لون البشرة ونسّقي إطلالتك من ملابس جيرلي فايبس الأصلية."
-                  : "Pick a skin tone and create a look with the original Girly Vibes wardrobe."}
-              </p>
-            )}
-            <div className="games-masthead-row">
-              <div className="games-switcher" role="group" aria-label={isArabic ? "اختاري لعبة" : "Choose a game"}>
-                <button type="button" aria-pressed={activeTab === "dressup"} onClick={() => switchTab("dressup")}>
-                  <Shirt size={17} aria-hidden="true" /> {isArabic ? "تنسيق الأزياء" : "Dress-up"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => window.location.assign(`/games/dressing-room.html?lang=${lang}`)}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-pink-100 px-3 font-bold text-pink-900 hover:bg-pink-200"
-                >
-                  <Sparkles size={17} aria-hidden="true" /> {isArabic ? "غرفة الأزياء" : "Dressing Room"}
-                </button>
-                <button type="button" aria-pressed={activeTab === "hallmark"} onClick={() => switchTab("hallmark")}>
-                  <Mail size={17} aria-hidden="true" /> {isArabic ? "بطاقات التهنئة" : "Greeting cards"}
-                </button>
-                <button type="button" aria-pressed={activeTab === "tamagotchi"} onClick={() => switchTab("tamagotchi")}>
-                  <Rabbit size={17} aria-hidden="true" /> {isArabic ? "غرفة كوكو" : "Coco’s room"}
-                </button>
-              </div>
+          <div className="games-masthead story-arcade">
+            <div className="ribbon-divider"><Ribbon /></div>
+            <h1>{isArabic ? "ركن الألعاب" : "The Girly Arcade"}</h1>
+            <Explore arcade active={activeTab} select={openGame} />
+            <div className="game-caption" id="now-playing">
+              <h2>{destinations.find((game) => game.id === activeTab)?.[lang]}</h2>
               <span className="games-coins">
                 <Coins size={18} aria-hidden="true" />
                 {isArabic ? "عملات الجزر" : "Carrot Coins"}: {new Intl.NumberFormat(lang).format(carrotCoins)}
@@ -830,7 +826,7 @@ function GamesPage() {
                 </motion.div>
               )}
 
-              {activeTab === "dressup" && (
+              {gameReady && activeTab === "dressup" && (
                 <div key="dressup" className="w-full">
                   <LayeredDressUp lang={lang} frame={dressUpFrame} />
                   <details className="atelier atelier-card atelier-detail mt-5">
