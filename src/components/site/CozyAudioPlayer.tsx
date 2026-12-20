@@ -17,6 +17,28 @@ export function CozyAudioPlayer() {
   const { lang } = useI18n();
   const isAr = lang === "ar";
   const [isPlaying, setIsPlaying] = useState(false);
+  const audioPanel = useRef<HTMLDivElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => {
+    if (!expanded) return;
+    const close = (event: Event) => {
+      if (!audioPanel.current?.contains(event.target as Node)) setExpanded(false);
+    };
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setExpanded(false);
+        audioPanel.current?.querySelector("button")?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("focusin", close);
+    document.addEventListener("keydown", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("focusin", close);
+      document.removeEventListener("keydown", dismiss);
+    };
+  }, [expanded]);
   const [enableSFX, setEnableSFX] = useState(true);
   const [rainVolume, setRainVolume] = useState(0.2);
   const [audioFailed, setAudioFailed] = useState(false);
@@ -208,6 +230,7 @@ export function CozyAudioPlayer() {
       gain.cancelScheduledValues(ctx.currentTime);
       if (isPlaying) {
         setIsPlaying(false);
+        setExpanded(false);
         gain.setTargetAtTime(0, ctx.currentTime, 0.045);
         await new Promise((resolve) => window.setTimeout(resolve, 200));
         await ctx.suspend();
@@ -215,6 +238,7 @@ export function CozyAudioPlayer() {
         await ctx.resume();
         gain.setTargetAtTime(0.5, ctx.currentTime, 0.06);
         setIsPlaying(true);
+        setExpanded(true);
       }
     } catch {
       setAudioFailed(true);
@@ -281,7 +305,27 @@ export function CozyAudioPlayer() {
   );
 
   return (
-    <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] end-4 z-40 flex max-w-[calc(100vw-2rem)] flex-col items-end gap-2">
+    <div ref={audioPanel} className="ambient-player">
+      <button
+        type="button"
+        onClick={handlePlayToggle}
+        aria-label={soundLabel}
+        aria-pressed={isPlaying}
+        aria-expanded={expanded}
+        aria-controls={expanded ? "cozy-audio-controls" : undefined}
+        title={soundLabel}
+        className={`inline-flex size-12 cursor-pointer items-center justify-center rounded-full border border-[color:var(--border)] shadow-soft transition-colors ${
+          isPlaying
+            ? "bg-[color:var(--mauve)] text-[color:var(--background)] hover:opacity-90"
+            : "bg-[color:var(--card)] text-[color:var(--mauve)] hover:bg-[color:var(--rose-soft)]"
+        }`}
+      >
+        {isPlaying ? (
+          <Volume2 aria-hidden="true" className="size-5" />
+        ) : (
+          <VolumeX aria-hidden="true" className="size-5" />
+        )}
+      </button>
       {audioFailed && (
         <p
           role="status"
@@ -290,7 +334,7 @@ export function CozyAudioPlayer() {
           {isAr ? "تعذّر تشغيل الصوت في المتصفح ده." : "Sound couldn’t play in this browser."}
         </p>
       )}
-      {isPlaying && (
+      {isPlaying && expanded && (
         <div
           id="cozy-audio-controls"
           role="region"
@@ -330,25 +374,6 @@ export function CozyAudioPlayer() {
           </button>
         </div>
       )}
-      <button
-        type="button"
-        onClick={handlePlayToggle}
-        aria-label={soundLabel}
-        aria-pressed={isPlaying}
-        aria-controls={isPlaying ? "cozy-audio-controls" : undefined}
-        title={soundLabel}
-        className={`inline-flex size-12 cursor-pointer items-center justify-center rounded-full border border-[color:var(--border)] shadow-soft transition-colors ${
-          isPlaying
-            ? "bg-[color:var(--mauve)] text-[color:var(--background)] hover:opacity-90"
-            : "bg-[color:var(--card)] text-[color:var(--mauve)] hover:bg-[color:var(--rose-soft)]"
-        }`}
-      >
-        {isPlaying ? (
-          <Volume2 aria-hidden="true" className="size-5" />
-        ) : (
-          <VolumeX aria-hidden="true" className="size-5" />
-        )}
-      </button>
     </div>
   );
 }

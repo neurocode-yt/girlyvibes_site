@@ -1434,3 +1434,71 @@ footer a:hover {
     translate: 100% 0;
   }
 }
+
+/* Leave the wardrobe and sticker board fully accessible under the header. */
+.ambient-player {
+  position: fixed;
+  z-index: 55;
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  top: calc((var(--bar) - 44px) / 2);
+  inset-inline-end: max(6%, calc(50% - 645px));
+  max-width: calc(100vw - 2rem);
+  color: var(--ink);
+  gap: 1rem;
+}
+.ambient-player > button {
+  width: 44px;
+  height: 44px;
+  border-color: var(--thread);
+  box-shadow: none;
+}
+.ambient-player > button[aria-pressed="false"] {
+  background: transparent;
+}
+.ambient-player > button:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+.ribbon-settings {
+  padding-inline-end: 54px;
+}
+@media (max-width: 1130px) {
+  .ambient-player {
+    inset-inline-end: 4%;
+  }
+}
+@media (max-width: 700px) {
+  .ambient-player {
+    inset-inline-end: 4.5%;
+    top: calc((var(--bar) - 39px) / 2);
+  }
+  .ambient-player > button {
+    width: 39px;
+    height: 39px;
+  }
+  .ribbon-settings {
+    padding-inline-end: 45px;
+  }
+  .ribbon-bar {
+    gap: 6px;
+  }
+}
+@media (max-width: 420px) {
+  .ribbon-bar .signature {
+    font-size: clamp(20px, 6.4vw, 27px);
+  }
+  .ribbon-settings {
+    gap: 4px;
+    padding-inline-end: 43px;
+  }
+  .ribbon-settings button:nth-child(2) {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 350px) {
+  .ribbon-bar .signature svg {
+    width: 22px;
+  }
+}

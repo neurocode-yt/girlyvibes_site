@@ -1,0 +1,42 @@
+export const destinations = [
+  {
+    id: "dressup",
+    en: "Dress-Up Studio",
+    ar: "استوديو الأزياء",
+    href: "/games#dressup",
+    enHint: "Put a look together",
+    arHint: "نسّقي إطلالتكِ",
+  },
+  {
+    id: "tamagotchi",
+    en: "Coco’s Room",
+    ar: "غرفة كوكو",
+    href: "/games#tamagotchi",
+    enHint: "Care for your bunny",
+    arHint: "اعتني بأرنوبتكِ",
+  },
+  {
+    id: "hallmark",
+    en: "Greeting Cards",
+    ar: "بطاقات التهنئة",
+    href: "/games#hallmark",
+    enHint: "Make a card for a friend",
+    arHint: "صمّمي بطاقة لصديقتكِ",
+  },
+  {
+    id: "calm",
+    en: "Calm Room",
+    ar: "غرفة الهدوء",
+    href: "/#calm",
+    enHint: "Take a breathing break",
+    arHint: "خذي استراحة تنفّس",
+  },
+  {
+    id: "room",
+    en: "Dressing Room",
+    ar: "غرفة الأزياء",
+    href: "/games/dressing-room.html",
+    enHint: "Style, dance and sing",
+    arHint: "نسّقي وارقصي وغنّي",
+  },
+] as const;

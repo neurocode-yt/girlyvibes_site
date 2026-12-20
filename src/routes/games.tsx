@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
-import { Explore, destinations } from "@/components/site/Explore";
+import { destinations } from "@/lib/destinations";
+import { Explore } from "@/components/site/Explore";
 import { Ribbon } from "@/components/site/Ribbon";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Download";
