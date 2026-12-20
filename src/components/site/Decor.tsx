@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import type { ReactNode, Ref } from "react";
+import type { CSSProperties, ReactNode, Ref } from "react";
 
 export function FloatingDecor() {
   const items = [
@@ -12,12 +12,15 @@ export function FloatingDecor() {
     { left: "3%", top: "45%", delay: 1.5, size: 20, emoji: "💗" },
   ];
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+    <div
+      aria-hidden
+      className="floating-decor pointer-events-none absolute inset-0 overflow-hidden"
+    >
       {items.map((it, i) => (
         <motion.span
           key={i}
           className="absolute select-none"
-          style={{ left: it.left, top: it.top, fontSize: it.size }}
+          style={{ "--x": it.left, "--y": it.top, fontSize: it.size } as CSSProperties}
           initial={{ opacity: 0, y: 0 }}
           animate={{ opacity: [0.5, 1, 0.5], y: [-10, 10, -10], rotate: [0, 15, 0] }}
           transition={{ duration: 6 + i, delay: it.delay, repeat: Infinity, ease: "easeInOut" }}
@@ -29,7 +32,13 @@ export function FloatingDecor() {
   );
 }
 
-export function Blob({ className = "", color = "var(--blush)" }: { className?: string; color?: string }) {
+export function Blob({
+  className = "",
+  color = "var(--blush)",
+}: {
+  className?: string;
+  color?: string;
+}) {
   return (
     <div
       aria-hidden
@@ -39,7 +48,17 @@ export function Blob({ className = "", color = "var(--blush)" }: { className?: s
   );
 }
 
-export function Section({ id, children, className = "", ref }: { id?: string; children: ReactNode; className?: string; ref?: Ref<HTMLElement> }) {
+export function Section({
+  id,
+  children,
+  className = "",
+  ref,
+}: {
+  id?: string;
+  children: ReactNode;
+  className?: string;
+  ref?: Ref<HTMLElement>;
+}) {
   return (
     <section ref={ref} id={id} className={`relative py-20 md:py-28 px-5 md:px-8 ${className}`}>
       <div className="max-w-7xl mx-auto relative">{children}</div>

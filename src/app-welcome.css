@@ -590,7 +590,7 @@
 .bunny-sticker {
   width: clamp(106px, 10.4vw, 165px);
   position: absolute;
-  left: calc(50% + clamp(77px, 7.2vw, 135px));
+  left: calc(50% + clamp(94px, 7.9vw, 138px));
   bottom: 11%;
   rotate: 10deg;
   pointer-events: none;
@@ -607,16 +607,14 @@
 .flutter-friend {
   position: absolute;
   width: clamp(46px, 4.9vw, 78px);
-  right: calc(50% + 104px);
+  color: #d677bd;
+  right: calc(50% + clamp(124px, 10vw, 160px));
   bottom: 19%;
   rotate: -19deg;
   pointer-events: none;
   filter: drop-shadow(0 4px 4px #b225613d);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .pocket-tilt {
-    animation: pocket-float 6s infinite ease-in-out alternate;
-  }
   .bunny-sticker {
     animation: pocket-float 3.5s ease-in-out infinite alternate-reverse;
   }
@@ -787,7 +785,7 @@
     );
   }
   .pocket-tilt {
-    rotate: 2deg;
+    rotate: 0deg;
   }
   .bunny-sticker {
     width: clamp(80px, 19vw, 110px);
@@ -797,8 +795,20 @@
     bottom: 69%;
     right: min(calc(100% - 40px), calc(50% + 114px));
   }
-  .app-welcome > div[aria-hidden="true"] > span:nth-child(3n) {
-    display: none;
+  .app-welcome .floating-decor {
+    inset: auto 0 0;
+    height: 565px;
+  }
+  .app-welcome .floating-decor span:nth-child(5) {
+    inset-inline-start: 5%;
+    top: 14%;
+  }
+  .app-welcome .floating-decor span:nth-child(1) {
+    inset-inline-start: 89%;
+    top: 12%;
+  }
+  .app-welcome .floating-decor span:nth-child(7) {
+    top: 82%;
   }
 }
 @media (max-width: 380px) {
@@ -823,4 +833,72 @@
   .app-promises {
     gap: 4px 8px;
   }
+}
+
+@media (min-width: 761px) {
+  .app-welcome .floating-decor span:nth-child(1) {
+    inset-inline-start: 2.5%;
+    top: 6%;
+  }
+  .app-welcome .floating-decor span:nth-child(3) {
+    inset-inline-start: 5%;
+    top: 88%;
+  }
+  .app-welcome .floating-decor span:nth-child(7) {
+    inset-inline-start: 1%;
+  }
+}
+@media (max-width: 1023px) and (min-width: 761px) {
+  .app-welcome .floating-decor span:nth-child(7) {
+    top: 95%;
+  }
+}
+@media (max-width: 760px) {
+  .app-layout {
+    gap: 44px;
+  }
+  .pocket-note {
+    display: block;
+    top: -33px;
+    right: auto;
+    left: 4%;
+    rotate: -6deg;
+    font-size: 22px;
+    line-height: 1.2;
+    color: var(--cherry);
+  }
+  .pocket-note svg {
+    width: 35px;
+    height: 25px;
+    position: absolute;
+    left: 109%;
+    top: 0.2em;
+    rotate: 12deg;
+  }
+  .app-welcome .floating-decor span:nth-child(2) {
+    inset-inline-start: 95%;
+  }
+  .app-welcome .floating-decor span:nth-child(4) {
+    inset-inline-start: 2%;
+  }
+}
+@media (min-width: 1024px) {
+  [dir="rtl"] .pocket-note {
+    left: 112%;
+    right: auto;
+    rotate: 9deg;
+  }
+  [dir="rtl"] .pocket-note svg {
+    transform: scaleX(-1);
+  }
+}
+@media (max-width: 1290px) and (min-width: 1024px) {
+  [dir="rtl"] .pocket-note {
+    left: 105%;
+  }
+}
+
+.floating-decor span {
+  inset-inline-start: var(--x);
+  top: var(--y);
 }

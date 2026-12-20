@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Gamepad2, Shirt, Shuffle } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { useInView } from "framer-motion";
 import { Wings } from "./Ribbon";
 
 const looks = [
@@ -14,6 +15,8 @@ const looks = [
 export function PlayCorner() {
   const { lang } = useI18n();
   const ar = lang === "ar";
+  const portrait = useRef<HTMLDivElement>(null);
+  const nearby = useInView(portrait, { once: true, amount: 0.2 });
   const [look, setLook] = useState(0);
   const [animate, setAnimate] = useState(false);
   useEffect(() => {
@@ -78,13 +81,13 @@ export function PlayCorner() {
           </div>
         </div>
         <div className="portrait">
-          <div className="portrait-paint">
+          <div className="portrait-paint" ref={portrait}>
             <img
               width="960"
               height="960"
               alt={ar ? "دمية جيرلي فايبس تلوّح لكِ" : "The Girly Vibes doll waving hello"}
               loading="lazy"
-              src={"/story/" + (look === 0 && animate ? "hello" : looks[look]) + ".webp"}
+              src={"/story/" + (look === 0 && animate && nearby ? "hello" : looks[look]) + ".webp"}
             />
           </div>
           <Wings className="wing-one" />

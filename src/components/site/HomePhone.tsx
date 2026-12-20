@@ -29,7 +29,7 @@ export function HomePhone() {
   const ar = lang === "ar";
   const [screen, setScreen] = useState<Screen>("home");
   const [water, setWater] = useState(false);
-  const [bookmarked, setBookmarked] = useState(true);
+  const [bookmarked, setBookmarked] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const title = ar ? "خمس عادات بسيطة بتغيّر يومكِ 🌸" : "5 small habits that change your day 🌸";
   const habits = ar

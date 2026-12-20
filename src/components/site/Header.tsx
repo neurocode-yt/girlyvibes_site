@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Globe, Menu, Moon, Sun, X, ChevronDown } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { applyTheme } from "@/lib/theme";
@@ -23,6 +23,11 @@ const sectionLinks = [
 const controlClass =
   "min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-[color:var(--border)] bg-[color:var(--card)] text-[color:var(--mauve)] transition-colors hover:bg-[color:var(--rose-soft)]";
 
+// Keep the active phone screen and audio when jumping within the home page.
+function useHomePath() {
+  return useRouterState({ select: (state) => (state.location.pathname === "/" ? "" : "/") });
+}
+
 function NavigationLinks({
   compact = false,
   onNavigate,
@@ -32,6 +37,7 @@ function NavigationLinks({
 }) {
   const { t, lang } = useI18n();
   const ar = lang === "ar";
+  const home = useHomePath();
   const drop = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const outside = (event: Event) => {
@@ -55,7 +61,7 @@ function NavigationLinks({
   const extra = sectionLinks.map((item) => (
     <a
       key={item.id}
-      href={"/#" + item.id}
+      href={home + "#" + item.id}
       onClick={(e) => {
         if (drop.current) drop.current.open = false;
         onNavigate?.(e);
@@ -82,13 +88,13 @@ function NavigationLinks({
   ));
   return (
     <>
-      <a href="/#features" onClick={onNavigate}>
+      <a href={home + "#features"} onClick={onNavigate}>
         {t("nav.features")}
       </a>
-      <a href="/#maryam" onClick={onNavigate}>
+      <a href={home + "#maryam"} onClick={onNavigate}>
         {t("maryam.title")}
       </a>
-      <a href="/#calm" onClick={onNavigate}>
+      <a href={home + "#calm"} onClick={onNavigate}>
         {t("nav.calm")}
       </a>
       <Link to="/games" activeOptions={{ includeSearch: false }} onClick={onNavigate}>
@@ -114,6 +120,7 @@ function NavigationLinks({
 
 export function Header() {
   const { t, lang, setLang } = useI18n();
+  const home = useHomePath();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [themeMode, setThemeMode] = useState<"light" | "dark">("light");
@@ -199,7 +206,7 @@ export function Header() {
                 <span lang={otherLanguage}>{otherLanguage === "en" ? "EN" : "العربية"}</span>
               </button>
 
-              <a href="/#download" className="app-status">
+              <a href={home + "#download"} className="app-status">
                 {t("nav.download")}
               </a>
               <Dialog.Trigger asChild>
