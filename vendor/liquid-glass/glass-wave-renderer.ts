@@ -428,11 +428,13 @@ out vec4 outColor;
 void main() {
   float a = fract(vA);
   float size = floor(vA) / 10.0;
-  float r = length(gl_PointCoord - 0.5) * uPoint;
+  // Girly Vibes: soft four-point glints in the same particle field.
+  vec2 p = abs(gl_PointCoord - 0.5) * uPoint;
+  float r = max(p.x, p.y) + 1.8 * min(p.x, p.y);
   float edge = size * uScale * 0.5;
   float cov = clamp(edge - r + 0.5, 0.0, 1.0);
-  // white particles on a dark surface, near-black on a light one
-  outColor = vec4(mix(vec3(1.0), vec3(0.05), uLight) * a * cov, a * cov);
+  vec3 tint = mix(vec3(1.0, 0.94, 0.75), vec3(1.0, 0.72, 0.91), uLight);
+  outColor = vec4(tint * a * cov, a * cov);
 }`
 
 function compile(gl: WebGL2RenderingContext, type: number, src: string) {

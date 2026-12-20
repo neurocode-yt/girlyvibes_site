@@ -31,14 +31,20 @@ export function prepareSweep() {
 
 // Decode visible SVGs for the lens before the first frame of refraction.
 async function prepareIcons() {
-  const { drawDom } = await import("../../vendor/liquid-glass/dom-snapshot");
+  const { drawDom, decodeSnapshotIcon } = await import("../../vendor/liquid-glass/dom-snapshot");
   const ctx = document.createElement("canvas").getContext("2d");
   if (!ctx) return;
+  const pending = [];
   for (const icon of document.querySelectorAll("svg")) {
     const box = icon.getBoundingClientRect();
     if (box.bottom <= 0 || box.top >= innerHeight || !box.width) continue;
     drawDom(ctx, icon, { origin: { left: box.left, top: box.top } });
+    pending.push(decodeSnapshotIcon(icon));
   }
+  await Promise.race([
+    Promise.allSettled(pending),
+    new Promise((resolve) => setTimeout(resolve, 60)),
+  ]);
 }
 
 // Without WebGL, use the same origin and palette for a radial reveal and luminous rim.
@@ -75,9 +81,11 @@ export async function sweepTheme(pair: HTMLElement, mode: Mode, apply: () => voi
   const ready = new Promise<void>((resolve) => window.setTimeout(resolve, 185));
   let applied = false;
   let fallback: Promise<void> | undefined;
+  let watchdog: number | undefined;
   const change = () => {
     if (applied) return;
     applied = true;
+    window.clearTimeout(watchdog);
     apply();
     window.setTimeout(() => {
       delete pair.dataset.merging;
@@ -86,14 +94,21 @@ export async function sweepTheme(pair: HTMLElement, mode: Mode, apply: () => voi
   };
   try {
     void prepareIcons().catch(() => {});
-    // A slow or missing optional chunk must not block a mode change.
-    const kit = await Promise.race([loadSweep().catch(() => null), ready]);
+    // A cold first tap can load the shaders while the drops merge. Bound the wait
+    // independently of the 185ms animation so keyboard and touch get the full sweep.
+    const timeout = new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 1200));
+    const kit = await Promise.race([loadSweep().catch(() => null), timeout]);
     if (!pair.isConnected || !canAnimate()) return change();
     const started = kit?.sweepPage({
       ...kit.sweepFrom(pair, "center"),
       colors: tones[mode],
       work: ready,
-      change,
+      change: async () => {
+        change();
+        // Switching the root class invalidates the lens's icon cache. Decode the
+        // new colors too, so the bow and buttons remain visible inside the wave.
+        await prepareIcons().catch(() => {});
+      },
       tune: {
         look: "wave",
         gather: 180,
@@ -106,7 +121,9 @@ export async function sweepTheme(pair: HTMLElement, mode: Mode, apply: () => voi
           rimFade: 1.35,
           hairlineLinger: 0.38,
           hairlineFade: 1.22,
+          hairlineWhite: mode === "dark" ? 0.28 : 0.95,
           particleLife: 1.46,
+          particleSize: 3.5,
           strength: 0.82,
           pull: 12,
           inhale: 24,
@@ -115,7 +132,11 @@ export async function sweepTheme(pair: HTMLElement, mode: Mode, apply: () => voi
         },
       },
     });
-    if (started) return;
+    if (started) {
+      // A lost or suspended graphics context can stop the renderer's frame loop.
+      watchdog = window.setTimeout(change, 1800);
+      return;
+    }
     await ready;
     if (!pair.isConnected || !canAnimate()) return change();
     fallback = reveal(pair, mode, change);

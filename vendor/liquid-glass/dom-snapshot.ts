@@ -188,6 +188,11 @@ function drawFitted(ctx: CanvasRenderingContext2D, source: Drawable, sw: number,
 }
 
 const svgCache = new WeakMap<Element, { key: string; image: HTMLImageElement }>()
+/** Wait for an icon queued by drawDom before capturing a new theme. */
+export function decodeSnapshotIcon(icon: SVGSVGElement) {
+  return svgCache.get(icon)?.image.decode()
+}
+
 /** Set when this browser treats an SVG image as unreadable: icons are then left out. */
 let svgTaints = false
 

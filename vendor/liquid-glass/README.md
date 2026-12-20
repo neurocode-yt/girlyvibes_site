@@ -6,4 +6,6 @@ by Bilal Abdullah Gürşen and include Jakub Antalik's Distortion Waves model an
 The [MIT notices](../../public/liquid-glass-LICENSE.txt) ship with the site.
 
 The site loads this code locally on interaction with the day/night switch.
-Keep application styling and timing outside the vendor files.
+In `glass-wave-renderer.ts` four-point pink and gold glints replace the monochrome dots.
+`dom-snapshot.ts` exposes a helper that waits for the new colors of the icons to decode.
+Colors, timing and the fallback are configured in `src/lib/themeSweep.ts`.
