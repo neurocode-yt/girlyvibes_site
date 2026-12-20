@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Link } from "@tanstack/react-router";
-import { Globe, Menu, Moon, Sun, X } from "lucide-react";
+import { Globe, Menu, Moon, Sun, X, ChevronDown } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { applyTheme } from "@/lib/theme";
-import { HeartIcon, SparkleMark } from "./Decor";
+import { Ribbon } from "./Ribbon";
 
 const sectionLinks = [
-  { id: "features", label: "nav.features" },
-  { id: "maryam", label: "maryam.title" },
-  { id: "calm", label: "nav.calm" },
+  { id: "preview", label: "nav.features" },
+  { id: "sticker-locker", label: "stickers.title" },
   { id: "glow", label: "nav.glow" },
   { id: "youtube", label: "nav.youtube" },
+  { id: "themes", label: "themes.title" },
   { id: "updates", label: "nav.updates" },
+  { id: "download", label: "nav.download" },
   { id: "faq", label: "nav.faq" },
 ];
 
@@ -26,33 +27,87 @@ function NavigationLinks({
   compact?: boolean;
   onNavigate?: (event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
-  const { t } = useI18n();
-  const linkClass = compact
-    ? "flex min-h-11 items-center rounded-xl px-3 py-2 text-base font-semibold transition-colors hover:bg-[color:var(--rose-soft)]"
-    : "whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-medium transition-colors hover:bg-[color:var(--rose-soft)]";
-
+  const { t, lang } = useI18n();
+  const ar = lang === "ar";
+  const drop = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const outside = (event: Event) => {
+      if (drop.current && !drop.current.contains(event.target as Node)) drop.current.open = false;
+    };
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && drop.current?.open) {
+        drop.current.open = false;
+        drop.current.querySelector("summary")?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", close);
+    };
+  }, []);
+  const extra = sectionLinks.map((item) => (
+    <a
+      key={item.id}
+      href={"/#" + item.id}
+      onClick={(e) => {
+        if (drop.current) drop.current.open = false;
+        onNavigate?.(e);
+      }}
+    >
+      {item.id === "sticker-locker"
+        ? ar
+          ? "ملصقات"
+          : "Stickers"
+        : item.id === "themes"
+          ? ar
+            ? "الألوان"
+            : "Themes"
+          : item.id === "preview"
+            ? ar
+              ? "اكتشفي التطبيق"
+              : "App preview"
+            : t(item.label)}
+    </a>
+  ));
   return (
     <>
-      {sectionLinks.map(({ id, label }) => (
-        <a key={id} href={`/#${id}`} onClick={onNavigate} className={linkClass}>
-          {t(label)}
-        </a>
-      ))}
       <Link
-        to="/games"
+        to="/"
+        activeOptions={{ exact: true, includeSearch: false, includeHash: false }}
         onClick={onNavigate}
-        className={`${linkClass} bg-[color:var(--rose-soft)]/60`}
       >
-        {t("nav.games")}
+        {ar ? "الرئيسية" : "Home"}
       </Link>
-      <Link
-        to="/products"
-        activeOptions={{ exact: true, includeSearch: false }}
-        onClick={onNavigate}
-        className={`${linkClass} bg-[color:var(--rose-soft)]/60 aria-[current=page]:font-bold`}
-      >
+      <Link to="/games" activeOptions={{ includeSearch: false }} onClick={onNavigate}>
+        {ar ? "الألعاب" : "Games"}
+      </Link>
+      <a href="/#maryam" onClick={onNavigate}>
+        {t("maryam.title")}
+      </a>
+      <a href="/#calm" onClick={onNavigate}>
+        {t("nav.calm")}
+      </a>
+      <Link to="/products" activeOptions={{ includeSearch: false }} onClick={onNavigate}>
         {t("nav.products")}
       </Link>
+      {compact ? (
+        extra
+      ) : (
+        <details ref={drop} className="ribbon-more">
+          <summary>
+            {ar ? "المزيد" : "More"}
+            <ChevronDown size={14} aria-hidden />
+          </summary>
+          <div>
+            {extra}
+            <a href="/#features">{ar ? "مزايا التطبيق" : "App features"}</a>
+          </div>
+        </details>
+      )}
     </>
   );
 }
@@ -73,7 +128,7 @@ export function Header() {
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
 
-    const wideNavigation = window.matchMedia("(min-width: 80rem)");
+    const wideNavigation = window.matchMedia("(min-width: 64rem)");
     const closeWideMenu = () => {
       if (wideNavigation.matches) setOpen(false);
     };
@@ -103,9 +158,7 @@ export function Header() {
   };
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 motion-safe:transition-[padding] ${scrolled ? "py-2.5" : "py-4"}`}
-    >
+    <header className={scrolled ? "ribbon-header is-scrolled" : "ribbon-header"}>
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-2 focus:z-10 focus:rounded-full focus:bg-[color:var(--card)] focus:px-4 focus:py-2"
@@ -113,29 +166,19 @@ export function Header() {
         {t("nav.skip")}
       </a>
       <Dialog.Root open={open} onOpenChange={setOpen}>
-        <div className="mx-auto max-w-7xl px-3 sm:px-4">
-          <div
-            className={`flex items-center justify-between gap-2 rounded-full px-3 py-2 sm:px-5 ${scrolled ? "glass" : ""}`}
-          >
-            <Link
-              to="/"
-              className="flex min-w-0 items-center gap-2 rounded-full font-display text-lg font-semibold leading-tight text-[color:var(--rose-deep)] sm:text-xl"
-            >
-              <span className="relative inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-rose-gradient text-white shadow-glow">
-                <HeartIcon className="size-4" />
-                <SparkleMark className="absolute -end-1 -top-1 size-3 text-[color:var(--glow)] sparkle-spin" />
-              </span>
+        <div className="story-width">
+          <div className="ribbon-bar">
+            <Link to="/" className="signature" dir="ltr">
+              <Ribbon />
               <bdi>Girly Vibes</bdi>
             </Link>
-
-            <nav aria-label={t("nav.label")} className="hidden items-center gap-1 xl:flex">
+            <nav aria-label={t("nav.label")} className="ribbon-links">
               <NavigationLinks />
             </nav>
-
-            <div className="flex items-center gap-1.5">
+            <div className="ribbon-settings">
               <button
                 type="button"
-                className={`${controlClass} hidden sm:inline-flex`}
+                className={`${controlClass} inline-flex`}
                 onClick={toggleTheme}
                 aria-pressed={dark}
                 aria-label={t("nav.darkMode")}
@@ -153,19 +196,13 @@ export function Header() {
                 aria-label={t("nav.switchLanguage")}
               >
                 <Globe aria-hidden="true" className="hidden size-4 sm:block" />
-                <span lang={otherLanguage}>{otherLanguage === "en" ? "EN" : "ع"}</span>
+                <span lang={otherLanguage}>{otherLanguage === "en" ? "EN" : "العربية"}</span>
               </button>
-              <a
-                href="/#download"
-                className="hidden min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-[color:var(--mauve)] px-4 py-2 text-sm font-medium text-[color:var(--background)] hover:opacity-90 md:inline-flex"
-              >
-                <HeartIcon className="size-3.5" />
-                {t("nav.download")}
-              </a>
+
               <Dialog.Trigger asChild>
                 <button
                   type="button"
-                  className={`${controlClass} inline-flex xl:hidden`}
+                  className={`${controlClass} inline-flex lg:hidden`}
                   aria-label={t("nav.openMenu")}
                 >
                   <Menu aria-hidden="true" className="size-5" />
@@ -200,14 +237,10 @@ export function Header() {
                   </button>
                 </Dialog.Close>
               </div>
-              <nav aria-label={t("nav.label")} className="mt-4 grid gap-1">
+              <nav aria-label={t("nav.label")} className="drawer-links mt-4 grid gap-1">
                 <NavigationLinks compact onNavigate={closeForNavigation} />
-                <a
-                  href="/#download"
-                  onClick={closeForNavigation}
-                  className="mt-2 flex min-h-11 items-center justify-center rounded-xl bg-[color:var(--mauve)] px-3 py-2 text-center font-semibold text-[color:var(--background)]"
-                >
-                  {t("nav.download")}
+                <a href="/#features" onClick={closeForNavigation}>
+                  {t("nav.features")}
                 </a>
               </nav>
               <div className="mt-4 flex flex-wrap gap-2 border-t border-[color:var(--border)] pt-4">

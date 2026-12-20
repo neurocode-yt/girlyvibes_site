@@ -2,6 +2,7 @@
 @source "../src";
 @import "tw-animate-css";
 @import "./fonts.css";
+@import "./story.css";
 
 @custom-variant dark (&:is(.dark *));
 

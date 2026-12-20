@@ -381,7 +381,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("ar");
 
   useEffect(() => {
-    const saved = typeof window !== "undefined" ? (localStorage.getItem("gv-lang") as Lang | null) : null;
+    const fromLink = new URLSearchParams(location.search).get("lang");
+    const saved = fromLink === "ar" || fromLink === "en" ? fromLink : localStorage.getItem("gv-lang");
+    if (fromLink === "ar" || fromLink === "en") localStorage.setItem("gv-lang",fromLink);
     if (saved === "ar" || saved === "en") setLangState(saved);
   }, []);
 
@@ -394,7 +396,12 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const setLang = (l: Lang) => {
     setLangState(l);
-    if (typeof window !== "undefined") localStorage.setItem("gv-lang", l);
+    localStorage.setItem("gv-lang", l);
+    const url=new URL(location.href);
+    if(url.searchParams.has("lang")){
+      url.searchParams.set("lang",l)
+      window.history.replaceState(window.history.state,"",url)
+    }
   };
 
   const t = (k: string) => dicts[lang][k] ?? k;

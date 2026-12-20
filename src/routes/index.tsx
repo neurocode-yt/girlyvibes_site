@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
+import { Discover } from "@/components/site/Explore";
 import { Hero } from "@/components/site/Hero";
 import { About, Features } from "@/components/site/About";
 import { Maryam } from "@/components/site/Maryam";
@@ -16,22 +17,36 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Girly Vibes | Routines, Calm Room & Maryam" },
-      { name: "description", content: "Explore the Girly Vibes app preview in Arabic and English, with self-care routines, reads, Calm Room exercises, and Maryam for advice and plans." },
-      { name: "keywords", content: "girly vibes, glow up app, girl routine app, teen girl self care, Arabic girl advice, skincare routine app, calm breathing app, diary app for girls" },
+      {
+        name: "description",
+        content:
+          "Explore the Girly Vibes app preview in Arabic and English, with self-care routines, reads, Calm Room exercises, and Maryam for advice and plans.",
+      },
+      {
+        name: "keywords",
+        content:
+          "girly vibes, glow up app, girl routine app, teen girl self care, Arabic girl advice, skincare routine app, calm breathing app, diary app for girls",
+      },
       { property: "og:title", content: "Girly Vibes — your soft little glow-up space" },
-      { property: "og:description", content: "Explore self-care routines, reads, Calm Room exercises, and Maryam in the Girly Vibes app preview." },
+      {
+        property: "og:description",
+        content:
+          "Explore self-care routines, reads, Calm Room exercises, and Maryam in the Girly Vibes app preview.",
+      },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://girly-vibes.com/" },
       { property: "og:image", content: "https://girly-vibes.com/og-image.png" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { name: "twitter:title", content: "Girly Vibes — your soft little glow-up space" },
-      { name: "twitter:description", content: "Explore self-care routines, reads, Calm Room exercises, and Maryam in the Girly Vibes app preview." },
+      {
+        name: "twitter:description",
+        content:
+          "Explore self-care routines, reads, Calm Room exercises, and Maryam in the Girly Vibes app preview.",
+      },
       { name: "twitter:image", content: "https://girly-vibes.com/og-image.png" },
     ],
-    links: [
-      { rel: "canonical", href: "https://girly-vibes.com/" },
-    ],
+    links: [{ rel: "canonical", href: "https://girly-vibes.com/" }],
   }),
 });
 
@@ -40,12 +55,13 @@ function Index() {
     <div className="min-h-screen bg-[color:var(--background)] text-[color:var(--mauve)] overflow-x-hidden relative">
       <div className="relative z-10">
         <Header />
-        <main id="main-content" tabIndex={-1}>
+        <main className="home-story" id="main-content" tabIndex={-1}>
           <Hero />
-          <About />
-          <Features />
+          <Discover />
           <Maryam />
           <AppPreview />
+          <About />
+          <Features />
           <StickerPlayground />
           <CalmRoom />
           <GlowPoints />

@@ -11,7 +11,8 @@ import {
 
 import appCss from "../styles.css?url";
 import { CursorTrail } from "@/components/site/CursorTrail";
-import { ColorScroll } from "@/components/site/ColorScroll";
+import { applyTheme } from "@/lib/theme";
+import { useEffect } from "react";
 import { CozyAudioPlayer } from "@/components/site/CozyAudioPlayer";
 import { I18nProvider } from "@/lib/i18n";
 
@@ -19,11 +20,14 @@ function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <p className="text-5xl select-none" aria-hidden>🎀</p>
+        <p className="text-5xl select-none" aria-hidden>
+          🎀
+        </p>
         <h1 className="mt-4 text-7xl font-bold font-display text-primary">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">This page wandered off</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved. Let's take you somewhere soft instead 🩷
+          The page you're looking for doesn't exist or has been moved. Let's take you somewhere soft
+          instead 🩷
         </p>
         <div className="mt-6">
           <Link
@@ -45,12 +49,15 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <p className="text-5xl select-none" aria-hidden>🫧</p>
+        <p className="text-5xl select-none" aria-hidden>
+          🫧
+        </p>
         <h1 className="mt-4 text-xl font-semibold tracking-tight text-foreground">
           This page didn't load
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. Take a soft breath, then try refreshing or head back home 🩷
+          Something went wrong on our end. Take a soft breath, then try refreshing or head back home
+          🩷
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -130,7 +137,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
                   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
                 } catch (e) {}
               })();
-            `
+            `,
           }}
         />
       </head>
@@ -144,6 +151,10 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => {
+    const theme = localStorage.getItem("gv-selected-theme");
+    if (theme) applyTheme(theme);
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -151,7 +162,7 @@ function RootComponent() {
         <MotionConfig reducedMotion="user">
           <Outlet />
           <CursorTrail />
-          <ColorScroll />
+
           <CozyAudioPlayer />
         </MotionConfig>
       </I18nProvider>
