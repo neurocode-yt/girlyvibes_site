@@ -35,10 +35,14 @@ export const clearInlineThemeStyles = (root: HTMLElement) => {
 export const applyTheme = (themeName: string | null, isDark?: boolean) => {
   if (typeof window === "undefined") return;
   const root = document.documentElement;
-  
-  const currentMode = isDark !== undefined
-    ? (isDark ? "dark" : "light")
-    : (root.getAttribute("data-theme-mode") || (root.classList.contains("dark") ? "dark" : "light"));
+
+  const currentMode =
+    isDark !== undefined
+      ? isDark
+        ? "dark"
+        : "light"
+      : root.getAttribute("data-theme-mode") ||
+        (root.classList.contains("dark") ? "dark" : "light");
 
   const dark = currentMode === "dark";
 

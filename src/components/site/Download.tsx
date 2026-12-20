@@ -34,7 +34,11 @@ export function DownloadCTA() {
         <p className="relative mt-4 max-w-md mx-auto">{t("download.lead")}</p>
 
         <div className="relative mt-8 mx-auto grid max-w-md gap-3 sm:grid-cols-2">
-          <StoreAvailability url={GOOGLE_PLAY_URL} store="Google Play" status={t("download.android")} />
+          <StoreAvailability
+            url={GOOGLE_PLAY_URL}
+            store="Google Play"
+            status={t("download.android")}
+          />
           <StoreAvailability url={APP_STORE_URL} store="App Store" status={t("download.ios")} />
         </div>
       </div>
@@ -42,15 +46,7 @@ export function DownloadCTA() {
   );
 }
 
-function StoreAvailability({
-  url,
-  store,
-  status,
-}: {
-  url: string;
-  store: string;
-  status: string;
-}) {
+function StoreAvailability({ url, store, status }: { url: string; store: string; status: string }) {
   const baseClass =
     "rounded-2xl border border-[color:var(--border)] bg-[color:var(--card)] px-5 py-4 text-start";
 
@@ -84,7 +80,9 @@ export function Footer() {
               <Ribbon />
               <bdi>Girly Vibes</bdi>
             </Link>
-            <p className="mt-3 text-sm text-[color:var(--mauve)]/70 max-w-xs">{t("footer.tagline")}</p>
+            <p className="mt-3 text-sm text-[color:var(--mauve)]/70 max-w-xs">
+              {t("footer.tagline")}
+            </p>
             <button
               onClick={() => setLang(lang === "ar" ? "en" : "ar")}
               className="mt-5 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[color:var(--rose-soft)]/50 text-xs text-[color:var(--rose-deep)]"
@@ -93,12 +91,22 @@ export function Footer() {
             </button>
           </div>
           <div className="text-sm">
-            <p className="text-xs font-semibold text-[color:var(--mauve)] mb-3">{t("footer.links")}</p>
+            <p className="text-xs font-semibold text-[color:var(--mauve)] mb-3">
+              {t("footer.links")}
+            </p>
             <ul className="space-y-2 text-[color:var(--mauve)]/80">
-              <li><a href="/#features">{t("nav.features")}</a></li>
-              <li><a href="/#calm">{t("nav.calm")}</a></li>
-              <li><a href="/#glow">{t("nav.glow")}</a></li>
-              <li><a href="/#faq">{t("nav.faq")}</a></li>
+              <li>
+                <a href="/#features">{t("nav.features")}</a>
+              </li>
+              <li>
+                <a href="/#calm">{t("nav.calm")}</a>
+              </li>
+              <li>
+                <a href="/#glow">{t("nav.glow")}</a>
+              </li>
+              <li>
+                <a href="/#faq">{t("nav.faq")}</a>
+              </li>
               <li>
                 <Link
                   to="/products"
@@ -111,12 +119,34 @@ export function Footer() {
             </ul>
           </div>
           <div className="text-sm">
-            <p className="text-xs font-semibold text-[color:var(--mauve)] mb-3">{t("footer.connect")}</p>
+            <p className="text-xs font-semibold text-[color:var(--mauve)] mb-3">
+              {t("footer.connect")}
+            </p>
             <ul className="space-y-2 text-[color:var(--mauve)]/80">
-              <li><a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer" className="hover:text-[color:var(--rose-deep)] transition">YouTube</a></li>
-              <li className="opacity-60 cursor-default">Instagram — {lang === "ar" ? "قريبًا" : "soon"} 🎀</li>
-              <li className="opacity-60 cursor-default">TikTok — {lang === "ar" ? "قريبًا" : "soon"} 🎀</li>
-              <li><a href="mailto:hello@girly-vibes.com" className="hover:text-[color:var(--rose-deep)] transition">{t("footer.contact")}</a></li>
+              <li>
+                <a
+                  href={YOUTUBE_CHANNEL_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-[color:var(--rose-deep)] transition"
+                >
+                  YouTube
+                </a>
+              </li>
+              <li className="opacity-60 cursor-default">
+                Instagram — {lang === "ar" ? "قريبًا" : "soon"} 🎀
+              </li>
+              <li className="opacity-60 cursor-default">
+                TikTok — {lang === "ar" ? "قريبًا" : "soon"} 🎀
+              </li>
+              <li>
+                <a
+                  href="mailto:hello@girly-vibes.com"
+                  className="hover:text-[color:var(--rose-deep)] transition"
+                >
+                  {t("footer.contact")}
+                </a>
+              </li>
             </ul>
           </div>
         </div>

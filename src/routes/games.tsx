@@ -28,7 +28,8 @@ export const Route = createFileRoute("/games")({
       { title: "Dress-Up Studio & Girly Games | Girly Vibes" },
       {
         name: "description",
-        content: "Mix and match original Girly Vibes outfits, create greeting cards, and play with Coco in the bilingual games arcade.",
+        content:
+          "Mix and match original Girly Vibes outfits, create greeting cards, and play with Coco in the bilingual games arcade.",
       },
       { property: "og:title", content: "The Dress-Up Studio | Girly Vibes" },
       {
@@ -49,17 +50,19 @@ let globalIsSoundMuted = false;
 function playSynthSound(type: "click" | "pet" | "feed" | "pop" | "sleep" | "win" | "fail" | "buy") {
   if (typeof window === "undefined" || globalIsSoundMuted) return;
   try {
-    const AudioCtx = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const AudioCtx =
+      window.AudioContext ??
+      (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    
+
     osc.connect(gain);
     gain.connect(ctx.destination);
-    
+
     const now = ctx.currentTime;
-    
+
     if (type === "click") {
       osc.type = "sine";
       osc.frequency.setValueAtTime(600, now);
@@ -94,7 +97,7 @@ function playSynthSound(type: "click" | "pet" | "feed" | "pop" | "sleep" | "win"
       osc.start(now);
       osc.stop(now + 0.09);
     } else if (type === "sleep") {
-      const notes = [523.25, 659.25, 783.99, 1046.50];
+      const notes = [523.25, 659.25, 783.99, 1046.5];
       notes.forEach((freq, index) => {
         const noteOsc = ctx.createOscillator();
         const noteGain = ctx.createGain();
@@ -112,7 +115,7 @@ function playSynthSound(type: "click" | "pet" | "feed" | "pop" | "sleep" | "win"
       osc.frequency.setValueAtTime(523.25, now);
       osc.frequency.setValueAtTime(659.25, now + 0.1);
       osc.frequency.setValueAtTime(783.99, now + 0.2);
-      osc.frequency.setValueAtTime(1046.50, now + 0.3);
+      osc.frequency.setValueAtTime(1046.5, now + 0.3);
       gain.gain.setValueAtTime(0.2, now);
       gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
       osc.start(now);
@@ -141,14 +144,70 @@ function playSynthSound(type: "click" | "pet" | "feed" | "pop" | "sleep" | "win"
 
 // Scenery Configs — Hijab Styles
 const BOUTIQUE_ITEMS = [
-  { id: "boba", nameEn: "Cozy Boba Tea 🧋", nameAr: "شاي بوبا دافئ 🧋", cost: 30, type: "food", value: 15 },
-  { id: "macaron", nameEn: "Strawberry Macaron 🍰", nameAr: "ماكارون فراولة 🍰", cost: 20, type: "food", value: 10 },
-  { id: "candycorn", nameEn: "Magic Star Candy 🍬", nameAr: "حلوى النجم السحرية 🍬", cost: 40, type: "food", value: 25 },
-  { id: "lights", nameEn: "Fairy Lights ✨", nameAr: "سلك أضواء براقة ✨", cost: 80, type: "decor", bgElement: "lights" },
-  { id: "rug", nameEn: "Vintage Persian Rug 🧶", nameAr: "سجادة فارسية عتيقة 🧶", cost: 100, type: "decor", bgElement: "rug" },
-  { id: "plushie", nameEn: "Plushie Collection 🧸", nameAr: "مجموعة دمى محشوة 🧸", cost: 130, type: "decor", bgElement: "plushie" },
-  { id: "wings", nameEn: "Angel Wings Skin 👼", nameAr: "أجنحة ملاك لطيفة 👼", cost: 150, type: "cosmetic", skin: "wings" },
-  { id: "detective", nameEn: "Detective Hat Skin 🕵️", nameAr: "قبعة محققة كلاسيكية 🕵️", cost: 120, type: "cosmetic", skin: "hat" },
+  {
+    id: "boba",
+    nameEn: "Cozy Boba Tea 🧋",
+    nameAr: "شاي بوبا دافئ 🧋",
+    cost: 30,
+    type: "food",
+    value: 15,
+  },
+  {
+    id: "macaron",
+    nameEn: "Strawberry Macaron 🍰",
+    nameAr: "ماكارون فراولة 🍰",
+    cost: 20,
+    type: "food",
+    value: 10,
+  },
+  {
+    id: "candycorn",
+    nameEn: "Magic Star Candy 🍬",
+    nameAr: "حلوى النجم السحرية 🍬",
+    cost: 40,
+    type: "food",
+    value: 25,
+  },
+  {
+    id: "lights",
+    nameEn: "Fairy Lights ✨",
+    nameAr: "سلك أضواء براقة ✨",
+    cost: 80,
+    type: "decor",
+    bgElement: "lights",
+  },
+  {
+    id: "rug",
+    nameEn: "Vintage Persian Rug 🧶",
+    nameAr: "سجادة فارسية عتيقة 🧶",
+    cost: 100,
+    type: "decor",
+    bgElement: "rug",
+  },
+  {
+    id: "plushie",
+    nameEn: "Plushie Collection 🧸",
+    nameAr: "مجموعة دمى محشوة 🧸",
+    cost: 130,
+    type: "decor",
+    bgElement: "plushie",
+  },
+  {
+    id: "wings",
+    nameEn: "Angel Wings Skin 👼",
+    nameAr: "أجنحة ملاك لطيفة 👼",
+    cost: 150,
+    type: "cosmetic",
+    skin: "wings",
+  },
+  {
+    id: "detective",
+    nameEn: "Detective Hat Skin 🕵️",
+    nameAr: "قبعة محققة كلاسيكية 🕵️",
+    cost: 120,
+    type: "cosmetic",
+    skin: "hat",
+  },
 ] as const;
 
 const HALLMARK_TEMPLATES = [
@@ -156,7 +215,8 @@ const HALLMARK_TEMPLATES = [
     id: "eid",
     nameEn: "Eid & Celebration 🌸",
     nameAr: "بطاقة العيد والمناسبات 🌸",
-    bgGradient: "from-amber-100 via-rose-100 to-pink-200 dark:from-amber-950 dark:via-rose-950 dark:to-pink-900",
+    bgGradient:
+      "from-amber-100 via-rose-100 to-pink-200 dark:from-amber-950 dark:via-rose-950 dark:to-pink-900",
     borderColor: "border-amber-400",
     exportBackground: "#ffedca",
     exportAccent: "#ce922c",
@@ -166,13 +226,14 @@ const HALLMARK_TEMPLATES = [
     defaultTitleAr: "عيد مبارك وكل عام وأنتم بخير 🌙",
     defaultMsgEn: "May your day be filled with happiness, sweet treats, and glowing moments!",
     defaultMsgAr: "أتمنى لكِ يوماً مليئاً بالسعادة، والحلويات، واللحظات المتألقة!",
-    seal: "🌙 EID & JOY"
+    seal: "🌙 EID & JOY",
   },
   {
     id: "magazine",
     nameEn: "Glow Magazine Cover ✨",
     nameAr: "غلاف مجلة التألق ✨",
-    bgGradient: "from-pink-100 via-purple-100 to-rose-200 dark:from-pink-950 dark:via-purple-950 dark:to-rose-900",
+    bgGradient:
+      "from-pink-100 via-purple-100 to-rose-200 dark:from-pink-950 dark:via-purple-950 dark:to-rose-900",
     borderColor: "border-pink-400",
     exportBackground: "#fbe3f6",
     exportAccent: "#c765a3",
@@ -182,13 +243,14 @@ const HALLMARK_TEMPLATES = [
     defaultTitleAr: "إصدار التألق والأناقة المذهلة ✨",
     defaultMsgEn: "Unstoppable confidence, cozy routines, and endless sweetness!",
     defaultMsgAr: "ثقة لا تتوقف، روتين دافئ، وحلاوة لا تنتهي!",
-    seal: "⭐ ISSUE #1"
+    seal: "⭐ ISSUE #1",
   },
   {
     id: "besties",
     nameEn: "Besties & Birthday 🎂",
     nameAr: "أصدقاء وعيد ميلاد 🎂",
-    bgGradient: "from-rose-100 via-amber-50 to-pink-100 dark:from-rose-950 dark:via-zinc-900 dark:to-pink-950",
+    bgGradient:
+      "from-rose-100 via-amber-50 to-pink-100 dark:from-rose-950 dark:via-zinc-900 dark:to-pink-950",
     borderColor: "border-rose-300",
     exportBackground: "#ffe3eb",
     exportAccent: "#d480a0",
@@ -198,13 +260,14 @@ const HALLMARK_TEMPLATES = [
     defaultTitleAr: "عيد ميلاد سعيد يا أحلى نهار! 🎂",
     defaultMsgEn: "Thank you for bringing light and joy to every single day!",
     defaultMsgAr: "شكراً لأنكِ تملئين كل يوم بالنور والبهجة والضحك!",
-    seal: "💗 WITH LOVE"
+    seal: "💗 WITH LOVE",
   },
   {
     id: "garden",
     nameEn: "Pastel Garden 🌺",
     nameAr: "حديقة الورد 🌺",
-    bgGradient: "from-emerald-100 via-teal-50 to-rose-100 dark:from-emerald-950 dark:via-teal-950 dark:to-rose-950",
+    bgGradient:
+      "from-emerald-100 via-teal-50 to-rose-100 dark:from-emerald-950 dark:via-teal-950 dark:to-rose-950",
     borderColor: "border-emerald-300",
     exportBackground: "#dff6ed",
     exportAccent: "#598e79",
@@ -214,8 +277,8 @@ const HALLMARK_TEMPLATES = [
     defaultTitleAr: "ازهري بحب وفرح 🌸",
     defaultMsgEn: "Take a deep breath, smile softly, and bloom wherever you go.",
     defaultMsgAr: "خذي نفساً عميقاً، ابتسمي بصفاء، وأزهري في كل مكان.",
-    seal: "🌸 BLOOM & GLOW"
-  }
+    seal: "🌸 BLOOM & GLOW",
+  },
 ];
 
 function GamesPage() {
@@ -228,12 +291,16 @@ function GamesPage() {
   const [customMessage, setHallmarkMessage] = useState<string | null>(null);
   const [customRecipient, setHallmarkRecipient] = useState<string | null>(null);
   const [hallmarkStickers, setHallmarkStickers] = useState<string[]>(["🎀", "✨", "🌸", "📮"]);
-  const greetingTemplate = HALLMARK_TEMPLATES.find(({ id }) => id === hallmarkTemplate) ?? HALLMARK_TEMPLATES[0];
+  const greetingTemplate =
+    HALLMARK_TEMPLATES.find(({ id }) => id === hallmarkTemplate) ?? HALLMARK_TEMPLATES[0];
   const isArabic = lang === "ar";
   const greetingHeading = isArabic ? greetingTemplate.headerAr : greetingTemplate.headerEn;
-  const hallmarkTitle = customTitle ?? (isArabic ? greetingTemplate.defaultTitleAr : greetingTemplate.defaultTitleEn);
-  const hallmarkMessage = customMessage ?? (isArabic ? greetingTemplate.defaultMsgAr : greetingTemplate.defaultMsgEn);
-  const hallmarkRecipient = customRecipient ?? (isArabic ? "إلى صديقتي الغالية 💖" : "To my dearest bestie 💖");
+  const hallmarkTitle =
+    customTitle ?? (isArabic ? greetingTemplate.defaultTitleAr : greetingTemplate.defaultTitleEn);
+  const hallmarkMessage =
+    customMessage ?? (isArabic ? greetingTemplate.defaultMsgAr : greetingTemplate.defaultMsgEn);
+  const hallmarkRecipient =
+    customRecipient ?? (isArabic ? "إلى صديقتي الغالية 💖" : "To my dearest bestie 💖");
 
   const dressUpFrame = useRef<HTMLIFrameElement | null>(null);
   const [greetingPortrait, setGreetingPortrait] = useState<{
@@ -257,7 +324,7 @@ function GamesPage() {
     } catch (e) {
       console.warn("Failed to load coins", e);
     }
-    
+
     try {
       setScrapbook(readScrapbook(localStorage));
     } catch {
@@ -284,7 +351,6 @@ function GamesPage() {
     } catch (e) {
       console.warn("Failed to load xp", e);
     }
-
   }, []);
 
   // Save helpers
@@ -327,16 +393,20 @@ function GamesPage() {
 
   // --- TAMAGOTCHI STATE ---
   const [consoleMode, setConsoleMode] = useState<"room" | "shop" | "backpack">("room");
-  const [bunnyState, setBunnyState] = useState<"idle" | "petting" | "eating" | "playing" | "sleeping">("idle");
+  const [bunnyState, setBunnyState] = useState<
+    "idle" | "petting" | "eating" | "playing" | "sleeping"
+  >("idle");
   const [love, setLove] = useState(50);
   const [energy, setEnergy] = useState(50);
-  
+
   const [equippedSkin, setEquippedSkin] = useState<DressUpCostume>("none");
   const [activeBgDecor, setActiveBgDecor] = useState<string[]>([]);
   const [isSoundMuted, setIsSoundMuted] = useState(false);
 
   // Emitters
-  const [emitters, setEmitters] = useState<{ id: number; char: string; x: number; y: number }[]>([]);
+  const [emitters, setEmitters] = useState<{ id: number; char: string; x: number; y: number }[]>(
+    [],
+  );
 
   // --- TAMAGOTCHI INTERACTION HANDLERS ---
   const handlePetBunny = () => {
@@ -354,7 +424,7 @@ function GamesPage() {
   const handleFeedFromBackpack = (itemId: string) => {
     const item = BOUTIQUE_ITEMS.find((i) => i.id === itemId);
     if (item?.type !== "food" || bunnyState === "sleeping") return;
-    
+
     const idx = bunnyInventory.indexOf(itemId);
     if (idx === -1) return;
     const newInv = [...bunnyInventory];
@@ -389,7 +459,9 @@ function GamesPage() {
   const [arcadeStatus, setArcadeStatus] = useState<"idle" | "playing" | "gameover">("idle");
   const [arcadeScore, setArcadeScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(30);
-  const [arcadeBalloons, setArcadeBalloons] = useState<{ id: number; x: number; y: number; type: "normal" | "gold" | "bomb"; color: string }[]>([]);
+  const [arcadeBalloons, setArcadeBalloons] = useState<
+    { id: number; x: number; y: number; type: "normal" | "gold" | "bomb"; color: string }[]
+  >([]);
 
   const handleStartArcade = () => {
     if (bunnyState === "sleeping") return;
@@ -403,7 +475,7 @@ function GamesPage() {
 
   useEffect(() => {
     if (arcadeStatus !== "playing") return;
-    
+
     const timer = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
@@ -429,15 +501,20 @@ function GamesPage() {
       const colors = ["#ff758f", "#ff8fa3", "#a8dadc", "#f4a261", "#c8b6ff"];
       const randType = Math.random();
       const type = randType > 0.85 ? "gold" : randType > 0.65 ? "bomb" : "normal";
-      
+
       const newBalloon = {
         id: Date.now() + Math.random(),
         x: 10 + Math.random() * 80,
         y: -30,
         type: type as "normal" | "gold" | "bomb",
-        color: type === "gold" ? "#ffd700" : type === "bomb" ? "#343a40" : colors[Math.floor(Math.random() * colors.length)]
+        color:
+          type === "gold"
+            ? "#ffd700"
+            : type === "bomb"
+              ? "#343a40"
+              : colors[Math.floor(Math.random() * colors.length)],
       };
-      
+
       setArcadeBalloons((prev) => [...prev.slice(-10), newBalloon]);
     }, 1000);
 
@@ -447,7 +524,7 @@ function GamesPage() {
   const handlePopArcadeBalloon = (id: number, type: "normal" | "gold" | "bomb") => {
     playSynthSound("pop");
     setArcadeBalloons((prev) => prev.filter((b) => b.id !== id));
-    
+
     if (type === "normal") {
       setArcadeScore((prev) => prev + 15);
       triggerEmitter("🎈");
@@ -521,7 +598,9 @@ function GamesPage() {
       try {
         const portrait = captureDressUp(dressUpFrame.current);
         const canvas = portrait ? copyPortrait(portrait) : null;
-        setGreetingPortrait(canvas ? { canvas, preview: canvas.toDataURL("image/webp", 0.86) } : null);
+        setGreetingPortrait(
+          canvas ? { canvas, preview: canvas.toDataURL("image/webp", 0.86) } : null,
+        );
       } catch {
         setGreetingPortrait(null);
       }
@@ -593,17 +672,23 @@ function GamesPage() {
       <div className="relative z-10 flex-grow flex flex-col justify-start">
         <Header />
 
-        <main id="main-content" tabIndex={-1} className="w-full pt-28 pb-12 px-4 flex-grow flex flex-col items-center">
-          
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="w-full pt-28 pb-12 px-4 flex-grow flex flex-col items-center"
+        >
           <div className="games-masthead story-arcade">
-            <div className="ribbon-divider"><Ribbon /></div>
+            <div className="ribbon-divider">
+              <Ribbon />
+            </div>
             <h1>{isArabic ? "ركن الألعاب" : "The Girly Arcade"}</h1>
             <Explore arcade active={activeTab} select={openGame} />
             <div className="game-caption" id="now-playing">
               <h2>{destinations.find((game) => game.id === activeTab)?.[lang]}</h2>
               <span className="games-coins">
                 <Coins size={18} aria-hidden="true" />
-                {isArabic ? "عملات الجزر" : "Carrot Coins"}: {new Intl.NumberFormat(lang).format(carrotCoins)}
+                {isArabic ? "عملات الجزر" : "Carrot Coins"}:{" "}
+                {new Intl.NumberFormat(lang).format(carrotCoins)}
               </span>
             </div>
           </div>
@@ -659,7 +744,11 @@ function GamesPage() {
                                 <motion.span
                                   key={i}
                                   animate={{ y: [0, -4, 0], rotate: [0, i % 2 === 0 ? 8 : -8, 0] }}
-                                  transition={{ duration: 2 + i * 0.5, repeat: Infinity, ease: "easeInOut" }}
+                                  transition={{
+                                    duration: 2 + i * 0.5,
+                                    repeat: Infinity,
+                                    ease: "easeInOut",
+                                  }}
                                   className="text-2xl filter drop-shadow-md"
                                 >
                                   {st}
@@ -671,7 +760,9 @@ function GamesPage() {
                           {/* Greeting message and studio mark */}
                           <div className="pt-2 border-t border-black/10 dark:border-white/10 flex flex-col justify-between gap-2">
                             <div className="bg-white/70 dark:bg-black/40 p-2.5 rounded-xl border border-white/60 dark:border-white/10">
-                              <p className="text-xs font-bold text-rose-500 dark:text-rose-300">{hallmarkRecipient}</p>
+                              <p className="text-xs font-bold text-rose-500 dark:text-rose-300">
+                                {hallmarkRecipient}
+                              </p>
                               <p className="text-xs font-medium text-slate-700 dark:text-slate-200 mt-1 leading-snug italic">
                                 "{hallmarkMessage}"
                               </p>
@@ -727,7 +818,9 @@ function GamesPage() {
                               }`}
                             >
                               <span>{lang === "ar" ? tmpl.nameAr : tmpl.nameEn}</span>
-                              <span className={`text-[10px] opacity-80 ${isSel ? "text-white" : "text-[color:var(--mauve)]/60"}`}>
+                              <span
+                                className={`text-[10px] opacity-80 ${isSel ? "text-white" : "text-[color:var(--mauve)]/60"}`}
+                              >
                                 {tmpl.seal}
                               </span>
                             </button>
@@ -765,7 +858,9 @@ function GamesPage() {
 
                       <div>
                         <label className="text-xs font-bold text-[color:var(--rose-deep)] uppercase tracking-wider block mb-1">
-                          {lang === "ar" ? "رسالة التهنئة / Personalized Wish 🌸" : "Personalized Greeting Message 🌸"}
+                          {lang === "ar"
+                            ? "رسالة التهنئة / Personalized Wish 🌸"
+                            : "Personalized Greeting Message 🌸"}
                         </label>
                         <textarea
                           rows={2}
@@ -835,22 +930,43 @@ function GamesPage() {
                   <details className="atelier atelier-card atelier-detail mt-5">
                     <summary>{isArabic ? "دفتر الإطلالات" : "Look scrapbook"}</summary>
                     <div className="atelier-detail-content">
-                      <button type="button" className="atelier-primary" onClick={() => {
-                        const portrait = captureDressUp(dressUpFrame.current);
-                        if (portrait) saveScrapbookImage(isArabic ? "إطلالتي" : "My look", copyPortrait(portrait).toDataURL("image/webp", 0.86));
-                      }}>
+                      <button
+                        type="button"
+                        className="atelier-primary"
+                        onClick={() => {
+                          const portrait = captureDressUp(dressUpFrame.current);
+                          if (portrait)
+                            saveScrapbookImage(
+                              isArabic ? "إطلالتي" : "My look",
+                              copyPortrait(portrait).toDataURL("image/webp", 0.86),
+                            );
+                        }}
+                      >
                         {isArabic ? "احفظي الإطلالة" : "Save look"}
                       </button>
                       <ul className="atelier-scrapbook">
                         {scrapbook.map((entry) => (
                           <li key={entry.id}>
-                            {entry.image && <div className="atelier-saved-preview"><img src={entry.image} alt="" loading="lazy" /></div>}
+                            {entry.image && (
+                              <div className="atelier-saved-preview">
+                                <img src={entry.image} alt="" loading="lazy" />
+                              </div>
+                            )}
                             <p dir="auto">{entry.caption}</p>
                             <div className="atelier-saved-actions">
-                              {entry.image && <button type="button" onClick={() => downloadImage(entry.image!, "girly-vibes-scrapbook")}>
-                                {isArabic ? "تحميل" : "Download"}
-                              </button>}
-                              <button type="button" onClick={() => removeScrapbookEntry(entry.id)}>{isArabic ? "حذف" : "Remove"}</button>
+                              {entry.image && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    downloadImage(entry.image!, "girly-vibes-scrapbook")
+                                  }
+                                >
+                                  {isArabic ? "تحميل" : "Download"}
+                                </button>
+                              )}
+                              <button type="button" onClick={() => removeScrapbookEntry(entry.id)}>
+                                {isArabic ? "حذف" : "Remove"}
+                              </button>
                             </div>
                           </li>
                         ))}
@@ -872,10 +988,9 @@ function GamesPage() {
                 >
                   <div className="flex flex-col items-center w-full">
                     <div className="relative w-full max-w-[340px] bg-gradient-to-b from-rose-200 to-pink-300 dark:from-purple-900 dark:to-pink-950 p-6 rounded-[50px] border-4 border-[color:var(--rose-deep)] shadow-glow flex flex-col items-center">
-                      
                       <AnimatePresence>
                         {arcadeStatus === "playing" && (
-                          <motion.div 
+                          <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
@@ -895,10 +1010,10 @@ function GamesPage() {
                                   animate={{ scale: 1, y: 0 }}
                                   exit={{ scale: 0 }}
                                   className="absolute w-8 h-10 rounded-full flex items-center justify-center font-bold text-sm shadow-md hover:scale-110 active:scale-90 transition-transform cursor-pointer"
-                                  style={{ 
-                                    left: `${b.x}%`, 
+                                  style={{
+                                    left: `${b.x}%`,
                                     backgroundColor: b.color,
-                                    border: "1.5px solid rgba(255,255,255,0.4)"
+                                    border: "1.5px solid rgba(255,255,255,0.4)",
                                   }}
                                 >
                                   {b.type === "gold" ? "🌟" : b.type === "bomb" ? "💣" : "🎈"}
@@ -906,7 +1021,7 @@ function GamesPage() {
                               ))}
                             </div>
 
-                            <button 
+                            <button
                               onClick={handleCloseArcade}
                               className="w-full py-1.5 bg-rose-500 rounded-xl font-bold text-[10px] uppercase tracking-wider hover:bg-rose-600 transition"
                             >
@@ -916,19 +1031,23 @@ function GamesPage() {
                         )}
 
                         {arcadeStatus === "gameover" && (
-                          <motion.div 
+                          <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             className="absolute inset-0 z-30 bg-indigo-950 rounded-[46px] border-4 border-indigo-400 p-6 flex flex-col justify-center items-center text-white text-center"
                           >
                             <h3 className="text-xl font-bold text-amber-400">🎉 TIME UP! 🎉</h3>
-                            <p className="text-xs mt-2 opacity-80">You popped wonderful balloons!</p>
-                            <div className="my-4 text-3xl font-bold text-white tracking-widest">{arcadeScore} PTS</div>
+                            <p className="text-xs mt-2 opacity-80">
+                              You popped wonderful balloons!
+                            </p>
+                            <div className="my-4 text-3xl font-bold text-white tracking-widest">
+                              {arcadeScore} PTS
+                            </div>
                             <div className="text-[10px] text-emerald-400 font-bold mb-6">
                               Received Reward: +{Math.floor(arcadeScore / 1.5) + 10} Carrot Coins 🪙
                             </div>
-                            <button 
+                            <button
                               onClick={handleCloseArcade}
                               className="px-6 py-2 bg-indigo-500 rounded-xl font-bold text-xs uppercase hover:bg-indigo-600 transition"
                             >
@@ -941,7 +1060,7 @@ function GamesPage() {
                       <div className="w-full flex justify-between px-2 mb-3 text-[10px] uppercase font-bold text-[color:var(--rose-deep)] dark:text-pink-200">
                         <span>📟 Coco Pet Room v2.0</span>
                         <div className="flex gap-2 items-center">
-                          <button 
+                          <button
                             onClick={() => {
                               const newMuted = !isSoundMuted;
                               setIsSoundMuted(newMuted);
@@ -959,12 +1078,13 @@ function GamesPage() {
                       </div>
 
                       {/* Console Screen Box */}
-                      <div className={`relative w-full h-[240px] rounded-3xl border-2 border-[color:var(--rose-deep)] overflow-hidden shadow-inner flex flex-col items-center justify-between p-3 transition-colors duration-500 ${
-                        bunnyState === "sleeping" 
-                          ? "bg-slate-950 text-sky-200" 
-                          : "bg-gradient-to-b from-sky-100 to-amber-50 dark:from-indigo-950 dark:to-slate-900 text-slate-800 dark:text-white"
-                      }`}>
-                        
+                      <div
+                        className={`relative w-full h-[240px] rounded-3xl border-2 border-[color:var(--rose-deep)] overflow-hidden shadow-inner flex flex-col items-center justify-between p-3 transition-colors duration-500 ${
+                          bunnyState === "sleeping"
+                            ? "bg-slate-950 text-sky-200"
+                            : "bg-gradient-to-b from-sky-100 to-amber-50 dark:from-indigo-950 dark:to-slate-900 text-slate-800 dark:text-white"
+                        }`}
+                      >
                         {bunnyState !== "sleeping" && activeBgDecor.includes("lights") && (
                           <div className="absolute top-0 inset-x-0 h-4 flex justify-around select-none pointer-events-none z-0">
                             <span className="text-xs animate-pulse">✨</span>
@@ -1000,7 +1120,10 @@ function GamesPage() {
                           <div className="flex-1 flex items-center gap-1">
                             <Heart className="w-3 h-3 text-red-500 fill-red-500" />
                             <div className="flex-grow h-2 bg-black/10 dark:bg-white/10 rounded-full overflow-hidden">
-                              <div className="h-full bg-gradient-to-r from-red-400 to-pink-500" style={{ width: `${love}%` }} />
+                              <div
+                                className="h-full bg-gradient-to-r from-red-400 to-pink-500"
+                                style={{ width: `${love}%` }}
+                              />
                             </div>
                             <span>{love}</span>
                           </div>
@@ -1008,7 +1131,10 @@ function GamesPage() {
                           <div className="flex-1 flex items-center gap-1">
                             <Zap className="w-3 h-3 text-amber-500 fill-amber-500" />
                             <div className="flex-grow h-2 bg-black/10 dark:bg-white/10 rounded-full overflow-hidden">
-                              <div className="h-full bg-gradient-to-r from-amber-400 to-orange-500" style={{ width: `${energy}%` }} />
+                              <div
+                                className="h-full bg-gradient-to-r from-amber-400 to-orange-500"
+                                style={{ width: `${energy}%` }}
+                              />
                             </div>
                             <span>{energy}</span>
                           </div>
@@ -1018,15 +1144,15 @@ function GamesPage() {
                         <div className="relative flex flex-col items-center flex-grow justify-center mt-2 z-10">
                           <motion.div
                             animate={
-                              bunnyState === "sleeping" 
-                                ? { y: [0, 4, 0] } 
+                              bunnyState === "sleeping"
+                                ? { y: [0, 4, 0] }
                                 : bunnyState === "eating"
-                                ? { y: [0, -8, 0, -8, 0] }
-                                : bunnyState === "petting"
-                                ? { rotate: [-5, 5, -5, 5, 0] }
-                                : bunnyState === "playing"
-                                ? { y: [0, -15, 0, -15, 0] }
-                                : { y: [0, -4, 0] }
+                                  ? { y: [0, -8, 0, -8, 0] }
+                                  : bunnyState === "petting"
+                                    ? { rotate: [-5, 5, -5, 5, 0] }
+                                    : bunnyState === "playing"
+                                      ? { y: [0, -15, 0, -15, 0] }
+                                      : { y: [0, -4, 0] }
                             }
                             transition={{ duration: 1.2, repeat: Infinity }}
                             className="relative flex flex-col items-center"
@@ -1050,9 +1176,11 @@ function GamesPage() {
                               <div className="relative w-20 h-20 flex flex-col items-center justify-end">
                                 <div className="absolute -top-6 left-2 w-4 h-12 bg-white rounded-full border-2 border-rose-300 origin-bottom" />
                                 <div className="absolute -top-6 right-2 w-4 h-12 bg-white rounded-full border-2 border-rose-300 origin-bottom" />
-                                
+
                                 {equippedSkin === "hat" && (
-                                  <div className="absolute -top-9 w-14 h-4 bg-amber-800 rounded-t-md z-15 border border-amber-950 flex items-center justify-center text-[5px] text-white">DETECTIVE</div>
+                                  <div className="absolute -top-9 w-14 h-4 bg-amber-800 rounded-t-md z-15 border border-amber-950 flex items-center justify-center text-[5px] text-white">
+                                    DETECTIVE
+                                  </div>
                                 )}
 
                                 <div className="w-20 h-16 bg-white rounded-[2.5rem] border-2 border-rose-300 flex flex-col items-center justify-center relative shadow-sm">
@@ -1110,12 +1238,17 @@ function GamesPage() {
                         <button
                           onClick={handleToggleSleep}
                           className={`py-2.5 rounded-2xl border font-semibold text-xs shadow-sm hover:scale-[1.03] active:scale-95 transition-transform cursor-pointer ${
-                            bunnyState === "sleeping" 
-                              ? "bg-amber-400 border-amber-500 text-white" 
+                            bunnyState === "sleeping"
+                              ? "bg-amber-400 border-amber-500 text-white"
                               : "bg-white dark:bg-zinc-900 border-[color:var(--border)] text-[color:var(--rose-deep)]"
                           }`}
                         >
-                          💤 {bunnyState === "sleeping" ? (lang === "ar" ? "إيقاظ ☀️" : "Wake Up ☀️") : t("games.pet.sleep")}
+                          💤{" "}
+                          {bunnyState === "sleeping"
+                            ? lang === "ar"
+                              ? "إيقاظ ☀️"
+                              : "Wake Up ☀️"
+                            : t("games.pet.sleep")}
                         </button>
                       </div>
                     </div>
@@ -1125,10 +1258,11 @@ function GamesPage() {
                     <div className="p-4 bg-rose-50 dark:bg-pink-950/20 rounded-2xl border border-rose-100 flex items-center justify-between">
                       <div className="flex-1">
                         <span className="text-xs font-bold text-[color:var(--rose-deep)] block mb-1">
-                          🐰 {lang === "ar" ? "تطور كوكو (المستوى" : "Coco's Level Progress (Lvl"} {bunnyLevel}/5):
+                          🐰 {lang === "ar" ? "تطور كوكو (المستوى" : "Coco's Level Progress (Lvl"}{" "}
+                          {bunnyLevel}/5):
                         </span>
                         <div className="w-full h-2.5 bg-black/10 dark:bg-white/10 rounded-full overflow-hidden">
-                          <motion.div 
+                          <motion.div
                             className="h-full bg-rose-gradient"
                             style={{ width: `${bunnyXp}%` }}
                             animate={{ width: `${bunnyXp}%` }}
@@ -1142,30 +1276,39 @@ function GamesPage() {
 
                     <div className="flex gap-2">
                       <button
-                        onClick={() => { playSynthSound("click"); setConsoleMode("room"); }}
+                        onClick={() => {
+                          playSynthSound("click");
+                          setConsoleMode("room");
+                        }}
                         className={`flex-1 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                          consoleMode === "room" 
-                            ? "bg-[color:var(--rose-soft)] border-[color:var(--rose-deep)] text-[color:var(--rose-deep)]" 
+                          consoleMode === "room"
+                            ? "bg-[color:var(--rose-soft)] border-[color:var(--rose-deep)] text-[color:var(--rose-deep)]"
                             : "bg-white/40 border-[color:var(--border)] hover:bg-white/80"
                         }`}
                       >
                         🎮 {lang === "ar" ? "غرفة اللعب" : "Play Arcade"}
                       </button>
                       <button
-                        onClick={() => { playSynthSound("click"); setConsoleMode("shop"); }}
+                        onClick={() => {
+                          playSynthSound("click");
+                          setConsoleMode("shop");
+                        }}
                         className={`flex-1 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                          consoleMode === "shop" 
-                            ? "bg-[color:var(--rose-soft)] border-[color:var(--rose-deep)] text-[color:var(--rose-deep)]" 
+                          consoleMode === "shop"
+                            ? "bg-[color:var(--rose-soft)] border-[color:var(--rose-deep)] text-[color:var(--rose-deep)]"
                             : "bg-white/40 border-[color:var(--border)] hover:bg-white/80"
                         }`}
                       >
                         🛒 {lang === "ar" ? "بوتيك المتجر" : "Boutique Shop"}
                       </button>
                       <button
-                        onClick={() => { playSynthSound("click"); setConsoleMode("backpack"); }}
+                        onClick={() => {
+                          playSynthSound("click");
+                          setConsoleMode("backpack");
+                        }}
                         className={`flex-1 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                          consoleMode === "backpack" 
-                            ? "bg-[color:var(--rose-soft)] border-[color:var(--rose-deep)] text-[color:var(--rose-deep)]" 
+                          consoleMode === "backpack"
+                            ? "bg-[color:var(--rose-soft)] border-[color:var(--rose-deep)] text-[color:var(--rose-deep)]"
                             : "bg-white/40 border-[color:var(--border)] hover:bg-white/80"
                         }`}
                       >
@@ -1175,10 +1318,10 @@ function GamesPage() {
 
                     <AnimatePresence mode="wait">
                       {consoleMode === "room" && (
-                        <motion.div 
-                          key="room" 
-                          initial={{ opacity: 0 }} 
-                          animate={{ opacity: 1 }} 
+                        <motion.div
+                          key="room"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
                           className="p-4 bg-white/40 dark:bg-black/35 rounded-2xl border border-[color:var(--border)]"
                         >
@@ -1186,8 +1329,8 @@ function GamesPage() {
                             🎈 POP-BALLOONS ARCADE MINI-GAME
                           </h4>
                           <p className="text-xs text-[color:var(--mauve)]/75 leading-relaxed mb-4">
-                            {lang === "ar" 
-                              ? "افرقعي البالونات الملونة ونجوم الحظ لتكسبي عملات الجزر ونقاط الخبرة لكوكو! احذري القنابل الشوكية 💣!" 
+                            {lang === "ar"
+                              ? "افرقعي البالونات الملونة ونجوم الحظ لتكسبي عملات الجزر ونقاط الخبرة لكوكو! احذري القنابل الشوكية 💣!"
                               : "Pop standard colorful balloons and gold stars to earn Carrot Coins and Coco XP. Watch out for standard spike bombs!"}
                           </p>
                           <button
@@ -1201,10 +1344,10 @@ function GamesPage() {
                       )}
 
                       {consoleMode === "shop" && (
-                        <motion.div 
-                          key="shop" 
-                          initial={{ opacity: 0 }} 
-                          animate={{ opacity: 1 }} 
+                        <motion.div
+                          key="shop"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
                           className="space-y-3"
                         >
@@ -1213,12 +1356,24 @@ function GamesPage() {
                           </span>
                           <div className="grid sm:grid-cols-2 gap-3">
                             {BOUTIQUE_ITEMS.map((item) => (
-                              <div key={item.id} className="p-3 bg-white/60 dark:bg-zinc-900/60 rounded-xl border border-[color:var(--border)] flex flex-col justify-between gap-2 shadow-xs">
-                                <div className="text-xs font-semibold text-[color:var(--rose-deep)]">{lang === "ar" ? item.nameAr : item.nameEn}</div>
+                              <div
+                                key={item.id}
+                                className="p-3 bg-white/60 dark:bg-zinc-900/60 rounded-xl border border-[color:var(--border)] flex flex-col justify-between gap-2 shadow-xs"
+                              >
+                                <div className="text-xs font-semibold text-[color:var(--rose-deep)]">
+                                  {lang === "ar" ? item.nameAr : item.nameEn}
+                                </div>
                                 <div className="text-[10px] text-[color:var(--mauve)]/70">
-                                  {item.type === "food" && (lang === "ar" ? `مأكولات (+${item.value} طاقة)` : `Treat (+${item.value} Energy)`)}
-                                  {item.type === "decor" && (lang === "ar" ? "ديكور خلفية لوحدة التحكم" : "Decorates Coco's console background")}
-                                  {item.type === "cosmetic" && (lang === "ar" ? "إكسسوار لكوكو" : "Accessory for Coco")}
+                                  {item.type === "food" &&
+                                    (lang === "ar"
+                                      ? `مأكولات (+${item.value} طاقة)`
+                                      : `Treat (+${item.value} Energy)`)}
+                                  {item.type === "decor" &&
+                                    (lang === "ar"
+                                      ? "ديكور خلفية لوحدة التحكم"
+                                      : "Decorates Coco's console background")}
+                                  {item.type === "cosmetic" &&
+                                    (lang === "ar" ? "إكسسوار لكوكو" : "Accessory for Coco")}
                                 </div>
                                 <button
                                   onClick={() => handleBuyItem(item.id)}
@@ -1233,21 +1388,25 @@ function GamesPage() {
                       )}
 
                       {consoleMode === "backpack" && (
-                        <motion.div 
-                          key="backpack" 
-                          initial={{ opacity: 0 }} 
-                          animate={{ opacity: 1 }} 
+                        <motion.div
+                          key="backpack"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
                           className="p-4 bg-white/40 dark:bg-black/35 rounded-2xl border border-[color:var(--border)]"
                         >
                           <span className="text-xs font-bold text-[color:var(--rose-deep)] uppercase tracking-wider block mb-3 flex items-center gap-1">
                             <Box className="w-3.5 h-3.5" />
-                            {lang === "ar" ? "حقيبتي للمأكولات اللطيفة 🎒" : "Backpack Inventory 🎒"}
+                            {lang === "ar"
+                              ? "حقيبتي للمأكولات اللطيفة 🎒"
+                              : "Backpack Inventory 🎒"}
                           </span>
-                          
+
                           {bunnyInventory.length === 0 ? (
                             <p className="text-xs text-[color:var(--mauve)]/60 text-center py-6">
-                              {lang === "ar" ? "حقيبتك فارغة تماماً! تسوقي من البوتيك 🛒" : "Your inventory is empty! Buy treats from standard Boutique 🛒"}
+                              {lang === "ar"
+                                ? "حقيبتك فارغة تماماً! تسوقي من البوتيك 🛒"
+                                : "Your inventory is empty! Buy treats from standard Boutique 🛒"}
                             </p>
                           ) : (
                             <div className="grid grid-cols-2 gap-2">
@@ -1261,7 +1420,9 @@ function GamesPage() {
                                     className="p-2.5 bg-white/70 hover:bg-white border rounded-xl font-semibold text-xs text-[color:var(--rose-deep)] flex items-center justify-between shadow-xs disabled:opacity-50 text-start cursor-pointer"
                                   >
                                     <span>{lang === "ar" ? item.nameAr : item.nameEn}</span>
-                                    <span className="text-[10px] text-emerald-500 font-bold">Eat 🧁</span>
+                                    <span className="text-[10px] text-emerald-500 font-bold">
+                                      Eat 🧁
+                                    </span>
                                   </button>
                                 ) : null;
                               })}

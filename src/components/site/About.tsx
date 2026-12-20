@@ -6,8 +6,15 @@ import saved from "@/assets/app-preview/saved-v1.webp";
 import { Section } from "./Decor";
 import { ThreeDTilt } from "./ThreeDTilt";
 import {
-  Sparkles, BookOpen, Heart, Image as ImageIcon,
-  Gamepad2, Youtube, LayoutGrid, NotebookPen, ListChecks,
+  Sparkles,
+  BookOpen,
+  Heart,
+  Image as ImageIcon,
+  Gamepad2,
+  Youtube,
+  LayoutGrid,
+  NotebookPen,
+  ListChecks,
 } from "lucide-react";
 
 const features = [
@@ -63,7 +70,9 @@ export function Features() {
   return (
     <Section id="features" className="bg-[color:var(--rose-soft)]/30">
       <div className="text-center mb-14">
-        <p className="text-xs font-medium tracking-widest uppercase text-[color:var(--rose-deep)]">✿ {lang === "ar" ? "المزايا" : "Features"}</p>
+        <p className="text-xs font-medium tracking-widest uppercase text-[color:var(--rose-deep)]">
+          ✿ {lang === "ar" ? "المزايا" : "Features"}
+        </p>
         <h2 className="mt-3 text-3xl md:text-5xl font-semibold text-[color:var(--mauve)] text-balance">
           {t("features.title")}
         </h2>
@@ -79,7 +88,9 @@ export function Features() {
               transition={{ duration: 0.5, delay: (i % 3) * 0.08 }}
               className="group relative p-6 rounded-3xl bg-card border border-[color:var(--border)] shadow-card overflow-hidden h-full"
             >
-              <div className={`absolute -top-12 -right-12 w-40 h-40 rounded-full bg-gradient-to-br ${tone} opacity-70 dark:opacity-15 blur-2xl group-hover:scale-110 transition-transform duration-700`} />
+              <div
+                className={`absolute -top-12 -right-12 w-40 h-40 rounded-full bg-gradient-to-br ${tone} opacity-70 dark:opacity-15 blur-2xl group-hover:scale-110 transition-transform duration-700`}
+              />
               <div className="relative">
                 <div className="w-12 h-12 rounded-2xl bg-rose-gradient grid place-items-center text-white shadow-glow">
                   <Icon className="w-5 h-5" />

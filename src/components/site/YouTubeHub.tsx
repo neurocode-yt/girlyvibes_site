@@ -112,10 +112,16 @@ function ChannelPicture({ src, ...props }: ComponentProps<"img">) {
   if (failed || !src) {
     return <span aria-hidden="true" className={`channel-cover ${props.className}`} />;
   }
-  return <img {...props} src={src} onError={() => setFailed(true)}
-    ref={(el) => {
-      if (el?.complete && el.naturalWidth === 0) setFailed(true);
-    }} />;
+  return (
+    <img
+      {...props}
+      src={src}
+      onError={() => setFailed(true)}
+      ref={(el) => {
+        if (el?.complete && el.naturalWidth === 0) setFailed(true);
+      }}
+    />
+  );
 }
 
 export function YouTubeHub() {
