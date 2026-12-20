@@ -12,6 +12,7 @@ import {
 
 import appCss from "../styles.css?url";
 import { Ribbon } from "@/components/site/Ribbon";
+import { ColorScroll } from "@/components/site/ColorScroll";
 import { CursorTrail } from "@/components/site/CursorTrail";
 import { applyTheme } from "@/lib/theme";
 import { useEffect } from "react";
@@ -172,6 +173,7 @@ function RootComponent() {
           <Outlet />
           <NavigationProgress />
           <CursorTrail />
+          <ColorScroll />
 
           <CozyAudioPlayer />
         </MotionConfig>

@@ -1,55 +1,107 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+
+const EMOJIS = ["🌸", "✨", "🩷", "🎀", "💖", "⭐", "🫧", "🌷", "💗", "🍡"];
+
+type Particle = {
+  id: number;
+  x: number;
+  y: number;
+  emoji: string;
+  size: number;
+  rotate: number;
+};
 
 export function CursorTrail() {
+  const [particles, setParticles] = useState<Particle[]>([]);
+  const idRef = useRef(0);
+  const lastRef = useRef({ x: -999, y: -999, t: 0 });
+
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const particles = new Set<HTMLSpanElement>();
-    let last = 0;
-    const sparkle = (event: MouseEvent, heart = false) => {
-      if (reduced.matches || particles.size >= 8 || !(event.target instanceof Element)) return;
-      if (!event.target.closest("button, a, summary")) return;
-      const dot = document.createElement("span");
-      dot.setAttribute("aria-hidden", "true");
-      dot.className = heart ? "fairy-dust love" : "fairy-dust";
-      dot.textContent = heart ? "♥" : "✦";
-      dot.style.left = event.clientX + "px";
-      dot.style.top = event.clientY + "px";
-      document.body.appendChild(dot);
-      particles.add(dot);
-      const effect = dot.animate(
-        [
-          { opacity: 0, transform: "translate(-50%, -50%) scale(.4)" },
-          { opacity: 0.9, offset: 0.2 },
-          {
-            opacity: 0,
-            transform: heart
-              ? "translate(-15%, -290%) scale(1.25) rotate(18deg)"
-              : "translate(-115%, -195%) rotate(85deg)",
-          },
-        ],
-        { duration: heart ? 680 : 460, easing: "ease-out" },
-      );
-      const remove = () => {
-        particles.delete(dot);
-        dot.remove();
+    const pointerEffects = window.matchMedia(
+      "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+    );
+
+    const addParticle = (cx: number, cy: number, emoji?: string) => {
+      const p: Particle = {
+        id: ++idRef.current,
+        x: cx + (Math.random() - 0.5) * 12,
+        y: cy + (Math.random() - 0.5) * 12,
+        emoji: emoji ?? EMOJIS[Math.floor(Math.random() * EMOJIS.length)],
+        size: 16 + Math.random() * 14,
+        rotate: (Math.random() - 0.5) * 60,
       };
-      effect.onfinish = effect.oncancel = remove;
+      setParticles((prev) => [...prev.slice(-28), p]);
     };
-    const hover = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse" || event.buttons || performance.now() - last < 120) return;
-      last = performance.now();
-      sparkle(event);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const tap = (event: MouseEvent) => {
+      if (reduced.matches || !event.detail || !(event.target instanceof Element)) return;
+      if (event.target.closest("a, button, summary"))
+        addParticle(event.clientX, event.clientY, "💖");
     };
-    const click = (event: MouseEvent) => {
-      if (event.detail > 0) sparkle(event, true);
+
+    const spawn = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      const { clientX: cx, clientY: cy } = event;
+      const now = performance.now();
+      const dx = cx - lastRef.current.x;
+      const dy = cy - lastRef.current.y;
+      const dist = Math.hypot(dx, dy);
+      if (now - lastRef.current.t < 30 || dist < 10) return;
+      lastRef.current = { x: cx, y: cy, t: now };
+
+      addParticle(cx, cy);
     };
-    document.addEventListener("pointermove", hover, { passive: true });
-    document.addEventListener("click", click, true);
+
+    const syncPointerEffects = () => {
+      if (pointerEffects.matches) {
+        document.addEventListener("pointermove", spawn, { passive: true });
+      } else {
+        document.removeEventListener("pointermove", spawn);
+        setParticles([]);
+      }
+    };
+
+    document.addEventListener("click", tap, true);
+    pointerEffects.addEventListener("change", syncPointerEffects);
+    syncPointerEffects();
+
     return () => {
-      document.removeEventListener("pointermove", hover);
-      document.removeEventListener("click", click, true);
-      particles.forEach((el) => el.remove());
+      document.removeEventListener("click", tap, true);
+      pointerEffects.removeEventListener("change", syncPointerEffects);
+      document.removeEventListener("pointermove", spawn);
     };
   }, []);
-  return null;
+
+  return (
+    <div
+      aria-hidden
+      style={{
+        position: "fixed",
+        inset: 0,
+        pointerEvents: "none",
+        zIndex: 2147483647,
+        overflow: "hidden",
+      }}
+    >
+      {particles.map((p) => (
+        <span
+          key={p.id}
+          className="cursor-sparkle"
+          onAnimationEnd={() => setParticles((current) => current.filter(({ id }) => id !== p.id))}
+          style={{
+            position: "absolute",
+            left: p.x,
+            top: p.y,
+            fontSize: p.size,
+            lineHeight: 1,
+            userSelect: "none",
+            // @ts-expect-error css var
+            "--r": `${p.rotate}deg`,
+          }}
+        >
+          {p.emoji}
+        </span>
+      ))}
+    </div>
+  );
 }

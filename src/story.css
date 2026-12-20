@@ -1318,21 +1318,6 @@ footer a:hover {
     margin-bottom: 1.8rem;
   }
 }
-.fairy-dust {
-  position: fixed;
-  z-index: 9999;
-  pointer-events: none;
-  font:
-    18px/1 Georgia,
-    serif;
-  color: #e6a851;
-  user-select: none;
-  text-shadow: 0 0 4px white;
-}
-.fairy-dust.love {
-  font-size: 22px;
-  color: #ed5085;
-}
 .ribbon-progress {
   position: fixed;
   top: var(--bar);
