@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright, expect
 PORTRAIT = """async () => {
   const {createModel, blinkAt} = await import('./room/front.js?v=party1');
   const {dress,load} = await import('./room/wardrobe.js?v=party1');
-  const {pose,durations} = await import('./room/motion.js?v=vocal1');
+  const {pose,durations} = await import('./room/motion.js?v=harmony1');
   const {tones,groups}=(await import('./room/collection.js?v=closet1')).collection(window.GIRLY_VIBES_CATALOG);
   const output=document.createElement('canvas');
   output.width=1100; output.height=1672;
@@ -25,8 +25,15 @@ PORTRAIT = """async () => {
   // Check articulation at the two breaths, final held vowel and silent outro.
   const singAt = beat => pose("birthday",beat/30).mouth;
   check(durations.birthday===30*540,"Birthday track duration");
-  for (const beat of [0,1.9,7.6,13.65,19.81,26,29.99]) check(singAt(beat)===0,"Rest at "+beat);
+  for (const beat of [0,1.9,2.55,2.915,7.6,13.65,17.85,19.81,26,29.99]) check(singAt(beat)===0,"Rest at "+beat);
   for (const beat of [2.21,4.25,8.31,14.27,19.28,25.65]) check(singAt(beat)>.45,"Vowel at "+beat);
+  for(let i=0;i<=972;i++){
+    const mouth=singAt(30*i/972);
+    check(mouth>=0 && mouth<=1,"Lip bounds at frame "+i);
+  }
+  for(const start of [2,8,20]) {
+    for(let i=0;i<30;i++) check(singAt(start+3.55+i*.02)>.17,"Broken vowel transition");
+  }
   const look=Object.fromEntries(Object.entries(groups).map(([key,list])=>[key,key==='dresses'?null:list[0]]));
   for (const tone of tones) {
     const parts=await dress(tone,look);
@@ -114,7 +121,7 @@ PORTRAIT = """async () => {
 FRAMES = """async ({software,fps}) => {
   const {createModel}=await import('./room/front.js?v=party1');
   const {armMesh, xs, ys}=await import('./room/arm.js?v=closet1');
-  const {pose,durations}=await import('./room/motion.js?v=vocal1');
+  const {pose,durations}=await import('./room/motion.js?v=harmony1');
   const {dress}=await import('./room/wardrobe.js?v=party1');
   const {tones,groups:g}=(await import('./room/collection.js?v=closet1')).collection(window.GIRLY_VIBES_CATALOG);
   const out=document.createElement("canvas"),W=356,H=560,S=540/1672;

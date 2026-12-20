@@ -15,6 +15,59 @@ export const durations = {
   bow: 2450,
   birthday: 16200,
 };
+// Aperture in studio beats. Close on the p and b, keep the vowels in
+// "to you" connected, and let the lead close before the harmony fades.
+const pickup = [
+  [0, 0],
+  [0.16, 1],
+  [0.34, 0.92],
+  [0.515, 0],
+  [0.585, 0],
+  [0.705, 0.53],
+  [0.79, 0.46],
+  [0.89, 0],
+  [0.96, 0],
+  [1.15, 0.74],
+  [1.55, 0.64],
+  [1.83, 0.18],
+  [1.94, 0.12],
+  [2.17, 0.94],
+  [2.5, 0.77],
+  [2.89, 0.1],
+];
+const you = [...pickup, [3.11, 0.48], [3.62, 0.37], [3.86, 0.23], [4.18, 0.63], [4.7, 0.57]];
+const regular = [...you, [5.27, 0.49], [5.52, 0]];
+const closing = [...you, [5.4, 0.56], [5.66, 0.49], [5.96, 0]];
+const friend = [
+  ...pickup,
+  [3.12, 0.56],
+  [3.56, 0.49],
+  [3.81, 0],
+  [3.88, 0],
+  [4.08, 0.8],
+  [4.3, 0.72],
+  [4.63, 0.09],
+  [4.83, 0.16],
+  [5.13, 0.76],
+  [5.34, 0.66],
+  [5.56, 0.29],
+  [5.72, 0],
+];
+function singAt(beat) {
+  if (beat < 2 || beat >= 26) return 0;
+  const line = Math.floor((beat - 2) / 6);
+  const phase = beat - 2 - line * 6;
+  const cues = line === 2 ? friend : line === 3 ? closing : regular;
+  for (let i = 1; i < cues.length; i++) {
+    const [end, to] = cues[i];
+    if (phase <= end) {
+      const [start, from] = cues[i - 1];
+      return from + (to - from) * smooth(start, end, phase);
+    }
+  }
+  return 0;
+}
+
 // Thirty beats at 540 ms per beat, with four vocal phrases and a piano tag.
 function birthday(t) {
   const beat = 30 * t;
@@ -28,28 +81,7 @@ function birthday(t) {
   ]) {
     if (beat < position + length || key === "bow") {
       const action = pose(key, Math.min(1, (beat - position) / length));
-      const line = Math.floor((beat - 2) / 6);
-      let mouth = 0;
-      if (line >= 0 && line < 4) {
-        const phase = beat - 2 - line * 6;
-        // Leave a breath between the opening lines. Sustain the final vowel
-        // to the end of the last bar. See phonemes() in birthday_voice.py.
-        const onsets =
-          line === 2
-            ? [0, 0.635, 1.025, 2.02, 3.01, 4, 5.06, 5.73]
-            : [0, 0.635, 1.025, 2.02, 3.015, 4.015, line === 3 ? 5.96 : 5.52];
-        const openings =
-          line === 2 ? [1, 0.5, 0.69, 0.95, 0.56, 0.78, 0.65] : [1, 0.5, 0.69, 0.95, 0.39, 0.58];
-        for (let i = 0; i < openings.length; i++) {
-          const a = onsets[i],
-            b = onsets[i + 1];
-          mouth +=
-            openings[i] *
-            smooth(a - 0.07, a + 0.11, phase) *
-            (1 - smooth(b - 0.23, b - 0.025, phase));
-        }
-      }
-      return { ...action, mouth };
+      return { ...action, mouth: singAt(beat) };
     }
     position += length;
   }
