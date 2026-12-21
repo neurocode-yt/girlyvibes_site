@@ -669,7 +669,6 @@
       .pb-shops button,
       .pb-bank
     ):enabled:hover {
-    transform: translateY(-3px);
     filter: brightness(1.04);
   }
   .pb-game .pb-customer:enabled:hover .pb-call {
@@ -878,7 +877,6 @@
     align-content: center;
     height: 100dvh;
   }
-  .pb-game[dir="rtl"] .pb-full .pb-scene,
   .pb-game[dir="rtl"].pb-full .pb-scene,
   .pb-game[dir="rtl"].pb-full .pb-tray {
     direction: rtl;
@@ -894,7 +892,6 @@
   .pb-full .pb-circle {
     height: 33px;
   }
-  .pb-full .pb-game .pb-glass,
   .pb-game.pb-full .pb-glass {
     height: 48%;
     left: 50%;
@@ -966,11 +963,12 @@
   animation: pb-drop 0.35s cubic-bezier(0.24, 0.92, 0.52, 1.25) both;
 }
 .pb-stream {
+  transform-origin: top;
   position: absolute;
   top: -11%;
   left: 48%;
   width: 5%;
-  height: 80%;
+  height: 49%;
   border-radius: 16px;
   background: #ee6389;
   animation: pb-stream 0.5s both;
@@ -1120,10 +1118,10 @@
   }
   52%,
   80% {
-    transform: translate(-83%, 32%) scale(0.65);
+    transform: translate(-96%, -12%) scale(0.54);
   }
   100% {
-    transform: translate(-83%, 20%) scale(0.53);
+    transform: translate(-96%, -20%) scale(0.42);
     opacity: 0;
   }
 }
@@ -1136,4 +1134,11 @@
   .pb-stream {
     display: none;
   }
+}
+
+.pb-game [data-effect="handoff"] .pb-call {
+  visibility: hidden;
+}
+.pb-game [data-stage="base"] .pb-stream {
+  height: 84%;
 }

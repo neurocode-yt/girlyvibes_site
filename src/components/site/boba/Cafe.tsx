@@ -22,6 +22,7 @@ import {
 import { Drink, Guest, Icon } from "./CounterArt";
 import {
   fresh,
+  flavors,
   menu,
   guests,
   orderIndex,
@@ -234,12 +235,21 @@ export function Cafe({ ar }: { ar: boolean }) {
       () => {
         locked.current = false;
         setMotion(undefined);
-        if (motion === "handoff") reset();
+        if (motion === "handoff") {
+          reset();
+          if (nextGuest.current) latestVoice.current(nextGuest.current);
+          nextGuest.current = null;
+        }
       },
       motion === "handoff" ? 1700 : motion === "shake" ? 740 : 550,
     );
     return () => clearTimeout(id);
   }, [motion]);
+  const latestVoice = useRef(voice);
+  useEffect(() => {
+    latestVoice.current = voice;
+  });
+  const nextGuest = useRef<string | null>(null);
   function animate(which: NonNullable<typeof motion>) {
     locked.current = true;
     setMotion(which);
@@ -275,6 +285,8 @@ export function Cafe({ ar }: { ar: boolean }) {
         sound("cash");
         return;
       }
+      nextGuest.current =
+        data.served + 1 < shiftSize ? menu[orderIndex(data.shift, data.served + 1)].id : null;
       animate("handoff");
       change({ type: "serve", perfect: !mistake });
       sound("serve");
@@ -500,7 +512,8 @@ export function Cafe({ ar }: { ar: boolean }) {
               <span
                 className="pb-stream"
                 style={{
-                  background: mix.length === 1 ? undefined : mix[1] === 10 ? "#c5f5ff" : "#fff9e6",
+                  background:
+                    mix.length === 1 ? flavors[mix[0]] : mix[1] === 10 ? "#c5f5ff" : "#fff9e6",
                 }}
               />
             )}
