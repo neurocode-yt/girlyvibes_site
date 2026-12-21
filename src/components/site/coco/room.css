@@ -12,7 +12,7 @@
   isolation: isolate;
 }
 .coco-room button {
-  font: inherit;
+  font-family: inherit;
   color: inherit;
   cursor: pointer;
   transition:
@@ -121,8 +121,8 @@
 }
 .cc-hud,
 .cc-tools,
-.cc-stats div,
-.cc-stats span,
+.cc-stats .cc-stat-row,
+.cc-stats .cc-stat-row > span,
 .cc-balance,
 .cc-round,
 .cc-dock,
@@ -181,13 +181,14 @@
   font-size: clamp(12px, 1.4cqw, 16px);
   line-height: 1.3;
 }
-.cc-stats div {
+.cc-stats .cc-stat-row {
   justify-content: space-between;
 }
 .cc-stats small {
   font-size: 0.78em;
 }
 .cc-track {
+  display: flex;
   background: #ead3d6;
   overflow: hidden;
   border-radius: 10px;
@@ -200,7 +201,7 @@
   border-radius: inherit;
   transition: width 0.4s;
 }
-.cc-stats span {
+.cc-stats .cc-stat-row > span {
   gap: 4px;
   font-size: 0.9em;
 }
@@ -210,7 +211,7 @@
   color: #db3867;
   fill: #ff7194;
 }
-.cc-stats span + span svg {
+.cc-stats .cc-stat-row > span + span svg {
   color: #df8613;
   fill: #ffca53;
 }

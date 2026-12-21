@@ -128,20 +128,20 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
     const edge = Math.max(19, Math.min(48, (24 * height) / width, 38));
     setPosition(Math.max(edge, Math.min(100 - edge, x)));
     setHopping(true);
-    game.play("click");
+    game.play("hop");
     setMessage("");
   }
   function light() {
     if (asleep) game.sleep();
     setDark(!night);
-    game.play("click");
+    if (!asleep) game.play("light");
   }
   function action(i: number) {
     setMessage("");
     if (i === 0 && !hopping) game.pet();
     if (i === 2) game.sleep();
     if (i === 1 || i > 2) {
-      game.play("click");
+      game.play(i === 3 ? "play" : "click");
       setPanel(i === 1 ? "feed" : i === 3 ? "play" : i === 4 ? "shop" : "bag");
     }
   }
@@ -151,9 +151,9 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
     : mood === "petting"
       ? text("Hee hee! ♡", "هي هي! ♡")
       : mood === "giggling"
-        ? text("That tickles!", "تدغدغينني!")
+        ? text("That tickles!", "هذا يدغدغني!")
         : mood === "tumbling"
-          ? text("Again! ♡", "مرّة ثانية! ♡")
+          ? text("Again, again! ♡", "مرّة ثانية! ♡")
           : mood === "eating"
             ? text("Yum! ♡", "لذيذ! ♡")
             : message;
@@ -203,7 +203,7 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
                 {
                   name: text("Make a wish", "تمنّي أمنية"),
                   run: () => {
-                    game.play("win");
+                    game.play("wish");
                     const wishes = [
                       text("Wish granted! ✧", "تحققت أمنيتكِ! ✧"),
                       text("Dream big! ♡", "احلمي بلا حدود ♡"),
@@ -285,17 +285,25 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
             </div>
           )}
           <div className="cc-hud">
-            <div className="cc-stats">
-              <div>
+            <button
+              className="cc-stats"
+              title={text("Say hello", "قولي مرحباً")}
+              onClick={() => {
+                if (mood !== "idle") return;
+                game.play("hello");
+                setMessage(text("Hi, bestie! ♡", "أهلاً يا صديقتي! ♡"));
+              }}
+            >
+              <span className="cc-stat-row">
                 <strong>
                   {text("Lv.", "مستوى")} {game.level}
                 </strong>
                 <small dir="ltr">{game.xp}/100 XP</small>
-              </div>
-              <div className="cc-track">
+              </span>
+              <span className="cc-track">
                 <span style={{ width: game.xp + "%" }} />
-              </div>
-              <div>
+              </span>
+              <span className="cc-stat-row">
                 <span aria-label={text("Love", "الحب")}>
                   <Heart />
                   {game.love}
@@ -304,8 +312,8 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
                   <Zap />
                   {game.energy}
                 </span>
-              </div>
-            </div>
+              </span>
+            </button>
             <div className="cc-tools">
               <span className="cc-balance">
                 <Sticker id="coin" />

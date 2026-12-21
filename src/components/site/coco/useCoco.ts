@@ -1,10 +1,8 @@
+import { useRoomAudio } from "./audio";
 import { useEffect, useState } from "react";
 import { BOUTIQUE_ITEMS, type Item } from "./boutique";
 
 export type Mood = "idle" | "sleeping" | "petting" | "giggling" | "tumbling" | "eating";
-export type Sound = (
-  cue: "click" | "pet" | "feed" | "pop" | "sleep" | "win" | "fail" | "buy",
-) => void;
 const reactionMs = { petting: 1800, giggling: 1650, tumbling: 2950, eating: 1800 };
 type State = {
   inventory: string[];
@@ -50,9 +48,15 @@ function read<T extends keyof State>(key: T): State[T] {
   return initial[key];
 }
 
-export function useCoco(coins: number, saveCoins: (n: number) => void, sound: Sound) {
+export function useCoco(
+  coins: number,
+  saveCoins: (n: number) => void,
+  active: boolean,
+  ar: boolean,
+) {
   const [state, setState] = useState(initial);
   const [ready, setReady] = useState(false);
+  const play = useRoomAudio(active && ready && !state.muted, ar);
   const [mood, setMood] = useState<Mood>("idle");
   const [treat, setTreat] = useState<string>();
   useEffect(() => {
@@ -79,7 +83,7 @@ export function useCoco(coins: number, saveCoins: (n: number) => void, sound: So
       const level = Math.min(5, state.level + Math.floor(total / 100));
       changes.xp = level === 5 ? Math.min(100, total - (level - state.level) * 100) : total % 100;
       changes.level = level;
-      if (level > state.level) play("win");
+      if (level > state.level) play("level");
     }
     setState({ ...state, ...changes });
     for (const key of Object.keys(changes) as (keyof State)[]) {
@@ -90,14 +94,11 @@ export function useCoco(coins: number, saveCoins: (n: number) => void, sound: So
       }
     }
   }
-  function play(cue: Parameters<Sound>[0]) {
-    if (!state.muted) sound(cue);
-  }
   // Only the first tap in a chain awards XP and spends energy.
   function pet() {
     if (mood === "petting" || mood === "giggling") {
       setMood(mood === "petting" ? "giggling" : "tumbling");
-      play("pet");
+      play(mood === "petting" ? "tickle" : "roll");
       return;
     }
     if (mood !== "idle") return;
@@ -109,7 +110,7 @@ export function useCoco(coins: number, saveCoins: (n: number) => void, sound: So
     if (mood === "tumbling") return;
     if (mood === "sleeping") {
       setMood("idle");
-      play("click");
+      play("wake");
     } else {
       play("sleep");
       setMood("sleeping");

@@ -50,7 +50,7 @@ export const Route = createFileRoute("/games")({
 let gameAudio: AudioContext | undefined;
 
 // Sound synthesis helper (safely runs in browser context)
-function playSynthSound(type: "click" | "pet" | "feed" | "pop" | "sleep" | "win" | "fail" | "buy") {
+function playSynthSound(type: "click" | "win") {
   if (typeof window === "undefined") return;
   try {
     const AudioCtx =
@@ -75,46 +75,7 @@ function playSynthSound(type: "click" | "pet" | "feed" | "pop" | "sleep" | "win"
       gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
       osc.start(now);
       osc.stop(now + 0.08);
-    } else if (type === "pet") {
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(440, now);
-      osc.frequency.exponentialRampToValueAtTime(880, now + 0.25);
-      gain.gain.setValueAtTime(0.18, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
-      osc.start(now);
-      osc.stop(now + 0.25);
-    } else if (type === "feed") {
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(350, now);
-      osc.frequency.setValueAtTime(480, now + 0.06);
-      osc.frequency.exponentialRampToValueAtTime(200, now + 0.18);
-      gain.gain.setValueAtTime(0.2, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
-      osc.start(now);
-      osc.stop(now + 0.19);
-    } else if (type === "pop") {
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(750, now);
-      osc.frequency.exponentialRampToValueAtTime(120, now + 0.09);
-      gain.gain.setValueAtTime(0.25, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
-      osc.start(now);
-      osc.stop(now + 0.09);
-    } else if (type === "sleep") {
-      const notes = [523.25, 659.25, 783.99, 1046.5];
-      notes.forEach((freq, index) => {
-        const noteOsc = ctx.createOscillator();
-        const noteGain = ctx.createGain();
-        noteOsc.connect(noteGain);
-        noteGain.connect(ctx.destination);
-        noteOsc.type = "sine";
-        noteOsc.frequency.setValueAtTime(freq, now + index * 0.15);
-        noteGain.gain.setValueAtTime(0.1, now + index * 0.15);
-        noteGain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.15 + 0.35);
-        noteOsc.start(now + index * 0.15);
-        noteOsc.stop(now + index * 0.15 + 0.4);
-      });
-    } else if (type === "win") {
+    } else {
       osc.type = "triangle";
       osc.frequency.setValueAtTime(523.25, now);
       osc.frequency.setValueAtTime(659.25, now + 0.1);
@@ -124,22 +85,6 @@ function playSynthSound(type: "click" | "pet" | "feed" | "pop" | "sleep" | "win"
       gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
       osc.start(now);
       osc.stop(now + 0.5);
-    } else if (type === "fail") {
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(220, now);
-      osc.frequency.exponentialRampToValueAtTime(110, now + 0.3);
-      gain.gain.setValueAtTime(0.15, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
-      osc.start(now);
-      osc.stop(now + 0.3);
-    } else if (type === "buy") {
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(880, now);
-      osc.frequency.setValueAtTime(1320, now + 0.08);
-      gain.gain.setValueAtTime(0.18, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
-      osc.start(now);
-      osc.stop(now + 0.2);
     }
   } catch (error) {
     console.warn("AudioContext synthesis failed", error);
@@ -273,7 +218,7 @@ function GamesPage() {
       // Coins still work for the current visit if storage is blocked.
     }
   };
-  const coco = useCoco(carrotCoins, saveCoins, playSynthSound);
+  const coco = useCoco(carrotCoins, saveCoins, activeTab === "tamagotchi", isArabic);
   const [cardNotice, triggerEmitter] = useState("");
   useEffect(() => {
     if (!cardNotice) return;
@@ -305,7 +250,7 @@ function GamesPage() {
 
   const switchTab = (tab: typeof activeTab) => {
     if (tab === activeTab) return;
-    playSynthSound("click");
+    if (activeTab !== "tamagotchi" || !coco.muted) playSynthSound("click");
     if (activeTab === "dressup") {
       try {
         const portrait = captureDressUp(dressUpFrame.current);

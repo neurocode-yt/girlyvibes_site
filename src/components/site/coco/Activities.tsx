@@ -245,7 +245,7 @@ function Arcade({ game, ar, close }: Props) {
           onAnimationEnd={() => setTargets((all) => all.filter((b) => b.id !== id))}
           onClick={() => {
             setTargets((all) => all.filter((b) => b.id !== id));
-            game.play(kind === "bomb" ? "fail" : "pop");
+            game.play(kind === "bomb" ? "fail" : kind === "gold" ? "star" : "pop");
             if (kind === "bomb") setLeft((n) => Math.max(0, n - 5));
             else setScore((n) => n + (kind === "gold" ? 40 : 15));
           }}
