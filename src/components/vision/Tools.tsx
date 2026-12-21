@@ -7,10 +7,14 @@ import {
   Plus,
   RefreshCw,
   LayoutTemplate,
+  Layers,
+  Lock,
+  Unlock,
 } from "lucide-react";
 import { useRef } from "react";
 import {
   fitFormat,
+  formats,
   photos,
   stickers,
   starter,
@@ -23,7 +27,7 @@ import {
 } from "./model";
 import { drawSticker, sheet } from "./paint";
 
-export type Tab = "photos" | "text" | "stickers" | "paper";
+export type Tab = "photos" | "text" | "stickers" | "paper" | "layers";
 type Props = {
   ar: boolean;
   tab: Tab;
@@ -35,8 +39,21 @@ type Props = {
   commit: (board: Board) => void;
   upload: (files: File[], replace?: boolean) => void;
   busy: boolean;
+  selectLayer: (p: Piece) => void;
 };
-export function Tools({ ar, tab, setTab, board, piece, change, add, commit, upload, busy }: Props) {
+export function Tools({
+  ar,
+  tab,
+  setTab,
+  board,
+  piece,
+  change,
+  add,
+  commit,
+  upload,
+  busy,
+  selectLayer,
+}: Props) {
   const t = (en: string, arabic: string) => (ar ? arabic : en);
   const input = useRef<HTMLInputElement>(null);
   const replace = useRef(false);
@@ -45,6 +62,7 @@ export function Tools({ ar, tab, setTab, board, piece, change, add, commit, uplo
     ["text", Type, t("Text", "نص")],
     ["stickers", StickerIcon, t("Stickers", "ملصقات")],
     ["paper", Palette, t("Board", "اللوحة")],
+    ["layers", Layers, t("Layers", "الطبقات")],
   ] as const;
   const content = piece?.content;
   const words = content?.kind === "text" ? content : undefined;
@@ -103,7 +121,88 @@ export function Tools({ ar, tab, setTab, board, piece, change, add, commit, uplo
           e.target.value = "";
         }}
       />
-      <div className="vb-options" key={tab + (piece?.id ?? "")}>
+      <div className="vb-options" key={tab === "layers" ? tab : tab + (piece?.id ?? "")}>
+        {tab === "layers" && (
+          <>
+            <strong>{t("Layers · top to bottom", "الطبقات من الأعلى للأسفل")}</strong>
+            {!board.pieces.length && (
+              <small>{t("Your layers will appear here.", "ستظهر الطبقات هنا.")}</small>
+            )}
+            {piece && !piece.locked && (
+              <div className="vb-field">
+                <label>
+                  {t("Opacity", "الشفافية")} · {Math.round((piece.opacity ?? 1) * 100)}%
+                  <input
+                    dir="ltr"
+                    aria-label={t("Opacity", "الشفافية")}
+                    type="range"
+                    min={5}
+                    max={100}
+                    value={(piece.opacity ?? 1) * 100}
+                    onChange={(e) => change({ ...piece, opacity: e.target.valueAsNumber / 100 })}
+                  />
+                </label>
+                <div className="vb-choices">
+                  <button
+                    onClick={() =>
+                      change({
+                        ...piece,
+                        x: formats[board.format][0] / 2,
+                        y: formats[board.format][1] / 2,
+                      })
+                    }
+                  >
+                    {t("Center", "توسيط")}
+                  </button>
+                  <button onClick={() => change({ ...piece, angle: 0 })}>
+                    {t("Straighten", "إلغاء الدوران")}
+                  </button>
+                </div>
+              </div>
+            )}
+            <div className="vb-layers">
+              {[...board.pieces].reverse().map((p) => {
+                const c = p.content;
+                const name =
+                  c.kind === "text"
+                    ? c.value
+                    : c.kind === "sticker"
+                      ? c.art
+                      : typeof c.source === "number"
+                        ? photos[c.source][ar ? 1 : 0]
+                        : t("Your photo", "صورتكِ");
+                return (
+                  <div key={p.id} data-active={p === piece}>
+                    <button disabled={p.locked} onClick={() => selectLayer(p)}>
+                      {c.kind === "text" ? (
+                        <Type size={15} />
+                      ) : c.kind === "sticker" ? (
+                        <StickerIcon size={15} />
+                      ) : (
+                        <PhotoIcon size={15} />
+                      )}
+                      <span>{name}</span>
+                    </button>
+                    <button
+                      className="vb-action"
+                      aria-label={(p.locked ? t("Unlock ", "فتح ") : t("Lock ", "قفل ")) + name}
+                      onClick={() =>
+                        commit({
+                          ...board,
+                          pieces: board.pieces.map((row) =>
+                            row === p ? { ...p, locked: !p.locked } : row,
+                          ),
+                        })
+                      }
+                    >
+                      {p.locked ? <Lock size={16} /> : <Unlock size={16} />}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
         {tab === "photos" && (
           <>
             <button className="vb-upload" disabled={busy} onClick={() => pick(false)}>

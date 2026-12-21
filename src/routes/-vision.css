@@ -449,3 +449,62 @@
 .vb-choices button {
   min-width: 47px;
 }
+.vb-tabs {
+  grid-template-columns: repeat(5, 1fr);
+  padding-inline: 5px;
+}
+.vb-tabs button {
+  font-size: 11.5px;
+}
+.vb-layers {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.vb-layers > div,
+.vb-layers button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.vb-layers > div {
+  border-radius: 10px;
+  background: var(--icing);
+  border: 1px solid var(--border);
+}
+.vb-layers > div[data-active="true"] {
+  background: var(--rose-soft);
+  border-color: var(--berry);
+}
+.vb-layers button:first-child {
+  flex: 1;
+  padding-inline-start: 10px;
+  font-size: 14px;
+  text-align: start;
+  min-height: 42px;
+}
+.vb-layers span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.vb-layers svg {
+  flex-shrink: 0;
+}
+.vb-guide {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  background: #ad2359;
+}
+.vb-v {
+  width: 1px;
+  height: 100%;
+  left: 50%;
+}
+.vb-h {
+  height: 1px;
+  width: 100%;
+  top: 50%;
+}

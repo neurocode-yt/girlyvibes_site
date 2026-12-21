@@ -78,7 +78,14 @@ export function Stage({ board, ar, active, select, change, remove, canvas, onRea
         ...start,
         angle: start.angle + ((Math.atan2(dy, dx) - Math.atan2(d.dy, d.dx)) * 180) / Math.PI,
       };
-    return move(start, start.x + dx - d.dx, start.y + dy - d.dy, board.format);
+    const snap = (n: number, center: number) =>
+      Math.abs(n - center) < 6 && !e.altKey ? center : n;
+    return move(
+      start,
+      snap(start.x + dx - d.dx, w / 2),
+      snap(start.y + dy - d.dy, h / 2),
+      board.format,
+    );
   }
   return (
     <div
@@ -113,6 +120,12 @@ export function Stage({ board, ar, active, select, change, remove, canvas, onRea
       }}
     >
       <canvas ref={canvas} aria-label={t("Vision board", "لوحة الأحلام")} />
+      {preview && drag.current?.tool === "move" && (
+        <>
+          {preview.x === w / 2 && <span className="vb-guide vb-v" />}
+          {preview.y === h / 2 && <span className="vb-guide vb-h" />}
+        </>
+      )}
       {pieces.map((p) => {
         const { content } = p;
         const label =
@@ -125,6 +138,7 @@ export function Stage({ board, ar, active, select, change, remove, canvas, onRea
               : t("Sticker", "ملصق") + " " + content.art;
         return (
           <div
+            hidden={p.locked}
             key={p.id}
             className="vb-piece"
             data-selected={p.id === active}

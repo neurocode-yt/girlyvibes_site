@@ -72,7 +72,7 @@ export function Editor() {
   const board = history?.current ?? example;
   const [w, h] = formats[board.format];
   const [active, setActive] = useState<string>();
-  const piece = board.pieces.find((p) => p.id === active);
+  const piece = board.pieces.find((p) => p.id === active && !p.locked);
   const [tab, setTab] = useState<Tab>("photos");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -279,6 +279,7 @@ export function Editor() {
         )}
         <div className="vb-work">
           <Tools
+            selectLayer={(p) => setActive(p.id)}
             {...{ ar, tab, setTab, board, piece, change, add, upload, busy }}
             commit={(b) => {
               commit(b);
