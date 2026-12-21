@@ -1,0 +1,88 @@
+/* The little heart sits over a small control or in a card's checkmark corner. */
+button[aria-busy="true"] {
+  position: relative;
+  cursor: progress;
+  --heart-size: 21px;
+}
+button[aria-busy="true"]::before,
+button[aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: var(--heart-size);
+  height: var(--heart-size);
+  pointer-events: none;
+  border-radius: 50%;
+  z-index: 1;
+  box-sizing: border-box;
+}
+button[aria-busy="true"]::before {
+  background: #fff8fc
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23d4326c' d='M12 21 3 12C-4 4 7-1 12 6 17-1 28 4 21 12Z'/%3E%3C/svg%3E")
+    center 54% / 52% no-repeat;
+  box-shadow:
+    0 2px 7px #7e224334,
+    0 0 0 2px #fff;
+}
+button[aria-busy="true"]::after {
+  border: 2px solid #ffd4e6;
+  border-top-color: #c62a68;
+  border-right-color: #e565ab;
+  animation: heart-orbit 0.85s linear infinite;
+}
+button:is(.piece, .item-card)[aria-busy="true"] {
+  border-color: #ce4078;
+  --heart-size: 26px;
+}
+button:is(.piece, .item-card)[aria-busy="true"]::before,
+button:is(.piece, .item-card)[aria-busy="true"]::after {
+  inset: 7px 7px auto auto;
+}
+#pieces button[aria-busy="true"] i,
+button[aria-busy="true"] > svg:not(.item-thumb) {
+  visibility: hidden;
+}
+nav button[aria-busy="true"]::before,
+nav button[aria-busy="true"]::after,
+#emotes button[aria-busy="true"]::before,
+#emotes button[aria-busy="true"]::after {
+  bottom: 1em;
+}
+img.item-thumb {
+  object-fit: contain;
+}
+.piece.preview-loading:not([aria-busy])::before {
+  content: "";
+  flex: 1;
+  width: 66%;
+  min-height: 0;
+  border-radius: 14px;
+  background: linear-gradient(115deg, #fff2 25%, #fffc 50%, #fff2 75%) 100% 0 / 240% 100%;
+  animation: wardrobe-glint 1.25s ease-in-out infinite;
+}
+@keyframes wardrobe-glint {
+  to {
+    background-position: -70% 0;
+  }
+}
+@keyframes heart-orbit {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (max-width: 600px), (max-height: 620px) {
+  button:is(.piece, .item-card)[aria-busy="true"] {
+    --heart-size: 19px;
+  }
+  button:is(.piece, .item-card)[aria-busy="true"]::before,
+  button:is(.piece, .item-card)[aria-busy="true"]::after {
+    inset: 4px 4px auto auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button[aria-busy="true"]::after,
+  .piece.preview-loading:not([aria-busy])::before {
+    animation: none;
+  }
+}

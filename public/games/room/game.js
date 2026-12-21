@@ -1,9 +1,10 @@
+import { cardURL, pickerFeedback } from "../dress-up/feedback.js?v=1";
 import { birthdayScene } from "./birthday.js?v=party1";
 import { createSoundtrack } from "./sound.js?v=welcome1";
 import { collection } from "./collection.js?v=arrival1";
 import { shelves } from "./shelves.js?v=lens1";
-import { dress, thumbnail, load, H, W } from "./wardrobe.js?v=welcome1";
-import { createModel } from "./front.js?v=welcome1";
+import { dress, thumbnail, load, H, W } from "./wardrobe.js?v=cards1";
+import { createModel } from "./front.js?v=cards1";
 import { lensChoices, lensCard } from "../dress-up/lenses.js?v=1";
 import { pose, durations } from "./motion.js?v=arm5";
 const $ = (s) => document.querySelector(s);
@@ -113,6 +114,10 @@ let model,
   version = 0,
   tab = "tops";
 const preview = new Map();
+const fitting = pickerFeedback(),
+  browsingCards = pickerFeedback(),
+  playing = pickerFeedback();
+let worn, musicDone;
 const emotes = $("#emotes"),
   effects = $("#effects");
 const names = {
@@ -173,6 +178,7 @@ music.onclick = () => {
   settings();
   if (!enabled) {
     performanceId++;
+    musicDone?.(false);
     if (audioTime) started = performance.now() - audioTime();
     audioTime = null;
     sound.stop();
@@ -182,6 +188,7 @@ music.onclick = () => {
 stop.onclick = stopMotion;
 function stopMotion() {
   performanceId++;
+  musicDone?.(false);
   audioTime = null;
   waiting = false;
   cancelAnimationFrame(motionFrame);
@@ -241,6 +248,7 @@ function startClock() {
 }
 async function playMusic(key) {
   const id = performanceId;
+  musicDone = playing(waiting ? emotes.querySelector('[data-move="' + key + '"]') : music);
   let timeout;
   try {
     const clock = await Promise.race([
@@ -260,7 +268,10 @@ async function playMusic(key) {
   } finally {
     clearTimeout(timeout);
   }
-  if (id === performanceId) startClock();
+  if (id === performanceId) {
+    musicDone(enabled);
+    startClock();
+  }
 }
 function play(key) {
   const same = stage.dataset.emote === key;
@@ -390,35 +401,42 @@ window.addEventListener("keydown", (e) => {
   else if (e.key === "Escape" && $("aside").hidden) focusRoom();
 });
 function refresh() {
+  const selectedLook = worn?.look ?? look;
   for (const btn of document.querySelectorAll("[data-piece]")) {
     const selected =
-      look[tab]?.id === btn.dataset.piece && (!look.dresses || !["tops", "bottoms"].includes(tab));
+      selectedLook[tab]?.id === btn.dataset.piece &&
+      (!selectedLook.dresses || !["tops", "bottoms"].includes(tab));
     btn.setAttribute("aria-pressed", String(selected));
   }
   for (const btn of document.querySelectorAll("[data-tone]"))
-    btn.setAttribute("aria-pressed", String(btn.dataset.tone === tone.id));
-  $("#clear").hidden = !["socks", "shoes", "dresses"].includes(tab) || !look[tab];
+    btn.setAttribute("aria-pressed", String(btn.dataset.tone === (worn?.tone ?? tone).id));
+  $("#clear").hidden = !["socks", "shoes", "dresses"].includes(tab) || !selectedLook[tab];
   $("#clear").textContent =
     tab === "dresses" && !compact.matches ? tr("Wear separates", "قطعتان") : tr("Remove", "إزالة");
 }
-function failure(e) {
+function failure(e, retry) {
   console.error(e);
   status.hidden = false;
   status.replaceChildren();
   const btn = document.createElement("button");
   btn.textContent = tr("Couldn’t load. Try again", "تعذر التحميل، حاولي مجددًا");
-  btn.onclick = () => location.reload();
+  btn.onclick = retry;
   status.append(btn);
 }
-async function update(onLayer) {
+async function update(onLayer, control) {
   const current = ++version;
-  refresh();
+  const finish = fitting(control);
+  const requested = { tone, look: { ...look } };
+  status.hidden = true;
   stage.setAttribute("aria-busy", "true");
   try {
     const parts = await dress(tone, { ...look }, onLayer);
     if (current !== version) return;
     model.wear(parts);
     repaint();
+    worn = requested;
+    refresh();
+    finish();
     if (!onLayer) stage.setAttribute("aria-busy", "false");
     status.hidden = true;
     if (emotes.hidden) {
@@ -437,15 +455,29 @@ async function update(onLayer) {
     if (onLayer) return parts;
   } catch (e) {
     if (onLayer) throw e;
-    if (current === version) failure(e);
+    if (current !== version) return;
+    finish(false);
+    stage.setAttribute("aria-busy", "false");
+    function restore(state) {
+      tone = state.tone;
+      look = { ...state.look };
+      if (tab === "lenses") drawPage(pages.selectedIndex);
+      refresh();
+    }
+    restore(worn);
+    failure(e, () => {
+      restore(requested);
+      update(undefined, control);
+    });
   }
 }
-function choose(key, item) {
+function choose(key, item, button) {
+  if (button.hasAttribute("aria-busy")) return;
   if (key === "lenses" && stage.dataset.emote) stopMotion();
   if (key === "tops" || key === "bottoms") look.dresses = null;
   const optional = ["socks", "shoes", "dresses"].includes(key);
   look[key] = optional && look[key] === item ? null : item;
-  update();
+  update(undefined, button);
 }
 const compact = matchMedia("(max-aspect-ratio: 1/1), (max-height: 620px)");
 const sizeOfPage = () => (compact.matches ? 3 : 6);
@@ -495,7 +527,7 @@ for (const [id, step, name] of [
   const btn = $("#" + id);
   btn.innerHTML = icon(id);
   label(btn, name);
-  btn.onclick = () => turn(step);
+  btn.onclick = () => turn(step, btn);
 }
 pages.onchange = () => drawPage(Number(pages.value));
 compact.addEventListener("change", () => {
@@ -506,8 +538,8 @@ compact.addEventListener("change", () => {
   const visible = selected >= state.start && selected < state.start + pieces.childElementCount;
   drawPage(Math.floor((visible ? selected : state.start) / sizeOfPage()));
 });
-function turn(step) {
-  drawPage((pages.selectedIndex + step + pages.length) % pages.length);
+function turn(step, button) {
+  drawPage((pages.selectedIndex + step + pages.length) % pages.length, button);
 }
 let touch;
 pieces.addEventListener(
@@ -543,7 +575,7 @@ filters.addEventListener(
   },
   { passive: false },
 );
-function show(key) {
+function show(key, control) {
   const cameraChange = (key === "lenses") !== (tab === "lenses");
   tab = key;
   if (tab === "lenses" && stage.dataset.emote) stopMotion();
@@ -553,14 +585,14 @@ function show(key) {
   $("h2").textContent = title + " · " + groups[key].length;
   const bins = shelves(key, groups[key], tr);
   const old = browsing.get(key);
-  function filter(index, start = 0) {
+  function filter(index, start = 0, button) {
     const bin = bins[index];
     browsing.set(key, { ...bin, index, start });
     for (const [i, b] of Array.from(filters.children).entries())
       b.setAttribute("aria-pressed", String(i === index));
     filters.children[index].scrollIntoView({ block: "nearest", inline: "nearest" });
     pieces.style.setProperty("--tile", bin.color || tile);
-    drawPage(Math.floor(start / sizeOfPage()));
+    drawPage(Math.floor(start / sizeOfPage()), button);
   }
   filters.replaceChildren(
     ...bins.map(({ name, color, items }, i) => {
@@ -568,12 +600,12 @@ function show(key) {
       btn.textContent = name;
       btn.title = name + " · " + items.length;
       btn.style.background = color || tile;
-      btn.onclick = () => filter(i);
+      btn.onclick = () => filter(i, 0, btn);
       return btn;
     }),
   );
   measureFilters();
-  filter(old?.index ?? 0, old?.start ?? Math.max(0, groups[key].indexOf(look[key])));
+  filter(old?.index ?? 0, old?.start ?? Math.max(0, groups[key].indexOf(look[key])), control);
 }
 // Browsing a rack should never fetch six full-resolution garments.
 // Newly added items still work before their small cards are generated.
@@ -585,7 +617,7 @@ async function previewCard(item) {
   const card = new Image();
   card.alt = "";
   card.fetchPriority = "low";
-  card.src = new URL("./cards/" + encodeURIComponent(item.id) + ".webp", import.meta.url);
+  card.src = cardURL(item);
   try {
     await card.decode();
     return card;
@@ -593,7 +625,8 @@ async function previewCard(item) {
     return thumbnail(item);
   }
 }
-function drawPage(number) {
+function drawPage(number, control) {
+  const finish = browsingCards(control);
   const key = tab,
     [, , en, ar] = categories[key];
   const state = browsing.get(key);
@@ -617,7 +650,7 @@ function drawPage(number) {
     ...items.slice(start, start + size).map((item) => {
       const index = groups[key].indexOf(item);
       const btn = document.createElement("button");
-      btn.className = "piece";
+      btn.className = "piece preview-loading";
       btn.dataset.piece = item.id;
       if (key === "lenses") btn.style.setProperty("--tile", item.tile);
       const name = (arabic ? ar : en)[index] || item.name;
@@ -638,12 +671,14 @@ function drawPage(number) {
           preview.delete(cacheKey);
           // A failed card can still be selected and loaded on the doll.
           if (btn.isConnected) btn.title = tr("Select to load ", "اختاري لتحميل ") + name;
-        });
-      btn.onclick = () => choose(key, item);
+        })
+        .finally(() => btn.classList.remove("preview-loading"));
+      btn.onclick = () => choose(key, item, btn);
       return btn;
     }),
   );
   refresh();
+  if (control) visibleCards().then(() => finish());
 }
 function reset(firstTab = "tops", onLayer) {
   stopMotion();
@@ -653,7 +688,7 @@ function reset(firstTab = "tops", onLayer) {
   );
   browsing.clear();
   show(firstTab);
-  return update(onLayer);
+  return update(onLayer, onLayer ? undefined : $("#reset"));
 }
 async function visibleCards() {
   // Rotation can replace the visible page while the images are decoding.
@@ -692,7 +727,7 @@ export async function startRoom(progress) {
     btn.append(name);
     btn.dataset.key = key;
     btn.style.setProperty("--tile", color);
-    btn.onclick = () => show(key);
+    btn.onclick = () => show(key, btn);
     $("nav").append(btn);
   }
   tones.forEach((swatch, i) => {
@@ -703,17 +738,17 @@ export async function startRoom(progress) {
     btn.onclick = () => {
       tone = swatch;
       if (tab === "lenses") drawPage(pages.selectedIndex);
-      update();
+      update(undefined, btn);
     };
     $("#tones").append(btn);
   });
-  $("#clear").onclick = () => choose(tab, null);
+  $("#clear").onclick = () => choose(tab, null, $("#clear"));
   $("#shuffle").onclick = () => {
     for (const [k, v] of Object.entries(groups)) look[k] = v[Math.floor(Math.random() * v.length)];
     if (Math.random() < 0.6) look.dresses = null;
     browsing.clear();
     show(look.dresses ? "dresses" : "tops");
-    update();
+    update(undefined, $("#shuffle"));
   };
   $("#reset").onclick = () => reset();
   const firstTab = new URLSearchParams(location.search).get("tab") === "lenses" ? "lenses" : "tops";

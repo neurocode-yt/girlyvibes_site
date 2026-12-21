@@ -37,9 +37,10 @@
       crossorigin
     />
     <link rel="modulepreload" href="./dress-up/catalog.js?v=43" />
-    <link rel="modulepreload" href="./room/game.js?v=arrival1" />
+    <link rel="modulepreload" href="./room/game.js?v=cards1" />
     <link rel="stylesheet" href="./room/room.css?v=lens1" />
     <link rel="stylesheet" href="./room/welcome.css?v=arrival1" />
+    <link rel="stylesheet" href="./dress-up/feedback.css?v=1" />
   </head>
   <body>
     <div id="welcome">
@@ -169,7 +170,7 @@
       </aside>
     </main>
     <script type="module">
-      import("./room/welcome.js?v=arrival1").catch(() => {
+      import("./room/welcome.js?v=cards1").catch(() => {
         const ar = new URLSearchParams(location.search).get("lang") === "ar";
         document.querySelector("#step").textContent = ar
           ? "تعذّر فتح الغرفة"
