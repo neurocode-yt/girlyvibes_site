@@ -393,6 +393,7 @@
   animation: cc-treat 1.8s both;
 }
 .cc-love {
+  pointer-events: none;
   position: absolute;
   width: 13%;
   height: auto;
@@ -403,6 +404,7 @@
   animation: cc-love 1.3s ease-out;
 }
 .cc-chat {
+  pointer-events: none;
   position: absolute;
   top: 0;
   left: 50%;
@@ -687,7 +689,7 @@
     aspect-ratio: auto;
   }
   .cc-expanded .cc-friend {
-    max-height: 75cqw;
+    max-height: 65cqw;
   }
 }
 @media (orientation: landscape) and (max-height: 640px) {
@@ -1186,5 +1188,40 @@
   }
   [data-mood="tumbling"] .cc-foot {
     transform: rotate(22deg);
+  }
+}
+
+.cc-tickles {
+  display: flex;
+  gap: 0.25em;
+  justify-content: center;
+  margin-top: 0.25em;
+  color: #df4474;
+}
+.cc-tickles svg {
+  width: 1em;
+  height: 1em;
+}
+.cc-tickles svg[fill="none"] {
+  color: #e0a1ab;
+}
+.cc-tickles svg[fill="currentColor"] {
+  animation: cc-heartbeat 0.32s ease-out;
+}
+@keyframes cc-heartbeat {
+  50% {
+    scale: 1.38;
+  }
+}
+@container (max-width:540px) {
+  .cc-chat:has(.cc-tickles) {
+    font-size: clamp(11px, 3.2cqw, 15px);
+    padding: 0.45em 0.72em;
+  }
+}
+@media (orientation: landscape) and (max-height: 440px) {
+  .cc-expanded .cc-chat:has(.cc-tickles) {
+    padding: 0.27em 0.65em;
+    font-size: 12px;
   }
 }

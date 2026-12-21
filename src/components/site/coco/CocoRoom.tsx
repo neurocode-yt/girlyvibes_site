@@ -146,6 +146,7 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
     }
   }
   const offset = cropped ? view : 50;
+  const hearts = mood === "petting" ? 1 : mood === "giggling" ? 2 : mood === "tumbling" ? 3 : 0;
   const speech = asleep
     ? text("Sweet dreams…", "أحلام سعيدة…")
     : mood === "petting"
@@ -223,7 +224,11 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
                   title={name}
                   style={{ left: x + "%", top: y + "%" }}
                   onClick={run}
-                  disabled={(i === 3 && asleep) || (cropped && offset !== [0, 100, 100, 50][i])}
+                  disabled={
+                    mood === "tumbling" ||
+                    (i === 3 && asleep) ||
+                    (cropped && offset !== [0, 100, 100, 50][i])
+                  }
                 >
                   <Sparkles />
                 </button>
@@ -358,7 +363,13 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
             className={"cc-friend" + (hopping ? " cc-hop" : "")}
             data-roll={position > 50 ? "left" : "right"}
             style={{ left: position + "%" }}
-            aria-label={asleep ? sleepLabel : text("Pet Coco", "دلّلي كوكو")}
+            aria-label={
+              asleep
+                ? sleepLabel
+                : hearts
+                  ? text("Tickle Coco", "دغدغي كوكو")
+                  : text("Pet Coco", "دلّلي كوكو")
+            }
             onClick={() => action(asleep ? 2 : 0)}
             onKeyDown={(e) => {
               if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
@@ -371,18 +382,25 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
             <span className="cc-jump">
               <Bunny game={game} />
               {mood === "eating" && game.treat && <Sticker id={game.treat} />}
-              {(mood === "petting" || mood === "giggling" || mood === "tumbling") &&
-                [0, 1, 2].map((i) => (
-                  <Heart
-                    className="cc-love"
-                    key={mood + i}
-                    style={{ left: 14 + 36 * i + "%", animationDelay: i * 0.16 + "s" }}
-                  />
-                ))}
             </span>
+            {hearts > 0 &&
+              [0, 1, 2].map((i) => (
+                <Heart
+                  className="cc-love"
+                  key={mood + i}
+                  style={{ left: [-3, 90, 3][i] + "%", animationDelay: i * 0.16 + "s" }}
+                />
+              ))}
             {speech && (
               <span className="cc-chat" role="status">
                 {speech}
+                {hearts > 0 && (
+                  <span className="cc-tickles" aria-hidden="true">
+                    {[1, 2, 3].map((n) => (
+                      <Heart key={n} fill={n <= hearts ? "currentColor" : "none"} />
+                    ))}
+                  </span>
+                )}
               </span>
             )}
           </button>
