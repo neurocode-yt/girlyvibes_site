@@ -135,7 +135,7 @@ export function pose(key, t) {
       // Keep the open little finger inside the square greeting crop
       // even at the outermost point of the wave.
       bones[1] = rad * (118 * hold(t, 0.243, 0.757) + 3.1 * stroke(0));
-      bones[2] = rad * (13 * pulse + 15.5 * stroke(0.59) + 1.6 * stroke(1.2) * Math.cos(cycle));
+      bones[2] = rad * (11 * pulse + 14 * stroke(0.59) - 2 * stroke(1.2) * Math.cos(cycle));
       bones[3] = rad * 7 * pulse;
       body[0] = rad * 2.5 * pulse;
       body[1] = 12 * pulse;
