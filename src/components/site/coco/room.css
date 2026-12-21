@@ -984,3 +984,33 @@
     max-width: max(780px, calc((100dvh - 272px) * 1.777));
   }
 }
+
+.cc-wish {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.cc-wish span {
+  position: absolute;
+  top: 8%;
+  opacity: 0;
+  color: #fffad5;
+  font-size: clamp(16px, 2.5cqw, 32px);
+  text-shadow:
+    0 0 6px #ffb622,
+    0 0 18px #fff398;
+  animation: cc-magic 1.8s ease-out both;
+}
+@keyframes cc-magic {
+  0% {
+    transform: scale(0.2);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    top: 86%;
+    transform: rotate(135deg);
+  }
+}

@@ -26,6 +26,7 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
   const [position, setPosition] = useState(50);
   const [hopping, setHopping] = useState(false);
   const [message, setMessage] = useState("");
+  const wish = useRef(0);
   const [loaded, setLoaded] = useState(false);
   const room = useRef<HTMLDivElement>(null);
   const bunny = useRef<HTMLButtonElement>(null);
@@ -71,7 +72,7 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
   }, [expanded, panel]);
   useEffect(() => {
     if (!message) return;
-    const id = setTimeout(() => setMessage(""), 2400);
+    const id = setTimeout(() => setMessage(""), 2800);
     return () => clearTimeout(id);
   }, [message]);
   useEffect(() => {
@@ -124,7 +125,7 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
   function move(x: number) {
     if (!scene.current || asleep || hopping || mood !== "idle") return;
     const { width, height } = scene.current.getBoundingClientRect();
-    const edge = Math.max(19, Math.min(48, (21 * height) / width));
+    const edge = Math.max(19, Math.min(48, (24 * height) / width, 38));
     setPosition(Math.max(edge, Math.min(100 - edge, x)));
     setHopping(true);
     game.play("click");
@@ -199,7 +200,13 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
                   name: text("Make a wish", "تمنّي أمنية"),
                   run: () => {
                     game.play("win");
-                    setMessage(text("Wish granted! ✧", "تحققت أمنيتكِ! ✧"));
+                    const wishes = [
+                      text("Wish granted! ✧", "تحققت أمنيتكِ! ✧"),
+                      text("Dream big! ♡", "احلمي بلا حدود ♡"),
+                      text("I’m on your team!", "أنا أشجّعكِ!"),
+                      text("You’ve got this!", "أنتِ قادرة!"),
+                    ];
+                    setMessage(wishes[wish.current++ % wishes.length]);
                   },
                   x: 50,
                   y: 16,
@@ -261,6 +268,18 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
               />
             ))}
           </div>
+          {message && (
+            <div className="cc-wish" key={message} aria-hidden="true">
+              {Array.from({ length: 21 }, (_, i) => (
+                <span
+                  key={i}
+                  style={{ left: 5 + ((i * 19) % 90) + "%", animationDelay: i * 0.045 + "s" }}
+                >
+                  ✦
+                </span>
+              ))}
+            </div>
+          )}
           <div className="cc-hud">
             <div className="cc-stats">
               <div>
