@@ -54,6 +54,8 @@ export type Words = {
   kind: "text";
   value: string;
   font: keyof typeof fonts;
+  align?: "left" | "center" | "right";
+  size?: number;
   color: string;
   paper: string;
 };
@@ -122,7 +124,8 @@ export function starter(ar: boolean): Board {
 export function fitFormat(board: Board, format: Format): Board {
   const [w, h] = formats[board.format],
     [nw, nh] = formats[format];
-  const scale = Math.min(nw / w, nh / h);
+  // Use a reversible ratio so cycling through sizes never shrinks the artwork.
+  const scale = Math.min(nw, nh) / Math.min(w, h);
   return {
     ...board,
     format,

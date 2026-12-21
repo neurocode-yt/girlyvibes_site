@@ -7,6 +7,9 @@ import {
   Plus,
   RefreshCw,
   LayoutTemplate,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
   Layers,
   Pencil,
   Lock,
@@ -427,6 +430,36 @@ export function Tools({
                     </button>
                   ))}
                 </div>
+                <div className="vb-choices" dir="ltr">
+                  {(["left", "center", "right"] as const).map((align, i) => {
+                    const Icon = [AlignLeft, AlignCenter, AlignRight][i];
+                    return (
+                      <button
+                        key={align}
+                        className="vb-align"
+                        aria-label={
+                          (ar
+                            ? ["يسار", "وسط", "يمين"]
+                            : ["Align left", "Align center", "Align right"])[i]
+                        }
+                        aria-pressed={(words.align ?? "center") === align}
+                        onClick={() => edit({ align })}
+                      >
+                        <Icon size={16} />
+                      </button>
+                    );
+                  })}
+                </div>
+                <label>
+                  {t("Text size", "حجم الخط")} · {Math.round((words.size ?? 1) * 100)}%
+                  <input
+                    type="range"
+                    min="20"
+                    max="100"
+                    value={(words.size ?? 1) * 100}
+                    onChange={(e) => edit({ size: e.target.valueAsNumber / 100 })}
+                  />
+                </label>
                 {swatches(
                   t("Text color", "لون النص"),
                   ["#51293c", "#943051", "#216456", "#28476d", "#222222", "#ffffff"],
@@ -448,6 +481,32 @@ export function Tools({
                 )}
               </small>
             )}
+          </>
+        )}
+        {tab === "text" && !words && (
+          <>
+            <strong>{t("Start with a prompt", "أفكار للكتابة")}</strong>
+            {[
+              t("I want to learn…", "أريد أن أتعلّم…"),
+              t("My next adventure", "مغامرتي القادمة"),
+              t("One small step today", "خطوة صغيرة اليوم"),
+              t("Things I’m grateful for", "أشياء أمتنّ لها"),
+            ].map((value, i) => (
+              <button
+                key={value}
+                className="vb-btn"
+                style={{ background: papers[i], color: "#51293c" }}
+                onClick={() =>
+                  add(
+                    { kind: "text", value, font: "classic", color: "#51293c", paper: papers[i] },
+                    460,
+                    145,
+                  )
+                }
+              >
+                {value}
+              </button>
+            ))}
           </>
         )}
         {tab === "paper" && (

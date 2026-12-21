@@ -192,7 +192,14 @@ export function Editor() {
         e.target instanceof HTMLTextAreaElement
       )
         return;
-      if (e.key === "Escape") select();
+      if (e.key === "Escape") {
+        select();
+        if (tab === "draw") setTab("layers");
+      }
+      if (piece && !e.defaultPrevented && e.key === "Delete") {
+        e.preventDefault();
+        remove();
+      }
       if (e.metaKey || e.ctrlKey) {
         const key = e.key.toLowerCase();
         if (key === "z" || key === "y") {
@@ -268,6 +275,7 @@ export function Editor() {
             >
               <LayoutTemplate size={17} />
               {t("My boards", "لوحاتي")}
+              <span className="vb-and">{t("& templates", "والقوالب")}</span>
             </button>
             <button
               className="vb-btn vb-primary"

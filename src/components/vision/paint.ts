@@ -67,17 +67,20 @@ function words(c: Pen, text: Words, w: number, h: number) {
   c.shadowColor = "transparent";
   c.font = fonts[text.font];
   c.fillStyle = text.color;
-  c.textAlign = "center";
+  c.textAlign = text.align ?? "center";
   c.textBaseline = "middle";
   const lines = text.value.split("\n");
   const width = Math.max(1, ...lines.map((line) => c.measureText(line).width));
   const padding = text.paper ? 0.82 : 0.96;
-  const scale = Math.min((w * padding) / width, (h * padding) / (lines.length * 102));
+  const scale =
+    (text.size ?? 1) * Math.min((w * padding) / width, (h * padding) / (lines.length * 102));
   c.translate(w / 2, h / 2);
   c.scale(scale, scale);
   lines.forEach((line, i) => {
     c.direction = /^[^a-zA-Z]*[\u0600-\u06ff]/.test(line) ? "rtl" : "ltr";
-    c.fillText(line, 0, 102 * (i - (lines.length - 1) / 2));
+    const x =
+      ((w * padding) / 2 / scale) * (text.align === "left" ? -1 : text.align === "right" ? 1 : 0);
+    c.fillText(line, x, 102 * (i - (lines.length - 1) / 2));
   });
 }
 
