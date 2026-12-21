@@ -340,6 +340,16 @@ HANDS = """async () => {
     let count=0;
     for(let x=-50;x<50;x++)if(solid(x,105)&&!solid(x-1,105))count++;
     check(count===4,'Expected four separated fingers '+tone.id);
+    // Trace each fingertip in palm space. The reference has a long
+    // index, a shorter ring finger and a low, curved thumb web.
+    const top=(left,right)=>{
+      for(let y=152;y>=65;y--)for(let u=left;u<=right;u++)if(solid(u,y))return y;
+      return 0;
+    };
+    const little=top(-44,-31),ring=top(-29,-17),middle=top(-14,2),index=top(9,24);
+    check(middle>index && index>ring && ring>little+12 && little>=105,
+          'Fingertip proportions '+tone.id+' '+[little,ring,middle,index]);
+    check(solid(34,43)&&!solid(34,66),'Thumb web '+tone.id);
     for(let c=0;c<3;c++)
       check(Math.abs(rest[at(0,-5)+c]-open[at(0,16)+c])<14,'Wrist tone '+tone.id);
     check(frame().every((v,i)=>Math.abs(rest[i]-v)<=1),'Hand did not reset '+tone.id);

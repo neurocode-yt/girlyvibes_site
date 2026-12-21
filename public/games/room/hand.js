@@ -124,8 +124,11 @@ function paint(g, skin, ink, turn, spread, trail, flex) {
     right = blend(37, 17, 27) - 3 * curl;
   hand.moveTo(-21, -12);
   hand.bezierCurveTo(-20, 16, left - 1 + 4 * face, 30, left, 59);
-  hand.quadraticCurveTo(left, 73 - 9 * face, left + 11, 73 - 5 * face);
-  hand.quadraticCurveTo(0, 77 + 3 * face, right - 10, 77 + 3 * face);
+  // When seen edge-on the thumb overlaps the knuckles. Carry the
+  // silhouetted palm under that overlap until the thumb swings free.
+  hand.quadraticCurveTo(left, 73 - 9 * face + 17 * edge, left + 11, 73 - 5 * face + 20 * edge);
+  const knuckles = 77 + 3 * face + 15 * edge;
+  hand.quadraticCurveTo(0, knuckles, right - 10, knuckles);
   hand.quadraticCurveTo(right, 77 + 3 * face, right, 56 + 17 * face);
   hand.bezierCurveTo(right, 33 + 14 * face, 20, 19, 21, -12);
   const joints = [];
