@@ -1,5 +1,6 @@
 import { useI18n } from "@/lib/i18n";
 import { ArrowRight, Play } from "lucide-react";
+import { Drink } from "./boba/CounterArt";
 import { Ribbon } from "./Ribbon";
 
 import { destinations } from "@/lib/destinations";
@@ -24,7 +25,9 @@ export function Explore({
         const content = (
           <>
             <span className="scene-cover" aria-hidden="true">
-              <span className="scene-illustration" />
+              <span className="scene-illustration">
+                {item.id === "boba" && <Drink mix={[0, 8, -1, 12, 0]} seal />}
+              </span>
               <span className="play-dot">
                 <Play size={18} fill="currentColor" />
               </span>

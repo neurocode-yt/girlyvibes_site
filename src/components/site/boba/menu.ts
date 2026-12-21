@@ -113,7 +113,7 @@ export function loadCafe(): Progress {
       !s.favorites.every(
         (f: number[]) =>
           Array.isArray(f) &&
-          f.length === 4 &&
+          (f.length === 4 || (f.length === 5 && valid(f[4], 3))) &&
           valid(f[0], 8) &&
           [8, 9, 10].includes(f[1]) &&
           [11, -1].includes(f[2]) &&

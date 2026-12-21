@@ -19,7 +19,7 @@ import {
   Leaf,
   ReceiptText,
 } from "lucide-react";
-import { Drink, Guest, Icon } from "./CounterArt";
+import { Drink, Guest, Icon, RibbonBow } from "./CounterArt";
 import {
   fresh,
   flavors,
@@ -299,7 +299,7 @@ export function Cafe({ ar }: { ar: boolean }) {
     if (shaken && mix.length === 3) {
       setShaken(false);
       if (!needsIce) setMix(mix.slice(0, 2));
-    } else setMix(mix.slice(0, -1));
+    } else setMix(mix.slice(0, Math.min(3, mix.length - 1)));
   }
   function switchMode(next: boolean, recipe?: number) {
     if (locked.current || finished) return;
@@ -478,7 +478,7 @@ export function Cafe({ ar }: { ar: boolean }) {
             </div>
             <h3>{free ? t("Your own mix", "خلطتكِ الخاصة") : order.name[lang]}</h3>
             <div className="pb-list">
-              {(free ? mix.filter((n) => n >= 0) : order.recipe).map((id) => (
+              {(free ? mix.slice(0, 4).filter((n) => n >= 0) : order.recipe).map((id) => (
                 <div key={id} data-ticked={mix.includes(id)}>
                   <Icon item={id} />
                   <span>{ingredients[id][lang]}</span>
@@ -579,6 +579,29 @@ export function Cafe({ ar }: { ar: boolean }) {
               <span>{id < 0 ? t("No ice", "بلا ثلج") : ingredients[id][lang]}</span>
             </button>
           ))}
+          {stage === "serve" && (
+            <div className="pb-bows">
+              {[
+                t("Rose bow", "فيونكة وردية"),
+                t("Lilac bow", "فيونكة بنفسجية"),
+                t("Mint bow", "فيونكة بالنعناع"),
+              ].map((label, i) => (
+                <button
+                  key={label}
+                  title={label}
+                  aria-label={label}
+                  aria-pressed={mix[4] === i}
+                  disabled={!!motion}
+                  onClick={() => {
+                    sound("tap");
+                    setMix(mix[4] === i ? mix.slice(0, 4) : [...mix.slice(0, 4), i]);
+                  }}
+                >
+                  <RibbonBow color={i} />
+                </button>
+              ))}
+            </div>
+          )}
           {!opts.length && (
             <button className="pb-main pb-act" disabled={!!motion} onClick={act}>
               <CupSoda />
@@ -697,6 +720,7 @@ export function Cafe({ ar }: { ar: boolean }) {
                     <button
                       key={m.join()}
                       aria-label={m
+                        .slice(0, 4)
                         .filter((n) => n >= 0)
                         .map((n) => ingredients[n][lang])
                         .join(" + ")}
@@ -736,6 +760,7 @@ export function Cafe({ ar }: { ar: boolean }) {
               </div>
               <p>
                 {mix
+                  .slice(0, 4)
                   .filter((n) => n >= 0)
                   .map((n) => ingredients[n][lang])
                   .join(" + ")}

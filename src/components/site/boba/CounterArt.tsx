@@ -30,6 +30,29 @@ const positions = [
   [142, 158],
 ];
 
+const satin = ["#ef5083", "#9f78e8", "#41bfb1"];
+export function RibbonBow({ color }: { color: number }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 80 60"
+      fill={satin[color]}
+      stroke="#863d51"
+      strokeWidth="2"
+      strokeLinejoin="round"
+    >
+      {[false, true].map((right) => (
+        <g key={String(right)} transform={right ? "translate(80,0) scale(-1,1)" : undefined}>
+          <path d="M40 26 Q34 47 15 47 L23 50 L20 58 Q39 53 42 29Z" />
+          <path d="M41 23 C20 4 5 0 4 17 S0 51 41 30Z" />
+          <path d="M11 18Q12 8 24 16" stroke="#fff7e9" strokeWidth="3" fill="none" />
+          <path d="M12 31Q17 23 34 27" fill="none" opacity=".45" />
+        </g>
+      ))}
+      <path d="M40 36C19 20 36 14 40 21C46 13 60 22 40 36" fill="#ffe290" />
+    </svg>
+  );
+}
 export function Drink({
   mix,
   shake = false,
@@ -245,6 +268,13 @@ export function Drink({
             stroke="#bc5972"
             strokeWidth="2"
           />
+        </g>
+      )}
+      {seal && mix[4] !== undefined && (
+        <g transform="translate(15 38) rotate(-14 32 25)">
+          <svg width="68" height="56">
+            <RibbonBow color={mix[4]} />
+          </svg>
         </g>
       )}
     </svg>
