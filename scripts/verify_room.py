@@ -6,8 +6,8 @@ from playwright.sync_api import sync_playwright, expect
 # Reproject the unmodified source through just the neck and torso joints.
 # A replacement face, change of scale, or slipping UVs will fail this check.
 PORTRAIT = """async () => {
-  const {createModel, blinkAt} = await import('./room/front.js?v=party1');
-  const {dress,load} = await import('./room/wardrobe.js?v=party1');
+  const {createModel, blinkAt} = await import('./room/front.js?v=opal2');
+  const {dress,load} = await import('./room/wardrobe.js?v=opal2');
   const {pose,durations} = await import('./room/motion.js?v=harmony1');
   const {tones,groups}=(await import('./room/collection.js?v=closet1')).collection(window.GIRLY_VIBES_CATALOG);
   const output=document.createElement('canvas');
@@ -119,10 +119,10 @@ PORTRAIT = """async () => {
 # Optional exhaustive visual regression. Render a uniform timeline without
 # requestAnimationFrame skipping poses on a slow test machine.
 FRAMES = """async ({software,fps}) => {
-  const {createModel}=await import('./room/front.js?v=party1');
-  const {armMesh, xs, ys}=await import('./room/arm.js?v=closet1');
+  const {createModel}=await import('./room/front.js?v=opal2');
+  const {armMesh, xs, ys}=await import('./room/arm.js?v=opal2');
   const {pose,durations}=await import('./room/motion.js?v=harmony1');
-  const {dress}=await import('./room/wardrobe.js?v=party1');
+  const {dress}=await import('./room/wardrobe.js?v=opal2');
   const {tones,groups:g}=(await import('./room/collection.js?v=closet1')).collection(window.GIRLY_VIBES_CATALOG);
   const out=document.createElement("canvas"),W=356,H=560,S=540/1672;
   out.width=W;out.height=H;
@@ -226,6 +226,46 @@ FRAMES = """async ({software,fps}) => {
 }"""
 
 
+# Compare the rendered layers at native resolution. A continuous arm alone
+# doesn't catch a sleeve pulling the embroidered panel away from the torso.
+OPAL = """async () => {
+  const {createModel}=await import('./room/front.js?v=opal2');
+  const {dress}=await import('./room/wardrobe.js?v=opal2');
+  const {pose,durations}=await import('./room/motion.js?v=harmony1');
+  const {collection}=await import('./room/collection.js?v=closet1');
+  const {tones,groups:g}=collection(window.GIRLY_VIBES_CATALOG);
+  const dresses=g.dresses.find(item=>item.id==='opal-gown');
+  const parts=await dress(tones[0],{dresses,bottoms:g.bottoms[0],tops:null,socks:null,shoes:null});
+  const out=document.createElement('canvas');
+  out.width=233; out.height=180;
+  const model=createModel(out);
+  model.resize(1672,1672-470);
+  const read=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+  read.canvas.width=98; read.canvas.height=180;
+  const steps=Math.ceil(durations.wave*60/1000);
+  const sample=step=>{
+    const action=pose('wave',step/steps);
+    // Factor out global translation and lean to track the same side seam.
+    action.body.fill(0);
+    model.draw(action,0,true);
+    read.clearRect(0,0,98,180);
+    read.drawImage(out,-12,0);
+    return read.getImageData(0,0,98,180).data;
+  };
+  model.wear(parts.filter(p=>p.kind==='body'));
+  const skin=Array.from({length:steps+1},(_,i)=>sample(i));
+  model.wear(parts.filter(p=>p.kind==='dresses'||p.kind==='sleeve'));
+  for(let i=0;i<=steps;i++){
+    const cloth=sample(i);
+    for(let j=3;j<cloth.length;j+=4){
+      if(skin[i][j]>230 && cloth[j]<160)
+        throw Error('Exposed Opal seam at frame '+i+' x='+(366+((j>>2)%98))+' y='+(470+Math.floor(j/392)));
+    }
+  }
+  return steps+1;
+}"""
+
+
 def verify(url, frames):
     retired = ("orbit.js", "volume.js", "portrait.js", "hair.js", "hair.png",
                "strands.js", "anatomy.js", "light.js")
@@ -249,6 +289,7 @@ def verify(url, frames):
 
             page.goto(url.split("?")[0]+("?lang=ar" if software else "?lang=en"))
             ready()
+            print("Checked Opal sleeve and bodice coverage in", page.evaluate(OPAL), "frames", flush=True)
             expect(page.locator(".turn,#front,#left,#right,#spin,[data-rotation]")).to_have_count(0)
             expect(page.locator("[data-move]")).to_have_count(7)
             expect(page).to_have_title(
