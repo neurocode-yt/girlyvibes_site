@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { BOUTIQUE_ITEMS, type Item } from "./boutique";
 
-export type Mood = "idle" | "sleeping" | "petting" | "eating";
+export type Mood = "idle" | "sleeping" | "petting" | "giggling" | "tumbling" | "eating";
 export type Sound = (
   cue: "click" | "pet" | "feed" | "pop" | "sleep" | "win" | "fail" | "buy",
 ) => void;
+const reactionMs = { petting: 1800, giggling: 1650, tumbling: 2950, eating: 1800 };
 type State = {
   inventory: string[];
   equipped: string[];
@@ -67,8 +68,8 @@ export function useCoco(coins: number, saveCoins: (n: number) => void, sound: So
     setReady(true);
   }, []);
   useEffect(() => {
-    if (mood !== "petting" && mood !== "eating") return;
-    const reset = window.setTimeout(() => setMood("idle"), 1800);
+    if (mood === "idle" || mood === "sleeping") return;
+    const reset = window.setTimeout(() => setMood("idle"), reactionMs[mood]);
     return () => window.clearTimeout(reset);
   }, [mood]);
 
@@ -92,13 +93,20 @@ export function useCoco(coins: number, saveCoins: (n: number) => void, sound: So
   function play(cue: Parameters<Sound>[0]) {
     if (!state.muted) sound(cue);
   }
+  // Only the first tap in a chain awards XP and spends energy.
   function pet() {
+    if (mood === "petting" || mood === "giggling") {
+      setMood(mood === "petting" ? "giggling" : "tumbling");
+      play("pet");
+      return;
+    }
     if (mood !== "idle") return;
     play("pet");
     setMood("petting");
     update({ love: Math.min(100, state.love + 15), energy: Math.max(0, state.energy - 5) }, 12);
   }
   function sleep() {
+    if (mood === "tumbling") return;
     if (mood === "sleeping") {
       setMood("idle");
       play("click");

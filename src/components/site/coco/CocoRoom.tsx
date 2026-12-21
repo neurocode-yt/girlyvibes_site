@@ -38,7 +38,7 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
   const timeLabel = night ? text("Sunrise", "شروق الشمس") : text("Moonlight", "ضوء القمر");
   const sleepLabel = asleep ? text("Wake up", "استيقاظ") : text("Sleep", "نوم");
   const actions = [
-    text("Pet", "ربّتي"),
+    mood === "petting" || mood === "giggling" ? text("Tickle!", "دغدغيها") : text("Pet", "ربّتي"),
     text("Feed", "إطعام"),
     sleepLabel,
     text("Play", "لعب"),
@@ -138,7 +138,7 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
   }
   function action(i: number) {
     setMessage("");
-    if (i === 0) game.pet();
+    if (i === 0 && !hopping) game.pet();
     if (i === 2) game.sleep();
     if (i === 1 || i > 2) {
       game.play("click");
@@ -149,10 +149,14 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
   const speech = asleep
     ? text("Sweet dreams…", "أحلام سعيدة…")
     : mood === "petting"
-      ? text("Love you! ♡", "أحبكِ! ♡")
-      : mood === "eating"
-        ? text("Yum! ♡", "لذيذ! ♡")
-        : message;
+      ? text("Hee hee! ♡", "هي هي! ♡")
+      : mood === "giggling"
+        ? text("That tickles!", "تدغدغينني!")
+        : mood === "tumbling"
+          ? text("Again! ♡", "مرّة ثانية! ♡")
+          : mood === "eating"
+            ? text("Yum! ♡", "لذيذ! ♡")
+            : message;
   return (
     <section
       ref={room}
@@ -344,6 +348,7 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
           <button
             ref={bunny}
             className={"cc-friend" + (hopping ? " cc-hop" : "")}
+            data-roll={position > 50 ? "left" : "right"}
             style={{ left: position + "%" }}
             aria-label={asleep ? sleepLabel : text("Pet Coco", "دلّلي كوكو")}
             onClick={() => action(asleep ? 2 : 0)}
@@ -358,11 +363,11 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
             <span className="cc-jump">
               <Bunny game={game} />
               {mood === "eating" && game.treat && <Sticker id={game.treat} />}
-              {mood === "petting" &&
+              {(mood === "petting" || mood === "giggling" || mood === "tumbling") &&
                 [0, 1, 2].map((i) => (
                   <Heart
                     className="cc-love"
-                    key={i}
+                    key={mood + i}
                     style={{ left: 14 + 36 * i + "%", animationDelay: i * 0.16 + "s" }}
                   />
                 ))}
@@ -378,7 +383,12 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
           {actions.map((label, i) => (
             <button
               key={i}
-              disabled={!game.ready || ((i === 0 || i === 1 || i === 3) && mood !== "idle")}
+              disabled={
+                !game.ready ||
+                mood === "tumbling" ||
+                (i === 0 && (asleep || mood === "eating" || hopping)) ||
+                ((i === 1 || i === 3) && mood !== "idle")
+              }
               onClick={() => action(i)}
             >
               <span aria-hidden="true" className={"cc-art cc-art-" + i} />
