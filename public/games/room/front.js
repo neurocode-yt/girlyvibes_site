@@ -1,6 +1,7 @@
 import { armMesh, elbowFrame, softwareArm, xs, ys } from "./arm.js?v=arm5";
-import { W, H } from "./wardrobe.js?v=beauty1";
+import { W, H } from "./wardrobe.js?v=blink1";
 import { handTile, wrist } from "./hand.js?v=arm5";
+import { blinkPatch, eyeTile } from "./blink.js?v=1";
 
 export function blinkAt(ms, reduced) {
   if (reduced) return 0;
@@ -138,40 +139,13 @@ function withVoice(parts) {
 }
 
 const lids = `
-// The lid slides over the unmodified iris. Each eye has its own canthus,
-// lash curve and aperture, measured on the original portrait tile.
 uniform float blink, mouth;
+uniform sampler2D eyePaint;
 vec3 eyelid(vec3 skin,vec2 p){
- if(blink<=0. || p.y>227. || p.y<171. || p.x<409. || p.x>574.)return skin;
- bool left=p.x<500.;
- float u=left?(482.-p.x)/51.:(p.x-525.)/41.;
- if(u<-.05||u>1.4)return skin;
- float t=clamp(u,0.,1.);
- float arc=sin(3.14159*t);
- float corner=left?mix(212.,211.,t):mix(206.,191.,t);
- float bottom=corner+arc*(left?7.:6.);
- float top=corner-arc*(left?15.:14.)-3.*t;
- float h=mix(top,bottom,blink);
- float wing=max(u-1.,0.);
- h-=wing*(left?15.:21.);
- float height=p.y-h;
- float density=smoothstep(-.02,.104,u)*(1.-smoothstep(1.,left?1.34:1.094,u));
- float blend=smoothstep(-.075,.051,u)*(1.-smoothstep(left?1.29:1.032,left?1.43:1.192,u));
- float fold=left?mix(198.,193.,t)-7.*arc:mix(186.,173.,t)-7.*arc;
- float mask=blend*smoothstep(fold-3.,fold+3.,p.y)*(1.-smoothstep(-.8+blink*5.,1.+blink*7.,height-wing*38.-smoothstep(.8,1.,u)*1.7));
- // The nose bridge is clear of the glitter, freckles and cheek stamps.
- vec2 bridge=vec2(493.76,205.44);
- vec3 tone=textureLod(paint,(bridge-vec2(288.,0.))/vec2(352.,360.),0.).rgb;
- vec3 lid=tone*vec3(1.022,1.035,1.035);
- lid*=1.-vec3(.14,.25,.25)*exp(-abs(height)/4.);
- lid+=.06*arc*exp(-abs(height+9.)*.26);
- float lash=(1.-smoothstep(.5,2.2+1.45*t,abs(height+1.)))*density;
- float flick=sin(43.*u-height*.54-.03*height*height);
- lash=max(lash,smoothstep(.53,1.,flick)*smoothstep(-.5,1.,height)*(1.-smoothstep(.5,5.3,height))*smoothstep(.3,.92,u)*density*.94);
- lid*=1.-vec3(.045,.099,.11)*exp(-abs(p.y-(fold+5.))*.67)*arc;
- vec3 closed=mix(skin,lid,mask);
- closed=mix(closed,vec3(.103,.036,.035),lash);
- return mix(skin,closed,smoothstep(0.,.16,blink));
+ vec2 uv=(p-vec2(${eyeTile.x},${eyeTile.y}))*${eyeTile.scale}/vec2(${eyeTile.width}.,${eyeTile.height}.);
+ if(any(lessThan(uv,vec2(0.))) || any(greaterThanEqual(uv,vec2(1.))))return skin;
+ vec4 lid=textureLod(eyePaint,uv,log2(${eyeTile.scale}/scale));
+ return skin*(1.-lid.a)+lid.rgb;
 }
 `;
 
@@ -307,6 +281,7 @@ function programFor(gl) {
       "blink",
       "mouth",
       "handPaint",
+      "eyePaint",
       "turning",
       "piece",
       "hem",
@@ -360,6 +335,19 @@ function renderer(gl) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.uniform1i(loc.handPaint, 1);
+  gl.activeTexture(gl.TEXTURE2);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texStorage2D(
+    gl.TEXTURE_2D,
+    1 + Math.floor(Math.log2(eyeTile.width)),
+    gl.RGBA8,
+    eyeTile.width,
+    eyeTile.height,
+  );
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.uniform1i(loc.eyePaint, 2);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.activeTexture(gl.TEXTURE0);
   let layers = [];
   return {
@@ -418,6 +406,20 @@ function renderer(gl) {
         gl.uniform4fv(loc.bounds, layer.bounds);
         gl.uniform1i(loc.piece, layer.piece);
         gl.bindTexture(gl.TEXTURE_2D, layer.texture);
+        if (layer.piece === 5 && blink > 0) {
+          gl.activeTexture(gl.TEXTURE2);
+          gl.texSubImage2D(
+            gl.TEXTURE_2D,
+            0,
+            0,
+            0,
+            gl.RGBA,
+            gl.UNSIGNED_BYTE,
+            blinkPatch(layer.source, blink),
+          );
+          gl.generateMipmap(gl.TEXTURE_2D);
+          gl.activeTexture(gl.TEXTURE0);
+        }
         if (turning && layer.hand?.update(palm)) {
           gl.activeTexture(gl.TEXTURE1);
           gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, layer.hand.canvas);
@@ -466,6 +468,10 @@ function canvasRenderer(canvas) {
           const height = map.height / lipFrames;
           if (mouth) g.drawImage(map, 0, mouth * height, map.width, height, ...bounds);
         } else g.drawImage(map, ...bounds);
+        if (part.kind === "head" && blink > 0) {
+          const { x, y, width, height, scale } = eyeTile;
+          g.drawImage(blinkPatch(part, blink), x, y, width / scale, height / scale);
+        }
         g.restore();
       }
     },

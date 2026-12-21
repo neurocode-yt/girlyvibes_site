@@ -1,6 +1,6 @@
 import { sleeveFor } from "./arm.js?v=arm5";
 import { lensX, lensY, lensLayer } from "../dress-up/lenses.js?v=1";
-import { makeupX, makeupY, makeupLayer } from "../dress-up/makeup.js?v=1";
+import { makeupX, makeupY, makeupLayer, offsets } from "../dress-up/makeup.js?v=blink1";
 // All artwork shares the original studio's 941 x 1672 coordinate space.
 // Keep the pieces separate for the joint weights on each sleeve.
 export const W = 941,
@@ -395,7 +395,19 @@ export function portraitFor(head, tone, lens, makeup) {
   fade.addColorStop(1, "transparent");
   face.fillStyle = fade;
   face.fillRect(0, 0, portrait.width, portrait.height);
-  const part = { kind: "head", map: portrait, bounds };
+  const part = { kind: "head", map: portrait, bounds, eyeOffset: offsets[tone.id] };
+  if (makeup?.details) {
+    // Rebuild only on the first blink. Isolate lid glitter from the
+    // painted skin so each fleck can travel without being stretched.
+    part.lidPaint = (ctx, x, y, accents) => {
+      const paint = makeupLayer(tone, makeup, accents);
+      if (!accents.length) return;
+      ctx.drawImage(head, -x, -y);
+      ctx.drawImage(paint, makeupX - x, makeupY - y);
+      if (overlay) ctx.drawImage(overlay, lensX - x, lensY - y);
+    };
+    part.accentOpacity = makeup.details.amount / 100;
+  }
   portraits.set(head, { lens, makeup, part });
   return part;
 }
