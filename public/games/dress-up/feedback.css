@@ -49,8 +49,27 @@ nav button[aria-busy="true"]::after,
 #emotes button[aria-busy="true"]::after {
   bottom: 1em;
 }
-img.item-thumb {
+:is(img, canvas).item-thumb {
   object-fit: contain;
+}
+/* Keep text-only controls legible while their previews are being fetched. */
+:is(#clear, #filters button, #music, .button-plain, .button-outline)[aria-busy="true"]::before {
+  display: none;
+}
+:is(#clear, #filters button, #music, .button-plain, .button-outline)[aria-busy="true"]::after {
+  inset: auto 12% 1px;
+  width: auto;
+  height: 3px;
+  border: none;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #ce4078, #ffbfdc, #ce4078) 100% 0 / 200% 100%;
+  animation: wardrobe-glint 0.85s ease-in-out infinite;
+}
+.item-card[aria-pressed="true"][aria-busy="true"]::after {
+  content: "";
+  width: var(--heart-size);
+  height: var(--heart-size);
+  background: transparent;
 }
 .piece.preview-loading:not([aria-busy])::before {
   content: "";
@@ -81,6 +100,7 @@ img.item-thumb {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  :is(#clear, #filters button, #music, .button-plain, .button-outline)[aria-busy="true"]::after,
   button[aria-busy="true"]::after,
   .piece.preview-loading:not([aria-busy])::before {
     animation: none;
