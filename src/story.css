@@ -685,7 +685,7 @@ summary {
   content: "";
   position: absolute;
   inset: 3% 0 -27%;
-  background: url("/story/opal-gown.webp?v=arm4") center top/contain no-repeat;
+  background: url("/story/opal-gown.webp?v=arm5") center top/contain no-repeat;
 }
 .scene-link:is(:hover, :focus-visible) .scene-illustration {
   transform: scale(1.065);
@@ -1276,7 +1276,7 @@ summary {
   background-image: url(/story/moonlight.webp);
 }
 .channel-cover.rounded-full {
-  background: var(--paper) url("/story/opal-gown.webp?v=arm4") center/135%;
+  background: var(--paper) url("/story/opal-gown.webp?v=arm5") center/135%;
 }
 .home-story #themes {
   background: linear-gradient(155deg, var(--icing), color-mix(in srgb, #d5b6ff 16%, var(--icing)));
@@ -1374,7 +1374,7 @@ footer a:hover {
     animation: bob-bow 0.65s ease-in-out infinite alternate;
   }
   [data-place="room"]:is(:hover, :focus-visible) .scene-illustration:after {
-    background-image: url("/story/hello.webp?v=arm4");
+    background-image: url("/story/hello.webp?v=arm5");
   }
   .scene-link:is(:hover, :focus-visible) .scene-cover:after {
     content: "";
