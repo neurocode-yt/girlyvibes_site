@@ -82,12 +82,19 @@ export function Bunny({ game }: { game: CocoGame }) {
         {equipped.includes("wings") &&
           sides.map((s) => (
             <g key={s} transform={mirror(s)}>
-              <path
-                className="cc-wing"
-                stroke="#c099c4"
-                fill="#fff7ff"
-                d="M98 273 C65 271 10 255 14 209 Q38 228 60 229 Q81 230 98 273 M21 233 Q20 265 72 269 Q35 273 42 255"
-              />
+              <g className="cc-wing">
+                <svg
+                  x="6"
+                  y="193"
+                  width="94"
+                  height="91"
+                  viewBox="20 898 193 329"
+                  preserveAspectRatio="none"
+                  overflow="hidden"
+                >
+                  <image href="/games/coco/items.webp" width="1254" height="1254" />
+                </svg>
+              </g>
             </g>
           ))}
         <circle cx="218" cy="273" r="25" />
@@ -215,17 +222,9 @@ export function Bunny({ game }: { game: CocoGame }) {
             />
           </g>
           {equipped.includes("detective") ? (
-            <g transform="rotate(12 150 85)" stroke="#663e38">
-              <path fill="#c68d61" d="M95 90 Q105 45 150 45 Q195 45 206 90Z" />
-              <path
-                fill="none"
-                strokeWidth="4"
-                d="M118 66 L151 90 M142 58 L183 88 M121 88 L165 54 M157 89 L185 68"
-                opacity=".45"
-              />
-              <ellipse cx="150" cy="45" rx="8" ry="5" fill="#6c433b" />
-              <ellipse cx="150" cy="91" rx="61" ry="10" fill="#a26850" />
-            </g>
+            <svg x="88" y="17" width="128" height="98" viewBox="419 875 416 326" overflow="hidden">
+              <image href="/games/coco/items.webp" width="1254" height="1254" />
+            </svg>
           ) : (
             <g transform="translate(211 100) rotate(23) scale(.77) translate(-150 -230)">
               <Bow />

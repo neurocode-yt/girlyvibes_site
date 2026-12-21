@@ -540,6 +540,7 @@
 }
 .cc-art-2 {
   background-position: 100% 0;
+  clip-path: inset(0 0 5%);
 }
 .cc-art-3 {
   background-position: 0 100%;
@@ -713,7 +714,7 @@
 }
 
 .cc-art-1 {
-  clip-path: inset(0 0 5%);
+  clip-path: inset(0 0 6%);
 }
 .cc-panel {
   width: min(94vw, 670px);
@@ -768,7 +769,7 @@
 }
 .cc-shelf {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 12px;
   padding: 18px;
   overflow: auto;
@@ -916,7 +917,7 @@
     height: 34px;
   }
   .cc-shelf {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
     gap: 8px;
     padding: 12px;
   }
