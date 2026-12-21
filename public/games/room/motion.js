@@ -86,6 +86,18 @@ function birthday(t) {
     position += length;
   }
 }
+// The wrist trails the forearm. Let the index lead the other fingers
+// and give the little finger the most curl. Use the gesture's clock
+// so seeking, looping and offline renders always produce the same pose.
+function palmMotion(turn, fan, phase, strength, softness) {
+  const flex = [0.78, 0.67, 0.51, 0.33, 0.52].map((range, digit) => {
+    const lag = [0.86, 0.54, 0.31, 0, 1.21][digit];
+    return range * (softness + strength * (0.5 + 0.5 * Math.cos(phase - lag)));
+  });
+  const trail = Math.cos(phase - 0.6) * strength;
+  return [turn, fan, trail, ...flex];
+}
+
 export function pose(key, t) {
   if (key === "birthday") return birthday(t);
   // Shoulder, elbow, wrist and neck are in-plane joints. A single
@@ -99,15 +111,31 @@ export function pose(key, t) {
   const pulse = hold(t, 0.24, 0.73);
   switch (key) {
     case "wave": {
-      const flutter = hold(t, 0.34, 0.68) * Math.sin(5 * tau * (t - 0.22));
+      // Two different-sized strokes across the held part of the wave.
+      // Slow down at the join where the homepage repeats the greeting.
+      // Ease into and out of the greeting without extra flutters
+      // while the arm is still rising or dropping to the skirt.
+      const elapsed = (t - 0.32) / 0.36;
+      const strokeTime = elapsed < 0 ? elapsed : elapsed > 1 ? elapsed - 1 : 0;
+      const cycle = (elapsed - strokeTime + 0.11 * Math.tanh(strokeTime / 0.11)) * tau;
+      const phase = 2 * cycle - 0.68 * Math.sin(cycle);
+      const liftHand = hold(t, 0.32, 0.68);
+      const accent = (0.82 - 0.18 * Math.sin(cycle)) * liftHand;
+      const stroke = (lag) => accent * Math.sin(phase - lag);
       // Turn the forearm first, then fan out the fingers. Close them
       // before the hand reaches the skirt on the way down.
-      palm = [hold(t, 0.21, 0.79), hold(t, 0.32, 0.68) * (0.92 + 0.08 * flutter)];
-      bones[0] = rad * 36 * hold(t, 0.32, 0.68);
+      palm = palmMotion(
+        hold(t, 0.21, 0.79),
+        liftHand * (0.56 - 0.28 * stroke(1.55)),
+        phase + Math.PI + 0.55,
+        0.9 * accent,
+        0.16,
+      );
+      bones[0] = rad * 36 * liftHand;
       // Keep the open little finger inside the square greeting crop
       // even at the outermost point of the wave.
-      bones[1] = rad * (118 * hold(t, 0.243, 0.757) + flutter * 3);
-      bones[2] = rad * (14 * pulse + flutter * 12);
+      bones[1] = rad * (118 * hold(t, 0.243, 0.757) + 3.1 * stroke(0));
+      bones[2] = rad * (13 * pulse + 15.5 * stroke(0.59) + 1.6 * stroke(1.2) * Math.cos(cycle));
       bones[3] = rad * 7 * pulse;
       body[0] = rad * 2.5 * pulse;
       body[1] = 12 * pulse;
@@ -119,10 +147,10 @@ export function pose(key, t) {
         swing = Math.sin(beat),
         bounce = 0.5 - 0.5 * Math.cos(beat * 2);
       const weight = hold(t, 0.12, 0.88);
-      palm = [weight, 0.35 - 0.22 * swing];
+      palm = palmMotion(weight, 0.34 - 0.26 * Math.sin(beat - 0.5), beat - 0.2, 0.85, 0.34);
       bones[0] = rad * (10 - 8 * swing) * weight;
       bones[1] = rad * (10 + 6 * Math.cos(beat)) * weight;
-      bones[2] = rad * 14 * Math.cos(beat) * weight;
+      bones[2] = rad * (14 * Math.cos(beat - 0.32) + 3 * Math.sin(2 * beat - 0.7)) * weight;
       bones[3] = rad * 8 * Math.sin(beat - 0.58) * weight;
       body[0] = -rad * 4 * swing * weight;
       body[1] = 29 * swing * weight;
@@ -138,7 +166,7 @@ export function pose(key, t) {
       const weight = hold(t, 0.13, 0.87);
       const accent = hold(t, 0.18, 0.82);
       const pop = 0.5 - 0.5 * Math.cos(beat);
-      palm = [weight, 0.65 + 0.35 * pop];
+      palm = palmMotion(weight, 0.57 - 0.31 * Math.cos(beat - 0.34), beat, 1.04, 0.14);
       const hip = Math.sin(beat * 0.5 - 0.7);
       bones[0] = rad * (24 + 14 * pop) * accent;
       bones[1] = rad * (103 + 9 * pop) * weight;
@@ -158,7 +186,7 @@ export function pose(key, t) {
         weight = hold(t, 0.16, 0.84);
       const step = Math.sin(beat),
         follow = Math.sin(beat - 0.7);
-      palm = [weight, 0.25 - 0.2 * follow];
+      palm = palmMotion(weight, 0.26 - 0.2 * follow, beat - 1.15, 0.67, 0.39);
       bones[0] = rad * (12 - 8 * follow) * weight;
       bones[1] = rad * (19 - 13 * step) * weight;
       bones[2] = rad * 15 * Math.sin(beat - 1.25) * weight;
