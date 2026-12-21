@@ -1,0 +1,713 @@
+.coco-room {
+  --ink: #67324b;
+  --cream: #fff8ed;
+  --pink: #c13968;
+  --edge: #efb5b8;
+  --gx: 0px;
+  --gy: 0px;
+  --lean: 0deg;
+  color: var(--ink);
+  width: 100%;
+  min-width: 0;
+  isolation: isolate;
+}
+.coco-room button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
+}
+.coco-room button:focus-visible {
+  outline: 3px solid #a73685;
+  outline-offset: 2px;
+}
+.coco-room button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.cc-frame {
+  width: 100%;
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 30px;
+  background: #ffd2d9;
+  border: 4px solid #fff9ed;
+  outline: 1px solid var(--edge);
+  box-shadow:
+    0 14px 40px #8c385b27,
+    0 4px 0 var(--edge);
+}
+.coco-scene {
+  width: 100%;
+  aspect-ratio: 16/9;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  touch-action: manipulation;
+}
+.cc-bed,
+.cc-spots {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 1s;
+}
+.cc-night {
+  opacity: 0;
+}
+[data-night="yes"] .cc-night {
+  opacity: 1;
+}
+.cc-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  background: #ffe7df;
+  font-size: 20px;
+  font-weight: 800;
+}
+.cc-stars {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+.cc-stars i {
+  position: absolute;
+  width: 10px;
+  aspect-ratio: 1;
+  background: #fffce4;
+  clip-path: polygon(50% 0, 62% 37%, 100% 50%, 62% 63%, 50% 100%, 38% 63%, 0 50%, 38% 37%);
+  animation: cc-shine 3.8s infinite;
+}
+@keyframes cc-shine {
+  0%,
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  84% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+.cc-hud,
+.cc-tools,
+.cc-stats div,
+.cc-stats span,
+.cc-balance,
+.cc-round,
+.cc-dock,
+.cc-panel header,
+.cc-panel footer,
+.cc-shelf button span,
+.cc-score {
+  display: flex;
+  align-items: center;
+}
+.cc-hud {
+  position: absolute;
+  top: clamp(10px, 1.7cqw, 22px);
+  inset-inline: clamp(10px, 1.8cqw, 22px);
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 3;
+}
+.cc-hud > * {
+  pointer-events: auto;
+}
+.cc-tools {
+  gap: clamp(5px, 0.8cqw, 12px);
+}
+.coco-room .cc-round,
+.cc-stats,
+.cc-balance,
+.cc-chat {
+  background: linear-gradient(170deg, #fffef7f7, #ffefe7f5);
+  border: 2px solid white;
+  box-shadow:
+    0 2px 0 #c57a82,
+    0 4px 10px #71344045,
+    inset 0 0 0 1px #ffdbc6;
+  border-radius: 100px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.coco-room .cc-round,
+.cc-balance {
+  height: clamp(35px, 4cqw, 46px);
+  justify-content: center;
+}
+.coco-room .cc-round {
+  aspect-ratio: 1;
+}
+.cc-round svg {
+  width: 50%;
+  color: #a63763;
+}
+.cc-stats {
+  width: clamp(125px, 15cqw, 170px);
+  padding: 8px 14px;
+  border-radius: 21px;
+  font-size: clamp(12px, 1.4cqw, 16px);
+  line-height: 1.3;
+}
+.cc-stats div {
+  justify-content: space-between;
+}
+.cc-stats small {
+  font-size: 0.78em;
+}
+.cc-track {
+  background: #ead3d6;
+  overflow: hidden;
+  border-radius: 10px;
+  height: 7px;
+  margin: 5px 0 7px;
+}
+.cc-track span {
+  height: 100%;
+  background: linear-gradient(#ff99ae, #ed4178);
+  border-radius: inherit;
+  transition: width 0.4s;
+}
+.cc-stats span {
+  gap: 4px;
+  font-size: 0.9em;
+}
+.cc-stats svg {
+  height: 1.1em;
+  width: 1.1em;
+  color: #db3867;
+  fill: #ff7194;
+}
+.cc-stats span + span svg {
+  color: #df8613;
+  fill: #ffca53;
+}
+.cc-balance {
+  padding: 0 12px 0 6px;
+  gap: 6px;
+  font-size: clamp(13px, 1.65cqw, 18px);
+  direction: ltr;
+}
+.cc-sticker,
+.cc-art {
+  display: block;
+  aspect-ratio: 1;
+  background: url(/games/coco/items.webp) no-repeat;
+  background-size: 300% 300%;
+  pointer-events: none;
+}
+.cc-balance .cc-coin,
+.cc-shelf button .cc-coin {
+  width: 1.65em;
+}
+.coco-scene > .cc-sticker {
+  position: absolute;
+}
+.coco-scene > .cc-lights {
+  width: 24%;
+  top: 0;
+  left: 38%;
+  transform: translateY(-27%);
+  filter: drop-shadow(0 0 6px #ffdf87);
+}
+.coco-scene > .cc-rug {
+  width: 45%;
+  left: 27.5%;
+  top: 76%;
+  transform: translateY(-50%) scaleY(0.55);
+}
+.coco-scene > .cc-plushie {
+  width: 13%;
+  left: 75%;
+  bottom: 19%;
+  filter: drop-shadow(0 4px 3px #87395460);
+}
+.coco-room .cc-spot {
+  pointer-events: auto;
+  position: absolute;
+  translate: -50% -50%;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  color: white;
+  filter: drop-shadow(0 0 5px #ffde87) drop-shadow(0 1px 2px #823e4a);
+}
+.cc-spot svg {
+  width: 22px;
+  fill: #fff7be;
+  animation: cc-glow 3s infinite;
+}
+@keyframes cc-glow {
+  50% {
+    opacity: 0.65;
+    transform: scale(0.8);
+  }
+}
+.coco-room .cc-floor {
+  position: absolute;
+  inset: 57% 0 0;
+  width: 100%;
+  cursor: crosshair;
+}
+.coco-room .cc-friend {
+  position: absolute;
+  bottom: 16%;
+  height: 47%;
+  aspect-ratio: 300/326;
+  translate: -50% 0;
+  transition: left 0.68s ease-in-out;
+  outline-offset: 0;
+  border-radius: 45%;
+  -webkit-tap-highlight-color: transparent;
+}
+.cc-shadow {
+  position: absolute;
+  background: radial-gradient(ellipse, #7337479c 0%, #8c395659 43%, transparent 70%);
+  width: 94%;
+  height: 17%;
+  bottom: -4%;
+  left: 3%;
+}
+.cc-jump,
+.coco-bunny {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.coco-bunny {
+  filter: drop-shadow(0px 3px 3px #ae5d7540);
+  transform-origin: 50% 97%;
+  transition:
+    transform 0.8s,
+    filter 1s;
+}
+[data-night="yes"] .coco-bunny {
+  filter: drop-shadow(0 3px 4px #21103350) brightness(0.93) hue-rotate(-10deg);
+}
+.cc-head {
+  transform-origin: 150px 216px;
+  rotate: var(--lean);
+  transition: rotate 0.4s ease;
+  animation: cc-breathe 3.3s ease-in-out infinite;
+}
+.cc-ear {
+  transform-origin: 100px 114px;
+  animation: cc-twitch 5.5s ease-in-out infinite;
+}
+.cc-ear-r {
+  animation-delay: -1.6s;
+  animation-duration: 6.7s;
+}
+.cc-paw {
+  transform-origin: 94px 220px;
+  animation: cc-paws 3.3s ease-in-out infinite;
+}
+.cc-blink,
+.cc-mouth,
+.cc-wing {
+  transform-origin: center;
+  transform-box: fill-box;
+}
+.cc-wing {
+  animation: cc-flap 2s ease-in-out infinite;
+}
+.cc-blink {
+  animation: cc-blink 5.1s infinite;
+}
+.cc-gaze {
+  transition: transform 0.16s;
+}
+.cc-hop .cc-jump {
+  animation: cc-hop 0.68s both;
+}
+.cc-hop .cc-shadow {
+  animation: cc-shrink 0.34s 2;
+}
+.cc-hop .cc-ear {
+  animation: cc-toss 0.34s 2;
+}
+[data-mood="petting"] .cc-head {
+  animation: cc-nuzzle 0.6s ease-in-out 3;
+}
+[data-mood="petting"] .cc-paw,
+[data-mood="eating"] .cc-paw {
+  rotate: -29deg;
+  transition: rotate 0.3s;
+}
+[data-mood="eating"] .cc-mouth {
+  animation: cc-chew 0.25s infinite;
+}
+[data-mood="sleeping"] .coco-bunny {
+  transform: rotate(-10deg) translateY(4%);
+}
+[data-mood="sleeping"] .cc-ear {
+  animation: none;
+  rotate: -26deg;
+  transition: rotate 1s;
+}
+[data-mood="sleeping"] .cc-head {
+  rotate: -5deg;
+}
+.cc-jump > .cc-sticker {
+  position: absolute;
+  left: 36%;
+  top: 57%;
+  width: 28%;
+  animation: cc-treat 1.8s both;
+}
+.cc-love {
+  position: absolute;
+  width: 13%;
+  height: auto;
+  top: 32%;
+  fill: #f65a83;
+  color: white;
+  opacity: 0;
+  animation: cc-love 1.3s ease-out;
+}
+.cc-chat {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -110%);
+  white-space: nowrap;
+  line-height: 1.3;
+  padding: 0.45em 1em;
+  font-size: clamp(13px, 1.65cqw, 18px);
+}
+@keyframes cc-breathe {
+  50% {
+    transform: translateY(4px) rotate(1deg);
+  }
+}
+@keyframes cc-paws {
+  50% {
+    transform: rotate(-6deg);
+  }
+}
+@keyframes cc-twitch {
+  0%,
+  64%,
+  90%,
+  100% {
+    rotate: 0deg;
+  }
+  71% {
+    rotate: -13deg;
+  }
+  78% {
+    rotate: 5deg;
+  }
+  85% {
+    rotate: -5deg;
+  }
+}
+@keyframes cc-blink {
+  0%,
+  43%,
+  47%,
+  90%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  45%,
+  92% {
+    transform: scaleY(0.07);
+  }
+}
+@keyframes cc-flap {
+  50% {
+    transform: rotate(14deg);
+  }
+}
+@keyframes cc-hop {
+  0%,
+  50%,
+  100% {
+    translate: 0 0;
+    animation-timing-function: ease-out;
+  }
+  25%,
+  75% {
+    translate: 0 -15%;
+    animation-timing-function: ease-in;
+  }
+}
+@keyframes cc-shrink {
+  50% {
+    scale: 0.75;
+    opacity: 0.55;
+  }
+}
+@keyframes cc-toss {
+  42% {
+    rotate: 12deg;
+  }
+  78% {
+    rotate: -9deg;
+  }
+}
+@keyframes cc-nuzzle {
+  50% {
+    transform: rotate(-6deg) translateY(5px);
+  }
+}
+@keyframes cc-chew {
+  50% {
+    scale: 1 0.5;
+  }
+}
+@keyframes cc-treat {
+  0% {
+    transform: translateY(30%);
+    opacity: 0;
+  }
+  20%,
+  45% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  65% {
+    transform: translateY(-13%) scale(0.86);
+  }
+  85%,
+  100% {
+    transform: translateY(-40%) scale(0);
+  }
+}
+@keyframes cc-love {
+  10% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-320%) rotate(24deg);
+  }
+}
+.cc-dock {
+  justify-content: center;
+  gap: clamp(3px, 2.85cqw, 34px);
+  position: relative;
+  padding: 7px 6px 9px;
+  background: linear-gradient(#fff9f2, #ffe7ec);
+  border-top: 2px solid white;
+}
+.cc-dock:before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  inset-inline: 0;
+  height: 12px;
+  background: radial-gradient(circle at 50% 100%, #fff9f2 10px, white 10px 11px, transparent 12px)
+    50% 0/22px 12px repeat-x;
+}
+.coco-room .cc-dock button {
+  font-weight: 800;
+  font-size: clamp(12px, 1.52cqw, 17px);
+  width: 12%;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  line-height: 1.35;
+  border-radius: 15px;
+  gap: 3px;
+}
+.cc-art {
+  width: clamp(42px, 5.3cqw, 64px);
+  background-image: url(/games/coco/actions.webp);
+  background-size: 300% 200%;
+  filter: drop-shadow(0 2px 1px #ae666644);
+  transition: transform 0.22s;
+}
+.cc-art-1 {
+  background-position: 50% 0;
+}
+.cc-art-2 {
+  background-position: 100% 0;
+}
+.cc-art-3 {
+  background-position: 0 100%;
+}
+.cc-art-4 {
+  background-position: 50% 100%;
+}
+.cc-art-5 {
+  background-position: 100% 100%;
+}
+@media (hover: hover) {
+  .cc-dock button:enabled:hover .cc-art {
+    transform: translateY(-6px) rotate(-7deg) scale(1.13);
+  }
+  .coco-room :is(.cc-round, .cc-primary, .cc-spot):hover {
+    transform: scale(1.09);
+  }
+  .cc-shelf button:enabled:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px #d3829744;
+  }
+}
+.cc-dock button:enabled:active .cc-art {
+  transform: scale(0.9);
+}
+.coco-room.cc-expanded,
+.coco-room:fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100%;
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(#a86981, #39223d);
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.cc-expanded .cc-frame,
+:fullscreen .cc-frame {
+  width: min(100vw, calc((100dvh - 112px) * 1.777));
+  border: 0;
+  box-shadow: none;
+  outline: none;
+  border-radius: 14px;
+}
+@container (max-width:760px) {
+  .cc-dock {
+    gap: 0;
+  }
+  .coco-room .cc-dock button {
+    width: 16.666%;
+  }
+  .cc-stats {
+    padding: 7px 10px;
+  }
+  .cc-hud {
+    inset-inline: 8px;
+  }
+  .coco-scene {
+    aspect-ratio: 1.25;
+  }
+  .cc-spots {
+    width: 142.22%;
+    left: -21.11%;
+  }
+  .cc-spot:first-child,
+  .cc-spot:nth-child(2),
+  .cc-spot:nth-child(3) {
+    display: none;
+  }
+}
+@container (max-width:540px) {
+  .coco-scene {
+    aspect-ratio: 0.83;
+  }
+  .cc-spots {
+    width: 214.19%;
+    left: -57.095%;
+  }
+  .cc-spot:last-child {
+    top: 23% !important;
+  }
+  .cc-stats {
+    width: 109px;
+    border-radius: 15px;
+    padding: 6px 8px;
+  }
+  .cc-track {
+    margin: 3px 0;
+  }
+  .cc-tools {
+    gap: 4px;
+  }
+  .cc-balance {
+    gap: 2px;
+    padding: 0 7px 0 3px;
+  }
+  .coco-room .cc-friend {
+    height: 43%;
+  }
+  .cc-art {
+    width: min(12cqw, 48px);
+  }
+  .coco-room .cc-dock button {
+    font-size: clamp(10px, 3.35cqw, 14px);
+  }
+  .coco-scene > .cc-plushie {
+    width: 20%;
+    left: 78%;
+  }
+  .coco-scene > .cc-rug {
+    width: 92%;
+    left: 4%;
+  }
+}
+@container (max-width:310px) {
+  .cc-tools {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    width: 122px;
+  }
+  .cc-tools .cc-balance {
+    order: 1;
+  }
+}
+@media (orientation: portrait) {
+  .cc-expanded .cc-frame {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .cc-expanded .coco-scene {
+    flex: 1;
+    aspect-ratio: auto;
+  }
+  .cc-expanded .cc-friend {
+    max-height: 75cqw;
+  }
+}
+@media (orientation: landscape) and (max-height: 640px) {
+  .cc-expanded .cc-frame {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+  .cc-expanded .coco-scene {
+    flex: 1;
+    aspect-ratio: auto;
+  }
+  .cc-expanded .cc-dock {
+    flex-direction: column;
+    width: 15%;
+    gap: 0;
+    justify-content: space-evenly;
+    padding: 0;
+  }
+  .cc-expanded .cc-dock button {
+    width: 100%;
+    font-size: min(3.5dvh, 15px);
+    gap: 0;
+  }
+  .cc-expanded .cc-art {
+    width: min(10.5dvh, 48px);
+  }
+  .cc-expanded .cc-spots,
+  .cc-expanded .cc-dock:before {
+    display: none;
+  }
+}

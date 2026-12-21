@@ -1,0 +1,310 @@
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import {
+  Maximize,
+  Minimize,
+  Moon,
+  Sun,
+  Heart,
+  Volume2,
+  VolumeX,
+  Zap,
+  Sparkles,
+} from "lucide-react";
+import { Bunny } from "./Bunny";
+import { Activities, Sticker, type Panel } from "./Activities";
+import type { CocoGame } from "./useCoco";
+
+export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
+  const [panel, setPanel] = useState<Panel>();
+  const [dark, setDark] = useState<boolean>();
+  const [expanded, setExpanded] = useState(false);
+  const [position, setPosition] = useState(50);
+  const [hopping, setHopping] = useState(false);
+  const [message, setMessage] = useState("");
+  const [loaded, setLoaded] = useState(false);
+  const room = useRef<HTMLDivElement>(null);
+  const bunny = useRef<HTMLButtonElement>(null);
+  const scene = useRef<HTMLDivElement>(null);
+  const { mood } = game;
+  const asleep = mood === "sleeping";
+  const night = asleep || dark;
+  const text = (en: string, arabic: string) => (ar ? arabic : en);
+  const timeLabel = night ? text("Sunrise", "شروق الشمس") : text("Moonlight", "ضوء القمر");
+  const sleepLabel = asleep ? text("Wake up", "استيقاظ") : text("Sleep", "نوم");
+  const actions = [
+    text("Pet", "ربّتي"),
+    text("Feed", "إطعام"),
+    sleepLabel,
+    text("Play", "لعب"),
+    text("Shop", "المتجر"),
+    text("My bag", "حقيبتي"),
+  ];
+  useEffect(() => {
+    const theme = () => setDark(document.documentElement.classList.contains("dark"));
+    theme();
+    const observer = new MutationObserver(theme);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    const resize = () => setExpanded(document.fullscreenElement === room.current);
+    document.addEventListener("fullscreenchange", resize);
+    return () => {
+      document.removeEventListener("fullscreenchange", resize);
+      observer.disconnect();
+    };
+  }, []);
+  useEffect(() => {
+    if (!expanded) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const escape = (e: KeyboardEvent) => {
+      if (!panel && e.key === "Escape" && !document.fullscreenElement) setExpanded(false);
+    };
+    window.addEventListener("keydown", escape);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", escape);
+    };
+  }, [expanded, panel]);
+  useEffect(() => {
+    if (!message) return;
+    const id = setTimeout(() => setMessage(""), 2400);
+    return () => clearTimeout(id);
+  }, [message]);
+  useEffect(() => {
+    if (!hopping) return;
+    const id = setTimeout(() => setHopping(false), 680);
+    return () => clearTimeout(id);
+  }, [hopping]);
+  async function fullscreen() {
+    if (expanded) {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      setExpanded(false);
+    } else {
+      try {
+        await room.current!.requestFullscreen();
+      } catch {
+        setExpanded(true);
+      }
+    }
+  }
+  function gaze(e?: PointerEvent) {
+    const el = bunny.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const dx = e ? Math.tanh((e.clientX - rect.left - rect.width / 2) / 130) : 0;
+    const dy = e ? Math.tanh((e.clientY - rect.top - rect.height / 2) / 130) : 0;
+    el.style.setProperty("--gx", dx * 4 + "px");
+    el.style.setProperty("--gy", dy * 3 + "px");
+    el.style.setProperty("--lean", dx * 4 + "deg");
+  }
+  function move(x: number) {
+    if (!scene.current || asleep || hopping || mood !== "idle") return;
+    const { width, height } = scene.current.getBoundingClientRect();
+    const edge = Math.max(19, Math.min(48, (21 * height) / width));
+    setPosition(Math.max(edge, Math.min(100 - edge, x)));
+    setHopping(true);
+    game.play("click");
+    setMessage("");
+  }
+  function light() {
+    if (asleep) game.sleep();
+    setDark(!night);
+    game.play("click");
+  }
+  function action(i: number) {
+    setMessage("");
+    if (i === 0) game.pet();
+    if (i === 2) game.sleep();
+    if (i === 1 || i > 2) {
+      game.play("click");
+      setPanel(i === 1 ? "feed" : i === 3 ? "play" : i === 4 ? "shop" : "bag");
+    }
+  }
+  const speech = asleep
+    ? text("Sweet dreams…", "أحلام سعيدة…")
+    : mood === "petting"
+      ? text("Love you! ♡", "أحبكِ! ♡")
+      : mood === "eating"
+        ? text("Yum! ♡", "لذيذ! ♡")
+        : message;
+  return (
+    <section
+      ref={room}
+      aria-label={text("Coco’s Room", "غرفة كوكو")}
+      className={"coco-room" + (expanded ? " cc-expanded" : "")}
+      dir={ar ? "rtl" : "ltr"}
+    >
+      <div className="cc-frame" data-night={night ? "yes" : "no"} data-mood={mood}>
+        <div className="coco-scene" ref={scene} onPointerMove={gaze} onPointerLeave={() => gaze()}>
+          <img
+            draggable="false"
+            className="cc-bed"
+            alt=""
+            src="/games/coco/day.webp"
+            onLoad={() => setLoaded(true)}
+          />
+          <img draggable="false" className="cc-bed cc-night" alt="" src="/games/coco/night.webp" />
+          {!loaded && (
+            <span className="cc-loading">{text("Fluffing the pillows…", "نرتّب الوسائد…")}</span>
+          )}
+          {game.equipped.map((id) =>
+            ["rug", "lights", "plushie"].includes(id) ? <Sticker id={id} key={id} /> : null,
+          )}
+          <div className="cc-stars" aria-hidden="true">
+            {Array.from({ length: 16 }, (_, i) => (
+              <i
+                key={i}
+                style={{
+                  left: 4 + ((i * 31) % 93) + "%",
+                  top: 15 + ((i * 47) % 72) + "%",
+                  animationDelay: -i * 0.59 + "s",
+                }}
+              />
+            ))}
+          </div>
+          <div className="cc-hud">
+            <div className="cc-stats">
+              <div>
+                <strong>
+                  {text("Lv.", "مستوى")} {game.level}
+                </strong>
+                <small dir="ltr">{game.xp}/100 XP</small>
+              </div>
+              <div className="cc-track">
+                <span style={{ width: game.xp + "%" }} />
+              </div>
+              <div>
+                <span aria-label={text("Love", "الحب")}>
+                  <Heart />
+                  {game.love}
+                </span>
+                <span aria-label={text("Energy", "الطاقة")}>
+                  <Zap />
+                  {game.energy}
+                </span>
+              </div>
+            </div>
+            <div className="cc-tools">
+              <span className="cc-balance">
+                <Sticker id="coin" />
+                {game.coins}
+              </span>
+              <button className="cc-round" onClick={light} title={timeLabel} aria-label={timeLabel}>
+                {night ? <Sun /> : <Moon />}
+              </button>
+              <button
+                className="cc-round"
+                onClick={game.toggleSound}
+                aria-label={
+                  game.muted ? text("Turn on sound", "تشغيل الصوت") : text("Mute", "كتم الصوت")
+                }
+              >
+                {game.muted ? <VolumeX /> : <Volume2 />}
+              </button>
+              <button
+                className="cc-round"
+                onClick={fullscreen}
+                aria-label={
+                  expanded ? text("Exit full screen", "تصغير") : text("Full screen", "ملء الشاشة")
+                }
+              >
+                {expanded ? <Minimize /> : <Maximize />}
+              </button>
+            </div>
+          </div>
+          <div className="cc-spots">
+            {[
+              { name: sleepLabel, run: game.sleep, x: 15, y: 48 },
+              { name: timeLabel, run: light, x: 86, y: 29 },
+              { name: actions[5], run: () => action(5), x: 95, y: 39 },
+              {
+                name: text("Make a wish", "تمنّي أمنية"),
+                run: () => {
+                  game.play("win");
+                  setMessage(text("Wish granted! ✧", "تحققت أمنيتكِ! ✧"));
+                },
+                x: 50,
+                y: 16,
+              },
+            ].map(({ name, run, x, y }, i) => (
+              <button
+                key={i}
+                className="cc-spot"
+                aria-label={name}
+                title={name}
+                style={{ left: x + "%", top: y + "%" }}
+                onClick={run}
+                disabled={i === 3 && asleep}
+              >
+                <Sparkles />
+              </button>
+            ))}
+          </div>
+          <button
+            className="cc-floor"
+            aria-label={text("Tap the rug to hop", "اضغطي على السجادة للقفز")}
+            disabled={asleep}
+            onClick={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              move(
+                e.detail ? (100 * (e.clientX - rect.left)) / rect.width : position >= 50 ? 30 : 70,
+              );
+            }}
+          />
+          <button
+            ref={bunny}
+            className={"cc-friend" + (hopping ? " cc-hop" : "")}
+            style={{ left: position + "%" }}
+            aria-label={asleep ? sleepLabel : text("Pet Coco", "دلّلي كوكو")}
+            onClick={() => action(asleep ? 2 : 0)}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                e.preventDefault();
+                move(position + (e.key === "ArrowLeft" ? -15 : 15));
+              }
+            }}
+          >
+            <span className="cc-shadow" />
+            <span className="cc-jump">
+              <Bunny game={game} />
+              {mood === "eating" && game.treat && <Sticker id={game.treat} />}
+              {mood === "petting" &&
+                [0, 1, 2].map((i) => (
+                  <Heart
+                    className="cc-love"
+                    key={i}
+                    style={{ left: 14 + 36 * i + "%", animationDelay: i * 0.16 + "s" }}
+                  />
+                ))}
+            </span>
+            {speech && (
+              <span className="cc-chat" role="status">
+                {speech}
+              </span>
+            )}
+          </button>
+        </div>
+        <div className="cc-dock">
+          {actions.map((label, i) => (
+            <button
+              key={i}
+              disabled={!game.ready || ((i === 0 || i === 1 || i === 3) && mood !== "idle")}
+              onClick={() => action(i)}
+            >
+              <span aria-hidden="true" className={"cc-art cc-art-" + i} />
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {panel && (
+        <Activities
+          game={game}
+          ar={ar}
+          panel={panel}
+          open={setPanel}
+          close={() => setPanel(undefined)}
+        />
+      )}
+    </section>
+  );
+}
