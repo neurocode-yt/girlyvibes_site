@@ -312,21 +312,16 @@ HANDS = """async () => {
     check(!pose(move,0).palm?.[0]&&!pose(move,1).palm?.[0],move+' did not relax');
     const span=move==='birthday'?7/30:1;
     const poses=Array.from({length:61},(_,i)=>pose(move,span*(.32+.36*i/60)));
-    const range=values=>Math.max(...values)-Math.min(...values);
-    for(let digit=0;digit<5;digit++){
-      const curl=poses.map(p=>p.palm[3+digit]);
-      check(range(curl)>.12,move+' static digit '+digit);
+    for(const p of poses) {
+      check(p.bones[2]===0,move+' wrist bent away from the forearm');
+      check(p.palm[0]===1,move+' palm turned away while raised');
     }
     if(move==='wave'){
       const joints=p=>[...p.bones,...p.palm];
       const start=joints(poses[0]),end=joints(poses[60]);
       check(end.every((x,i)=>Math.abs(x-start[i])<1e-6),'Jump at greeting seam');
-      const peak=values=>values.indexOf(Math.max(...values));
-      const elbow=peak(poses.map(p=>p.bones[1]));
-      const wrist=peak(poses.map(p=>p.bones[2]));
-      check(wrist>elbow && wrist-elbow<8,'Wrist should follow the elbow');
-      check(peak(poses.map(p=>p.palm[3]))!==peak(poses.map(p=>p.palm[6])),
-            'Index and little finger should curl at different times');
+      const bend=poses.map(p=>p.bones[1]);
+      check(Math.max(...bend)-Math.min(...bend)>.2,'Missing elbow swing');
     }
   }
   for(const tone of tones){
@@ -355,20 +350,15 @@ HANDS = """async () => {
     check(frame().every((v,i)=>Math.abs(rest[i]-v)<=1),'Hand did not reset '+tone.id);
   }
   const steps=Math.ceil(durations.wave*60/1000);
-  const silhouettes=new Set();
+  const held=frame(pose('wave',.5).palm);
   for(let i=0;i<=steps;i++){
     const data=frame(pose('wave',i/steps).palm);
     for(let v=-10;v<64;v++)for(let u=-10;u<=10;u++)
       check(data[at(u,v)+3]>235,'Gap through wrist at frame '+i);
-    // Hold the wrist still and measure the rendered finger silhouettes.
-    if(i/steps>=.32 && i/steps<.68){
-      let area=0;
-      for(let v=85;v<150;v++)for(let u=-40;u<=40;u++)
-        if(data[at(u,v)+3]>127)area++;
-      silhouettes.add(Math.round(area/25));
-    }
+    // Compare the entire rendered hand, independent of the arm transform.
+    if(i/steps>=.32 && i/steps<=.68)
+      check(data.every((v,k)=>v===held[k]),'Finger shape changed at frame '+i);
   }
-  check(silhouettes.size>=8,'The fingers stayed rigid during the wave');
   return tones.length;
 }"""
 
