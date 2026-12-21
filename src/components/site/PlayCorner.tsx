@@ -27,6 +27,7 @@ export function PlayCorner() {
     return () => motion.removeEventListener("change", change);
   }, []);
   const changeLook = () => setLook((i) => (i + 1) % looks.length);
+  const image = look === 0 && animate && nearby ? "hello" : looks[look];
   return (
     <aside id="play" className="storybook" aria-labelledby="play-heading">
       <div className="room-art" aria-hidden />
@@ -87,7 +88,7 @@ export function PlayCorner() {
               height="960"
               alt={ar ? "دمية جيرلي فايبس تلوّح لكِ" : "The Girly Vibes doll waving hello"}
               loading="lazy"
-              src={"/story/" + (look === 0 && animate && nearby ? "hello" : looks[look]) + ".webp"}
+              src={`/story/${image}.webp${look === 0 ? "?v=opal2" : ""}`}
             />
           </div>
           <Wings className="wing-one" />
