@@ -4,6 +4,8 @@ Run after npm run build with the preview server running on port 4187.
 Uses Python Playwright with an installed Edge browser.
 """
 
+import re
+
 from playwright.sync_api import expect, sync_playwright
 
 
@@ -42,6 +44,42 @@ def verify_phone(page, language):
         looks.add(doll.get_attribute("src"))
         page.locator(".try-look").click()
     assert len(looks) == 5, looks
+    expect(page.locator(".toggle-wave")).to_have_count(0)
+    assert all("/hello" not in path for path in looks)
+    page.emulate_media(reduced_motion="no-preference")
+    toggle = page.locator(".toggle-wave")
+    expect(toggle).to_be_visible()
+    expect(page.locator("#play .petals")).to_have_css("z-index", "-1")
+    expect(doll).to_have_attribute("src", re.compile(r"^/story/hello\.webp"))
+    for _ in range(5):
+        doll.evaluate("el => el.decode()")
+        motion = doll.get_attribute("src")
+        assert motion.startswith("/story/hello"), motion
+        doll.evaluate("""async el => {
+          const decoder = new ImageDecoder({
+            type: 'image/webp', data: await (await fetch(el.src)).arrayBuffer()
+          });
+          await decoder.tracks.ready;
+          const {frameCount, repetitionCount} = decoder.tracks.selectedTrack;
+          if (frameCount !== 60 || repetitionCount !== Infinity) throw Error(el.src);
+          for(let frameIndex=0;frameIndex<frameCount;frameIndex++){
+            const {image}=await decoder.decode({frameIndex});
+            if(image.displayWidth!==960 || image.displayHeight!==960) throw Error(el.src);
+            image.close();
+          }
+          decoder.close();
+        }""")
+        toggle.click()
+        still = doll.get_attribute("src")
+        assert still in looks, still
+        looks.remove(still)
+        assert motion == still.replace("/opal-gown.", "/hello.") or (
+            motion == still.replace("/story/", "/story/hello-"))
+        toggle.click()
+        expect(doll).to_have_attribute("src", motion)
+        page.locator(".try-look").click()
+    page.emulate_media(reduced_motion="reduce")
+    expect(doll).to_have_attribute("src", re.compile(r"^/story/opal-gown\.webp"))
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
 
 
@@ -65,7 +103,7 @@ def main():
         expect(page.locator(".cursor-sparkle")).to_have_count(0)
         assert not errors, errors
         browser.close()
-        print("Homepage, phone, five looks and emoji trail passed offline.")
+        print("Homepage, phone, five looping waves, motion controls and emoji trail passed offline.")
 
 
 if __name__ == "__main__":

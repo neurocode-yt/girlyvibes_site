@@ -341,7 +341,7 @@ summary {
   flex-wrap: wrap;
 }
 .satin-button,
-.try-look {
+.portrait-actions button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -371,7 +371,7 @@ summary {
   height: 1.28em;
 }
 .satin-button.pearl,
-.try-look {
+.portrait-actions button {
   color: var(--cherry);
   background: color-mix(in srgb, var(--icing) 93%, white 7%);
   border: 1px solid color-mix(in srgb, var(--thread) 75%, var(--berry));
@@ -380,7 +380,7 @@ summary {
     0 8px 18px #ba5c7a16;
 }
 .satin-button:hover,
-.try-look:hover {
+.portrait-actions button:hover {
   transform: translateY(-3px);
   box-shadow:
     0 5px 0 #dc608885,
@@ -396,7 +396,7 @@ summary {
   animation: glint 0.9s alternate infinite;
 }
 .satin-button:active,
-.try-look:active {
+.portrait-actions button:active {
   transform: translateY(2px);
 }
 .portrait {
@@ -419,26 +419,30 @@ summary {
   object-fit: contain;
   filter: drop-shadow(2px 7px 12px #6f304128);
 }
-.try-look {
+.portrait-actions {
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   bottom: 9%;
   z-index: 3;
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+.portrait-actions button {
   font-size: 14px;
   min-height: 42px;
   padding: 10px 17px;
-  pointer-events: auto;
   gap: 8px;
+}
+.portrait-actions .toggle-wave {
+  aspect-ratio: 1;
+  padding: 0;
 }
 [dir="rtl"] .portrait {
   left: 0;
   right: auto;
 }
 
-[dir="rtl"] .try-look {
-  left: 0;
-  right: auto;
-}
 [dir="rtl"] .little-title {
   font-size: clamp(17px, 1.48vw, 23px);
   letter-spacing: 0;
@@ -482,8 +486,8 @@ summary {
   color: #c281d7;
 }
 .petals {
+  /* Share the room's layer so drifting petals pass behind the hand. */
   overflow: hidden;
-  z-index: 1;
 }
 .petals i {
   position: absolute;
@@ -681,7 +685,7 @@ summary {
   content: "";
   position: absolute;
   inset: 3% 0 -27%;
-  background: url("/story/opal-gown.webp?v=palm1") center top/contain no-repeat;
+  background: url("/story/opal-gown.webp?v=flow1") center top/contain no-repeat;
 }
 .scene-link:is(:hover, :focus-visible) .scene-illustration {
   transform: scale(1.065);
@@ -836,7 +840,7 @@ summary {
     font-size: 14px;
     padding-inline: 14px;
   }
-  .try-look {
+  .portrait-actions button {
     font-size: 12px;
     padding: 8px 12px;
     min-height: 38px;
@@ -980,9 +984,11 @@ summary {
     inset-inline-start: 9%;
     width: 41px;
   }
-  .try-look {
+  .portrait-actions {
     bottom: 12%;
-    right: -1%;
+    inset-inline-end: -1%;
+  }
+  .portrait-actions button {
     min-height: 38px;
     font-weight: 700;
   }
@@ -1270,7 +1276,7 @@ summary {
   background-image: url(/story/moonlight.webp);
 }
 .channel-cover.rounded-full {
-  background: var(--paper) url("/story/opal-gown.webp?v=palm1") center/135%;
+  background: var(--paper) url("/story/opal-gown.webp?v=flow1") center/135%;
 }
 .home-story #themes {
   background: linear-gradient(155deg, var(--icing), color-mix(in srgb, #d5b6ff 16%, var(--icing)));
@@ -1368,7 +1374,7 @@ footer a:hover {
     animation: bob-bow 0.65s ease-in-out infinite alternate;
   }
   [data-place="room"]:is(:hover, :focus-visible) .scene-illustration:after {
-    background-image: url("/story/hello.webp?v=palm1");
+    background-image: url("/story/hello.webp?v=flow1");
   }
   .scene-link:is(:hover, :focus-visible) .scene-cover:after {
     content: "";

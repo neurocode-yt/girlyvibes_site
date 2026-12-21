@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { Gamepad2, Shirt, Shuffle } from "lucide-react";
+import { Gamepad2, Pause, Play, Shirt, Shuffle } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useInView } from "framer-motion";
 import { Wings } from "./Ribbon";
@@ -16,9 +16,10 @@ export function PlayCorner() {
   const { lang } = useI18n();
   const ar = lang === "ar";
   const portrait = useRef<HTMLDivElement>(null);
-  const nearby = useInView(portrait, { once: true, amount: 0.2 });
+  const nearby = useInView(portrait, { amount: 0.2 });
   const [look, setLook] = useState(0);
   const [animate, setAnimate] = useState(false);
+  const [paused, setPaused] = useState(false);
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: no-preference)");
     const change = () => setAnimate(motion.matches);
@@ -27,7 +28,15 @@ export function PlayCorner() {
     return () => motion.removeEventListener("change", change);
   }, []);
   const changeLook = () => setLook((i) => (i + 1) % looks.length);
-  const image = look === 0 && animate && nearby ? "hello" : looks[look];
+  const wave = look === 0 ? "hello" : "hello-" + looks[look];
+  const image = animate && nearby && !paused ? wave : looks[look];
+  const motionLabel = paused
+    ? ar
+      ? "شغّلي التلويح"
+      : "Play wave"
+    : ar
+      ? "أوقفي التلويح"
+      : "Pause wave";
   return (
     <aside id="play" className="storybook" aria-labelledby="play-heading">
       <div className="room-art" aria-hidden />
@@ -88,14 +97,27 @@ export function PlayCorner() {
               height="960"
               alt={ar ? "دمية جيرلي فايبس تلوّح لكِ" : "The Girly Vibes doll waving hello"}
               loading="lazy"
-              src={`/story/${image}.webp?v=palm1`}
+              src={`/story/${image}.webp?v=flow1`}
             />
           </div>
           <Wings className="wing-one" />
-          <button className="try-look" type="button" onClick={changeLook}>
-            <Shuffle size={16} aria-hidden />
-            {ar ? "بدّلي الإطلالة" : "Change look"}
-          </button>
+          <div className="portrait-actions">
+            {animate && (
+              <button
+                type="button"
+                className="toggle-wave"
+                onClick={() => setPaused((value) => !value)}
+                aria-label={motionLabel}
+                title={motionLabel}
+              >
+                {paused ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
+              </button>
+            )}
+            <button className="try-look" type="button" onClick={changeLook}>
+              <Shuffle size={16} aria-hidden />
+              {ar ? "بدّلي الإطلالة" : "Change look"}
+            </button>
+          </div>
         </div>
       </div>
       <div className="petals" aria-hidden>
