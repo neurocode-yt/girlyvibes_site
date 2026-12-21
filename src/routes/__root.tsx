@@ -161,6 +161,9 @@ function NavigationProgress() {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const editingBoard = useRouterState({
+    select: (state) => state.matches.some((match) => match.routeId === "/vision-board"),
+  });
   useEffect(() => {
     const theme = localStorage.getItem("gv-selected-theme");
     if (theme) applyTheme(theme);
@@ -172,7 +175,7 @@ function RootComponent() {
         <MotionConfig reducedMotion="user">
           <Outlet />
           <NavigationProgress />
-          <CursorTrail />
+          {!editingBoard && <CursorTrail />}
           <ColorScroll />
 
           <CozyAudioPlayer />
