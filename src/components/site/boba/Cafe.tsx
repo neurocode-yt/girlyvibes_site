@@ -96,6 +96,8 @@ function Modal({
 
 function Simulation({ done, cancel, ar }: { done: () => void; cancel: () => void; ar: boolean }) {
   const [left, setLeft] = useState(5);
+  const scene = Math.min(2, Math.floor((5 - left) / 2));
+  const shop = shops[scene];
   useEffect(() => {
     if (left === 0) return;
     const id = setTimeout(() => setLeft(left - 1), 1000);
@@ -103,15 +105,29 @@ function Simulation({ done, cancel, ar }: { done: () => void; cancel: () => void
   }, [left]);
   return (
     <div className="pb-receipt">
-      <div className="pb-showcase">
-        <Drink mix={[0, 8, 11, 14]} seal />
-      </div>
+      <figure
+        className="pb-tour"
+        style={{ backgroundImage: "url(/games/boba/" + shop.id + ".webp)" }}
+      >
+        <figcaption>{shop.name[ar ? 1 : 0]}</figcaption>
+        <Drink
+          key={shop.id}
+          mix={
+            [
+              [0, 8, -1, 12, 0],
+              [3, 8, 11, 14, 2],
+              [2, 9, 11, 13, 1],
+            ][scene]
+          }
+          seal
+        />
+      </figure>
       <p>
         {ar
           ? "عرض تجريبي محلي فقط. لا توجد إعلانات حقيقية."
           : "Offline demo only. No real ad is playing."}
       </p>
-      <progress max="5" value={5 - left} />
+      <progress aria-label={ar ? "تقدّم العرض" : "Preview progress"} max="5" value={5 - left} />
       <button className="pb-main" disabled={left > 0} onClick={done}>
         {left > 0
           ? (ar ? "عرض تجريبي · " : "Demo · ") + left

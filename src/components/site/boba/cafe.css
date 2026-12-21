@@ -623,9 +623,48 @@
   width: 130px;
   animation: pb-float 2s infinite;
 }
+.pb-tour {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  width: 100%;
+  height: clamp(130px, 27dvh, 238px);
+  background: #f9ccd8 center / cover;
+  border-radius: 18px;
+}
+.pb-tour figcaption {
+  background: var(--paper);
+  max-width: 46%;
+  border-radius: 16px;
+  font: 700 clamp(17px, 4vw, 22px)/1.25 var(--title);
+  padding: 0.6em;
+  box-shadow: 0 4px 12px #5b293733;
+}
+.pb-tour .pb-drink {
+  width: 37%;
+  height: 84%;
+  animation: pb-float 2s infinite;
+}
 .pb-receipt progress {
+  appearance: none;
   accent-color: var(--jam);
+  background: #f8dce3;
+  height: 12px;
+  border: 0;
+  border-radius: 20px;
+  overflow: hidden;
   width: 84%;
+}
+.pb-receipt progress::-webkit-progress-bar {
+  background: #f8dce3;
+}
+.pb-receipt progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #ff98bb, var(--jam));
+  border-radius: 20px;
+}
+.pb-receipt progress::-moz-progress-bar {
+  background: linear-gradient(90deg, #ff98bb, var(--jam));
+  border-radius: 20px;
 }
 .pb-receipt button {
   width: min(100%, 340px);
