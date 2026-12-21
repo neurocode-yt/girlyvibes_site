@@ -1,4 +1,5 @@
 import { lensChoices, lensLayer, lensCard, lensX, lensY } from "./lenses.js?v=1";
+import { cardURL, fittedCard, pickerFeedback } from "./feedback.js?v=1";
 
 const { width, height, tones, layers } = window.GIRLY_VIBES_CATALOG;
 const SVG = "http://www.w3.org/2000/svg";
@@ -92,6 +93,8 @@ let look = { ...initialLook };
 let active = available[0]?.[0];
 let topScrollLeft = 0;
 let renderVersion = 0;
+const fitting = pickerFeedback();
+let worn;
 let maskId = 0;
 let rendered = [];
 const neckBlend = { start: 1015, end: 1125 };
@@ -411,8 +414,10 @@ function buildScene(stack) {
   return scene;
 }
 
-async function renderStage() {
+async function renderStage(button, confirmation) {
   const version = ++renderVersion;
+  const finish = fitting(button);
+  if (button) announcement.textContent = tr("Trying on…", "جارٍ التجربة…");
   const stack = currentStack();
   try {
     const images = await Promise.all(stack.map(layer => loadImage(layer.file)));
@@ -434,11 +439,25 @@ async function renderStage() {
       return row;
     }));
     loading.hidden = true;
+    worn = { tone, look: { ...look } };
+    updateControls();
+    finish();
+    if (button) {
+      saveOutfit();
+      announcement.textContent = confirmation;
+    }
     watchThumbnails();
   } catch (error) {
     if (renderVersion !== version) return;
+    finish(false);
+    if (worn) {
+      tone = worn.tone;
+      look = { ...worn.look };
+      if (active === "lenses") renderItems();
+      updateControls();
+    }
     console.error("Unable to draw the studio layers", error);
-    loading.textContent = tr("An original PNG could not be loaded.", "تعذّر تحميل إحدى صور اللعبة.");
+    loading.textContent = announcement.textContent = tr("Couldn't load. Tap the item to retry.", "تعذّر التحميل. اضغطي على القطعة للمحاولة مجددًا.");
     loading.hidden = false;
   }
 }
@@ -609,10 +628,12 @@ function setPressed(button, pressed) {
 }
 
 function updateControls() {
-  document.querySelector("#tone-name").textContent = tone.name;
-  for (const button of toneList.children) setPressed(button, button.dataset.id === tone.id);
+  const selectedTone = worn?.tone ?? tone;
+  const selectedLook = worn?.look ?? look;
+  document.querySelector("#tone-name").textContent = selectedTone.name;
+  for (const button of toneList.children) setPressed(button, button.dataset.id === selectedTone.id);
   for (const button of categoryList.children) setPressed(button, button.dataset.id === active);
-  const equipped = look.dresses && ["tops", "bottoms"].includes(active) ? null : look[active];
+  const equipped = selectedLook.dresses && ["tops", "bottoms"].includes(active) ? null : selectedLook[active];
   for (const button of items.querySelectorAll(".item-card")) {
     setPressed(button, button.dataset.id === (equipped?.id || ""));
   }
@@ -722,6 +743,24 @@ function renderItems() {
       loadImage(skin.preview).then(image => {
         if (button.isConnected) button.prepend(lensCard(image, skin, piece));
       }).catch(() => {}); // The main portrait reports load errors.
+    } else if (piece && fittedCard(piece)) {
+      const card = new Image();
+      card.alt = "";
+      card.className = "item-thumb";
+      card.loading = "lazy";
+      card.onerror = async () => {
+        // New pieces can be tried before their small WebP has been built.
+        try {
+          const { thumbnail } = await import("../room/wardrobe.js?v=cards1");
+          const canvas = await thumbnail(piece);
+          canvas.className = "item-thumb";
+          card.replaceWith(canvas);
+        } catch {
+          card.remove();
+        }
+      };
+      card.src = cardURL(piece);
+      button.append(card);
     } else if (piece) {
       const preview = layerGraphic(piece, null, true);
       preview.viewport.classList.add("item-thumb");
@@ -740,10 +779,7 @@ function renderItems() {
     button.onclick = () => {
       look[active] = piece;
       if (["tops", "bottoms"].includes(active)) look.dresses = null;
-      updateControls();
-      renderStage();
-      saveOutfit();
-      announcement.textContent = tr(name.textContent + " selected.", "تم اختيار " + name.textContent);
+      renderStage(button, tr(name.textContent + " selected.", "تم اختيار " + name.textContent));
     };
     return button;
   }
@@ -781,10 +817,7 @@ for (const choice of tones) {
   button.onclick = () => {
     tone = choice;
     if (active === "lenses") renderItems();
-    updateControls();
-    renderStage();
-    saveOutfit();
-    announcement.textContent = tr(choice.name + " selected.", "تم اختيار " + choice.name);
+    renderStage(button, tr(choice.name + " selected.", "تم اختيار " + choice.name));
   };
   toneList.append(button);
 }
@@ -812,9 +845,7 @@ document.querySelector("#reset").addEventListener("click", () => {
   active = available[0]?.[0];
   topScrollLeft = 0;
   renderItems();
-  renderStage();
-  saveOutfit();
-  announcement.textContent = tr("Starting outfit restored.", "تمت استعادة الإطلالة الأولى.");
+  renderStage(document.querySelector("#reset"), tr("Starting outfit restored.", "تمت استعادة الإطلالة الأولى."));
 });
 
 layerToggle.addEventListener("click", () => {
