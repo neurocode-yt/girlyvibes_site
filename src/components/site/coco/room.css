@@ -45,9 +45,29 @@
   width: 100%;
   aspect-ratio: 16/9;
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   user-select: none;
-  touch-action: manipulation;
+  touch-action: pan-y pinch-zoom;
+}
+
+.cc-world {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  min-width: 100%;
+  aspect-ratio: 16/9;
+  transition:
+    left 0.65s ease,
+    translate 0.65s ease;
+}
+.coco-room .cc-pan {
+  position: absolute;
+  top: 52%;
+  opacity: 0.88;
+  z-index: 2;
+}
+.coco-room .cc-spot:disabled {
+  visibility: hidden;
 }
 .cc-bed,
 .cc-spots {
@@ -215,7 +235,8 @@
 .coco-scene > .cc-sticker {
   position: absolute;
 }
-.coco-scene > .cc-lights {
+.cc-world > .cc-lights {
+  position: absolute;
   width: 24%;
   top: 0;
   left: 38%;
@@ -602,23 +623,10 @@
   .coco-scene {
     aspect-ratio: 1.25;
   }
-  .cc-spots {
-    width: 142.22%;
-    left: -21.11%;
-  }
-  .cc-spot:first-child,
-  .cc-spot:nth-child(2),
-  .cc-spot:nth-child(3) {
-    display: none;
-  }
 }
 @container (max-width:540px) {
   .coco-scene {
     aspect-ratio: 0.83;
-  }
-  .cc-spots {
-    width: 214.19%;
-    left: -57.095%;
   }
   .cc-spot:last-child {
     top: 23% !important;
@@ -707,7 +715,6 @@
   .cc-expanded .cc-art {
     width: min(10.5dvh, 48px);
   }
-  .cc-expanded .cc-spots,
   .cc-expanded .cc-dock:before {
     display: none;
   }

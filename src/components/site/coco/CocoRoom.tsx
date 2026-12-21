@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
+  ChevronLeft,
+  ChevronRight,
   Maximize,
   Minimize,
   Moon,
@@ -18,6 +20,9 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
   const [panel, setPanel] = useState<Panel>();
   const [dark, setDark] = useState<boolean>();
   const [expanded, setExpanded] = useState(false);
+  const [view, setView] = useState(50);
+  const [cropped, setCropped] = useState(false);
+  const touch = useRef<number | null>(null);
   const [position, setPosition] = useState(50);
   const [hopping, setHopping] = useState(false);
   const [message, setMessage] = useState("");
@@ -74,6 +79,26 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
     const id = setTimeout(() => setHopping(false), 680);
     return () => clearTimeout(id);
   }, [hopping]);
+  useEffect(() => {
+    const observer = new ResizeObserver(
+      ([
+        {
+          contentRect: { width, height },
+        },
+      ]) => {
+        const narrow = width < height * 1.7;
+        setCropped(narrow);
+        if (!narrow) setView(50);
+        setPosition(50);
+      },
+    );
+    observer.observe(scene.current!);
+    return () => observer.disconnect();
+  }, []);
+  function pan(step: number) {
+    setView((previous) => Math.min(100, Math.max(0, previous + step)));
+    setPosition(50);
+  }
   async function fullscreen() {
     if (expanded) {
       if (document.fullscreenElement) await document.exitFullscreen();
@@ -119,6 +144,7 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
       setPanel(i === 1 ? "feed" : i === 3 ? "play" : i === 4 ? "shop" : "bag");
     }
   }
+  const offset = cropped ? view : 50;
   const speech = asleep
     ? text("Sweet dreams…", "أحلام سعيدة…")
     : mood === "petting"
@@ -134,20 +160,94 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
       dir={ar ? "rtl" : "ltr"}
     >
       <div className="cc-frame" data-night={night ? "yes" : "no"} data-mood={mood}>
-        <div className="coco-scene" ref={scene} onPointerMove={gaze} onPointerLeave={() => gaze()}>
-          <img
-            draggable="false"
-            className="cc-bed"
-            alt=""
-            src="/games/coco/day.webp"
-            onLoad={() => setLoaded(true)}
-          />
-          <img draggable="false" className="cc-bed cc-night" alt="" src="/games/coco/night.webp" />
+        <div
+          className="coco-scene"
+          ref={scene}
+          onPointerMove={gaze}
+          onPointerLeave={() => gaze()}
+          onTouchStart={(e) => {
+            touch.current = e.touches[0].clientX;
+          }}
+          onTouchEnd={(e) => {
+            if (!cropped || touch.current === null) return;
+            const delta = e.changedTouches[0].clientX - touch.current;
+            if (Math.abs(delta) > 54) pan(delta < 0 ? 50 : -50);
+            touch.current = null;
+          }}
+        >
+          <div className="cc-world" style={{ left: offset + "%", translate: "-" + offset + "% 0" }}>
+            <img
+              draggable="false"
+              className="cc-bed"
+              alt=""
+              src="/games/coco/day.webp"
+              onLoad={() => setLoaded(true)}
+            />
+            <img
+              draggable="false"
+              className="cc-bed cc-night"
+              alt=""
+              src="/games/coco/night.webp"
+            />
+            {game.equipped.includes("lights") && <Sticker id="lights" />}
+            <div className="cc-spots">
+              {[
+                { name: sleepLabel, run: game.sleep, x: 12, y: 43 },
+                { name: timeLabel, run: light, x: 86, y: 31 },
+                { name: actions[5], run: () => action(5), x: 95, y: 35 },
+                {
+                  name: text("Make a wish", "تمنّي أمنية"),
+                  run: () => {
+                    game.play("win");
+                    setMessage(text("Wish granted! ✧", "تحققت أمنيتكِ! ✧"));
+                  },
+                  x: 50,
+                  y: 16,
+                },
+              ].map(({ name, run, x, y }, i) => (
+                <button
+                  key={i}
+                  className="cc-spot"
+                  aria-label={name}
+                  title={name}
+                  style={{ left: x + "%", top: y + "%" }}
+                  onClick={run}
+                  disabled={(i === 3 && asleep) || (cropped && offset !== [0, 100, 100, 50][i])}
+                >
+                  <Sparkles />
+                </button>
+              ))}
+            </div>
+          </div>
+          {cropped && (
+            <>
+              {view > 0 && (
+                <button
+                  className="cc-pan cc-round"
+                  style={{ left: 8 }}
+                  aria-label={text("Look left", "انظري يساراً")}
+                  onClick={() => pan(-50)}
+                >
+                  <ChevronLeft />
+                </button>
+              )}
+              {view < 100 && (
+                <button
+                  className="cc-pan cc-round"
+                  style={{ right: 8 }}
+                  aria-label={text("Look right", "انظري يميناً")}
+                  onClick={() => pan(50)}
+                >
+                  <ChevronRight />
+                </button>
+              )}
+            </>
+          )}
           {!loaded && (
             <span className="cc-loading">{text("Fluffing the pillows…", "نرتّب الوسائد…")}</span>
           )}
           {game.equipped.map((id) =>
-            ["rug", "lights", "plushie"].includes(id) ? <Sticker id={id} key={id} /> : null,
+            ["rug", "plushie"].includes(id) ? <Sticker id={id} key={id} /> : null,
           )}
           <div className="cc-stars" aria-hidden="true">
             {Array.from({ length: 16 }, (_, i) => (
@@ -210,34 +310,6 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
                 {expanded ? <Minimize /> : <Maximize />}
               </button>
             </div>
-          </div>
-          <div className="cc-spots">
-            {[
-              { name: sleepLabel, run: game.sleep, x: 15, y: 48 },
-              { name: timeLabel, run: light, x: 86, y: 29 },
-              { name: actions[5], run: () => action(5), x: 95, y: 39 },
-              {
-                name: text("Make a wish", "تمنّي أمنية"),
-                run: () => {
-                  game.play("win");
-                  setMessage(text("Wish granted! ✧", "تحققت أمنيتكِ! ✧"));
-                },
-                x: 50,
-                y: 16,
-              },
-            ].map(({ name, run, x, y }, i) => (
-              <button
-                key={i}
-                className="cc-spot"
-                aria-label={name}
-                title={name}
-                style={{ left: x + "%", top: y + "%" }}
-                onClick={run}
-                disabled={i === 3 && asleep}
-              >
-                <Sparkles />
-              </button>
-            ))}
           </div>
           <button
             className="cc-floor"
