@@ -1,0 +1,259 @@
+@font-face {
+  font-family: "Room script";
+  src: url(/fonts/dancing-script-latin-700-normal.woff2);
+  font-weight: 700;
+  font-display: swap;
+}
+#welcome {
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(150deg, #ffe4ec, #fff5ed 45%, #f7d0df);
+  text-align: center;
+  color: #7e3656;
+}
+#welcome::before,
+#welcome::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  z-index: -1;
+}
+#welcome::before {
+  background: url(salon.png) center / cover;
+  filter: blur(3px);
+  opacity: 0.64;
+}
+#welcome::after {
+  background:
+    radial-gradient(ellipse closest-side, #fffaf6 14%, #fff4f3ee 55%, transparent 131%),
+    radial-gradient(ellipse at top, #fff1e055, transparent 56%),
+    linear-gradient(transparent 55%, #ffe5eb85);
+}
+.welcome-content {
+  width: min(78vw, 420px);
+  position: relative;
+  padding-block: 12px;
+}
+.satin {
+  display: block;
+  width: clamp(76px, 12vh, 126px);
+  height: auto;
+  margin: 0 auto;
+  filter: drop-shadow(0 4px 0 #fff9f2) drop-shadow(0 7px 8px #b53d6a2e);
+  animation: bob 3s ease-in-out infinite;
+}
+.signature {
+  position: relative;
+  color: #b93a6b;
+  font:
+    700 min(16vw, 90px)/1.2 "Room script",
+    cursive;
+  letter-spacing: -0.05em;
+  text-shadow:
+    0 3px white,
+    0 6px 12px #cc547d36;
+  white-space: nowrap;
+  margin: 4px 0 12px;
+}
+.signature::before,
+.signature::after {
+  position: absolute;
+  font:
+    400 min(6vw, 32px)/1 Georgia,
+    serif;
+  color: #d48942;
+  content: "✧";
+  text-shadow: 0 2px #fff;
+  animation: twinkle 2s ease-in-out infinite alternate;
+}
+.signature::before {
+  left: -1%;
+  top: 12%;
+}
+.signature::after {
+  right: -1%;
+  bottom: 14%;
+  animation-delay: -1s;
+}
+#room-name {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  font-size: clamp(12px, 3vw, 15px);
+  color: #914266;
+}
+#room-name::before,
+#room-name::after {
+  content: "";
+  width: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #d9869b);
+}
+#room-name::after {
+  transform: rotate(180deg);
+}
+#welcome[dir="rtl"] #room-name {
+  letter-spacing: normal;
+  font: 700 21px Tajawal;
+}
+#ribbon-track {
+  margin: clamp(26px, 6vh, 58px) 0 15px;
+  height: 25px;
+  background: #ffe2eb;
+  border-radius: 99px;
+  border: 4px solid #fff;
+  padding: 1px;
+  box-shadow:
+    0 0 0 1px #e7a3b8,
+    inset 0 2px 5px #ad476636,
+    0 5px 0 #cf709334,
+    0 9px 18px #a4396221;
+}
+.ribbon-fill {
+  width: 0;
+  height: 100%;
+  position: relative;
+  border-radius: inherit;
+  background:
+    repeating-linear-gradient(-55deg, #fff2 0 9px, transparent 9px 18px),
+    linear-gradient(#ffd8e6, #ff91b4 30%, #ef5689 84%, #cf3769);
+  box-shadow: inset 0 0 0 1px #da4d7b6b;
+  transition: width 0.24s ease-out;
+}
+.ribbon-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 35%, #fff9 50%, transparent 65%) right/250% 100%;
+  border-radius: inherit;
+  animation: glimmer 1.9s linear infinite;
+}
+.ribbon-fill svg {
+  position: absolute;
+  top: calc(50% - 16px);
+  inset-inline-end: -17px;
+  width: 34px;
+  height: 32px;
+  filter: drop-shadow(0 2px 2px #c7467088);
+}
+.load-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 3px;
+  font-size: clamp(14px, 3.6vw, 16px);
+  text-shadow: 0 1px 3px white;
+}
+#percent {
+  font-variant-numeric: tabular-nums;
+  color: #aa275d;
+}
+#retry {
+  margin: 15px auto 0;
+  background: #b7275c;
+  color: white;
+  border-radius: 30px;
+  padding: 11px 26px;
+  box-shadow: 0 4px 0 #8a1b49;
+}
+.pendants {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  direction: ltr;
+  display: flex;
+  align-items: flex-start;
+  gap: 6vw;
+  padding: 0 5vw;
+  color: white;
+  font:
+    normal clamp(20px, 3vw, 42px)/1 Georgia,
+    serif;
+  filter: drop-shadow(0 2px 4px #bd6a62a6);
+}
+.pendants i {
+  font-style: normal;
+}
+.pendants i::before {
+  content: "";
+  display: block;
+  margin: 0 auto -3px;
+  width: 1px;
+  height: 19vh;
+  background: white;
+}
+.pendants i:nth-child(3)::before,
+.pendants i:nth-child(6)::before {
+  height: 10vh;
+}
+.pendants i:nth-child(2),
+.pendants i:nth-child(5) {
+  font-size: 0.7em;
+  color: #fff2b9;
+}
+.pendants i:nth-child(2)::before {
+  height: 29vh;
+}
+.pendants i:nth-child(4) {
+  margin-left: auto;
+}
+.pendants i:nth-child(4)::before {
+  height: 24vh;
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-5px) rotate(-3deg);
+  }
+}
+@keyframes glimmer {
+  to {
+    background-position: left;
+  }
+}
+@keyframes twinkle {
+  to {
+    opacity: 0.52;
+    transform: scale(0.76);
+  }
+}
+@media (orientation: portrait) {
+  #welcome::before {
+    background-size: 140% 100%;
+  }
+}
+@media (max-height: 490px) {
+  .satin {
+    width: 15vh;
+  }
+  .signature {
+    font-size: min(16vw, 18vh);
+    margin-bottom: 4px;
+  }
+  #ribbon-track {
+    margin-top: 5vh;
+  }
+  .pendants i:nth-child(3),
+  .pendants i:nth-child(4) {
+    display: none;
+  }
+  .pendants i:nth-child(5) {
+    margin-left: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #welcome *,
+  #welcome ::before,
+  #welcome ::after {
+    animation: none;
+    transition: none;
+  }
+}

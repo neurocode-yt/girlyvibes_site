@@ -1,5 +1,5 @@
 import { armMesh, elbowFrame, softwareArm, xs, ys } from "./arm.js?v=arm5";
-import { W, H } from "./wardrobe.js?v=lens1";
+import { W, H } from "./wardrobe.js?v=welcome1";
 import { handTile, wrist } from "./hand.js?v=arm5";
 
 export function blinkAt(ms, reduced) {

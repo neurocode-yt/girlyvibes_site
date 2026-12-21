@@ -1,9 +1,9 @@
 import { birthdayScene } from "./birthday.js?v=party1";
-import { createSoundtrack } from "./sound.js?v=harmony1";
+import { createSoundtrack } from "./sound.js?v=welcome1";
 import { collection } from "./collection.js?v=closet1";
 import { shelves } from "./shelves.js?v=lens1";
-import { dress, thumbnail, load, H, W } from "./wardrobe.js?v=lens1";
-import { createModel } from "./front.js?v=lens1";
+import { dress, thumbnail, load, H, W } from "./wardrobe.js?v=welcome1";
+import { createModel } from "./front.js?v=welcome1";
 import { lensChoices, lensCard } from "../dress-up/lenses.js?v=1";
 import { pose, durations } from "./motion.js?v=arm5";
 const $ = (s) => document.querySelector(s);
@@ -404,22 +404,20 @@ function failure(e) {
   btn.onclick = () => location.reload();
   status.append(btn);
 }
-async function update() {
+async function update(onLayer) {
   const current = ++version;
   refresh();
   stage.setAttribute("aria-busy", "true");
   try {
-    const parts = await dress(tone, { ...look });
+    const parts = await dress(tone, { ...look }, onLayer);
     if (current !== version) return;
     model.wear(parts);
     repaint();
-    stage.setAttribute("aria-busy", "false");
+    if (!onLayer) stage.setAttribute("aria-busy", "false");
     status.hidden = true;
     if (emotes.hidden) {
       emotes.hidden = false;
       $("#playback").hidden = false;
-      if (enabled && !navigator.connection?.saveData)
-        for (const key of Object.keys(names)) sound.warm(key);
       resize();
     }
     const outfit = look.dresses ? [look.dresses] : [look.tops, look.bottoms];
@@ -431,6 +429,7 @@ async function update() {
         .join(", "),
     );
   } catch (e) {
+    if (onLayer) throw e;
     if (current === version) failure(e);
   }
 }
@@ -639,17 +638,42 @@ function drawPage(number) {
   );
   refresh();
 }
-function reset() {
+function reset(firstTab = "tops", onLayer) {
   stopMotion();
   tone = tones[0];
   look = Object.fromEntries(
     Object.entries(groups).map(([k, v]) => [k, k === "dresses" ? null : v[0]]),
   );
   browsing.clear();
-  show("tops");
-  update();
+  show(firstTab);
+  return update(onLayer);
 }
-async function init() {
+async function visibleCards() {
+  // Rotation can replace the visible page while the images are decoding.
+  let first;
+  do {
+    first = pieces.firstElementChild;
+    await Promise.allSettled(
+      Array.from(pieces.children, (button) => {
+        const id = button.dataset.piece;
+        return preview.get(tab === "lenses" ? tone.id + id : id);
+      }),
+    );
+  } while (first !== pieces.firstElementChild);
+}
+async function musicReady() {
+  if (!enabled || navigator.connection?.saveData) return;
+  // Keep the wardrobe playable even when the audio host is slow.
+  let timeout;
+  await Promise.race([
+    Promise.all(Object.keys(names).map((key) => sound.warm(key))),
+    new Promise((resolve) => {
+      timeout = setTimeout(resolve, 6000);
+    }),
+  ]);
+  clearTimeout(timeout);
+}
+export async function startRoom(progress) {
   model = createModel(canvas);
   new ResizeObserver(resize).observe(stage);
   resize();
@@ -684,18 +708,18 @@ async function init() {
     show(look.dresses ? "dresses" : "tops");
     update();
   };
-  $("#reset").onclick = reset;
-  reset();
-  if (new URLSearchParams(location.search).get("tab") === "lenses") show("lenses");
+  $("#reset").onclick = () => reset();
+  const firstTab = new URLSearchParams(location.search).get("tab") === "lenses" ? "lenses" : "tops";
+  await Promise.all([
+    reset(firstTab, progress.layer).then(progress.dressed),
+    musicReady().then(progress.music),
+    visibleCards().then(progress.cards),
+  ]);
+  function motionChanged() {
+    cancelAnimationFrame(idleFrame);
+    repaint();
+    if (!reduced.matches) idleFrame = requestAnimationFrame(breeze);
+  }
+  reduced.addEventListener("change", motionChanged);
+  motionChanged();
 }
-init()
-  .then(() => {
-    function motionChanged() {
-      cancelAnimationFrame(idleFrame);
-      repaint();
-      if (!reduced.matches) idleFrame = requestAnimationFrame(breeze);
-    }
-    reduced.addEventListener("change", motionChanged);
-    motionChanged();
-  })
-  .catch(failure);
