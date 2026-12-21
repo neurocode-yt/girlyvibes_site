@@ -249,6 +249,141 @@
     margin-left: auto;
   }
 }
+.outfit-charm {
+  --size: min(14vw, 19vh, 162px);
+  --side: min(20vw, calc(38vw - 230px));
+  position: absolute;
+  left: calc(var(--x) - var(--size) / 2);
+  top: calc(var(--y) - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  transform: rotate(var(--tilt));
+  border-radius: 50%;
+  animation: unpack 0.52s var(--delay) cubic-bezier(0.2, 0.9, 0.45, 1.25) backwards;
+}
+.outfit-charm[data-group="tops"] {
+  z-index: 1;
+  --x: var(--side);
+  --y: 38%;
+  --tilt: -14deg;
+}
+.outfit-charm[data-group="bottoms"] {
+  --x: calc(100% - var(--side));
+  --y: 35%;
+  --tilt: 12deg;
+}
+.outfit-charm[data-group="socks"] {
+  --x: calc(var(--side) + 3%);
+  --y: 71%;
+  --tilt: 16deg;
+}
+.outfit-charm[data-group="shoes"] {
+  --x: calc(97% - var(--side));
+  --y: 69%;
+  --tilt: -12deg;
+}
+.outfit-charm img,
+.outfit-charm canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.outfit-charm:not(.flying) img {
+  animation: bob 3s var(--delay) ease-in-out infinite;
+  filter: drop-shadow(3px 0 white) drop-shadow(-3px 0 white) drop-shadow(0 3px white)
+    drop-shadow(0 -3px white) drop-shadow(0 8px 8px #b4507940);
+}
+.outfit-charm:not(.flying)::after {
+  content: "✦";
+  position: absolute;
+  right: -8%;
+  top: -2%;
+  font:
+    400 clamp(18px, 3vw, 36px)/1 Georgia,
+    serif;
+  color: #ffce6b;
+  -webkit-text-stroke: 1px white;
+  text-shadow: -12px -9px 0 white;
+  animation: twinkle 1.3s var(--delay) ease-in-out infinite alternate;
+}
+.outfit-charm span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  color: #f24886;
+  text-shadow: 0 1px 2px white;
+  pointer-events: none;
+}
+.outfit-charm span:nth-child(odd) {
+  color: #ffb22d;
+}
+.outfit-charm:focus-visible {
+  outline: 2px dashed #d6638e;
+}
+.outfit-charm:hover {
+  filter: drop-shadow(0 0 10px white);
+}
+.outfit-charm.flying {
+  pointer-events: none;
+  animation: none;
+}
+.arriving .welcome-content,
+.arriving .pendants {
+  opacity: 0;
+  transform: translateY(-14px) scale(0.95);
+  transition:
+    opacity 0.27s 0.14s,
+    transform 0.36s 0.14s;
+}
+@keyframes unpack {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) rotate(0) scale(0.55);
+  }
+  70% {
+    opacity: 1;
+  }
+}
+@media (max-width: 850px) and (min-height: 491px), (orientation: portrait) {
+  .outfit-charm {
+    --side: 23%;
+    --size: min(23vw, 14vh, 145px);
+  }
+  .outfit-charm[data-group="tops"],
+  .outfit-charm[data-group="bottoms"] {
+    --y: 18%;
+  }
+  .outfit-charm[data-group="socks"],
+  .outfit-charm[data-group="shoes"] {
+    --y: 82%;
+  }
+  .pendants {
+    gap: 3vw;
+    padding-inline: 3vw;
+  }
+  .pendants i:nth-child(3),
+  .pendants i:nth-child(4) {
+    display: none;
+  }
+  .pendants i:nth-child(5) {
+    margin-left: auto;
+  }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  .welcome-content {
+    width: min(54vw, 420px);
+  }
+  .signature {
+    font-size: min(10.8vw, 18vh);
+  }
+  .outfit-charm {
+    --size: min(14vw, 23vh);
+    --side: 11%;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   #welcome *,
   #welcome ::before,

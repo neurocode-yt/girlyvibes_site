@@ -1,3 +1,5 @@
+import { createArrival } from "./arrival.js?v=1";
+
 const screen = document.querySelector("#welcome");
 const step = document.querySelector("#step");
 const track = document.querySelector("#ribbon-track");
@@ -36,16 +38,17 @@ const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 async function openRoom() {
   step.textContent = tr("Opening the wardrobe…", "نفتح خزانة الملابس…");
   advance(0);
+  const arrival = createArrival(screen, tr);
   const salon = new Image();
   salon.src = "./room/salon.png";
   const [game] = await Promise.all([
-    ready(import("./game.js?v=welcome1"), 10),
+    ready(import("./game.js?v=arrival1"), 10),
     ready(import("../dress-up/catalog.js?v=43"), 18),
     ready(import("../dress-up/shoe-fit.js?v=1"), 4),
     ready(salon.decode(), 8),
   ]);
   step.textContent = tr("Putting on the first look…", "نجهّز الإطلالة الأولى…");
-  await game.startRoom({
+  const room = await game.startRoom({
     layer: (count) => advance(35 / count),
     cards: () => advance(8),
     music: () => advance(10),
@@ -61,15 +64,12 @@ async function openRoom() {
   retry.hidden = true;
   step.textContent = tr("All dressed up!", "إطلالتك جاهزة!");
   advance(100 - total);
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    await screen.animate([{ opacity: 1 }, { opacity: 1, offset: 0.45 }, { opacity: 0 }], {
-      duration: 500,
-      easing: "ease-in",
-      fill: "forwards",
-    }).finished;
-  }
+  // The dressed frame is ready. A failed decorative effect must never
+  // send a player who already has the outfit back to the retry screen.
+  await arrival.reveal(room).catch((error) => console.warn("Skipping outfit entrance", error));
   screen.remove();
   document.querySelector("main").inert = false;
+  room.reveal();
   document.querySelector("#stage").setAttribute("aria-busy", "false");
 }
 
