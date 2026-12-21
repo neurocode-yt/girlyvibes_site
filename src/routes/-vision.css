@@ -1,0 +1,428 @@
+.vb {
+  padding: calc(var(--bar) + 28px) 0 64px;
+  color: var(--ink);
+  min-height: 100svh;
+  background: linear-gradient(132deg, var(--icing), var(--paper));
+}
+.vb-shell {
+  width: min(92%, 1310px);
+  margin: auto;
+}
+.vb-top,
+.vb-actions,
+.vb-btn,
+.vb h1,
+.vb small,
+.vb-upload,
+.vb-strip,
+.vb-action,
+.vb-colors,
+.vb-choices {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.vb-top {
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+.vb h1 {
+  font: 600 clamp(32px, 3.3vw, 46px)/1.14 var(--title);
+  letter-spacing: -0.035em;
+  gap: 14px;
+}
+[dir="rtl"] .vb h1 {
+  font-family: var(--title);
+  letter-spacing: 0;
+}
+.vb h1 svg {
+  color: var(--berry);
+  fill: var(--rose-soft);
+}
+.vb small {
+  font-size: 13px;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
+  gap: 5px;
+}
+.vb-top small {
+  margin-top: 7px;
+}
+.vb button,
+.vb input {
+  transition:
+    background-color 0.16s,
+    color 0.16s,
+    border-color 0.16s;
+  accent-color: var(--berry);
+}
+.vb button:disabled {
+  cursor: default;
+  opacity: 0.42;
+}
+.vb-btn,
+.vb-upload,
+.vb-action,
+.vb-choices button {
+  font-size: 14px;
+  font-weight: 750;
+  background: var(--card);
+  border: 1px solid var(--thread);
+  padding: 0 17px;
+  border-radius: 13px;
+  min-height: 44px;
+  justify-content: center;
+}
+.vb-action {
+  padding: 0;
+  width: 42px;
+  border-color: transparent;
+  background: transparent;
+}
+.vb-action:hover:enabled,
+.vb-btn:hover:enabled,
+.vb-choices button:hover,
+.vb-choices button[aria-pressed="true"],
+.vb-tabs button[aria-pressed="true"],
+.vb-tabs button:hover,
+.vb-stickers button:hover {
+  background: var(--rose-soft);
+  color: var(--cherry);
+}
+.vb-btn.vb-primary {
+  color: white;
+  background: var(--gradient-rose);
+  border: 0;
+  box-shadow: var(--shadow-glow);
+}
+.vb-btn.vb-primary:hover:enabled {
+  background: #9d264f;
+  color: #fff;
+}
+.vb-work {
+  display: grid;
+  grid-template-columns: clamp(294px, 24vw, 334px) minmax(0, 1fr);
+  gap: clamp(18px, 2.35vw, 35px);
+  align-items: start;
+}
+.vb-panel,
+.vb-stage {
+  border-radius: 22px;
+  box-shadow: var(--shadow-card);
+  background: var(--card);
+  border: 1px solid var(--thread);
+  min-width: 0;
+}
+.vb-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 10px;
+  gap: 2px;
+  border-bottom: 1px solid var(--thread);
+}
+.vb-tabs button {
+  font-size: 12px;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 10px 0;
+  font-weight: 800;
+  border-radius: 13px;
+}
+.vb-options {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  max-height: max(440px, calc(100svh - 320px));
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--thread) transparent;
+}
+.vb-upload {
+  color: var(--cherry);
+  border: 1.5px dashed color-mix(in srgb, var(--berry) 55%, transparent);
+  background: var(--paper);
+  min-height: 58px;
+}
+.vb-upload:hover {
+  background: var(--rose-soft);
+}
+.vb-options strong {
+  font-size: 15px;
+}
+.vb-photos,
+.vb-stickers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  margin-top: -5px;
+}
+.vb-photos button,
+.vb-stickers button {
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background-size: 301%;
+  position: relative;
+}
+.vb-photos button:hover,
+.vb-stickers button:hover {
+  outline: 2px solid var(--berry);
+  outline-offset: 2px;
+}
+.vb-photos svg {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  background: #fffc;
+  border-radius: 100%;
+  color: #5a263c;
+  opacity: 0;
+}
+.vb-photos button:hover svg {
+  opacity: 1;
+}
+.vb-stickers {
+  grid-template-columns: repeat(4, 1fr);
+}
+.vb-stickers button {
+  background: var(--paper);
+  padding: 6px;
+}
+.vb-stickers canvas {
+  width: 100%;
+}
+.vb-field {
+  display: grid;
+  gap: 9px;
+}
+.vb-choices {
+  gap: 4px;
+}
+.vb-choices button {
+  flex: 1;
+  font-size: 13px;
+  min-height: 39px;
+  border-radius: 10px;
+  padding: 0 3px;
+}
+.vb-options textarea,
+.vb input[type="text"],
+.vb select {
+  background: var(--icing);
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  resize: vertical;
+  min-width: 0;
+  width: 100%;
+}
+.vb-colors {
+  flex-wrap: wrap;
+}
+.vb-colors button,
+.vb-colors input {
+  width: 27px;
+  height: 27px;
+  cursor: pointer;
+  border: 1px solid #84677850;
+  border-radius: 100%;
+  padding: 0;
+  overflow: hidden;
+}
+.vb-colors button[aria-pressed="true"] {
+  outline: 2px solid var(--cherry);
+  outline-offset: 2px;
+}
+.vb-desk {
+  min-width: 0;
+}
+.vb-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: auto;
+  box-shadow: 0 8px 32px #8a3b591b;
+  user-select: none;
+  -webkit-user-select: none;
+  border: 0;
+  outline: 1px solid #7e43551f;
+}
+.vb-stage > canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: absolute;
+}
+.vb-piece {
+  position: absolute;
+  touch-action: none;
+}
+.vb-hit {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+}
+.vb-hit:active {
+  cursor: grabbing;
+}
+.vb-piece[data-selected="true"] {
+  z-index: 1;
+  pointer-events: none;
+  outline: 2px solid #bc3265;
+  box-shadow: 0 0 0 4px #fffc;
+}
+.vb-piece[data-selected="true"] .vb-hit {
+  pointer-events: auto;
+}
+.vb-hit:hover {
+  outline: 2px dashed #b63868;
+}
+.vb-handle {
+  pointer-events: auto;
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  background: #fff;
+  color: #9e2450;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 8px #61223844;
+  touch-action: none;
+  right: -15px;
+  border: 1.5px solid #b63868;
+}
+.vb-spin {
+  top: -15px;
+  cursor: crosshair;
+}
+.vb-size {
+  bottom: -15px;
+  cursor: nwse-resize;
+}
+.vb-strip {
+  min-height: 62px;
+  justify-content: center;
+}
+.vb-strip .vb-actions {
+  border: 1px solid var(--border);
+  padding: 3px;
+  background: var(--card);
+  box-shadow: var(--shadow-soft);
+  border-radius: 18px;
+  gap: 0;
+}
+.vb-strip .vb-action {
+  min-height: 38px;
+}
+.vb [role="alert"] {
+  padding: 12px;
+  color: var(--cherry);
+  display: flex;
+  gap: 8px;
+}
+@media (max-width: 900px) {
+  .vb {
+    padding-top: calc(var(--bar) + 18px);
+  }
+  .vb-shell {
+    width: 94%;
+  }
+  .vb-work {
+    grid-template-columns: 100%;
+    gap: 0;
+  }
+  .vb-desk {
+    grid-row: 1;
+  }
+  .vb-top {
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .vb-top .vb-actions {
+    gap: 4px;
+  }
+  .vb-options {
+    max-height: none;
+  }
+  .vb-photos {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .vb-stickers {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .vb-strip {
+    min-height: 54px;
+  }
+  .vb-panel,
+  .vb-stage {
+    border-radius: 16px;
+  }
+}
+@media (max-width: 600px) {
+  .vb-top > div:first-child {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .vb h1 {
+    font-size: 27px;
+    gap: 6px;
+  }
+  .vb h1 svg {
+    width: 17px;
+  }
+  .vb-top small {
+    max-width: 38%;
+    font-size: 11px;
+    margin: 0;
+  }
+  .vb-top .vb-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .vb .vb-btn {
+    font-size: 13px;
+    padding: 0 10px;
+    gap: 5px;
+    min-height: 40px;
+  }
+  .vb-top .vb-btn {
+    flex: 1;
+    white-space: nowrap;
+  }
+  .vb-action {
+    width: clamp(30px, 9.9vw, 42px);
+    min-height: 38px;
+  }
+  .vb-options {
+    padding: 16px;
+  }
+  .vb-photos,
+  .vb-stickers {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .vb-tabs {
+    padding: 6px;
+  }
+  .vb-tabs button {
+    padding: 7px 0;
+  }
+  .vb-strip small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 365px) {
+  .vb-top .vb-btn svg,
+  .vb-top h1 svg {
+    display: none;
+  }
+  .vb h1 {
+    font-size: 23px;
+  }
+}
