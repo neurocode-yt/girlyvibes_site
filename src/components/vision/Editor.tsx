@@ -5,7 +5,7 @@ import {
   Check,
   Copy,
   Download,
-  FilePlus2,
+  LayoutTemplate,
   Minus,
   MousePointer2,
   Plus,
@@ -33,6 +33,7 @@ import {
 } from "./model";
 import { importPhoto, useDraft } from "./local";
 import { download } from "./paint";
+import { Library } from "./Library";
 import { Stage } from "./Stage";
 import { Tools, type Tab } from "./Tools";
 
@@ -77,6 +78,7 @@ export function Editor() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [ready, setReady] = useState<"ready" | "loading" | "error">("loading");
+  const [library, setLibrary] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   function select(p?: Piece) {
     setActive(p?.id);
@@ -174,7 +176,12 @@ export function Editor() {
   }
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
-      if (busy || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)
+      if (
+        library ||
+        busy ||
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement
+      )
         return;
       if (e.key === "Escape") select();
       if (e.metaKey || e.ctrlKey) {
@@ -190,7 +197,7 @@ export function Editor() {
       }
     }
     function paste(e: ClipboardEvent) {
-      if (e.clipboardData?.files.length) {
+      if (!library && e.clipboardData?.files.length) {
         e.preventDefault();
         void upload([...e.clipboardData.files]);
       }
@@ -228,7 +235,8 @@ export function Editor() {
               {t("Vision Board", "لوحة الأحلام")} <Sparkles size={25} />
             </h1>
             <small role="status">
-              {status === "saved" && <Check size={15} />} {saved[status]}
+              {status === "saved" && <Check size={15} />} {board.name && <bdi>{board.name} · </bdi>}
+              {saved[status]}
             </small>
           </div>
           <div className="vb-actions">
@@ -246,13 +254,11 @@ export function Editor() {
             />
             <button
               className="vb-btn"
-              onClick={() => {
-                commit({ ...board, pieces: [] });
-                select();
-              }}
+              disabled={status === "saving"}
+              onClick={() => setLibrary(true)}
             >
-              <FilePlus2 size={17} />
-              {t("Blank board", "لوحة فارغة")}
+              <LayoutTemplate size={17} />
+              {t("My boards", "لوحاتي")}
             </button>
             <button
               className="vb-btn vb-primary"
@@ -277,12 +283,36 @@ export function Editor() {
             </button>
           </p>
         )}
+        {library && (
+          <Library
+            board={board}
+            ar={ar}
+            available={status === "saved"}
+            close={() => setLibrary(false)}
+            open={(next) => {
+              setLibrary(false);
+              select();
+              setTab("photos");
+              setError("");
+              if (!next) {
+                setHistory(undefined);
+                return;
+              }
+              if (next.id === board.id) {
+                commit(next);
+                return;
+              }
+              setHistory(initial(next));
+            }}
+          />
+        )}
         <div className="vb-work">
           <Tools
+            showLibrary={() => setLibrary(true)}
             selectLayer={(p) => setActive(p.id)}
             {...{ ar, tab, setTab, board, piece, change, add, upload, busy }}
             commit={(b) => {
-              commit(b);
+              commit({ ...b, id: board.id, name: board.name });
               select();
             }}
           />

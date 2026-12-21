@@ -17,7 +17,6 @@ import {
   formats,
   photos,
   stickers,
-  starter,
   type Board,
   type Content,
   type Format,
@@ -40,6 +39,7 @@ type Props = {
   upload: (files: File[], replace?: boolean) => void;
   busy: boolean;
   selectLayer: (p: Piece) => void;
+  showLibrary: () => void;
 };
 export function Tools({
   ar,
@@ -53,6 +53,7 @@ export function Tools({
   upload,
   busy,
   selectLayer,
+  showLibrary,
 }: Props) {
   const t = (en: string, arabic: string) => (ar ? arabic : en);
   const input = useRef<HTMLInputElement>(null);
@@ -442,9 +443,9 @@ export function Tools({
               />{" "}
               {t("Grid paper", "ورق مربعات")}
             </label>
-            <button className="vb-btn" onClick={() => commit(starter(ar))}>
+            <button className="vb-btn" onClick={showLibrary}>
               <LayoutTemplate size={17} />
-              {t("Restore starter layout", "استعادة النموذج")}
+              {t("Templates & blank canvas", "قوالب ولوحة فارغة")}
             </button>
           </>
         )}
