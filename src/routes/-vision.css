@@ -1,4 +1,7 @@
 .vb {
+  cursor:
+    url("/vision/pointer.svg") 3 3,
+    auto;
   padding: calc(var(--bar) + 28px) 0 64px;
   color: var(--ink);
   min-height: 100svh;
@@ -261,7 +264,9 @@
   height: 100%;
   position: absolute;
   inset: 0;
-  cursor: grab;
+  cursor:
+    url("/vision/move.svg") 16 16,
+    grab;
   touch-action: none;
 }
 .vb-hit:active {
@@ -296,7 +301,9 @@
 }
 .vb-spin {
   top: -15px;
-  cursor: crosshair;
+  cursor:
+    url("/vision/rotate.svg") 16 16,
+    crosshair;
 }
 .vb-size {
   bottom: -15px;
@@ -612,7 +619,9 @@
   }
 }
 .vb-stage > canvas.vb-draw {
-  cursor: crosshair;
+  cursor:
+    url("/vision/pencil.svg") 3 29,
+    crosshair;
   touch-action: none;
   z-index: 4;
 }

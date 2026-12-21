@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <defs><g id="shape" stroke-linejoin="round"><path d="m16 2 6 7h-4v5h5v-4l7 6-7 6v-4h-5v5h4l-6 7-6-7h4v-5H9v4l-7-6 7-6v4h5V9h-4Z"/></g></defs>
+  <use href="#shape" stroke="white" stroke-width="4" fill="white"/>
+  <use href="#shape" stroke="#722146" stroke-width="1.25" fill="#f2689b"/>
+</svg>
