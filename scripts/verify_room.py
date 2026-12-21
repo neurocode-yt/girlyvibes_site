@@ -6,9 +6,9 @@ from playwright.sync_api import sync_playwright, expect
 # Reproject the unmodified source through just the neck and torso joints.
 # A replacement face, change of scale, or slipping UVs will fail this check.
 PORTRAIT = """async () => {
-  const {createModel, blinkAt} = await import('./room/front.js?v=arm3');
-  const {dress,load} = await import('./room/wardrobe.js?v=arm3');
-  const {pose,durations} = await import('./room/motion.js?v=arm3');
+  const {createModel, blinkAt} = await import('./room/front.js?v=arm4');
+  const {dress,load} = await import('./room/wardrobe.js?v=arm4');
+  const {pose,durations} = await import('./room/motion.js?v=arm4');
   const {tones,groups}=(await import('./room/collection.js?v=closet1')).collection(window.GIRLY_VIBES_CATALOG);
   const output=document.createElement('canvas');
   output.width=1100; output.height=1672;
@@ -119,10 +119,10 @@ PORTRAIT = """async () => {
 # Optional exhaustive visual regression. Render a uniform timeline without
 # requestAnimationFrame skipping poses on a slow test machine.
 FRAMES = """async ({software,fps}) => {
-  const {createModel}=await import('./room/front.js?v=arm3');
-  const {armMesh, xs, ys}=await import('./room/arm.js?v=arm3');
-  const {pose,durations}=await import('./room/motion.js?v=arm3');
-  const {dress}=await import('./room/wardrobe.js?v=arm3');
+  const {createModel}=await import('./room/front.js?v=arm4');
+  const {armMesh, xs, ys}=await import('./room/arm.js?v=arm4');
+  const {pose,durations}=await import('./room/motion.js?v=arm4');
+  const {dress}=await import('./room/wardrobe.js?v=arm4');
   const {tones,groups:g}=(await import('./room/collection.js?v=closet1')).collection(window.GIRLY_VIBES_CATALOG);
   const out=document.createElement("canvas"),W=356,H=560,S=540/1672;
   out.width=W;out.height=H;
@@ -233,9 +233,9 @@ FRAMES = """async ({software,fps}) => {
 # Compare the rendered layers at native resolution. A continuous arm alone
 # doesn't catch a sleeve pulling the embroidered panel away from the torso.
 SLEEVES = """async () => {
-  const {createModel}=await import('./room/front.js?v=arm3');
-  const {dress}=await import('./room/wardrobe.js?v=arm3');
-  const {pose,durations}=await import('./room/motion.js?v=arm3');
+  const {createModel}=await import('./room/front.js?v=arm4');
+  const {dress}=await import('./room/wardrobe.js?v=arm4');
+  const {pose,durations}=await import('./room/motion.js?v=arm4');
   const {collection}=await import('./room/collection.js?v=closet1');
   const {tones,groups:g}=collection(window.GIRLY_VIBES_CATALOG);
   const out=document.createElement('canvas');
@@ -287,10 +287,10 @@ SLEEVES = """async () => {
 # Isolate the wrist at native scale so the checks don't depend on the
 # position of the elbow or on the backdrop showing through finger gaps.
 HANDS = """async () => {
-  const {createModel}=await import('./room/front.js?v=arm3');
-  const {elbowFrame}=await import('./room/arm.js?v=arm3');
-  const {pose,durations}=await import('./room/motion.js?v=arm3');
-  const {dress}=await import('./room/wardrobe.js?v=arm3');
+  const {createModel}=await import('./room/front.js?v=arm4');
+  const {elbowFrame}=await import('./room/arm.js?v=arm4');
+  const {pose,durations}=await import('./room/motion.js?v=arm4');
+  const {dress}=await import('./room/wardrobe.js?v=arm4');
   const {collection}=await import('./room/collection.js?v=closet1');
   const {tones,groups:g}=collection(window.GIRLY_VIBES_CATALOG);
   const out=document.createElement('canvas');
@@ -398,6 +398,32 @@ HANDS = """async () => {
     const tip=edge(0),forearm=edge(26),upper=edge(-26);
     check(tip>=1&&tip<=13 && forearm<tip-10 && upper<tip-8,
           'Elbow contour at '+i+' '+[tip,forearm,upper]);
+  }
+  // Scan perpendicular to the forearm in the same space as the rig.
+  // A bump on the outside can otherwise disappear at one wave angle.
+  out.width=941;out.height=360;
+  model.resize(1672,1672-250);
+  read.canvas.width=320;read.canvas.height=360;
+  for(let i=0;i<60;i++){
+    const action=pose('wave',.32+.36*i/60);
+    action.body.fill(0);
+    model.draw(action,0,true);
+    read.clearRect(0,0,320,360);
+    read.drawImage(out,0,0);
+    const pixels=read.getImageData(0,0,320,360).data;
+    const [swing,bend]=action.bones;
+    const x=361-36*Math.cos(swing)-206*Math.sin(swing);
+    const y=416-36*Math.sin(swing)+206*Math.cos(swing)-250;
+    const angle=swing+.215+bend,c=Math.cos(angle),s=Math.sin(angle);
+    const contour=[58,86,110,135,161].map(distance=>{
+      for(let n=34;n>=0;n--){
+        const u=Math.floor(x+n*c-distance*s),v=Math.floor(y+n*s+distance*c);
+        if(pixels[4*(320*v+u)+3]>127)return n;
+      }
+      throw Error('Missing forearm at '+i);
+    });
+    check(contour.every((n,j)=>n<23 && (!j||n<=contour[j-1]+1)),
+          'Forearm protrusion at '+i+' '+contour);
   }
   return tones.length;
 }"""
