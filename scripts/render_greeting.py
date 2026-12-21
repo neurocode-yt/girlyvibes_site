@@ -18,8 +18,8 @@ LOOKS = ("opal-gown", "mauve-bow-tie-flared-dress", "lavender-peplum", "pink-gow
 FPS = 30
 FRAMES = 2 * FPS
 SETUP = """async () => {
-  const {createModel}=await import('./room/front.js?v=cards1');
-  const {dress}=await import('./room/wardrobe.js?v=cards1');
+  const {createModel}=await import('./room/front.js?v=beauty1');
+  const {dress}=await import('./room/wardrobe.js?v=beauty1');
   const {pose}=await import('./room/motion.js?v=arm5');
   const {collection}=await import('./room/collection.js?v=closet1');
   const {tones,groups:g}=collection(window.GIRLY_VIBES_CATALOG);

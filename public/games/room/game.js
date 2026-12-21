@@ -3,14 +3,18 @@ import { birthdayScene } from "./birthday.js?v=party1";
 import { createSoundtrack } from "./sound.js?v=welcome1";
 import { collection } from "./collection.js?v=arrival1";
 import { shelves } from "./shelves.js?v=lens1";
-import { dress, thumbnail, load, H, W } from "./wardrobe.js?v=cards1";
-import { createModel } from "./front.js?v=cards1";
+import { dress, portraitFor, thumbnail, load, H, W } from "./wardrobe.js?v=beauty1";
+import { createVanity } from "../dress-up/vanity.js?v=1";
+import { makeupName } from "../dress-up/looks.js?v=1";
+import { createModel } from "./front.js?v=beauty1";
 import { lensChoices, lensCard } from "../dress-up/lenses.js?v=1";
 import { pose, durations } from "./motion.js?v=arm5";
 const $ = (s) => document.querySelector(s);
 const arabic = new URLSearchParams(location.search).get("lang") === "ar";
 const tr = (a, b) => (arabic ? b : a);
 const icons = {
+  makeup:
+    "M4 20l7-8 3 3-8 7z M11 12l2-3 4 4-3 2 M13 9c1-5 5-7 9-7 0 5-1 9-5 11 M4 3v6 M1 6h6 M19 16v5 M16.5 18.5h5",
   loop: "M12 12C9 8 8 7 6 7a5 5 0 0 0 0 10c4 0 8-10 12-10a5 5 0 0 1 0 10c-2 0-3-1-6-5Z",
   once: "M8 5h9a4 4 0 0 1 4 4v2M5 2 2 5l3 3M2 5h6M16 19H7a4 4 0 0 1-4-4v-2m16 3 3 3-3 3m3-3h-6M11 10l1.5-1v6",
   sound: "M4 9h4l5-4v14l-5-4H4zM16 9q3 3 0 6m2-9q6 6 0 12",
@@ -102,6 +106,7 @@ const categories = {
     ["ماري جين", "حذاء رياضي", "كعب نعناعي"],
   ],
   lenses: [tr("Lenses", "عدسات"), "#e1f1ff", [], []],
+  makeup: [tr("Makeup", "مكياج"), "#ffe0ea", [], []],
 };
 const stage = $("#stage"),
   canvas = $("#model"),
@@ -114,6 +119,22 @@ let model,
   version = 0,
   tab = "tops";
 const preview = new Map();
+const closeTab = (key) => key === "lenses" || key === "makeup";
+let comparing = false;
+const vanity = createVanity(
+  $("#vanity"),
+  tr,
+  load,
+  (makeup, button) => {
+    if (stage.dataset.emote) stopMotion();
+    look.makeup = makeup;
+    update(undefined, button);
+  },
+  (on) => {
+    comparing = on;
+    update();
+  },
+);
 const fitting = pickerFeedback(),
   browsingCards = pickerFeedback(),
   playing = pickerFeedback();
@@ -200,7 +221,7 @@ function stopMotion() {
   stage.removeAttribute("data-waiting");
   for (const btn of emotes.children) btn.setAttribute("aria-pressed", "false");
   effects.replaceChildren();
-  if (party || tab === "lenses") resize();
+  if (party || closeTab(tab)) resize();
   else repaint();
 }
 document.addEventListener("visibilitychange", () => {
@@ -282,7 +303,7 @@ function play(key) {
     if (!$("#party").childElementCount)
       birthdayScene($("#party"), tr("Happy Birthday!", "عيد ميلاد سعيد!"));
     resize();
-  } else if (tab === "lenses") resize();
+  } else if (closeTab(tab)) resize();
   stop.disabled = false;
   emotes.querySelector('[data-move="' + key + '"]').setAttribute("aria-pressed", "true");
   waiting = true;
@@ -347,13 +368,13 @@ function resize() {
   // Keep the eyes between the controls. Magnify the native head texture,
   // never the already rasterized full-length view.
   const target =
-    tab === "lenses" &&
+    closeTab(tab) &&
     !document.querySelector("main").inert &&
     !$("aside").hidden &&
     !stage.dataset.emote
       ? 1
       : 0;
-  const faceScale = Math.min(room / 294, width / 345, 3.125);
+  const faceScale = Math.min(room / (tab === "makeup" ? 338 : 294), width / 345, 3.125);
   const closeFoot = top + room * 0.51 + (H - 197) * faceScale;
   const start = performance.now(),
     from = zoom;
@@ -402,6 +423,7 @@ window.addEventListener("keydown", (e) => {
 });
 function refresh() {
   const selectedLook = worn?.look ?? look;
+  if (tab === "makeup") vanity.update(worn?.tone ?? tone, selectedLook);
   for (const btn of document.querySelectorAll("[data-piece]")) {
     const selected =
       selectedLook[tab]?.id === btn.dataset.piece &&
@@ -430,11 +452,23 @@ async function update(onLayer, control) {
   status.hidden = true;
   stage.setAttribute("aria-busy", "true");
   try {
-    const parts = await dress(tone, { ...look }, onLayer);
+    const outfitLook = comparing ? { ...look, makeup: null } : requested.look;
+    let parts;
+    if (
+      worn?.tone === tone &&
+      !onLayer &&
+      Object.keys(groups).every((k) => worn.look[k] === look[k])
+    ) {
+      const head = await load(tone.preview);
+      if (current !== version) return;
+      parts = worn.parts.map((part) =>
+        part.kind === "head" ? portraitFor(head, tone, look.lenses, outfitLook.makeup) : part,
+      );
+    } else parts = await dress(tone, outfitLook, onLayer);
     if (current !== version) return;
     model.wear(parts);
     repaint();
-    worn = requested;
+    worn = { ...requested, parts };
     refresh();
     finish();
     if (!onLayer) stage.setAttribute("aria-busy", "false");
@@ -450,6 +484,7 @@ async function update(onLayer, control) {
       [tone, ...outfit, look.socks, look.shoes, look.lenses?.palette && look.lenses]
         .filter(Boolean)
         .map((i) => i.name)
+        .concat(makeupName(outfitLook.makeup, tr) || [])
         .join(", "),
     );
     if (onLayer) return parts;
@@ -539,6 +574,7 @@ compact.addEventListener("change", () => {
   drawPage(Math.floor((visible ? selected : state.start) / sizeOfPage()));
 });
 function turn(step, button) {
+  if (tab === "makeup") return;
   drawPage((pages.selectedIndex + step + pages.length) % pages.length, button);
 }
 let touch;
@@ -576,12 +612,21 @@ filters.addEventListener(
   { passive: false },
 );
 function show(key, control) {
-  const cameraChange = (key === "lenses") !== (tab === "lenses");
+  const cameraChange = closeTab(key) || closeTab(tab);
   tab = key;
-  if (tab === "lenses" && stage.dataset.emote) stopMotion();
+  if (closeTab(tab) && stage.dataset.emote) stopMotion();
   if (cameraChange) resize();
   const [title, tile] = categories[key];
   for (const b of $("nav").children) b.setAttribute("aria-pressed", String(b.dataset.key === key));
+  $("aside").classList.toggle("beauty-open", key === "makeup");
+  if (key === "makeup") {
+    $("h2").textContent = title;
+    const finish = browsingCards(control);
+    pieces.replaceChildren();
+    Promise.resolve(vanity.update(tone, look)).then(() => finish());
+    return;
+  }
+  vanity.hide();
   $("h2").textContent = title + " · " + groups[key].length;
   const bins = shelves(key, groups[key], tr);
   const old = browsing.get(key);
@@ -691,6 +736,7 @@ function reset(firstTab = "tops", onLayer) {
   return update(onLayer, onLayer ? undefined : $("#reset"));
 }
 async function visibleCards() {
+  if (tab === "makeup") return;
   // Rotation can replace the visible page while the images are decoding.
   let first;
   do {
@@ -751,7 +797,8 @@ export async function startRoom(progress) {
     update(undefined, $("#shuffle"));
   };
   $("#reset").onclick = () => reset();
-  const firstTab = new URLSearchParams(location.search).get("tab") === "lenses" ? "lenses" : "tops";
+  const tabParam = new URLSearchParams(location.search).get("tab");
+  const firstTab = closeTab(tabParam) ? tabParam : "tops";
   const [parts] = await Promise.all([
     reset(firstTab, progress.layer).then((layers) => {
       progress.dressed();
@@ -781,7 +828,7 @@ export async function startRoom(progress) {
       };
     },
     reveal() {
-      if (tab === "lenses") resize();
+      if (closeTab(tab)) resize();
     },
   };
 }

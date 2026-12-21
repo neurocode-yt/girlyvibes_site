@@ -1,5 +1,6 @@
 import { sleeveFor } from "./arm.js?v=arm5";
 import { lensX, lensY, lensLayer } from "../dress-up/lenses.js?v=1";
+import { makeupX, makeupY, makeupLayer } from "../dress-up/makeup.js?v=1";
 // All artwork shares the original studio's 941 x 1672 coordinate space.
 // Keep the pieces separate for the joint weights on each sleeve.
 export const W = 941,
@@ -372,9 +373,9 @@ function splitSleeve(g, item, sleeve) {
 
 // A garment change can reuse the portrait and its singing frames.
 const portraits = new WeakMap();
-function portraitFor(head, tone, lens) {
+export function portraitFor(head, tone, lens, makeup) {
   const cached = portraits.get(head);
-  if (cached && cached.lens === lens) return cached.part;
+  if (cached && cached.lens === lens && cached.makeup === makeup) return cached.part;
   // Keep the exact portrait and the same neck blend as in the 2D studio.
   // Copy the original head at its native resolution. Its jaw, brows,
   // lashes and hair keep the same texture for idle and every emote.
@@ -384,6 +385,8 @@ function portraitFor(head, tone, lens) {
   portrait.height = bounds[3] * scale;
   const face = portrait.getContext("2d");
   face.drawImage(head, -bounds[0] * scale, 0);
+  const paint = makeupLayer(tone, makeup);
+  if (paint) face.drawImage(paint, makeupX - bounds[0] * scale, makeupY);
   const overlay = lensLayer(head, tone, lens);
   if (overlay) face.drawImage(overlay, lensX - bounds[0] * scale, lensY);
   face.globalCompositeOperation = "destination-in";
@@ -393,7 +396,7 @@ function portraitFor(head, tone, lens) {
   face.fillStyle = fade;
   face.fillRect(0, 0, portrait.width, portrait.height);
   const part = { kind: "head", map: portrait, bounds };
-  portraits.set(head, { lens, part });
+  portraits.set(head, { lens, makeup, part });
   return part;
 }
 
@@ -459,7 +462,7 @@ export async function dress(tone, look, onLayer) {
     ),
   );
   parts.push({ kind: "forearm", map: far.canvas });
-  parts.push({ kind: "body", map: body.canvas }, portraitFor(head, tone, look.lenses));
+  parts.push({ kind: "body", map: body.canvas }, portraitFor(head, tone, look.lenses, look.makeup));
   stack.forEach((item, index) => {
     const g = surface(),
       image = images[index];

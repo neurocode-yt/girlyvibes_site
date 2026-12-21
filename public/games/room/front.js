@@ -1,5 +1,5 @@
 import { armMesh, elbowFrame, softwareArm, xs, ys } from "./arm.js?v=arm5";
-import { W, H } from "./wardrobe.js?v=cards1";
+import { W, H } from "./wardrobe.js?v=beauty1";
 import { handTile, wrist } from "./hand.js?v=arm5";
 
 export function blinkAt(ms, reduced) {
@@ -364,8 +364,14 @@ function renderer(gl) {
   let layers = [];
   return {
     wear(parts) {
-      for (const item of layers) gl.deleteTexture(item.texture);
+      // Cosmetic changes replace only the portrait and singing frames.
+      const previous = new Map(layers.map((item) => [item.source, item]));
       layers = withVoice(parts).map((part) => {
+        const same = previous.get(part);
+        if (same) {
+          previous.delete(part);
+          return same;
+        }
         const texture = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, part.map);
@@ -374,6 +380,7 @@ function renderer(gl) {
         gl.generateMipmap(gl.TEXTURE_2D);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
         return {
+          source: part,
           texture,
           hand: part.kind === "body" ? handTile(part.map) : null,
           solve: armMesh(part),
@@ -381,6 +388,7 @@ function renderer(gl) {
           bounds: part.bounds ?? [0, 0, W, H],
         };
       });
+      for (const item of previous.values()) gl.deleteTexture(item.texture);
     },
     draw(scale, floorY, centerX, bones, body, hem, wind, blink, lift, reach, mouth, palm) {
       const { width, height } = gl.canvas;
