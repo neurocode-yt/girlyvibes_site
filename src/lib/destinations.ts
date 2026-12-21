@@ -39,4 +39,12 @@ export const destinations = [
     enHint: "Style, dance and sing",
     arHint: "نسّقي وارقصي وغنّي",
   },
+  {
+    id: "boba",
+    en: "Pookie Boba Café",
+    ar: "مقهى بوكي بوبا",
+    href: "/games#boba",
+    enHint: "Mix a dreamy drink",
+    arHint: "حضّري مشروبكِ المفضّل",
+  },
 ] as const;

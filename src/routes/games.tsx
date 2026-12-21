@@ -1,6 +1,8 @@
 import { CocoRoom } from "@/components/site/coco/CocoRoom";
 import { useCoco } from "@/components/site/coco/useCoco";
 import roomStyles from "@/components/site/coco/room.css?url";
+import { Cafe } from "@/components/site/boba/Cafe";
+import cafeStyles from "@/components/site/boba/cafe.css?url";
 import { useState, useEffect, useRef } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
@@ -43,6 +45,7 @@ export const Route = createFileRoute("/games")({
       { rel: "canonical", href: "https://girly-vibes.com/games" },
       { rel: "stylesheet", href: stylesheet },
       { rel: "stylesheet", href: roomStyles },
+      { rel: "stylesheet", href: cafeStyles },
     ],
   }),
 });
@@ -164,7 +167,9 @@ const HALLMARK_TEMPLATES = [
 
 function GamesPage() {
   const { lang } = useI18n();
-  const [activeTab, setActiveTab] = useState<"dressup" | "tamagotchi" | "hallmark">("dressup");
+  const [activeTab, setActiveTab] = useState<"dressup" | "tamagotchi" | "hallmark" | "boba">(
+    "dressup",
+  );
 
   // Greeting card customization
   const [hallmarkTemplate, setHallmarkTemplate] = useState("eid");
@@ -226,11 +231,12 @@ function GamesPage() {
     return () => window.clearTimeout(id);
   }, [cardNotice]);
 
-  // A direct link to Coco or Cards should never load the wardrobe iframe.
+  // Direct links to the other games should never load the wardrobe iframe.
   const [gameReady, setGameReady] = useState(false);
   useEffect(() => {
     const target = window.location.hash.slice(1);
-    const fromCover = target === "dressup" || target === "hallmark" || target === "tamagotchi";
+    const fromCover =
+      target === "dressup" || target === "hallmark" || target === "tamagotchi" || target === "boba";
     if (fromCover) setActiveTab(target);
     setGameReady(true);
     if (!fromCover) return;
@@ -342,7 +348,7 @@ function GamesPage() {
             <Explore arcade active={activeTab} select={openGame} />
             <div className="game-caption" id="now-playing">
               <h2>{destinations.find((game) => game.id === activeTab)?.[lang]}</h2>
-              {activeTab !== "tamagotchi" && (
+              {activeTab !== "tamagotchi" && activeTab !== "boba" && (
                 <span className="games-coins">
                   <Coins size={18} aria-hidden="true" />
                   {isArabic ? "عملات الجزر" : "Carrot Coins"}:{" "}
@@ -636,6 +642,7 @@ function GamesPage() {
                 </div>
               )}
 
+              {activeTab === "boba" && <Cafe key="boba" ar={isArabic} />}
               {activeTab === "tamagotchi" && (
                 <CocoRoom key="tamagotchi" ar={isArabic} game={coco} />
               )}

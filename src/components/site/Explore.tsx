@@ -11,14 +11,14 @@ export function Explore({
 }: {
   arcade?: boolean;
   active?: string;
-  select?: (key: "dressup" | "tamagotchi" | "hallmark") => void;
+  select?: (key: "dressup" | "tamagotchi" | "hallmark" | "boba") => void;
 }) {
   const { lang } = useI18n();
   const ar = lang === "ar";
   return (
     <div className={arcade ? "keepsakes arcade-covers" : "keepsakes"}>
       {(arcade
-        ? [destinations[0], destinations[4], destinations[1], destinations[2]]
+        ? [destinations[0], destinations[4], destinations[5], destinations[1], destinations[2]]
         : destinations.slice(0, 4)
       ).map((item) => {
         const content = (
