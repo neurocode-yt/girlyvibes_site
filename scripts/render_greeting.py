@@ -13,12 +13,14 @@ from playwright.sync_api import sync_playwright
 
 
 OUT = Path(__file__).resolve().parents[1] / "public" / "story"
-LOOKS = ("mauve-bow-tie-flared-dress", "lavender-peplum", "pink-gown",
+LOOKS = ("opal-gown", "mauve-bow-tie-flared-dress", "lavender-peplum", "pink-gown",
          "rose-fur-collar-coat-dress")
+FPS = 30
+FRAMES = 2 * FPS
 SETUP = """async () => {
-  const {createModel}=await import('./room/front.js?v=palm1');
-  const {dress}=await import('./room/wardrobe.js?v=palm1');
-  const {pose}=await import('./room/motion.js?v=palm1');
+  const {createModel}=await import('./room/front.js?v=flow1');
+  const {dress}=await import('./room/wardrobe.js?v=flow1');
+  const {pose}=await import('./room/motion.js?v=flow1');
   const {collection}=await import('./room/collection.js?v=closet1');
   const {tones,groups:g}=collection(window.GIRLY_VIBES_CATALOG);
   const canvas=document.createElement('canvas');
@@ -45,6 +47,19 @@ SETUP = """async () => {
 }"""
 
 
+def encode(frames):
+    animation = subprocess.run([
+        os.environ.get("FFMPEG", "ffmpeg"), "-hide_banner", "-loglevel", "error",
+        "-f", "image2pipe", "-framerate", str(FPS), "-vcodec", "png", "-i", "pipe:0",
+        "-c:v", "libwebp_anim", "-q:v", "86", "-loop", "0", "-compression_level", "5",
+        "-f", "webp", "pipe:1",
+    ], input=frames, stdout=subprocess.PIPE, check=True).stdout
+    loop = animation.index(b"ANIM") + 12
+    if animation.count(b"ANMF") != FRAMES or animation[loop:loop+2] != bytes(2):
+        raise ValueError(f"Expected {FRAMES} frames with infinite playback")
+    return animation
+
+
 def render(url):
     with sync_playwright() as pw:
         app = pw.chromium.launch(channel="msedge", args=["--enable-unsafe-swiftshader"])
@@ -56,27 +71,19 @@ def render(url):
         def frame(phase, mime="image/png"):
             return base64.b64decode(page.evaluate("args => greetingFrame(args)", [phase, mime]))
 
-        # Only the held wave is visible on the homepage. The still should
-        # match the middle of the animation for reduced-motion visitors.
-        stills = {}
+        # The held wave is periodic. Exclude the duplicated end pose so
+        # the hand keeps moving across the seam at the normal frame rate.
+        assets = {}
         for item in LOOKS:
             page.evaluate("id => wearGreeting(id)", item)
-            stills[item] = frame(0.5, "image/webp")
-        page.evaluate("id => wearGreeting(id)", "opal-gown")
-        stills["opal-gown"] = frame(0.5, "image/webp")
-        frames = b"".join(frame(0.32 + 0.36 * step / 32) for step in range(33))
+            assets[item] = frame(0.5, "image/webp")
+            name = "hello" if item == "opal-gown" else "hello-" + item
+            frames = b"".join(frame(0.32 + 0.36 * step / FRAMES) for step in range(FRAMES))
+            assets[name] = encode(frames)
+            print(item, len(assets[name]), "bytes", flush=True)
         app.close()
-    animation = subprocess.run([
-        os.environ.get("FFMPEG", "ffmpeg"), "-hide_banner", "-loglevel", "error",
-        "-f", "image2pipe", "-framerate", "24", "-vcodec", "png", "-i", "pipe:0",
-        "-c:v", "libwebp_anim", "-q:v", "86", "-loop", "1", "-compression_level", "5",
-        "-f", "webp", "pipe:1",
-    ], input=frames, stdout=subprocess.PIPE, check=True).stdout
-    if animation.count(b"ANMF") != 33:
-        raise ValueError("The greeting must contain 33 frames")
-    for item, still in stills.items():
-        (OUT / (item + ".webp")).write_bytes(still)
-    (OUT / "hello.webp").write_bytes(animation)
+    for name, data in assets.items():
+        (OUT / (name + ".webp")).write_bytes(data)
 
 
 if __name__ == "__main__":
