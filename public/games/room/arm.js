@@ -58,8 +58,26 @@ export function sleeveFor(item, g) {
   return null;
 }
 
-const ct = Math.cos(0.215),
-  st = Math.sin(0.215);
+const forearmAngle = 0.215;
+const ct = Math.cos(forearmAngle),
+  st = Math.sin(forearmAngle);
+
+// The inside contours meet at the intersection of two lines offset
+// from the bones by the half-width of the elbow. Follow that point
+// through the bend, with the forearm passing in front of the upper arm.
+export function elbowFrame([swing, bend]) {
+  const a = swing + forearmAngle;
+  const half = cuts.body[2];
+  const run = half * Math.tan(bend / 2);
+  const x = 361 - 36 * Math.cos(swing) - 206 * Math.sin(swing);
+  const y = 416 - 36 * Math.sin(swing) + 206 * Math.cos(swing);
+  return [
+    x - half * Math.cos(a) + run * Math.sin(a),
+    y - half * Math.sin(a) - run * Math.cos(a),
+    -Math.cos(a + bend),
+    -Math.sin(a + bend),
+  ];
+}
 
 // The Opal puff hangs from the flower, with a fitted panel on the other
 // side of the seam. Keep both meshes coincident above the underarm, then
@@ -148,6 +166,7 @@ export function armMesh(part) {
   const [pit, seam, inside] = cuts[name] ?? [537, 385, 43];
   const cuff = tuned ? (name === "blue-puff" ? 335 : 308) : 357;
   const travel = cuffTravel(part);
+  const skin = part.kind === "body";
   const field = new Float32Array(xs.length * ys.length * 3);
   const rows = [];
   const strip = part.map.getContext("2d").getImageData(208, 516, 132, 228).data;
@@ -235,6 +254,7 @@ export function armMesh(part) {
     const normalX = raised * Math.cos(axis),
       normalY = raised * Math.sin(axis);
     const round = smooth(0.2, 1.7, bend);
+    const fold = skin ? smooth(1.05, 1.95, bend) : 0;
     for (const { y, points, correction, reach, wrist } of rows) {
       // Gather excess fabric above the wrist, before rotating it with
       // the hand. The hem keeps its shape and returns on the downbeat.
@@ -259,7 +279,12 @@ export function armMesh(part) {
           let u = ct * (px - 325) + st * (py - 622),
             v = ct * (py - 622) - st * (px - 325);
           u += correction * round * (1 - smooth(-30, 0, u));
-          const r = mix(inside + 7, 18, smooth(-18, 35, u));
+          // Taper only the outside of a bent, uncovered elbow. Leave
+          // the sleeve's fullness and the straight-arm silhouette alone.
+          const outer = smooth(0, 31, u);
+          const narrowing = 1 - smooth(0, v < 0 ? 80 : 135, Math.abs(v));
+          const r = mix(inside + 7 - 3.25 * fold, 18 - 12 * fold, smooth(-18, 35 - 10 * fold, u));
+          u -= 10 * fold * outer * narrowing;
           const run = r * tan;
           if (v >= run) {
             const dx = u * cb - v * sb;
@@ -267,8 +292,11 @@ export function armMesh(part) {
             u = dx;
           } else if (v > -run) {
             const angle = bend * 0.5 * (1 + v / run);
-            v = (u + r) * Math.sin(angle) - run;
-            u = (u + r) * Math.cos(angle) - r;
+            // Excess transparent vertices mustn't fold back across the
+            // inner border and pull stray texels into the opening.
+            const radius = skin && fold ? Math.max(0, u + r) : u + r;
+            v = radius * Math.sin(angle) - run;
+            u = radius * Math.cos(angle) - r;
           }
           px = 325 + ct * u - st * v;
           py = 622 + st * u + ct * v;
@@ -408,6 +436,29 @@ export function softwareArm(map, solve, hand) {
         d = points[k + stride + 1];
       triangle(a, b, c);
       triangle(c, b, d);
+    }
+    if (hand && bones[1] > 1.2) {
+      const [x, y, nx, ny] = elbowFrame(bones);
+      const strength = smooth(1.2, 1.95, bones[1]);
+      // Same tapered crease and warm cast shadow as the WebGL skin.
+      for (let j = Math.floor(y) - 52; j <= y + 52; j++) {
+        for (let i = Math.floor(x) - 52; i <= x + 52; i++) {
+          const dx = i + 0.5 - x,
+            dy = j + 0.5 - y;
+          const v = dy * nx - dx * ny;
+          if (v < -8 || v > 39) continue;
+          const across = dx * nx + dy * ny;
+          const k = 4 * (j * width + i + margin);
+          const u = across + 0.005 * v * v;
+          if (Math.abs(u) > 18) continue;
+          const fade = strength * (1 - smooth(0, 39, v)) * smooth(-8, -2, v);
+          const shade =
+            fade * (0.54 * Math.exp((-u * u) / 1.1) + 0.17 * Math.exp(-((u - 3) ** 2) / 57));
+          dst[k] *= 1 - 0.66 * shade;
+          dst[k + 1] *= 1 - shade;
+          dst[k + 2] *= 1 - 0.95 * shade;
+        }
+      }
     }
     g.putImageData(pixels, 0, 0);
     return { map: layer, bounds: [-margin, 0, layer.width, layer.height] };
