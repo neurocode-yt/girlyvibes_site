@@ -209,6 +209,7 @@ export function Cafe({ ar }: { ar: boolean }) {
     ? t("Try", "جرّبي") + " " + ingredients[expected][lang]
     : stages[stage][lang];
   const finished = data.served === shiftSize;
+  const remaining = shiftSize - data.served;
   const modal = panel ?? (finished && !handing ? "receipt" : undefined);
   useEffect(() => {
     setData(loadCafe());
@@ -426,6 +427,26 @@ export function Cafe({ ar }: { ar: boolean }) {
       dir={ar ? "rtl" : "ltr"}
     >
       <div className="pb-frame" data-stage={stage} data-effect={motion} data-shop={activeShop.id}>
+        {!relax && (
+          <div className="pb-shift" role="status" aria-atomic="true">
+            <span>
+              <bdi dir="ltr">
+                {data.served}/{shiftSize}
+              </bdi>{" "}
+              {t("served", "تم تقديمها")}
+            </span>
+            <span className="pb-hearts" aria-hidden="true">
+              {Array.from({ length: shiftSize }, (_, i) => (
+                <Heart key={i} data-filled={i < data.served} />
+              ))}
+            </span>
+            <span>
+              {finished
+                ? t("Shift complete!", "انتهت الوردية!")
+                : t(`${remaining} left`, `المتبقي ${remaining}`)}
+            </span>
+          </div>
+        )}
         <div
           className="pb-scene"
           style={{ backgroundImage: "url(/games/boba/" + activeShop.id + ".webp)" }}
@@ -513,9 +534,16 @@ export function Cafe({ ar }: { ar: boolean }) {
           <div className="pb-ticket">
             <div className="pb-pin" />
             <div className="pb-count">
-              {relax
-                ? t("Relax mode", "وضع الاسترخاء")
-                : t("Order ", "طلب ") + (served + 1) + " / 5"}
+              {relax ? (
+                t("Relax mode", "وضع الاسترخاء")
+              ) : (
+                <>
+                  {served + 1 === shiftSize ? t("Final order", "آخر طلب") : t("Order", "طلب")}{" "}
+                  <bdi dir="ltr">
+                    {served + 1} / {shiftSize}
+                  </bdi>
+                </>
+              )}
             </div>
             <h3>{free ? t("Your own mix", "خلطتكِ الخاصة") : order.name[lang]}</h3>
             <div className="pb-list">
@@ -682,7 +710,8 @@ export function Cafe({ ar }: { ar: boolean }) {
                 <CupSoda />
               </div>
               <strong>
-                {t("5 drinks served", "٥ مشروبات")} · {data.perfect} {t("perfect", "مثالية")}
+                {t(`${data.served} drinks served`, `${data.served} مشروبات`)} · {data.perfect}{" "}
+                {t("perfect", "مثالية")}
               </strong>
               <p>
                 {t(

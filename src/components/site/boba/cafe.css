@@ -196,6 +196,7 @@
 .pb-game .pb-circle,
 .pb-bank,
 .pb-modes,
+.pb-shift,
 .pb-call,
 .pb-prompt,
 .pb-pay {
@@ -228,6 +229,53 @@
 .pb-modes {
   padding: 4px;
   gap: 0;
+}
+.pb-shift {
+  position: absolute;
+  z-index: 4;
+  top: 1.97cqw;
+  left: 47%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75em;
+  height: clamp(40px, 4.7cqw, 54px);
+  padding-inline: 1.1em;
+  font-size: clamp(13px, 1.55cqw, 17px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+:where(.pb-game[dir="rtl"]) .pb-shift {
+  left: 53%;
+}
+@container (min-width:736px) and (max-width:860px) {
+  .pb-shift {
+    padding-inline: 0.7em;
+    gap: 0.48em;
+    font-size: 12px;
+  }
+}
+.pb-shift bdi {
+  color: var(--jam);
+}
+.pb-hearts {
+  display: flex;
+  gap: 0.12em;
+}
+.pb-hearts svg {
+  width: 1.12em;
+  height: 1.12em;
+  stroke: var(--line);
+  fill: white;
+  transition:
+    fill 0.2s,
+    stroke 0.2s;
+}
+.pb-hearts [data-filled="true"] {
+  stroke: var(--jam);
+  fill: var(--jam);
 }
 .pb-modes button {
   padding-inline: 1em;
@@ -1028,6 +1076,44 @@
   }
   .pb-full .pb-prompt {
     font-size: 13px;
+  }
+}
+@container (max-width:735px) {
+  .pb-shift {
+    position: relative;
+    inset: auto;
+    translate: none;
+    box-shadow: none;
+    border: 0;
+    border-radius: 0;
+    height: 32px;
+    font-size: clamp(12px, 3.5cqw, 15px);
+  }
+  .pb-full .pb-shift + .pb-scene {
+    max-height: calc(100dvh - 144px);
+  }
+}
+@media (orientation: landscape) and (max-height: 590px) {
+  .pb-full .pb-shift {
+    position: absolute;
+    inset: auto auto 4% 1.5%;
+    translate: none;
+    height: 30px;
+    font-size: clamp(11px, 1.7vw, 14px);
+    padding-inline: 0.8em;
+    border: 1px solid white;
+    border-radius: 20px;
+    box-shadow: 0 2px 0 #b35c6999;
+  }
+  .pb-full .pb-shift + .pb-scene {
+    max-height: none;
+  }
+  .pb-full .pb-hearts {
+    display: none;
+  }
+  .pb-full .pb-shift > span:last-child {
+    border-inline-start: 1px solid var(--line);
+    padding-inline-start: 0.65em;
   }
 }
 .pb-nod {
