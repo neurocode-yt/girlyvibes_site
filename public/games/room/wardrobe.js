@@ -70,14 +70,19 @@ export async function thumbnail(item) {
   }
   await image.decode();
   const g = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-  // Sample at half scale for the grid. Don't retain a full wearable per card.
-  const w = Math.ceil(image.width / 2),
-    h = Math.ceil(image.height / 2);
+  // Fitted cards use original coordinates for the lining. Sample simpler ones at half size.
+  const fitted = item.group === "dresses" || item.underlaps?.length;
+  const w = fitted ? W : Math.ceil(image.width / 2),
+    h = fitted ? H : Math.ceil(image.height / 2);
   g.canvas.width = w;
   g.canvas.height = h;
-  g.scale(0.5, 0.5);
-  if (item.group === "shoes") g.drawImage(image, 0, 0);
-  else print(g, item, image);
+  if (fitted) {
+    drawCardLayers(g, item, image);
+  } else {
+    g.scale(0.5, 0.5);
+    if (item.group === "shoes") g.drawImage(image, 0, 0);
+    else print(g, item, image);
+  }
   // The card uses the bounds only for its preview. Never move the wearable.
   const pixels = g.getImageData(0, 0, w, h).data;
   let x0 = w,
@@ -94,14 +99,15 @@ export async function thumbnail(item) {
       }
   const c = document.createElement("canvas");
   if (x0 > x1 || y0 > y1) throw Error("Empty preview " + item.id);
-  const width = x1 - x0 + 8,
-    height = y1 - y0 + 8;
+  const pad = fitted ? 28 : 4;
+  const width = x1 - x0 + 2 * pad,
+    height = y1 - y0 + 2 * pad;
   const ratio = Math.min(1, 224 / Math.max(width, height));
   c.width = Math.ceil(width * ratio);
   c.height = Math.ceil(height * ratio);
   const ctx = c.getContext("2d");
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(g.canvas, x0 - 4, y0 - 4, width, height, 0, 0, c.width, c.height);
+  ctx.drawImage(g.canvas, x0 - pad, y0 - pad, width, height, 0, 0, c.width, c.height);
   g.canvas.width = 0;
   return c;
 }
@@ -227,6 +233,58 @@ function winterLining(g) {
   under.drawImage(g.canvas, 100, 707, 222, 312, 100, 707, 222, 312);
   g.clearRect(100, 707, 218, 312);
   return under.canvas;
+}
+
+// Mirror only the fabric behind the hand in isolated cards. For each skirt,
+// store the top and bottom rows and the sum of the two edge x's at each.
+const cardPanels = {
+  "evergreen-gown": [770, 1023, 1000, 902],
+  "violet-gown": [780, 994, 1000, 955],
+  "pink-gown": [780, 995, 1000, 974],
+  "opal-gown": [770, 1004, 1000, 968],
+  "champagne-lace-gown": [780, 990, 1000, 975],
+  "ice-gown": [820, 979, 1010, 1007],
+  "piano-dress": [800, 1014, 1000, 992],
+  "starfall-gown": [800, 1030, 1000, 1009],
+  "mauve-bow-tie-flared-dress": [760, 964, 919, 957],
+};
+
+function drawCardLayers(g, item, image) {
+  const id = item.id;
+  g.save();
+  if (id === "mauve-bow-tie-flared-dress") exclude(g, "M306 569H369L371 662 Q343 695 310 755H276Z");
+  print(g, item, image);
+  g.restore();
+  const back =
+    id === "black-button-pinafore"
+      ? skirtLining(id, g.canvas)
+      : id === "lavender-fur-gown"
+        ? winterLining(g)
+        : null;
+  g.globalCompositeOperation = "destination-over";
+  if (back) g.drawImage(back, 0, 0);
+  if (cardPanels[id]) {
+    const [top, start, bottom, end] = cardPanels[id];
+    const slope = (end - start) / (bottom - top);
+    g.save();
+    g.beginPath();
+    g.rect(0, top, 320, bottom - top);
+    g.clip();
+    g.transform(-1, 0, slope, 1, start - slope * top, 0);
+    g.drawImage(image, 0, 0);
+    g.restore();
+  }
+  if (id === "champagne-lace-gown") {
+    // The back hem of this high-low skirt is interrupted by both legs.
+    g.drawImage(image, 556, 1260, 96, 350, 241, 1140, 325, 470);
+  }
+  for (const patch of item.underlaps || []) {
+    g.save();
+    g.clip(new Path2D(patch.path), "evenodd");
+    g.translate(patch.x, patch.y);
+    print(g, item, image);
+    g.restore();
+  }
 }
 
 function splitOpal(g) {
