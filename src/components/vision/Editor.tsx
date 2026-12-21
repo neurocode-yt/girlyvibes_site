@@ -3,6 +3,16 @@ import {
   ArrowDownToLine,
   ArrowUpToLine,
   Check,
+  Command,
+  Type,
+  Image,
+  Pencil,
+  Palette,
+  Layers,
+  Sticker,
+  Upload,
+  Lock,
+  Scan,
   Copy,
   Download,
   LayoutTemplate,
@@ -32,6 +42,7 @@ import {
   type History,
 } from "./model";
 import { importPhoto, useDraft } from "./local";
+import { Commands, type BoardCommand } from "./Commands";
 import { Export } from "./Export";
 import { Library } from "./Library";
 import { Stage } from "./Stage";
@@ -81,6 +92,8 @@ export function Editor() {
   const [ready, setReady] = useState<"ready" | "loading" | "error">("loading");
   const [exporting, setExporting] = useState(false);
   const [library, setLibrary] = useState(false);
+  const [commands, setCommands] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   function select(p?: Piece) {
     setActive(p?.id);
@@ -148,6 +161,27 @@ export function Editor() {
         { ...move(piece, piece.x + 36, piece.y + 36, board.format), id: crypto.randomUUID() },
       ]);
   }
+  function pick(replace: boolean) {
+    const input = fileInput.current!;
+    input.multiple = !replace;
+    input.click();
+  }
+  function addText() {
+    add(
+      {
+        kind: "text",
+        value: t("Your words", "اكتبي هنا"),
+        font: "script",
+        color: "#74334e",
+        paper: "#fffaf0",
+      },
+      400,
+      150,
+    );
+    requestAnimationFrame(() =>
+      document.querySelector<HTMLTextAreaElement>(".vb-options textarea")?.select(),
+    );
+  }
   async function upload(files: File[], replace = false) {
     if (!files.length || busy || status === "loading") return;
     setBusy(true);
@@ -182,12 +216,128 @@ export function Editor() {
     if (pieces.length) insert(pieces);
     setBusy(false);
   }
+  const items: BoardCommand[] = [
+    { label: t("Add text", "أضيفي نصًا"), icon: Type, shortcut: "T", run: addText },
+    {
+      label: t("Upload photos", "ارفعي صوركِ"),
+      icon: Upload,
+      shortcut: "U",
+      run: () => pick(false),
+    },
+    {
+      label: t("Browse photos", "تصفحي الصور"),
+      icon: Image,
+      shortcut: "P",
+      run: () => setTab("photos"),
+    },
+    {
+      label: t("Add stickers", "أضيفي ملصقات"),
+      icon: Sticker,
+      shortcut: "S",
+      run: () => setTab("stickers"),
+    },
+    {
+      label: tab === "draw" ? t("Finish drawing", "إنهاء الرسم") : t("Draw", "رسم"),
+      icon: Pencil,
+      shortcut: "D",
+      run: () => {
+        select();
+        setTab(tab === "draw" ? "layers" : "draw");
+      },
+    },
+    {
+      label: t("Board size and background", "مقاس اللوحة والخلفية"),
+      icon: Palette,
+      shortcut: "B",
+      run: () => setTab("paper"),
+    },
+    {
+      label: t("Manage layers", "إدارة الطبقات"),
+      icon: Layers,
+      shortcut: "L",
+      run: () => setTab("layers"),
+    },
+    {
+      label: t("My boards and templates", "لوحاتي والقوالب"),
+      icon: LayoutTemplate,
+      run: () => setLibrary(true),
+      disabled: status === "saving",
+    },
+    {
+      label: t("Download or print", "تنزيل أو طباعة"),
+      icon: Download,
+      run: () => setExporting(true),
+      disabled: ready !== "ready",
+    },
+    {
+      label: t("Undo", "تراجع"),
+      icon: Undo2,
+      shortcut: "Ctrl+Z",
+      run: () => commit("undo"),
+      disabled: !history?.past.length,
+    },
+    {
+      label: t("Redo", "إعادة"),
+      icon: Redo2,
+      shortcut: "Ctrl+Shift+Z",
+      run: () => commit("redo"),
+      disabled: !history?.future.length,
+    },
+  ];
+  if (piece)
+    items.unshift(
+      { label: t("Duplicate", "نسخ"), icon: Copy, shortcut: "Ctrl+D", run: duplicate },
+      {
+        label: t("Center item", "توسيط العنصر"),
+        icon: Scan,
+        shortcut: "C",
+        run: () => change({ ...piece, x: w / 2, y: h / 2 }),
+      },
+      {
+        label: t("Bring forward", "للأمام"),
+        icon: ArrowUpToLine,
+        shortcut: "]",
+        disabled: piece === board.pieces.at(-1),
+        run: () => arrange(1),
+      },
+      {
+        label: t("Send backward", "للخلف"),
+        icon: ArrowDownToLine,
+        shortcut: "[",
+        disabled: piece === board.pieces[0],
+        run: () => arrange(-1),
+      },
+      {
+        label: t("Rotate right", "دوران لليمين"),
+        icon: RotateCw,
+        shortcut: "R",
+        run: () => change({ ...piece, angle: piece.angle + 15 }),
+      },
+      {
+        label: t("Lock layer", "قفل الطبقة"),
+        icon: Lock,
+        run: () => {
+          change({ ...piece, locked: true });
+          select();
+          setTab("layers");
+        },
+      },
+      { label: t("Delete", "حذف"), icon: Trash2, shortcut: "Delete", run: remove },
+    );
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
       if (
+        e.defaultPrevented ||
+        e.isComposing ||
+        e.altKey ||
+        commands ||
+        status === "loading" ||
+        document.querySelector("[role=dialog]") ||
         library ||
         exporting ||
         busy ||
+        (e.target instanceof HTMLElement && e.target.isContentEditable) ||
+        e.target instanceof HTMLSelectElement ||
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement
       )
@@ -196,24 +346,27 @@ export function Editor() {
         select();
         if (tab === "draw") setTab("layers");
       }
-      if (piece && !e.defaultPrevented && e.key === "Delete") {
+      const mod = e.ctrlKey || e.metaKey;
+      if ((mod && e.code === "KeyK" && !e.shiftKey) || (!mod && e.key === "/")) {
         e.preventDefault();
-        remove();
+        setCommands(true);
+        return;
       }
-      if (e.metaKey || e.ctrlKey) {
-        const key = e.key.toLowerCase();
-        if (key === "z" || key === "y") {
-          e.preventDefault();
-          commit(e.shiftKey || key === "y" ? "redo" : "undo");
-        }
-        if (key === "d" && piece) {
-          e.preventDefault();
-          duplicate();
-        }
+      if (!mod && e.shiftKey) return;
+      const key = e.code.startsWith("Key") ? e.code.slice(3) : e.key;
+      const shortcut = mod
+        ? key === "Y"
+          ? "Ctrl+Shift+Z"
+          : (e.shiftKey ? "Ctrl+Shift+" : "Ctrl+") + key
+        : key;
+      const command = items.find((item) => item.shortcut === shortcut);
+      if (command) {
+        e.preventDefault();
+        if (!command.disabled && !e.repeat) command.run();
       }
     }
     function paste(e: ClipboardEvent) {
-      if (!library && !exporting && e.clipboardData?.files.length) {
+      if (!commands && !library && !exporting && e.clipboardData?.files.length) {
         e.preventDefault();
         void upload([...e.clipboardData.files]);
       }
@@ -245,6 +398,17 @@ export function Editor() {
       }}
     >
       <div className="vb-shell" inert={busy || status === "loading"}>
+        <input
+          hidden
+          ref={fileInput}
+          type="file"
+          accept="image/jpeg,image/webp,image/png,image/avif,image/gif"
+          onChange={(e) => {
+            void upload(Array.from(e.target.files ?? []), !e.target.multiple);
+            e.target.value = "";
+          }}
+        />
+        {commands && <Commands ar={ar} items={items} close={() => setCommands(false)} />}
         <div className="vb-top">
           <div>
             <h1>
@@ -268,6 +432,18 @@ export function Editor() {
               run={() => commit("redo")}
               disabled={!history?.future.length}
             />
+            <button
+              className="vb-btn vb-launch"
+              aria-haspopup="dialog"
+              aria-keyshortcuts="Control+k Meta+k /"
+              aria-label={t("Commands", "الأوامر")}
+              title={t("Commands (Ctrl / ⌘ + K)", "الأوامر (Ctrl / ⌘ + K)")}
+              onClick={() => setCommands(true)}
+            >
+              <Command size={17} />
+              <span>{t("Commands", "الأوامر")}</span>
+              <kbd dir="ltr">/</kbd>
+            </button>
             <button
               className="vb-btn"
               disabled={status === "saving"}
@@ -344,7 +520,8 @@ export function Editor() {
               piece,
               change,
               add,
-              upload,
+              pick,
+              addText,
               busy,
             }}
             commit={(b) => {

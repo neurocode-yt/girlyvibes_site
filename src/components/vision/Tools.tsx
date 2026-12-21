@@ -15,7 +15,6 @@ import {
   Lock,
   Unlock,
 } from "lucide-react";
-import { useRef } from "react";
 import {
   fitFormat,
   formats,
@@ -41,7 +40,8 @@ type Props = {
   change: (p: Piece) => void;
   add: (content: Content, width: number, height: number) => void;
   commit: (board: Board) => void;
-  upload: (files: File[], replace?: boolean) => void;
+  pick: (replace: boolean) => void;
+  addText: () => void;
   busy: boolean;
   pen: PenStyle;
   setPen: (pen: PenStyle) => void;
@@ -57,7 +57,8 @@ export function Tools({
   change,
   add,
   commit,
-  upload,
+  pick,
+  addText,
   busy,
   selectLayer,
   showLibrary,
@@ -65,8 +66,6 @@ export function Tools({
   setPen,
 }: Props) {
   const t = (en: string, arabic: string) => (ar ? arabic : en);
-  const input = useRef<HTMLInputElement>(null);
-  const replace = useRef(false);
   const tabs = [
     ["photos", PhotoIcon, t("Photos", "صور")],
     ["text", Type, t("Text", "نص")],
@@ -107,11 +106,6 @@ export function Tools({
     );
   }
   const papers = ["#ffebec", "#fffaf0", "#e6efdc", "#e2effb", "#ede6ff", "#ffffff"];
-  function pick(replacing: boolean) {
-    replace.current = replacing;
-    input.current!.multiple = !replacing;
-    input.current!.click();
-  }
   return (
     <aside className="vb-panel">
       <div className="vb-tabs">
@@ -122,16 +116,7 @@ export function Tools({
           </button>
         ))}
       </div>
-      <input
-        hidden
-        ref={input}
-        type="file"
-        accept="image/jpeg,image/webp,image/png,image/avif,image/gif"
-        onChange={(e) => {
-          upload(Array.from(e.target.files ?? []), replace.current);
-          e.target.value = "";
-        }}
-      />
+
       <div className="vb-options" key={tab === "layers" ? tab : tab + (piece?.id ?? "")}>
         {tab === "draw" && (
           <>
@@ -381,22 +366,7 @@ export function Tools({
         )}
         {tab === "text" && (
           <>
-            <button
-              className="vb-btn vb-primary"
-              onClick={() =>
-                add(
-                  {
-                    kind: "text",
-                    value: t("Your words", "اكتبي هنا"),
-                    font: "script",
-                    color: "#74334e",
-                    paper: "#fffaf0",
-                  },
-                  400,
-                  150,
-                )
-              }
-            >
+            <button className="vb-btn vb-primary" onClick={addText}>
               <Plus size={18} />
               {t("Add text", "أضيفي نصًا")}
             </button>
