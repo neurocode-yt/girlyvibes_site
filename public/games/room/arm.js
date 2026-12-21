@@ -1,4 +1,4 @@
-import { wrist as tile } from "./hand.js?v=arm2";
+import { wrist as tile } from "./hand.js?v=arm3";
 
 // All positions are in the studio's original coordinate space. Concentrate
 // vertices around the elbow and the narrow gap between sleeve and bodice.
