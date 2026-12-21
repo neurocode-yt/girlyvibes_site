@@ -228,14 +228,12 @@ FRAMES = """async ({software,fps}) => {
 
 # Compare the rendered layers at native resolution. A continuous arm alone
 # doesn't catch a sleeve pulling the embroidered panel away from the torso.
-OPAL = """async () => {
+SLEEVES = """async () => {
   const {createModel}=await import('./room/front.js?v=opal2');
   const {dress}=await import('./room/wardrobe.js?v=opal2');
   const {pose,durations}=await import('./room/motion.js?v=harmony1');
   const {collection}=await import('./room/collection.js?v=closet1');
   const {tones,groups:g}=collection(window.GIRLY_VIBES_CATALOG);
-  const dresses=g.dresses.find(item=>item.id==='opal-gown');
-  const parts=await dress(tones[0],{dresses,bottoms:g.bottoms[0],tops:null,socks:null,shoes:null});
   const out=document.createElement('canvas');
   out.width=233; out.height=180;
   const model=createModel(out);
@@ -252,14 +250,30 @@ OPAL = """async () => {
     read.drawImage(out,-12,0);
     return read.getImageData(0,0,98,180).data;
   };
-  model.wear(parts.filter(p=>p.kind==='body'));
-  const skin=Array.from({length:steps+1},(_,i)=>sample(i));
-  model.wear(parts.filter(p=>p.kind==='dresses'||p.kind==='sleeve'));
-  for(let i=0;i<=steps;i++){
-    const cloth=sample(i);
-    for(let j=3;j<cloth.length;j+=4){
-      if(skin[i][j]>230 && cloth[j]<160)
-        throw Error('Exposed Opal seam at frame '+i+' x='+(366+((j>>2)%98))+' y='+(470+Math.floor(j/392)));
+  for(const id of ['opal-gown','lavender-peplum']){
+    const item=[...g.dresses,...g.tops].find(piece=>piece.id===id);
+    const look={dresses:null,bottoms:g.bottoms[0],tops:null,socks:null,shoes:null,[item.group]:item};
+    const parts=await dress(tones[0],look);
+    model.wear(parts.filter(p=>p.kind==='body'));
+    const skin=Array.from({length:steps+1},(_,i)=>sample(i));
+    model.wear(parts.filter(p=>p.kind===item.group||p.kind==='sleeve'));
+    for(let i=0;i<=steps;i++){
+      const cloth=sample(i);
+      for(let j=3;j<cloth.length;j+=4){
+        if(skin[i][j]>230 && cloth[j]<160)
+          throw Error('Exposed '+id+' seam at frame '+i+' x='+(366+((j>>2)%98))+' y='+(470+Math.floor(j/392)));
+      }
+      // The gingham used to smear across the clear space below the raised sleeve.
+      if(id==='lavender-peplum' && i===steps/2){
+        for(let y=530;y<546;y++){
+          let fringe=0;
+          for(let x=366;x<410;x++){
+            const alpha=cloth[((y-470)*98+x-366)*4+3];
+            if(alpha>16 && alpha<190)fringe++;
+          }
+          if(fringe>4)throw Error('Stretched gingham under sleeve at y='+y);
+        }
+      }
     }
   }
   return steps+1;
@@ -289,7 +303,7 @@ def verify(url, frames):
 
             page.goto(url.split("?")[0]+("?lang=ar" if software else "?lang=en"))
             ready()
-            print("Checked Opal sleeve and bodice coverage in", page.evaluate(OPAL), "frames", flush=True)
+            print("Checked Opal and gingham seams in", page.evaluate(SLEEVES), "frames each", flush=True)
             expect(page.locator(".turn,#front,#left,#right,#spin,[data-rotation]")).to_have_count(0)
             expect(page.locator("[data-move]")).to_have_count(7)
             expect(page).to_have_title(

@@ -62,30 +62,47 @@ const ct = Math.cos(0.215),
 // The Opal puff hangs from the flower, with a fitted panel on the other
 // side of the seam. Keep both meshes coincident above the underarm, then
 // swing the entire scalloped cuff clear of the waist as a single piece.
-function opalMesh(sleeve) {
+function opalPoint(x, y, sleeve) {
+  const rise = smooth(362, 445, y);
+  const gather = smooth(455, 555, y);
+  const relax = 1 - smooth(507, 595, y);
+  const free = sleeve ? smooth(512, 664, y) : 0;
+  const side = 1 - smooth(388, 448, x);
+  const seamX = -(14 + 13 * gather) * side * rise * relax;
+  const seamY = -(15 + 14 * gather) * side * rise * relax;
+  const drape = (1 - smooth(310, 390, x)) * (sleeve ? 1 : 1 - smooth(512, 560, y));
+  const follow = mix(drape, 1, free) * rise;
+  // Rotate the loose folds about the flower with a little vertical
+  // compression where the fabric bunches over the bent elbow.
+  const dx = -26 - 0.43 * (y - 441) - 0.09 * (x - 345);
+  const dy = -17 + 0.38 * (x - 312) - 0.22 * (y - 441);
+  return [mix(seamX, dx, follow), mix(seamY, dy, follow), follow];
+}
+
+// The gingham cuff ends above the elbow. Separate its motion from the
+// side panel across the unpainted gap between the ruffle and the waist.
+function peplumPoint(x, y) {
+  const cap = smooth(352, 464, y);
+  const crease = smooth(352, 531, y) * (1 - smooth(530, 603, y)) * (1 - smooth(375, 442, x));
+  const free = 1 - smooth(322 + 47 * smooth(522, 560, y), 382, x);
+  const dx = -0.465 * (y - 409) - 0.1 * (x - 352) - 15;
+  const dy = 0.56 * (x - 350) - 0.18 * (y - 409) - 3;
+  const cuff = free * cap * (1 - smooth(570, 604, y));
+  return [mix(-15 * crease, dx, cuff), mix(-41 * crease, dy, cuff), 0];
+}
+
+function fittedMesh(point, sleeve = false) {
   const field = new Float32Array(xs.length * ys.length * 3);
   const points = [];
   for (let j = ys.indexOf(352); ys[j] < (sleeve ? 680 : 600); j++) {
     const y = ys[j];
     if (sleeve && y < 500) continue;
-    const rise = smooth(362, 445, y);
-    const gather = smooth(455, 555, y);
-    const relax = 1 - smooth(507, 595, y);
-    const free = sleeve ? smooth(512, 664, y) : 0;
     for (let i = xs.indexOf(160); xs[i] < 448; i++) {
       const x = xs[i],
         k = 3 * (j * xs.length + i);
-      const side = 1 - smooth(388, 448, x);
-      const seamX = -(14 + 13 * gather) * side * rise * relax;
-      const seamY = -(15 + 14 * gather) * side * rise * relax;
-      const drape = (1 - smooth(310, 390, x)) * (sleeve ? 1 : 1 - smooth(512, 560, y));
-      const follow = mix(drape, 1, free) * rise;
-      // Rotate the loose folds about the flower with a little vertical
-      // compression where the fabric bunches over the bent elbow.
-      const dx = -26 - 0.43 * (y - 441) - 0.09 * (x - 345);
-      const dy = -17 + 0.38 * (x - 312) - 0.22 * (y - 441);
+      const [dx, dy, follow] = point(x, y, sleeve);
       field[k + 2] = follow;
-      points.push([k, mix(seamX, dx, follow), mix(seamY, dy, follow)]);
+      points.push([k, dx, dy]);
     }
   }
   return ([swing], lift = 0) => {
@@ -100,7 +117,8 @@ function opalMesh(sleeve) {
 
 export function armMesh(part) {
   const name = part.id ?? part.kind;
-  if (name === "opal-gown") return opalMesh(part.kind === "sleeve");
+  if (name === "opal-gown") return fittedMesh(opalPoint, part.kind === "sleeve");
+  if (name === "lavender-peplum") return fittedMesh(peplumPoint);
   const tuned = Object.hasOwn(cuts, name);
   if (!tuned && !part.sleeve) return null;
   const ribbon = part.sleeve === "ribbon";
