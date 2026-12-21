@@ -1,5 +1,8 @@
 import { lensChoices, lensLayer, lensCard, lensX, lensY } from "./lenses.js?v=1";
 import { cardURL, fittedCard, pickerFeedback } from "./feedback.js?v=1";
+import { createVanity } from "./vanity.js?v=1";
+import { readMakeup, makeupName, looks } from "./looks.js?v=1";
+import { makeupX, makeupY, makeupLayer } from "./makeup.js?v=1";
 
 const { width, height, tones, layers } = window.GIRLY_VIBES_CATALOG;
 const SVG = "http://www.w3.org/2000/svg";
@@ -30,6 +33,7 @@ const catalog = new Map([
   ["socks", { label: tr("Socks", "الجوارب"), empty: tr("No socks", "بدون جوارب"), items: [] }],
   ["shoes", { label: tr("Shoes", "الأحذية"), empty: tr("No shoes", "بدون حذاء"), items: [] }],
   ["lenses", { label: tr("Lenses", "عدسات"), items: lensChoices(tr) }],
+  ["makeup", { label: tr("Makeup", "مكياج"), items: looks }],
 ]);
 for (const layer of layers) catalog.get(layer.group).items.push(layer);
 const topShelves = new Map([
@@ -69,6 +73,7 @@ const initialLook = {
   socks: null,
   shoes: null,
   lenses: catalog.get("lenses").items[0],
+  makeup: null,
 };
 
 const doll = document.querySelector("#doll");
@@ -97,6 +102,11 @@ const fitting = pickerFeedback();
 let worn;
 let maskId = 0;
 let rendered = [];
+const faceTab = key => key === "lenses" || key === "makeup";
+const vanity = createVanity(document.querySelector("#vanity"), tr, loadImage, (makeup, button) => {
+  look.makeup = makeup;
+  renderStage(button, makeupName(makeup, tr) || tr("Original face", "الوجه الأصلي"));
+}, on => doll.classList.toggle("comparing", on));
 const neckBlend = { start: 1015, end: 1125 };
 const previewObserver = typeof IntersectionObserver === "function" ? new IntersectionObserver(entries => {
   for (const entry of entries) {
@@ -107,7 +117,7 @@ const previewObserver = typeof IntersectionObserver === "function" ? new Interse
 }, { rootMargin: "100px" }) : null;
 doll.style.aspectRatio = width + " / " + height;
 function framePortrait() {
-  const close = active === "lenses";
+  const close = faceTab(active);
   doll.classList.toggle("closeup", close);
   const scene = doll.firstElementChild;
   if (!scene) return;
@@ -128,6 +138,10 @@ if (embedded) {
     if (saved) {
       tone = tones.find(choice => choice.id === saved.tone) || tone;
       for (const [key, group] of catalog) {
+        if (key === "makeup") {
+          look.makeup = readMakeup(saved.makeup);
+          continue;
+        }
         if (saved[key] === null && group.empty) look[key] = null;
         else look[key] = group.items.find(piece => piece.id === saved[key]) || look[key];
       }
@@ -141,7 +155,7 @@ function saveOutfit() {
   if (!embedded) return;
   try {
     const selected = Object.fromEntries(Object.entries(look).map(([key, piece]) => [key, piece?.id || null]));
-    localStorage.setItem("gv-layered-studio-look", JSON.stringify({ tone: tone.id, ...selected }));
+    localStorage.setItem("gv-layered-studio-look", JSON.stringify({ tone: tone.id, ...selected, makeup: look.makeup }));
   } catch {
     // The wardrobe is also playable without storage.
   }
@@ -229,7 +243,7 @@ function currentStack() {
     ? [[tr("Socks", "الجوارب"), look.socks], [tr("Shoes", "الحذاء"), look.shoes], [tr("Dress", "الفستان"), look.dresses]]
     : [[tr("Socks", "الجوارب"), look.socks], [tr("Shoes", "الحذاء"), look.shoes], [tr("Bottom", "الجزء السفلي"), look.bottoms], [tr("Top", "البلوزة"), look.tops]];
   const head = {
-    name: look.lenses.palette ? look.lenses.name : tr("Original portrait", "الصورة الأصلية"),
+    name: [look.lenses.palette && look.lenses.name, makeupName(look.makeup, tr)].filter(Boolean).join(", ") || tr("Original portrait", "الصورة الأصلية"),
     label: look.lenses.palette ? tr("Head and lenses", "الرأس والعدسات") : tr("Head and hair", "الرأس والشعر"),
     file: tone.preview, width, height, part: "head",
   };
@@ -385,6 +399,10 @@ function buildScene(stack) {
       defs.append(gradient);
       viewport.setAttribute("mask", maskGraphic(defs, [svg("rect", { width, height: neckBlend.end, fill: `url(#${id})` })]));
       scene.append(viewport);
+      if (layer.makeup) {
+        scene.append(svg("image", { class: "face-paint", href: layer.makeup.toDataURL(), x: makeupX, y: makeupY,
+          width: layer.makeup.width, height: layer.makeup.height }));
+      }
       if (layer.lens) {
         scene.append(svg("image", { href: layer.lens.toDataURL(), x: lensX, y: lensY,
           width: layer.lens.width, height: layer.lens.height }));
@@ -425,6 +443,7 @@ async function renderStage(button, confirmation) {
     window.studioFootwear.fit(stack, images);
     const head = stack.findIndex(layer => layer.part === "head");
     if (head !== -1) stack[head].lens = lensLayer(images[head], tone, look.lenses);
+    if (head !== -1) stack[head].makeup = makeupLayer(tone, look.makeup);
     doll.replaceChildren(buildScene(stack));
     framePortrait();
     rendered = stack.map((layer, index) => ({ layer, image: images[index] }));
@@ -442,7 +461,7 @@ async function renderStage(button, confirmation) {
     worn = { tone, look: { ...look } };
     updateControls();
     finish();
-    if (button) {
+    if (button || active === "makeup") {
       saveOutfit();
       announcement.textContent = confirmation;
     }
@@ -453,7 +472,7 @@ async function renderStage(button, confirmation) {
     if (worn) {
       tone = worn.tone;
       look = { ...worn.look };
-      if (active === "lenses") renderItems();
+      if (faceTab(active)) renderItems();
       updateControls();
     }
     console.error("Unable to draw the studio layers", error);
@@ -546,6 +565,7 @@ if (embedded) {
         temporary.save();
         temporary.scale(displayScale, displayScale);
         temporary.drawImage(image, layer.offsetX || 0, 0);
+        if (layer.makeup) temporary.drawImage(layer.makeup, makeupX, makeupY);
         if (layer.lens) temporary.drawImage(layer.lens, lensX, lensY);
         if (layer.part === "body") {
           eraseHiddenBody();
@@ -628,6 +648,7 @@ function setPressed(button, pressed) {
 }
 
 function updateControls() {
+  if (active === "makeup") vanity.update(tone, look);
   const selectedTone = worn?.tone ?? tone;
   const selectedLook = worn?.look ?? look;
   document.querySelector("#tone-name").textContent = selectedTone.name;
@@ -725,6 +746,14 @@ function renderItems() {
     items.removeAttribute("tabindex");
   }
   document.querySelector("#category-heading").textContent = group.label;
+  document.querySelector(".item-section").classList.toggle("beauty-open", active === "makeup");
+  if (active === "makeup") {
+    document.querySelector("#item-count").textContent = formatNumber.format(looks.length);
+    items.replaceChildren();
+    updateControls();
+    return;
+  }
+  vanity.hide();
   document.querySelector("#item-count").textContent = formatNumber.format(group.items.length) + tr(group.items.length === 1 ? " piece" : " pieces", " قطعة");
   const previews = [];
   function renderCard(piece) {
@@ -751,7 +780,7 @@ function renderItems() {
       card.onerror = async () => {
         // New pieces can be tried before their small WebP has been built.
         try {
-          const { thumbnail } = await import("../room/wardrobe.js?v=cards1");
+          const { thumbnail } = await import("../room/wardrobe.js?v=beauty1");
           const canvas = await thumbnail(piece);
           canvas.className = "item-thumb";
           card.replaceWith(canvas);
@@ -816,7 +845,7 @@ for (const choice of tones) {
   button.append(document.createElement("span"));
   button.onclick = () => {
     tone = choice;
-    if (active === "lenses") renderItems();
+    if (faceTab(active)) renderItems();
     renderStage(button, tr(choice.name + " selected.", "تم اختيار " + choice.name));
   };
   toneList.append(button);
@@ -832,7 +861,7 @@ for (const [key, group] of available) {
     if (active === key) return;
     active = key;
     renderItems();
-    if (key === "lenses" && matchMedia("(max-width: 690px)").matches) {
+    if (faceTab(key) && matchMedia("(max-width: 690px)").matches) {
       document.querySelector(".stage").scrollIntoView({ block: "start", behavior: "instant" });
     }
   };
