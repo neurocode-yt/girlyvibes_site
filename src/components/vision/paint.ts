@@ -195,19 +195,27 @@ export function paint(
   }
 }
 
-export function download(canvas: HTMLCanvasElement) {
+export function download(
+  canvas: HTMLCanvasElement,
+  format: "png" | "jpeg",
+  name = "girly-vibes-vision-board",
+) {
   return new Promise<void>((resolve, reject) =>
-    canvas.toBlob((blob) => {
-      if (!blob) {
-        reject(new Error("PNG export failed"));
-        return;
-      }
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "girly-vibes-vision-board.png";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-      resolve();
-    }),
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          reject(new Error("PNG export failed"));
+          return;
+        }
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = (name.trim() || "vision-board") + "." + format;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+        resolve();
+      },
+      "image/" + format,
+      0.94,
+    ),
   );
 }

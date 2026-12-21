@@ -639,3 +639,48 @@
     font-size: 10px;
   }
 }
+.vb-export {
+  width: min(92vw, 900px);
+}
+.vb-export > canvas {
+  max-width: 100%;
+  max-height: 62svh;
+  margin: 20px auto;
+  box-shadow: var(--shadow-card);
+}
+.vb-export .vb-btn {
+  flex: 1;
+}
+@media print {
+  body:has(.vb-export) * {
+    visibility: hidden;
+  }
+  body:has(.vb-export) .vb-export > canvas {
+    visibility: visible;
+    max-width: 100%;
+    max-height: 96vh;
+    box-shadow: none;
+    margin: 0 auto;
+  }
+  .vb-export[open] {
+    max-width: none;
+    max-height: none;
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    grid-template-rows: 0 1fr 0;
+    overflow: hidden;
+  }
+  .vb-export::backdrop {
+    background: white;
+    backdrop-filter: none;
+  }
+  body:has(.vb-export) .vb-shell > :not(.vb-export) {
+    display: none;
+  }
+}

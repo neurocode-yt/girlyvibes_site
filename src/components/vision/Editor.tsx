@@ -32,7 +32,7 @@ import {
   type History,
 } from "./model";
 import { importPhoto, useDraft } from "./local";
-import { download } from "./paint";
+import { Export } from "./Export";
 import { Library } from "./Library";
 import { Stage } from "./Stage";
 import { Tools, type Tab } from "./Tools";
@@ -79,6 +79,7 @@ export function Editor() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [ready, setReady] = useState<"ready" | "loading" | "error">("loading");
+  const [exporting, setExporting] = useState(false);
   const [library, setLibrary] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   function select(p?: Piece) {
@@ -185,6 +186,7 @@ export function Editor() {
     function shortcut(e: KeyboardEvent) {
       if (
         library ||
+        exporting ||
         busy ||
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement
@@ -204,7 +206,7 @@ export function Editor() {
       }
     }
     function paste(e: ClipboardEvent) {
-      if (!library && e.clipboardData?.files.length) {
+      if (!library && !exporting && e.clipboardData?.files.length) {
         e.preventDefault();
         void upload([...e.clipboardData.files]);
       }
@@ -270,11 +272,7 @@ export function Editor() {
             <button
               className="vb-btn vb-primary"
               disabled={ready !== "ready"}
-              onClick={() =>
-                download(canvas.current!).catch(() =>
-                  setError(t("Download failed", "تعذّر التنزيل")),
-                )
-              }
+              onClick={() => setExporting(true)}
             >
               <Download size={17} />
               {t("Download", "تنزيل")}
@@ -289,6 +287,14 @@ export function Editor() {
               <X size={18} />
             </button>
           </p>
+        )}
+        {exporting && canvas.current && (
+          <Export
+            ar={ar}
+            name={board.name}
+            canvas={canvas.current}
+            close={() => setExporting(false)}
+          />
         )}
         {library && (
           <Library
