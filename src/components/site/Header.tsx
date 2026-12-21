@@ -98,6 +98,9 @@ function NavigationLinks({
       <a href={home + "#calm"} onClick={onNavigate}>
         {t("nav.calm")}
       </a>
+      <Link to="/vision-board" activeOptions={{ includeSearch: false }} onClick={onNavigate}>
+        {ar ? "لوحة الأحلام" : "Vision Board"}
+      </Link>
       <Link to="/games" activeOptions={{ includeSearch: false }} onClick={onNavigate}>
         {ar ? "الألعاب" : "Games"} <span aria-hidden="true">🎮</span>
       </Link>

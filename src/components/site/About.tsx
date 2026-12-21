@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { useI18n } from "@/lib/i18n";
 import read from "@/assets/app-preview/read-v1.webp";
@@ -101,6 +102,11 @@ export function Features() {
                 <p className="mt-2 text-sm text-[color:var(--mauve)]/70 leading-relaxed">
                   {t(`features.${k}.d`)}
                 </p>
+                {k === "vision" && (
+                  <Link to="/vision-board" className="inline-block mt-3 font-bold text-[color:var(--rose-deep)] underline underline-offset-4">
+                    {lang === "ar" ? "صمّمي لوحة أحلامكِ" : "Create your vision board"}
+                  </Link>
+                )}
               </div>
             </motion.div>
           </ThreeDTilt>
