@@ -36,6 +36,7 @@ function Bow() {
 }
 export function Bunny({ game }: { game: CocoGame }) {
   const { mood, equipped } = game;
+  const laughing = mood === "petting" || mood === "giggling" || mood === "tumbling";
   return (
     <svg
       className="coco-bunny"
@@ -102,7 +103,8 @@ export function Bunny({ game }: { game: CocoGame }) {
         <ellipse cx="150" cy="266" rx="47" ry="39" fill="#fffaf4" stroke="none" />
         {sides.map((s) => (
           <g key={s} transform={mirror(s)}>
-            <g className="cc-foot">
+            <g className={s === 1 ? "cc-foot" : "cc-foot cc-far-foot"}>
+              {mood === "tumbling" && <path d="M82 279 Q82 247 105 244 Q128 245 126 281 Z" />}
               <ellipse transform="rotate(-27 100 285)" cx="100" cy="285" rx="29" ry="34" />
               <g fill="url(#cc-pink)" stroke="none" transform="rotate(-27 100 285)">
                 <ellipse cx="100" cy="292" rx="14" ry="11" />
@@ -111,7 +113,7 @@ export function Bunny({ game }: { game: CocoGame }) {
                 ))}
               </g>
             </g>
-            <g className="cc-paw">
+            <g className={s === 1 ? "cc-paw" : "cc-paw cc-far-paw"}>
               <path d="M88 224 C75 238 91 267 114 262 Q131 257 121 239 Q116 224 99 218" />
               <path
                 d="M120 251 q-6 -3 -7 0 M112 258 q-2 -6 -7 -5"
@@ -147,12 +149,10 @@ export function Bunny({ game }: { game: CocoGame }) {
                   strokeWidth="2"
                 />
                 <ellipse cx="72" cy="176" rx="4" ry="2.5" fill="white" />
-                {mood === "petting" || mood === "sleeping" ? (
+                {laughing || mood === "sleeping" ? (
                   <path
                     d={
-                      mood === "petting"
-                        ? "M85 163 Q98 141 113 162"
-                        : "M84 154 Q97 170 113 154 M86 156 l-5 2"
+                      laughing ? "M85 163 Q98 141 113 162" : "M84 154 Q97 170 113 154 M86 156 l-5 2"
                     }
                     stroke="#5d3437"
                     strokeWidth="4.5"
@@ -202,13 +202,13 @@ export function Bunny({ game }: { game: CocoGame }) {
             <ellipse cx="150" cy="185" rx="28" ry="16" fill="#fffdf8" />
             <path d="M142 173 C139 166 161 166 158 173 L150 179Z" fill="#d96772" />
             <ellipse cx="147" cy="171" rx="3" ry="1.5" fill="white" />
-            {mood === "eating" || mood === "petting" ? (
+            {mood === "eating" || laughing ? (
               <ellipse
                 className="cc-mouth"
                 cx="150"
                 cy="187"
                 rx="7"
-                ry="8"
+                ry={mood === "tumbling" ? 11 : 8}
                 fill="#da6476"
                 stroke="#88414a"
                 strokeWidth="2"

@@ -1014,3 +1014,176 @@
     transform: rotate(135deg);
   }
 }
+
+/* Pivot about the body. Give each foot its own hip joint in the mirrored drawing. */
+.cc-friend {
+  --fall: 1;
+}
+.cc-friend[data-roll="left"] {
+  --fall: -1;
+}
+[data-mood="giggling"] .cc-head,
+[data-mood="tumbling"] .cc-head {
+  rotate: 0deg;
+  animation: cc-laugh 0.32s ease-in-out infinite;
+}
+[data-mood="giggling"] .cc-mouth,
+[data-mood="tumbling"] .cc-mouth,
+[data-mood="petting"] .cc-mouth {
+  animation: cc-laugh-mouth 0.19s ease-in-out infinite;
+}
+:is([data-mood="giggling"], [data-mood="tumbling"]) .cc-paw {
+  animation: cc-flutter 0.38s ease-in-out infinite alternate;
+}
+:is([data-mood="giggling"], [data-mood="tumbling"]) .cc-far-paw {
+  animation-delay: -0.25s;
+}
+[data-mood="giggling"] .cc-jump {
+  animation: cc-wiggle 0.42s ease-in-out 4;
+  transform-origin: 50% 93%;
+}
+[data-mood="tumbling"] .cc-jump {
+  animation: cc-roll 2.95s both;
+  transform-origin: 50% 61.65%;
+}
+[data-mood="tumbling"] .cc-shadow {
+  animation: cc-roll-shadow 2.95s both;
+}
+[data-mood="tumbling"] .cc-foot {
+  transform-origin: 105px 246px;
+  animation: cc-kick 0.44s ease-in-out 0.51s 4;
+}
+[data-mood="tumbling"] .cc-far-foot {
+  animation-delay: 0.73s;
+}
+[data-mood="tumbling"] .cc-ear {
+  animation: cc-flop 0.54s 0.09s 5;
+}
+[data-mood="tumbling"] .cc-ear-r {
+  animation-delay: 0.22s;
+}
+[data-mood="tumbling"] .cc-love {
+  top: 50%;
+  animation-duration: 1.8s;
+}
+[data-mood="tumbling"] .cc-chat {
+  animation: cc-call 2.95s both;
+}
+@keyframes cc-roll {
+  0%,
+  100% {
+    transform: translate(0) rotate(0);
+  }
+  7% {
+    transform: translate(0, -3%) rotate(calc(var(--fall) * -9deg));
+    animation-timing-function: ease-in;
+  }
+  21% {
+    transform: translate(calc(var(--fall) * 6%), 4%) rotate(calc(var(--fall) * 88deg));
+    animation-timing-function: ease-out;
+  }
+  29% {
+    transform: translate(calc(var(--fall) * 5%), 1%) rotate(calc(var(--fall) * 72deg));
+  }
+  37%,
+  55%,
+  73% {
+    transform: translate(calc(var(--fall) * 6%), 4%) rotate(calc(var(--fall) * 84deg));
+  }
+  46%,
+  64% {
+    transform: translate(calc(var(--fall) * 6%), 3%) rotate(calc(var(--fall) * 79deg));
+  }
+  80% {
+    transform: translate(calc(var(--fall) * 7%), 4%) rotate(calc(var(--fall) * 90deg));
+    animation-timing-function: ease-out;
+  }
+  93% {
+    transform: translate(0, -6%) rotate(calc(var(--fall) * -7deg));
+  }
+}
+@keyframes cc-roll-shadow {
+  0%,
+  100% {
+    scale: 1;
+  }
+  21%,
+  81% {
+    scale: 1.27 1.1;
+    translate: calc(var(--fall) * 8%) 0;
+  }
+  93% {
+    scale: 0.76;
+  }
+}
+@keyframes cc-kick {
+  0%,
+  100% {
+    transform: none;
+  }
+  28% {
+    transform: rotate(-19deg) translateY(-6px);
+  }
+  62% {
+    transform: rotate(27deg) translateY(13px);
+  }
+}
+@keyframes cc-flop {
+  40% {
+    rotate: calc(var(--fall) * -15deg);
+  }
+  74% {
+    rotate: 9deg;
+  }
+}
+@keyframes cc-wiggle {
+  25% {
+    transform: rotate(5deg) translateY(-2%);
+  }
+  75% {
+    transform: rotate(-5deg);
+  }
+}
+@keyframes cc-laugh {
+  0%,
+  100% {
+    transform: translateY(2px) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(3deg);
+  }
+}
+@keyframes cc-laugh-mouth {
+  50% {
+    transform: scale(0.88, 0.47);
+  }
+}
+@keyframes cc-flutter {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(-57deg);
+  }
+}
+@keyframes cc-call {
+  0%,
+  25% {
+    opacity: 0;
+  }
+  36%,
+  94% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-mood="tumbling"] .cc-jump {
+    transform: rotate(calc(var(--fall) * 12deg));
+  }
+  [data-mood="tumbling"] .cc-foot {
+    transform: rotate(22deg);
+  }
+}
