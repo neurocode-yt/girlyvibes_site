@@ -1,4 +1,4 @@
-"""Rebuild the Opal and lavender greetings from the Dressing Room animation.
+"""Rebuild the five homepage looks and greeting from the Dressing Room animation.
 
 Serve public/ on localhost:8758. Requires Edge, Playwright and FFmpeg
 with libwebp_anim. Set FFMPEG to override the executable on PATH.
@@ -13,24 +13,33 @@ from playwright.sync_api import sync_playwright
 
 
 OUT = Path(__file__).resolve().parents[1] / "public" / "story"
+LOOKS = ("mauve-bow-tie-flared-dress", "lavender-peplum", "pink-gown",
+         "rose-fur-collar-coat-dress")
 SETUP = """async () => {
-  const {createModel}=await import('./room/front.js?v=opal2');
-  const {dress}=await import('./room/wardrobe.js?v=opal2');
-  const {pose}=await import('./room/motion.js?v=harmony1');
+  const {createModel}=await import('./room/front.js?v=palm1');
+  const {dress}=await import('./room/wardrobe.js?v=palm1');
+  const {pose}=await import('./room/motion.js?v=palm1');
   const {collection}=await import('./room/collection.js?v=closet1');
   const {tones,groups:g}=collection(window.GIRLY_VIBES_CATALOG);
-  const dresses=g.dresses.find(item=>item.id==='opal-gown');
-  const tops=g.tops.find(item=>item.id==='lavender-peplum');
   const canvas=document.createElement('canvas');
   canvas.width=canvas.height=960;
   const model=createModel(canvas);
   model.resize(1950,1965);
-  window.wearGreeting=async gown=>{
-    model.wear(await dress(tones[0],{dresses:gown?dresses:null,tops:gown?null:tops,
-                                     bottoms:g.bottoms[0],shoes:null,socks:null}));
+  const margin=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+  margin.canvas.width=16; margin.canvas.height=445;
+  window.wearGreeting=async id=>{
+    const item=[...g.dresses,...g.tops].find(piece=>piece.id===id);
+    model.wear(await dress(tones[0],{dresses:null,tops:null,bottoms:g.bottoms[0],
+                                     shoes:null,socks:null,[item.group]:item}));
   };
   window.greetingFrame=([phase,mime])=>{
     model.draw(pose('wave',phase),0,true);
+    // Leave space for the little finger, including the outer swing.
+    margin.clearRect(0,0,16,445);
+    margin.drawImage(canvas,0,-145);
+    const pixels=margin.getImageData(0,0,16,445).data;
+    for(let i=3;i<pixels.length;i+=4)
+      if(pixels[i]>45)throw Error('Hand too close to the greeting edge at '+phase);
     return canvas.toDataURL(mime,.94).split(',')[1];
   };
 }"""
@@ -49,10 +58,12 @@ def render(url):
 
         # Only the held wave is visible on the homepage. The still should
         # match the middle of the animation for reduced-motion visitors.
-        page.evaluate("wearGreeting(false)")
-        lavender = frame(0.5, "image/webp")
-        page.evaluate("wearGreeting(true)")
-        still = frame(0.5, "image/webp")
+        stills = {}
+        for item in LOOKS:
+            page.evaluate("id => wearGreeting(id)", item)
+            stills[item] = frame(0.5, "image/webp")
+        page.evaluate("id => wearGreeting(id)", "opal-gown")
+        stills["opal-gown"] = frame(0.5, "image/webp")
         frames = b"".join(frame(0.32 + 0.36 * step / 32) for step in range(33))
         app.close()
     animation = subprocess.run([
@@ -63,8 +74,8 @@ def render(url):
     ], input=frames, stdout=subprocess.PIPE, check=True).stdout
     if animation.count(b"ANMF") != 33:
         raise ValueError("The greeting must contain 33 frames")
-    (OUT / "opal-gown.webp").write_bytes(still)
-    (OUT / "lavender-peplum.webp").write_bytes(lavender)
+    for item, still in stills.items():
+        (OUT / (item + ".webp")).write_bytes(still)
     (OUT / "hello.webp").write_bytes(animation)
 
 
