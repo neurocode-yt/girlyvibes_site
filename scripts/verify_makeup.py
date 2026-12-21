@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright, expect
 
 CHECK = """async () => {
  const {looks,fullLook,regions,matchingLook,readMakeup}=await import('./dress-up/looks.js?v=1');
- const {makeupLayer}=await import('./dress-up/makeup.js?v=1');
+ const {makeupLayer}=await import('./dress-up/makeup.js?v=blink1');
  const tones=window.GIRLY_VIBES_CATALOG.tones;
  const assert=(value,msg)=>{if(!value)throw Error(msg)};
  assert(new Set(looks.map(p=>p.id)).size===27,'palette ids');

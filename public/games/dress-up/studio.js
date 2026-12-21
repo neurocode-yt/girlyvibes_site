@@ -1,8 +1,8 @@
 import { lensChoices, lensLayer, lensCard, lensX, lensY } from "./lenses.js?v=1";
 import { cardURL, fittedCard, pickerFeedback } from "./feedback.js?v=1";
-import { createVanity } from "./vanity.js?v=1";
+import { createVanity } from "./vanity.js?v=blink1";
 import { readMakeup, makeupName, looks } from "./looks.js?v=1";
-import { makeupX, makeupY, makeupLayer } from "./makeup.js?v=1";
+import { makeupX, makeupY, makeupLayer } from "./makeup.js?v=blink1";
 
 const { width, height, tones, layers } = window.GIRLY_VIBES_CATALOG;
 const SVG = "http://www.w3.org/2000/svg";
@@ -780,7 +780,7 @@ function renderItems() {
       card.onerror = async () => {
         // New pieces can be tried before their small WebP has been built.
         try {
-          const { thumbnail } = await import("../room/wardrobe.js?v=beauty1");
+          const { thumbnail } = await import("../room/wardrobe.js?v=blink1");
           const canvas = await thumbnail(piece);
           canvas.className = "item-thumb";
           card.replaceWith(canvas);

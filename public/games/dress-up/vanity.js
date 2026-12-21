@@ -1,5 +1,5 @@
 import { looks, regions, matchingLook, fullLook, readMakeup, makeupName } from "./looks.js?v=1";
-import { makeupLayer, makeupX, makeupY } from "./makeup.js?v=1";
+import { makeupLayer, makeupX, makeupY } from "./makeup.js?v=blink1";
 import { lensLayer, lensX, lensY } from "./lenses.js?v=1";
 
 function element(tag, cls, text) {

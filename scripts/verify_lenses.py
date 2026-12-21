@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright, expect
 
 MASKS = """async () => {
   const {lensChoices,lensLayer}=await import('./dress-up/lenses.js?v=1');
-  const {load}=await import('./room/wardrobe.js?v=beauty1');
+  const {load}=await import('./room/wardrobe.js?v=blink1');
   const list=lensChoices(en=>en);
   let checked=0;
   for (const tone of window.GIRLY_VIBES_CATALOG.tones) {
