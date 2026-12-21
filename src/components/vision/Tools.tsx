@@ -103,7 +103,7 @@ export function Tools({ ar, tab, setTab, board, piece, change, add, commit, uplo
           e.target.value = "";
         }}
       />
-      <div className="vb-options">
+      <div className="vb-options" key={tab + (piece?.id ?? "")}>
         {tab === "photos" && (
           <>
             <button className="vb-upload" disabled={busy} onClick={() => pick(false)}>
@@ -134,6 +134,56 @@ export function Tools({ ar, tab, setTab, board, piece, change, add, commit, uplo
                     ))}
                   </div>
                 </div>
+                <details className="vb-adjust">
+                  <summary>{t("Crop & filters", "القص والفلاتر")}</summary>
+                  <div className="vb-field">
+                    {(["zoom", "panX", "panY"] as const).map((key, i) => (
+                      <label key={key}>
+                        {[t("Zoom", "تكبير"), t("Horizontal", "أفقي"), t("Vertical", "رأسي")][i]}
+                        <input
+                          type="range"
+                          dir="ltr"
+                          min={i ? 0 : 1}
+                          max={i ? 100 : 4}
+                          step={i ? 1 : 0.05}
+                          value={content[key] ?? (i ? 50 : 1)}
+                          onChange={(e) =>
+                            change({
+                              ...piece,
+                              content: { ...content, [key]: e.target.valueAsNumber },
+                            })
+                          }
+                        />
+                      </label>
+                    ))}
+                    <div className="vb-choices">
+                      {(["original", "mono", "warm", "dream"] as const).map((effect, i) => (
+                        <button
+                          key={effect}
+                          aria-pressed={(content.effect ?? "original") === effect}
+                          onClick={() => change({ ...piece, content: { ...content, effect } })}
+                        >
+                          {
+                            (ar
+                              ? ["أصلي", "رمادي", "دافئ", "حالم"]
+                              : ["None", "B&W", "Warm", "Soft"])[i]
+                          }
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      className="vb-btn"
+                      onClick={() =>
+                        change({
+                          ...piece,
+                          content: { ...content, zoom: 1, panX: 50, panY: 50, effect: "original" },
+                        })
+                      }
+                    >
+                      {t("Reset crop & filters", "إلغاء القص والفلاتر")}
+                    </button>
+                  </div>
+                </details>
               </>
             )}
             <strong>{t("Inspiration", "صور للإلهام")}</strong>
@@ -266,15 +316,21 @@ export function Tools({ ar, tab, setTab, board, piece, change, add, commit, uplo
           <>
             <strong>{t("Canvas size", "مقاس اللوحة")}</strong>
             <div className="vb-choices">
-              {(["landscape", "square", "portrait"] as Format[]).map((format, i) => (
-                <button
-                  key={format}
-                  aria-pressed={board.format === format}
-                  onClick={() => commit(fitFormat(board, format))}
-                >
-                  {(ar ? ["أفقي", "مربع", "رأسي"] : ["Wide", "Square", "Tall"])[i]}
-                </button>
-              ))}
+              {(["landscape", "square", "portrait", "phone", "desktop"] as Format[]).map(
+                (format, i) => (
+                  <button
+                    key={format}
+                    aria-pressed={board.format === format}
+                    onClick={() => commit(fitFormat(board, format))}
+                  >
+                    {
+                      (ar
+                        ? ["أفقي", "مربع", "رأسي", "جوال", "حاسوب"]
+                        : ["Wide", "Square", "Tall", "Phone", "PC"])[i]
+                    }
+                  </button>
+                ),
+              )}
             </div>
             {swatches(t("Background", "الخلفية"), papers, board.background, (background) =>
               commit({ ...board, background }),

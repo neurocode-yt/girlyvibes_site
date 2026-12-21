@@ -85,11 +85,24 @@ export function Editor() {
         p.content.kind === "photo" ? "photos" : p.content.kind === "text" ? "text" : "stickers",
       );
   }
-  function commit(action: Board | "undo" | "redo") {
-    setHistory((prev) => historyStep(prev ?? initial(example), action));
+  const lastEdit = useRef({ key: "", time: 0 });
+  function commit(action: Board | "undo" | "redo", key = "") {
+    const time = Date.now();
+    const merge = key && lastEdit.current.key === key && time - lastEdit.current.time < 700;
+    lastEdit.current = { key, time };
+    setHistory((prev) =>
+      merge && prev && typeof action === "object"
+        ? { ...prev, current: action }
+        : historyStep(prev ?? initial(example), action),
+    );
   }
   function change(next: Piece) {
-    commit({ ...board, pieces: board.pieces.map((p) => (p.id === next.id ? next : p)) });
+    const field = document.activeElement;
+    const group =
+      field instanceof HTMLTextAreaElement || field instanceof HTMLInputElement
+        ? next.id + (field.getAttribute("aria-label") ?? field.parentElement?.textContent)
+        : "";
+    commit({ ...board, pieces: board.pieces.map((p) => (p.id === next.id ? next : p)) }, group);
   }
   function remove() {
     commit({ ...board, pieces: board.pieces.filter((p) => p.id !== active) });
@@ -134,7 +147,7 @@ export function Editor() {
       try {
         const { source, width, height } = await importPhoto(file);
         if (replace && piece?.content.kind === "photo") {
-          change({ ...piece, content: { ...piece.content, source } });
+          change({ ...piece, content: { ...piece.content, source, zoom: 1, panX: 50, panY: 50 } });
           break;
         }
         const offset = (pieces.length % 7) * 36;

@@ -36,10 +36,20 @@ export const formats = {
   landscape: [1200, 800],
   square: [1000, 1000],
   portrait: [800, 1200],
+  phone: [720, 1280],
+  desktop: [1280, 720],
 } as const;
 export type Format = keyof typeof formats;
 export type Frame = "plain" | "print" | "tape" | "round";
-export type Photo = { kind: "photo"; source: number | string; frame: Frame };
+export type Photo = {
+  kind: "photo";
+  source: number | string;
+  frame: Frame;
+  zoom?: number;
+  panX?: number;
+  panY?: number;
+  effect?: "original" | "mono" | "warm" | "dream";
+};
 export type Words = {
   kind: "text";
   value: string;
@@ -56,6 +66,8 @@ export type Piece = {
   width: number;
   height: number;
   angle: number;
+  opacity?: number;
+  locked?: boolean;
   content: Content;
 };
 export type Board = { format: Format; background: string; grid: boolean; pieces: Piece[] };

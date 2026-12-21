@@ -81,7 +81,13 @@ function words(c: Pen, text: Words, w: number, h: number) {
   });
 }
 
-function photo(c: Pen, image: HTMLImageElement, { frame, source }: Photo, w: number, h: number) {
+function photo(
+  c: Pen,
+  image: HTMLImageElement,
+  { frame, source, zoom: crop = 1, panX = 50, panY = 50, effect = "original" }: Photo,
+  w: number,
+  h: number,
+) {
   const border = frame === "print" || frame === "tape" ? Math.min(w, h) * 0.034 : 0;
   const dw = w - 2 * border,
     dh = h - 4 * border;
@@ -94,7 +100,7 @@ function photo(c: Pen, image: HTMLImageElement, { frame, source }: Photo, w: num
     sx = (source % 3) * (sw + 4) + 2;
     sy = Math.floor(source / 3) * (sh + 4) + 2;
   }
-  const zoom = Math.max(dw / sw, dh / sh);
+  const zoom = crop * Math.max(dw / sw, dh / sh);
   c.save();
   if (frame === "round") {
     c.beginPath();
@@ -106,10 +112,16 @@ function photo(c: Pen, image: HTMLImageElement, { frame, source }: Photo, w: num
     c.fillRect(0, 0, w, h);
     c.shadowColor = "transparent";
   }
+  c.filter = {
+    original: "none",
+    mono: "grayscale(1)",
+    warm: "sepia(.32) saturate(1.25)",
+    dream: "brightness(1.12) contrast(.9) saturate(.8)",
+  }[effect];
   c.drawImage(
     image,
-    sx + (sw - dw / zoom) / 2,
-    sy + (sh - dh / zoom) / 2,
+    sx + ((sw - dw / zoom) * panX) / 100,
+    sy + ((sh - dh / zoom) * panY) / 100,
     dw / zoom,
     dh / zoom,
     border,
@@ -124,7 +136,7 @@ function photo(c: Pen, image: HTMLImageElement, { frame, source }: Photo, w: num
     c.rotate(-0.04);
     c.scale(w / 360, w / 360);
     c.shadowColor = "transparent";
-    c.globalAlpha = 0.86;
+    c.globalAlpha *= 0.86;
     c.fillStyle = "#ffe5e9";
     c.fillRect(-74, -20, 148, 40);
     c.fillStyle = "#ed769560";
@@ -154,8 +166,9 @@ export function paint(
     for (let x = 0; x < w; x += 32) c.fillRect(x, 0, 1, h);
     for (let y = 0; y < h; y += 32) c.fillRect(0, y, w, 1);
   }
-  for (const { x, y, width, height, angle, content } of board.pieces) {
+  for (const { x, y, width, height, angle, content, opacity = 1 } of board.pieces) {
     c.save();
+    c.globalAlpha = opacity;
     c.translate(x, y);
     c.rotate((angle * Math.PI) / 180);
     c.translate(-width / 2, -height / 2);

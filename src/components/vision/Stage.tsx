@@ -86,7 +86,12 @@ export function Stage({ board, ar, active, select, change, remove, canvas, onRea
       dir="ltr"
       style={{
         aspectRatio: w / h,
-        maxWidth: "min(100%, " + (h > w ? 460 : w === h ? 650 : 1050) + "px)",
+        maxWidth:
+          "min(100%, " +
+          (h > w ? 460 : w === h ? 650 : 1050) +
+          "px, max(310px, " +
+          (w / h) * 71 +
+          "svh))",
       }}
       onPointerDown={() => select()}
       onPointerMove={(e) => {

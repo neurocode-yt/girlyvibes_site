@@ -426,3 +426,26 @@
     font-size: 23px;
   }
 }
+.vb-adjust {
+  border-block: 1px solid var(--thread);
+  font-size: 14px;
+  padding-block: 10px;
+}
+.vb-adjust summary {
+  font-weight: 750;
+  color: var(--cherry);
+}
+.vb-adjust .vb-field {
+  margin-top: 12px;
+}
+.vb input[type="range"] {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+}
+.vb-choices {
+  flex-wrap: wrap;
+}
+.vb-choices button {
+  min-width: 47px;
+}
