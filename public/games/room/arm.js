@@ -255,6 +255,8 @@ export function armMesh(part) {
       normalY = raised * Math.sin(axis);
     const round = smooth(0.2, 1.7, bend);
     const fold = skin ? smooth(1.05, 1.95, bend) : 0;
+    const midCos = Math.cos(bend * 0.5),
+      midSin = Math.sin(bend * 0.5);
     for (const { y, points, correction, reach, wrist } of rows) {
       // Gather excess fabric above the wrist, before rotating it with
       // the hand. The hem keeps its shape and returns on the downbeat.
@@ -281,10 +283,11 @@ export function armMesh(part) {
           u += correction * round * (1 - smooth(-30, 0, u));
           // Taper only the outside of a bent, uncovered elbow. Leave
           // the sleeve's fullness and the straight-arm silhouette alone.
-          const outer = smooth(0, 31, u);
-          const narrowing = 1 - smooth(0, v < 0 ? 80 : 135, Math.abs(v));
-          const r = mix(inside + 7 - 3.25 * fold, 18 - 12 * fold, smooth(-18, 35 - 10 * fold, u));
-          u -= 10 * fold * outer * narrowing;
+          const outer = smooth(-6, 27, u);
+          const along = Math.abs(v);
+          const narrowing = 1 - smooth(0, v < 0 ? 92 : 125, along);
+          const r = mix(inside + 7 - 3.25 * fold, 18 - 7 * fold, smooth(-18, 35 - 14 * fold, u));
+          u -= 12.5 * fold * outer * narrowing;
           const run = r * tan;
           if (v >= run) {
             const dx = u * cb - v * sb;
@@ -297,6 +300,18 @@ export function armMesh(part) {
             const radius = skin && fold ? Math.max(0, u + r) : u + r;
             v = radius * Math.sin(angle) - run;
             u = radius * Math.cos(angle) - r;
+          }
+          if (fold && outer) {
+            const side = -u * midSin + v * midCos;
+            // The reference slopes gently into a short rounded tip.
+            // Measure along the elbow bisector so this asymmetric contour
+            // follows the joint even as the wave changes direction.
+            const upper = 1 - smooth(0, 42, Math.abs(side + 25));
+            const forearm = 1 - smooth(0, 49, Math.abs(side - 30));
+            const offset = fold * outer * (5.4 * upper - 8.7 * forearm);
+            const tip = fold * outer * (1 - smooth(0, 25, Math.abs(side)));
+            u += offset * midCos - 4 * tip * midSin;
+            v += offset * midSin + 4 * tip * midCos;
           }
           px = 325 + ct * u - st * v;
           py = 622 + st * u + ct * v;
