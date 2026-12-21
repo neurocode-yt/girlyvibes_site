@@ -1,9 +1,10 @@
 import { birthdayScene } from "./birthday.js?v=party1";
 import { createSoundtrack } from "./sound.js?v=harmony1";
 import { collection } from "./collection.js?v=closet1";
-import { shelves } from "./shelves.js?v=closet1";
-import { dress, thumbnail } from "./wardrobe.js?v=arm5";
-import { createModel } from "./front.js?v=arm5";
+import { shelves } from "./shelves.js?v=lens1";
+import { dress, thumbnail, load, H, W } from "./wardrobe.js?v=lens1";
+import { createModel } from "./front.js?v=lens1";
+import { lensChoices, lensCard } from "../dress-up/lenses.js?v=1";
 import { pose, durations } from "./motion.js?v=arm5";
 const $ = (s) => document.querySelector(s);
 const arabic = new URLSearchParams(location.search).get("lang") === "ar";
@@ -37,6 +38,7 @@ const icons = {
   socks: "M10 3h9v12q0 3-3 4l-8 3q-5 1-5-4 0-2 3-3l4-2ZM10 7h9M15 19q0-4 4-4",
   shoes: "M3 7q4 5 8-1l5 6 4 1q2 1 2 4v2H2ZM2 16h20M14 9l-3 2M16 12l-2 1",
   check: "M5 12l5 5 9-10",
+  lenses: "M2 13Q12 1 22 13Q12 24 2 13ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 7V4M5 9 3 6M19 9l2-3",
 };
 function icon(id) {
   return (
@@ -98,6 +100,7 @@ const categories = {
     ["Mary Janes", "Berry sneakers", "Mint heels"],
     ["ماري جين", "حذاء رياضي", "كعب نعناعي"],
   ],
+  lenses: [tr("Lenses", "عدسات"), "#e1f1ff", [], []],
 };
 const stage = $("#stage"),
   canvas = $("#model"),
@@ -190,7 +193,7 @@ function stopMotion() {
   stage.removeAttribute("data-waiting");
   for (const btn of emotes.children) btn.setAttribute("aria-pressed", "false");
   effects.replaceChildren();
-  if (party) resize();
+  if (party || tab === "lenses") resize();
   else repaint();
 }
 document.addEventListener("visibilitychange", () => {
@@ -268,7 +271,7 @@ function play(key) {
     if (!$("#party").childElementCount)
       birthdayScene($("#party"), tr("Happy Birthday!", "عيد ميلاد سعيد!"));
     resize();
-  }
+  } else if (tab === "lenses") resize();
   stop.disabled = false;
   emotes.querySelector('[data-move="' + key + '"]').setAttribute("aria-pressed", "true");
   waiting = true;
@@ -304,6 +307,8 @@ function repaint(now = performance.now()) {
   paintedAt = now;
   model.draw(current, now, reduced.matches);
 }
+let zoom = 0,
+  cameraFrame;
 function resize() {
   const density = Math.min(2, Math.max(devicePixelRatio || 1, 1.5));
   const width = stage.clientWidth;
@@ -324,10 +329,32 @@ function resize() {
   stage.style.setProperty("--floor", foot + "px");
   stage.style.setProperty("--art", artHeight + "px");
   stage.style.setProperty("--shadow", artHeight * 0.35 + "px");
-  canvas.width = Math.max(1, Math.round(width * density));
-  canvas.height = Math.max(1, Math.round(height * density));
-  model.resize(artHeight * density, foot * density);
-  repaint();
+  const w = Math.max(1, Math.round(width * density));
+  const h = Math.max(1, Math.round(height * density));
+  if (canvas.width !== w) canvas.width = w;
+  if (canvas.height !== h) canvas.height = h;
+  // Keep the eyes between the controls. Magnify the native head texture,
+  // never the already rasterized full-length view.
+  const target = tab === "lenses" && !$("aside").hidden && !stage.dataset.emote ? 1 : 0;
+  const faceScale = Math.min(room / 294, width / 345, 3.125);
+  const closeFoot = top + room * 0.51 + (H - 197) * faceScale;
+  const start = performance.now(),
+    from = zoom;
+  stage.classList.toggle("closeup", !!target);
+  cancelAnimationFrame(cameraFrame);
+  function pan(now) {
+    const t =
+      reduced.matches || from === target ? 1 : Math.min(1, Math.max(0, (now - start) / 360));
+    zoom = from + (target - from) * t * t * (3 - 2 * t);
+    model.resize(
+      (artHeight + zoom * (H * faceScale - artHeight)) * density,
+      (foot + zoom * (closeFoot - foot)) * density,
+      W / 2 + (492 - W / 2) * zoom,
+    );
+    repaint();
+    if (t < 1) cameraFrame = requestAnimationFrame(pan);
+  }
+  pan(start);
 }
 function focusRoom() {
   const panel = $("aside");
@@ -398,7 +425,7 @@ async function update() {
     const outfit = look.dresses ? [look.dresses] : [look.tops, look.bottoms];
     canvas.setAttribute(
       "aria-label",
-      [tone, ...outfit, look.socks, look.shoes]
+      [tone, ...outfit, look.socks, look.shoes, look.lenses?.palette && look.lenses]
         .filter(Boolean)
         .map((i) => i.name)
         .join(", "),
@@ -408,6 +435,7 @@ async function update() {
   }
 }
 function choose(key, item) {
+  if (key === "lenses" && stage.dataset.emote) stopMotion();
   if (key === "tops" || key === "bottoms") look.dresses = null;
   const optional = ["socks", "shoes", "dresses"].includes(key);
   look[key] = optional && look[key] === item ? null : item;
@@ -510,7 +538,10 @@ filters.addEventListener(
   { passive: false },
 );
 function show(key) {
+  const cameraChange = (key === "lenses") !== (tab === "lenses");
   tab = key;
+  if (tab === "lenses" && stage.dataset.emote) stopMotion();
+  if (cameraChange) resize();
   const [title, tile] = categories[key];
   for (const b of $("nav").children) b.setAttribute("aria-pressed", String(b.dataset.key === key));
   $("h2").textContent = title + " · " + groups[key].length;
@@ -541,6 +572,10 @@ function show(key) {
 // Browsing a rack should never fetch six full-resolution garments.
 // Newly added items still work before their small cards are generated.
 async function previewCard(item) {
+  if (item.group === "lenses") {
+    const skin = tone;
+    return lensCard(await load(skin.preview), skin, item);
+  }
   const card = new Image();
   card.alt = "";
   card.fetchPriority = "low";
@@ -578,21 +613,23 @@ function drawPage(number) {
       const btn = document.createElement("button");
       btn.className = "piece";
       btn.dataset.piece = item.id;
+      if (key === "lenses") btn.style.setProperty("--tile", item.tile);
       const name = (arabic ? ar : en)[index] || item.name;
       label(btn, name);
       btn.innerHTML = '<span dir="auto"></span><i>' + icon("check") + "</i>";
       btn.querySelector("span").textContent = name;
-      if (!preview.has(item.id)) {
+      const cacheKey = key === "lenses" ? tone.id + item.id : item.id;
+      if (!preview.has(cacheKey)) {
         if (preview.size >= 48) preview.delete(preview.keys().next().value);
-        preview.set(item.id, previewCard(item));
+        preview.set(cacheKey, previewCard(item));
       }
       preview
-        .get(item.id)
+        .get(cacheKey)
         .then((c) => {
           if (btn.isConnected) btn.prepend(c);
         })
         .catch(() => {
-          preview.delete(item.id);
+          preview.delete(cacheKey);
           // A failed card can still be selected and loaded on the doll.
           if (btn.isConnected) btn.title = tr("Select to load ", "اختاري لتحميل ") + name;
         });
@@ -617,6 +654,7 @@ async function init() {
   new ResizeObserver(resize).observe(stage);
   resize();
   ({ groups, tones } = collection(window.GIRLY_VIBES_CATALOG));
+  groups.lenses = lensChoices(tr);
   for (const [key, [name, color]] of Object.entries(categories)) {
     const btn = document.createElement("button");
     btn.innerHTML = icon(key);
@@ -633,6 +671,7 @@ async function init() {
     label(btn, tr(swatch.name, "الدرجة " + (i + 1)));
     btn.onclick = () => {
       tone = swatch;
+      if (tab === "lenses") drawPage(pages.selectedIndex);
       update();
     };
     $("#tones").append(btn);
@@ -647,6 +686,7 @@ async function init() {
   };
   $("#reset").onclick = reset;
   reset();
+  if (new URLSearchParams(location.search).get("tab") === "lenses") show("lenses");
 }
 init()
   .then(() => {

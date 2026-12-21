@@ -517,6 +517,7 @@ h3 {
 }
 nav {
   gap: 5px;
+  container-type: inline-size;
 }
 nav button {
   background: var(--tile);
@@ -526,7 +527,8 @@ nav button {
   flex-direction: column;
   gap: 5px;
   height: 69px;
-  font-size: 11px;
+  min-width: 0;
+  font-size: clamp(9px, 3.5cqi, 11px);
 }
 nav svg {
   width: 26px;
@@ -654,6 +656,15 @@ nav button[aria-pressed="true"],
   -webkit-box-orient: vertical;
   overflow: hidden;
   overflow-wrap: anywhere;
+}
+.piece canvas.lens-card {
+  max-width: 156px;
+  max-height: 85px;
+  clip-path: ellipse(49% 46%);
+  object-fit: cover;
+}
+.closeup .shadow, .closeup .logo {
+  visibility: hidden;
 }
 .piece i {
   position: absolute;

@@ -1,6 +1,11 @@
 // Match the studio's top categories. The first matching rule wins.
 // Anything new still appears on All and in the last (fallback) shelf.
 const rules = {
+  lenses: [
+    ["Natural", "طبيعية", /^lens-(natural|onyx-black|honey|hazel-green)$/],
+    ["Dreamy", "حالمة", /^lens-(pink-rose|peach|amethyst|galaxy-purple)$/],
+    ["Cool", "باردة"],
+  ],
   tops: [
     ["Jackets", "جاكيتات", /\b(jacket|coat|hoodie|puffer|bomber|blazer|fur crop)\b/i],
     ["Cardigans", "سترات", /\b(cardigan|vest|bolero)\b/i],

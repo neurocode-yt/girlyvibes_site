@@ -1,5 +1,5 @@
 import { armMesh, elbowFrame, softwareArm, xs, ys } from "./arm.js?v=arm5";
-import { W, H } from "./wardrobe.js?v=arm5";
+import { W, H } from "./wardrobe.js?v=lens1";
 import { handTile, wrist } from "./hand.js?v=arm5";
 
 export function blinkAt(ms, reduced) {
@@ -185,7 +185,7 @@ uniform vec4 bounds, joints, elbow;
 out vec3 fold;
 uniform vec3 body;
 uniform vec2 viewport;
-uniform float scale, floorY, hem, breeze, reach;
+uniform float scale, floorY, centerX, hem, breeze, reach;
 uniform highp int piece;
 out vec2 tex;
 centroid out vec2 coveredTex;
@@ -221,7 +221,7 @@ void main(){
   float upper=max(arm,1.-smoothstep(622.,955.,y));
   p=pivot(p,vec2(487.,739.),-body.x*upper);
   p+=body.yz*max(arm,1.-smoothstep(670.,1410.,y));
-  vec2 screen=vec2(viewport.x*.5+(p.x-470.5)*scale,floorY+(p.y-1672.)*scale);
+  vec2 screen=vec2(viewport.x*.5+(p.x-centerX)*scale,floorY+(p.y-1672.)*scale);
   gl_Position=vec4(screen/viewport*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
 }`;
 const fragment = `#version 300 es
@@ -297,6 +297,7 @@ function programFor(gl) {
     [
       "scale",
       "floorY",
+      "centerX",
       "viewport",
       "bounds",
       "joints",
@@ -381,13 +382,14 @@ function renderer(gl) {
         };
       });
     },
-    draw(scale, floorY, bones, body, hem, wind, blink, lift, reach, mouth, palm) {
+    draw(scale, floorY, centerX, bones, body, hem, wind, blink, lift, reach, mouth, palm) {
       const { width, height } = gl.canvas;
       gl.viewport(0, 0, width, height);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform2f(loc.viewport, width, height);
       gl.uniform1f(loc.scale, scale);
       gl.uniform1f(loc.floorY, floorY);
+      gl.uniform1f(loc.centerX, centerX);
       gl.uniform4fv(loc.joints, bones);
       gl.uniform4fv(loc.elbow, elbowFrame(bones));
       gl.uniform3fv(loc.body, body);
@@ -438,12 +440,12 @@ function canvasRenderer(canvas) {
         return solve ? { ...part, arm: softwareArm(part.map, solve, hand) } : part;
       });
     },
-    draw(scale, floorY, bones, body, hem, wind, blink, lift, reach, mouth, palm) {
+    draw(scale, floorY, centerX, bones, body, hem, wind, blink, lift, reach, mouth, palm) {
       g.resetTransform();
       g.clearRect(0, 0, canvas.width, canvas.height);
       g.translate(canvas.width / 2, floorY);
       g.scale(scale, scale);
-      g.translate(-W / 2, -H);
+      g.translate(-centerX, -H);
       pivot(W / 2, H, -body[0] * 0.24 + body[1] / H);
       g.translate(0, body[2] * 0.35);
       for (const part of stack) {
@@ -470,6 +472,7 @@ export function createModel(canvas) {
   let paint = gl ? renderer(gl) : canvasRenderer(canvas);
   let scale = 1,
     floorY = H,
+    centerX = W / 2,
     parts = [],
     closedCuff = false,
     last;
@@ -482,6 +485,7 @@ export function createModel(canvas) {
     paint.draw(
       scale,
       floorY,
+      centerX,
       bones,
       [lean, x, y - 2.2 * breath],
       closedCuff ? 0 : (action?.hem ?? 0),
@@ -509,9 +513,10 @@ export function createModel(canvas) {
       parts = layers;
       paint.wear(parts);
     },
-    resize(h, foot) {
+    resize(h, foot, center = W / 2) {
       scale = h / H;
       floorY = foot;
+      centerX = center;
     },
     draw,
   };
