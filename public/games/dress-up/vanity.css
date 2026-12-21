@@ -1,0 +1,315 @@
+/* Both wardrobes use the same face picker and native scrolling. */
+#doll.comparing .face-paint {
+  visibility: hidden;
+}
+#vanity[hidden],
+#vanity [hidden],
+aside.beauty-open :is(.styles, #pieces, .pager),
+.item-section.beauty-open #items {
+  display: none;
+}
+#vanity {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  flex: 1;
+  color: #672849;
+  --berry: #b62962;
+  --rose: #f8dce6;
+  font:
+    700 13px Nunito,
+    Tajawal,
+    system-ui,
+    sans-serif;
+}
+#vanity button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  min-width: 0;
+}
+#vanity button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+#vanity button:focus-visible,
+#vanity input:focus-visible {
+  outline: 2px solid #a72861;
+  outline-offset: -2px;
+}
+.beauty-modes,
+.beauty-tools,
+.beauty-meter,
+.beauty-parts,
+.beauty-rack {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.beauty-modes {
+  padding: 4px;
+  border-radius: 20px;
+  background: #f8e6ee;
+}
+#vanity .beauty-mode {
+  flex: 1;
+  gap: 4px;
+  min-height: 34px;
+  border-radius: 18px;
+}
+#vanity .beauty-mode:last-child {
+  flex: 1.3;
+}
+#vanity .beauty-mode[aria-pressed="true"] {
+  color: white;
+  background: linear-gradient(115deg, #ba3062, #ac4389);
+  box-shadow: 0 2px 5px #98306042;
+}
+.beauty-star {
+  font-size: 15px;
+}
+.beauty-parts {
+  gap: 3px;
+}
+#vanity .beauty-part {
+  flex: 1;
+  border-radius: 12px;
+  padding: 6px 1px;
+  font-size: clamp(10px, 0.94vw, 13px);
+  border: 1px solid #f3dae4;
+}
+#vanity .beauty-part:is([data-region="shadow"], [data-region="brows"]) {
+  flex: 1.28;
+}
+#vanity .beauty-part.tinted {
+  background: #fff0f5;
+}
+#vanity .beauty-part[aria-pressed="true"] {
+  border-color: #c53e70;
+  background: #ffdaea;
+  color: #852451;
+}
+.beauty-rack {
+  min-height: 0;
+  flex: 1;
+  align-items: stretch;
+}
+#vanity .beauty-side {
+  display: none;
+}
+.beauty-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  grid-auto-rows: max-content;
+  gap: 9px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #eab8ce transparent;
+  padding: 3px 3px 6px;
+}
+#vanity .beauty-card {
+  flex-direction: column;
+  position: relative;
+  gap: 5px;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 2px solid #efdce5;
+  background: #fffbfd;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--wash) 11%, white), #fffafd);
+  padding: 5px 4px 7px;
+  font-size: 12px;
+  line-height: 1.1;
+}
+#vanity .beauty-card:hover {
+  border-color: #e493b2;
+}
+#vanity .beauty-card[aria-pressed="true"] {
+  border-color: var(--berry);
+  box-shadow: 0 3px 0 #f2bfd5;
+  color: var(--berry);
+}
+#vanity .beauty-card[aria-pressed="true"]:not([aria-busy])::after {
+  content: "✓";
+  position: absolute;
+  top: 3px;
+  inset-inline-end: 3px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid white;
+  border-radius: 50%;
+  background: var(--berry);
+  color: white;
+  font-size: 14px;
+}
+#vanity .beauty-card[aria-busy]::before,
+#vanity .beauty-card[aria-busy]::after {
+  inset: 4px 4px auto auto;
+}
+.beauty-name {
+  display: grid;
+  place-items: center;
+  min-height: 2.2em;
+  overflow-wrap: anywhere;
+}
+.beauty-card canvas {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 1.1;
+  object-fit: cover;
+  border-radius: 50%;
+  background: #f8dbe8;
+}
+.beauty-card:not(:has(canvas)) .beauty-name {
+  padding-top: 85%;
+}
+.mixing .beauty-card canvas {
+  aspect-ratio: 1.5;
+  object-fit: contain;
+  border-radius: 16px;
+}
+.beauty-meter {
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+}
+.beauty-meter input {
+  min-width: 50px;
+  flex: 1;
+  accent-color: var(--berry);
+  height: 25px;
+  margin: 0;
+}
+.beauty-value {
+  min-width: 38px;
+  text-align: end;
+}
+.beauty-tools {
+  gap: 8px;
+}
+#vanity .beauty-tools button {
+  flex: 1;
+  font-size: 12px;
+  min-height: 32px;
+  border-radius: 16px;
+  color: #9e2555;
+  background: #fae3ed;
+}
+#vanity .beauty-before {
+  user-select: none;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+#vanity .beauty-before[aria-pressed="true"] {
+  background: var(--berry);
+  color: white;
+}
+.beauty-status {
+  position: absolute;
+  clip-path: inset(100%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.item-section #vanity {
+  height: min(58vh, 580px);
+}
+aside nav {
+  gap: 3px;
+}
+aside nav button {
+  font-size: clamp(9px, 3.08cqi, 11px);
+}
+@media (max-aspect-ratio: 1/1), (max-height: 620px), (max-width: 690px) {
+  #vanity,
+  .item-section #vanity {
+    flex: none;
+    height: auto;
+    gap: 4px;
+  }
+  .beauty-modes {
+    padding: 3px;
+  }
+  #vanity .beauty-mode,
+  #vanity .beauty-tools button {
+    min-height: 28px;
+    font-size: 12px;
+  }
+  #vanity .beauty-part {
+    padding: 4px 0;
+    font-size: 11px;
+  }
+  .beauty-rack {
+    flex: none;
+    gap: 1px;
+    align-items: center;
+  }
+  .beauty-grid {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 6px;
+    padding: 2px 0 4px;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+  }
+  #vanity .beauty-card {
+    flex: 0 0 calc((100% - 12px) / 3);
+    height: clamp(85px, 14dvh, 132px);
+    gap: 3px;
+    scroll-snap-align: start;
+    padding: 3px;
+    font-size: 11px;
+    border-radius: 14px;
+  }
+  #vanity.mixing .beauty-card {
+    height: clamp(75px, 11dvh, 104px);
+  }
+  .beauty-card canvas {
+    width: auto;
+    height: 0;
+    flex: 1;
+    max-width: 100%;
+    object-fit: contain;
+  }
+  #vanity .beauty-side {
+    display: flex;
+    flex: 0 0 23px;
+    height: 44px;
+    font-size: 25px;
+    color: var(--berry);
+  }
+  #vanity:dir(rtl) .beauty-side {
+    transform: scaleX(-1);
+  }
+  aside nav button {
+    font-size: clamp(8px, 2.75cqi, 11px);
+  }
+}
+@media (max-width: 355px), (orientation: landscape) and (max-height: 620px) {
+  #vanity .beauty-part,
+  #vanity .beauty-mode {
+    font-size: 10px;
+  }
+  #vanity .beauty-side {
+    flex-basis: 17px;
+  }
+  aside nav button {
+    font-size: 8px;
+  }
+  .beauty-star {
+    display: none;
+  }
+}
