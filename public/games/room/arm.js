@@ -58,8 +58,49 @@ export function sleeveFor(item, g) {
 
 const ct = Math.cos(0.215),
   st = Math.sin(0.215);
+
+// The Opal puff hangs from the flower, with a fitted panel on the other
+// side of the seam. Keep both meshes coincident above the underarm, then
+// swing the entire scalloped cuff clear of the waist as a single piece.
+function opalMesh(sleeve) {
+  const field = new Float32Array(xs.length * ys.length * 3);
+  const points = [];
+  for (let j = ys.indexOf(352); ys[j] < (sleeve ? 680 : 600); j++) {
+    const y = ys[j];
+    if (sleeve && y < 500) continue;
+    const rise = smooth(362, 445, y);
+    const gather = smooth(455, 555, y);
+    const relax = 1 - smooth(507, 595, y);
+    const free = sleeve ? smooth(512, 664, y) : 0;
+    for (let i = xs.indexOf(160); xs[i] < 448; i++) {
+      const x = xs[i],
+        k = 3 * (j * xs.length + i);
+      const side = 1 - smooth(388, 448, x);
+      const seamX = -(14 + 13 * gather) * side * rise * relax;
+      const seamY = -(15 + 14 * gather) * side * rise * relax;
+      const drape = (1 - smooth(310, 390, x)) * (sleeve ? 1 : 1 - smooth(512, 560, y));
+      const follow = mix(drape, 1, free) * rise;
+      // Rotate the loose folds about the flower with a little vertical
+      // compression where the fabric bunches over the bent elbow.
+      const dx = -26 - 0.43 * (y - 441) - 0.09 * (x - 345);
+      const dy = -17 + 0.38 * (x - 312) - 0.22 * (y - 441);
+      field[k + 2] = follow;
+      points.push([k, mix(seamX, dx, follow), mix(seamY, dy, follow)]);
+    }
+  }
+  return ([swing], lift = 0) => {
+    const amount = swing / (Math.PI / 5);
+    for (const [k, dx, dy] of points) {
+      field[k] = amount * dx;
+      field[k + 1] = amount * dy + 11 * lift * field[k + 2];
+    }
+    return field;
+  };
+}
+
 export function armMesh(part) {
   const name = part.id ?? part.kind;
+  if (name === "opal-gown") return opalMesh(part.kind === "sleeve");
   const tuned = Object.hasOwn(cuts, name);
   if (!tuned && !part.sleeve) return null;
   const ribbon = part.sleeve === "ribbon";

@@ -1,4 +1,4 @@
-import { sleeveFor } from "./arm.js?v=closet1";
+import { sleeveFor } from "./arm.js?v=opal2";
 // All artwork shares the original studio's 941 x 1672 coordinate space.
 // Keep the pieces separate for the joint weights on each sleeve.
 export const W = 941,
@@ -228,15 +228,39 @@ function winterLining(g) {
   return under.canvas;
 }
 
+function splitOpal(g) {
+  const lift = surface();
+  // Trace the inner fold down to the gap, then the full scalloped cuff.
+  const puff = new Path2D(
+    "M0 512H392Q397 540 397 554C399 590 401 638 389 652C383 660 355 674 333 669L314 657Q294 670 279 653L265 649H0Z",
+  );
+  puff.rect(0, 506, 392, 6);
+  lift.clip(puff);
+  lift.drawImage(g.canvas, 0, 0);
+  g.save();
+  g.globalCompositeOperation = "destination-out";
+  // Keep the side panel under the seam. Below it, follow the waist and
+  // skirt separately so the raised puff doesn't leave any remnants.
+  g.fill(
+    new Path2D(
+      "M0 512H389L395.5 554C405 576 420 601 420 618Q420 634 412 640C375 658 345 682 325 718H0Z",
+    ),
+  );
+  g.clearRect(305, 423, 15, 18);
+  g.restore();
+  return { id: "opal-gown", kind: "sleeve", map: lift.canvas, sleeve: "puff" };
+}
+
 // The sleeve and bodice share one drawing. Split the lower part at the
 // armhole so no triangles stretch from a rising elbow to a stationary waist.
 // Prefer the gap in the actual ink over the nominal seam on loose sleeves.
 function splitSleeve(g, item, sleeve) {
+  if (item.id === "opal-gown") return splitOpal(g);
   if (!["long", "puff"].includes(sleeve) || ["blue-puff", "black-moto-jacket"].includes(item.id))
     return null;
   const lift = surface();
   const end =
-    { "opal-gown": 646, "lavender-fur-gown": 857, "rose-fur-collar-coat-dress": 872 }[item.id] ??
+    { "lavender-fur-gown": 857, "rose-fur-collar-coat-dress": 872 }[item.id] ??
     (sleeve === "puff" ? 650 : 1016);
   const seam = new Path2D("M0 512H380");
   const band = g.getImageData(280, 512, 144, end - 512).data;
@@ -244,7 +268,6 @@ function splitSleeve(g, item, sleeve) {
   for (let y = 514; y < end; y += 2) {
     let x = Math.round(382 - Math.max(0, y - 589) * 0.22);
     if (y >= 836) x = 342;
-    if (item.id === "opal-gown") x = 403;
 
     if (item.id === "rose-fur-collar-coat-dress" || item.id === "lavender-fur-gown")
       x = Math.round(381 - Math.max(0, y - 545) * 0.24);
@@ -266,9 +289,6 @@ function splitSleeve(g, item, sleeve) {
   if (item.id === "rose-fur-collar-coat-dress") {
     seam.quadraticCurveTo(275, 918, 241, 902);
     seam.lineTo(160, 900);
-  } else if (item.id === "opal-gown") {
-    seam.quadraticCurveTo(344, 655, 310, 670);
-    seam.lineTo(260, 666);
   }
   seam.lineTo(0, end);
   seam.closePath();
@@ -427,13 +447,6 @@ export async function dress(tone, look) {
     const lifted = splitSleeve(g, item, sleeve);
     parts.push({ kind: item.group, id: item.id, map: g.canvas, trousers, sleeve, split: !!lifted });
     if (lifted) parts.push(lifted);
-    if (item.id === "opal-gown") {
-      // Smooth the upper pleat that touched the lower edge of the puff.
-      g.save();
-      g.globalCompositeOperation = "destination-out";
-      g.fill(new Path2D("M245 631H367Q339 677 331 719H245Z"));
-      g.restore();
-    }
     if (item.id === "rose-fur-collar-coat-dress") {
       // Continue the coat's own pleat behind the lifted fur cuff.
       g.save();
