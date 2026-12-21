@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 REVIEW = r"""async ({group,indices,move,large})=>{
   const $=s=>document.querySelector(s);
   const {collection}=await import('./room/collection.js?v=closet1');
-  const {durations}=await import('./room/motion.js?v=flow1');
+  const {durations}=await import('./room/motion.js?v=arm2');
   const items=collection(window.GIRLY_VIBES_CATALOG).groups[group];
   const stage=$("#stage"), model=$("#model"), pager=$("#pages");
   const until=async(test,description)=>{

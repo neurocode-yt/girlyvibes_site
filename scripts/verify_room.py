@@ -6,9 +6,9 @@ from playwright.sync_api import sync_playwright, expect
 # Reproject the unmodified source through just the neck and torso joints.
 # A replacement face, change of scale, or slipping UVs will fail this check.
 PORTRAIT = """async () => {
-  const {createModel, blinkAt} = await import('./room/front.js?v=flow1');
-  const {dress,load} = await import('./room/wardrobe.js?v=flow1');
-  const {pose,durations} = await import('./room/motion.js?v=flow1');
+  const {createModel, blinkAt} = await import('./room/front.js?v=arm2');
+  const {dress,load} = await import('./room/wardrobe.js?v=arm2');
+  const {pose,durations} = await import('./room/motion.js?v=arm2');
   const {tones,groups}=(await import('./room/collection.js?v=closet1')).collection(window.GIRLY_VIBES_CATALOG);
   const output=document.createElement('canvas');
   output.width=1100; output.height=1672;
@@ -119,10 +119,10 @@ PORTRAIT = """async () => {
 # Optional exhaustive visual regression. Render a uniform timeline without
 # requestAnimationFrame skipping poses on a slow test machine.
 FRAMES = """async ({software,fps}) => {
-  const {createModel}=await import('./room/front.js?v=flow1');
-  const {armMesh, xs, ys}=await import('./room/arm.js?v=flow1');
-  const {pose,durations}=await import('./room/motion.js?v=flow1');
-  const {dress}=await import('./room/wardrobe.js?v=flow1');
+  const {createModel}=await import('./room/front.js?v=arm2');
+  const {armMesh, xs, ys}=await import('./room/arm.js?v=arm2');
+  const {pose,durations}=await import('./room/motion.js?v=arm2');
+  const {dress}=await import('./room/wardrobe.js?v=arm2');
   const {tones,groups:g}=(await import('./room/collection.js?v=closet1')).collection(window.GIRLY_VIBES_CATALOG);
   const out=document.createElement("canvas"),W=356,H=560,S=540/1672;
   out.width=W;out.height=H;
@@ -233,9 +233,9 @@ FRAMES = """async ({software,fps}) => {
 # Compare the rendered layers at native resolution. A continuous arm alone
 # doesn't catch a sleeve pulling the embroidered panel away from the torso.
 SLEEVES = """async () => {
-  const {createModel}=await import('./room/front.js?v=flow1');
-  const {dress}=await import('./room/wardrobe.js?v=flow1');
-  const {pose,durations}=await import('./room/motion.js?v=flow1');
+  const {createModel}=await import('./room/front.js?v=arm2');
+  const {dress}=await import('./room/wardrobe.js?v=arm2');
+  const {pose,durations}=await import('./room/motion.js?v=arm2');
   const {collection}=await import('./room/collection.js?v=closet1');
   const {tones,groups:g}=collection(window.GIRLY_VIBES_CATALOG);
   const out=document.createElement('canvas');
@@ -287,9 +287,10 @@ SLEEVES = """async () => {
 # Isolate the wrist at native scale so the checks don't depend on the
 # position of the elbow or on the backdrop showing through finger gaps.
 HANDS = """async () => {
-  const {createModel}=await import('./room/front.js?v=flow1');
-  const {pose,durations}=await import('./room/motion.js?v=flow1');
-  const {dress}=await import('./room/wardrobe.js?v=flow1');
+  const {createModel}=await import('./room/front.js?v=arm2');
+  const {elbowFrame}=await import('./room/arm.js?v=arm2');
+  const {pose,durations}=await import('./room/motion.js?v=arm2');
+  const {dress}=await import('./room/wardrobe.js?v=arm2');
   const {collection}=await import('./room/collection.js?v=closet1');
   const {tones,groups:g}=collection(window.GIRLY_VIBES_CATALOG);
   const out=document.createElement('canvas');
@@ -358,6 +359,25 @@ HANDS = """async () => {
     // Compare the entire rendered hand, independent of the arm transform.
     if(i/steps>=.32 && i/steps<=.68)
       check(data.every((v,k)=>v===held[k]),'Finger shape changed at frame '+i);
+  }
+  // Track the crease through both strokes. Sample only skin and
+  // remove the torso transform so both renderers share coordinates.
+  model.resize(1672,1672-405);
+  for(let i=0;i<60;i++){
+    const action=pose('wave',.32+.36*i/60);
+    action.body.fill(0);
+    model.draw(action,0,true);
+    const [x,y,nx,ny]=elbowFrame(action.bones);
+    const cx=Math.floor(x-160-ny*10),cy=Math.floor(y-405+nx*10);
+    read.clearRect(0,0,24,24);
+    read.drawImage(out,12-cx,12-cy);
+    const pixels=read.getImageData(0,0,24,24).data;
+    const green=u=>{
+      const p=(24*(12+Math.round(ny*u))+12+Math.round(nx*u))*4;
+      check(pixels[p+3]>230,'Open elbow at '+i);
+      return pixels[p+1];
+    };
+    check(Math.min(green(-1),green(0),green(1))<.86*green(-9),'Lost elbow crease at '+i);
   }
   return tones.length;
 }"""
