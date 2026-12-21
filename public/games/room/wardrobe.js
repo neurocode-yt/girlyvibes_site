@@ -1,4 +1,4 @@
-import { sleeveFor } from "./arm.js?v=arm4";
+import { sleeveFor } from "./arm.js?v=arm5";
 // All artwork shares the original studio's 941 x 1672 coordinate space.
 // Keep the pieces separate for the joint weights on each sleeve.
 export const W = 941,

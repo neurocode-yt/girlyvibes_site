@@ -1,6 +1,6 @@
-import { armMesh, elbowFrame, softwareArm, xs, ys } from "./arm.js?v=arm4";
-import { W, H } from "./wardrobe.js?v=arm4";
-import { handTile, wrist } from "./hand.js?v=arm4";
+import { armMesh, elbowFrame, softwareArm, xs, ys } from "./arm.js?v=arm5";
+import { W, H } from "./wardrobe.js?v=arm5";
+import { handTile, wrist } from "./hand.js?v=arm5";
 
 export function blinkAt(ms, reduced) {
   if (reduced) return 0;
