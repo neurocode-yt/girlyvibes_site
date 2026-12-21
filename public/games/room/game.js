@@ -1,6 +1,6 @@
 import { birthdayScene } from "./birthday.js?v=party1";
 import { createSoundtrack } from "./sound.js?v=welcome1";
-import { collection } from "./collection.js?v=closet1";
+import { collection } from "./collection.js?v=arrival1";
 import { shelves } from "./shelves.js?v=lens1";
 import { dress, thumbnail, load, H, W } from "./wardrobe.js?v=welcome1";
 import { createModel } from "./front.js?v=welcome1";
@@ -335,7 +335,13 @@ function resize() {
   if (canvas.height !== h) canvas.height = h;
   // Keep the eyes between the controls. Magnify the native head texture,
   // never the already rasterized full-length view.
-  const target = tab === "lenses" && !$("aside").hidden && !stage.dataset.emote ? 1 : 0;
+  const target =
+    tab === "lenses" &&
+    !document.querySelector("main").inert &&
+    !$("aside").hidden &&
+    !stage.dataset.emote
+      ? 1
+      : 0;
   const faceScale = Math.min(room / 294, width / 345, 3.125);
   const closeFoot = top + room * 0.51 + (H - 197) * faceScale;
   const start = performance.now(),
@@ -428,6 +434,7 @@ async function update(onLayer) {
         .map((i) => i.name)
         .join(", "),
     );
+    if (onLayer) return parts;
   } catch (e) {
     if (onLayer) throw e;
     if (current === version) failure(e);
@@ -710,8 +717,11 @@ export async function startRoom(progress) {
   };
   $("#reset").onclick = () => reset();
   const firstTab = new URLSearchParams(location.search).get("tab") === "lenses" ? "lenses" : "tops";
-  await Promise.all([
-    reset(firstTab, progress.layer).then(progress.dressed),
+  const [parts] = await Promise.all([
+    reset(firstTab, progress.layer).then((layers) => {
+      progress.dressed();
+      return layers;
+    }),
     musicReady().then(progress.music),
     visibleCards().then(progress.cards),
   ]);
@@ -722,4 +732,21 @@ export async function startRoom(progress) {
   }
   reduced.addEventListener("change", motionChanged);
   motionChanged();
+  return {
+    parts,
+    artBounds() {
+      const bounds = stage.getBoundingClientRect();
+      const height = parseFloat(stage.style.getPropertyValue("--art"));
+      const foot = parseFloat(stage.style.getPropertyValue("--floor"));
+      const scale = height / H;
+      return {
+        left: bounds.left + (bounds.width - W * scale) / 2,
+        top: bounds.top + foot - height,
+        scale,
+      };
+    },
+    reveal() {
+      if (tab === "lenses") resize();
+    },
+  };
 }

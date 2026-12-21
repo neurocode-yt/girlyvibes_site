@@ -11,6 +11,12 @@ const featured = {
   shoes: ["black-patent-strap-mary-janes", "burgundy-sneakers", "mint-pearl-bow-kitten-heels"],
 };
 
+// The loading screen can show these small previews before the full index arrives.
+export const openingPieces = ["tops", "bottoms", "socks", "shoes"].map((group) => ({
+  group,
+  id: featured[group][0],
+}));
+
 export function collection({ tones, layers }) {
   const groups = {};
   for (const [group, ids] of Object.entries(featured)) {
