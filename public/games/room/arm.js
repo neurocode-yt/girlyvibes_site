@@ -1,3 +1,5 @@
+import { wrist as tile } from "./hand.js?v=palm1";
+
 // All positions are in the studio's original coordinate space. Concentrate
 // vertices around the elbow and the narrow gap between sleeve and bodice.
 const range = (a, end, by) =>
@@ -260,7 +262,7 @@ export function armMesh(part) {
 // Canvas 2D has no textured mesh primitive. Rasterize just the arm patch
 // using the same grid and joint positions as WebGL. Pixel centres use
 // half-open spans so there are no antialiasing cracks between triangles.
-export function softwareArm(map, solve) {
+export function softwareArm(map, solve, hand) {
   const margin = 96,
     right = 448,
     top = 352,
@@ -287,7 +289,13 @@ export function softwareArm(map, solve) {
       points[id] = { u, v, x: u, y: v, id };
       if (u === width || v === bottom) continue;
       // Transparent quads cover the empty space between arm and waist.
-      let visible = false;
+      // An open palm reaches beyond the original curled fingers.
+      let visible =
+        hand &&
+        xs[i + 1] >= tile.x &&
+        xs[i] <= tile.x + tile.width &&
+        ys[j + 1] >= tile.y &&
+        v <= tile.y + tile.height;
       for (let y = v - 1; y <= ys[j + 1] && !visible; y++)
         for (let x = u - 1; x <= xs[i + 1] + margin; x++)
           if (src[((width + 1) * y + x) * 4 + 3]) {
@@ -350,7 +358,16 @@ export function softwareArm(map, solve) {
       }
     }
   }
-  return (bones, lift) => {
+  return (bones, lift, palm) => {
+    if (hand?.update(palm)) {
+      const { x, y, width: w, height: h } = tile;
+      const data = hand.canvas.getContext("2d").getImageData(0, 0, w, h).data;
+      for (let row = 0; row < h; row++)
+        src.set(
+          data.subarray(row * w * 4, (row + 1) * w * 4),
+          ((row + y) * (width + 1) + x + margin) * 4,
+        );
+    }
     const field = solve(bones, lift);
     dst.fill(0);
     dst.set(still);

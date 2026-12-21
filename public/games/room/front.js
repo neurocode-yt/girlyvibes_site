@@ -1,5 +1,6 @@
-import { armMesh, softwareArm, xs, ys } from "./arm.js?v=opal2";
-import { W, H } from "./wardrobe.js?v=opal2";
+import { armMesh, softwareArm, xs, ys } from "./arm.js?v=palm1";
+import { W, H } from "./wardrobe.js?v=palm1";
+import { handTile, wrist } from "./hand.js?v=palm1";
 
 export function blinkAt(ms, reduced) {
   if (reduced) return 0;
@@ -221,7 +222,8 @@ void main(){
 const fragment = `#version 300 es
 precision highp float;
 in vec2 tex;
-uniform sampler2D paint;
+uniform sampler2D paint, handPaint;
+uniform bool turning;
 uniform float scale;
 uniform highp int piece;
 uniform vec4 bounds;
@@ -233,6 +235,11 @@ void main(){
   // the border. Filter at the actual painted resolution of the doll.
   vec2 sampleAt=piece==7 ? vec2(tex.x,(tex.y+mouth)/${lipFrames}.) : tex;
   vec4 ink=textureLod(paint,sampleAt,log2(float(textureSize(paint,0).x)/(bounds.z*scale)));
+  if(piece==1 && turning){
+    vec2 tile=(bounds.zw*tex-vec2(${wrist.x},${wrist.y}))/vec2(${wrist.width},${wrist.height});
+    if(all(greaterThanEqual(tile,vec2(0.))) && all(lessThan(tile,vec2(1.))))
+      ink=textureLod(handPaint,tile,log2(1./scale));
+  }
   if(ink.a<.001)discard;
   if(piece==5 && blink>0.) ink.rgb=eyelid(ink.rgb, bounds.xy + bounds.zw*tex);
   color=ink;
@@ -281,6 +288,8 @@ function programFor(gl) {
       "breeze",
       "blink",
       "mouth",
+      "handPaint",
+      "turning",
       "piece",
       "hem",
       "reach",
@@ -322,6 +331,18 @@ function renderer(gl) {
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  // Only rebuild the small hand's mipmaps when fingers move. Keep the
+  // original body texture untouched for rest and interrupted gestures.
+  const palmTexture = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, palmTexture);
+  const levels = 1 + Math.floor(Math.log2(Math.max(wrist.width, wrist.height)));
+  gl.texStorage2D(gl.TEXTURE_2D, levels, gl.RGBA8, wrist.width, wrist.height);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.uniform1i(loc.handPaint, 1);
+  gl.activeTexture(gl.TEXTURE0);
   let layers = [];
   return {
     wear(parts) {
@@ -336,13 +357,14 @@ function renderer(gl) {
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
         return {
           texture,
+          hand: part.kind === "body" ? handTile(part.map) : null,
           solve: armMesh(part),
           piece: rig(part),
           bounds: part.bounds ?? [0, 0, W, H],
         };
       });
     },
-    draw(scale, floorY, bones, body, hem, wind, blink, lift, reach, mouth) {
+    draw(scale, floorY, bones, body, hem, wind, blink, lift, reach, mouth, palm) {
       const { width, height } = gl.canvas;
       gl.viewport(0, 0, width, height);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -356,6 +378,8 @@ function renderer(gl) {
       gl.uniform1f(loc.breeze, wind);
       gl.uniform1f(loc.blink, blink);
       gl.uniform1f(loc.mouth, mouth);
+      const turning = palm?.[0] > 0;
+      gl.uniform1i(loc.turning, turning);
 
       for (const layer of layers) {
         if (layer.piece === 7 && !mouth) continue;
@@ -366,6 +390,12 @@ function renderer(gl) {
         gl.uniform4fv(loc.bounds, layer.bounds);
         gl.uniform1i(loc.piece, layer.piece);
         gl.bindTexture(gl.TEXTURE_2D, layer.texture);
+        if (turning && layer.hand?.update(palm)) {
+          gl.activeTexture(gl.TEXTURE1);
+          gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, layer.hand.canvas);
+          gl.generateMipmap(gl.TEXTURE_2D);
+          gl.activeTexture(gl.TEXTURE0);
+        }
         gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
       }
     },
@@ -386,10 +416,11 @@ function canvasRenderer(canvas) {
     wear(parts) {
       stack = withVoice(parts).map((part) => {
         const solve = armMesh(part);
-        return solve ? { ...part, arm: softwareArm(part.map, solve) } : part;
+        const hand = part.kind === "body" ? handTile(part.map) : null;
+        return solve ? { ...part, arm: softwareArm(part.map, solve, hand) } : part;
       });
     },
-    draw(scale, floorY, bones, body, hem, wind, blink, lift, reach, mouth) {
+    draw(scale, floorY, bones, body, hem, wind, blink, lift, reach, mouth, palm) {
       g.resetTransform();
       g.clearRect(0, 0, canvas.width, canvas.height);
       g.translate(canvas.width / 2, floorY);
@@ -400,8 +431,9 @@ function canvasRenderer(canvas) {
       for (const part of stack) {
         g.save();
         if (part.kind === "head" || part.kind === "voice") pivot(480, 346, -bones[3] * 0.52);
-        const moving = bones[0] || bones[1] || bones[2];
-        const { map, bounds = [0, 0, W, H] } = part.arm && moving ? part.arm(bones, lift) : part;
+        const moving = bones[0] || bones[1] || bones[2] || (part.kind === "body" && palm?.[0]);
+        const { map, bounds = [0, 0, W, H] } =
+          part.arm && moving ? part.arm(bones, lift, palm) : part;
         if (part.kind === "voice") {
           const height = map.height / lipFrames;
           if (mouth) g.drawImage(map, 0, mouth * height, map.width, height, ...bounds);
@@ -440,6 +472,7 @@ export function createModel(canvas) {
       action?.lift ?? 0,
       closedCuff ? 0 : (action?.reach ?? 0),
       Math.round((action?.mouth ?? 0) * (lipFrames - 1)),
+      action?.palm,
     );
   }
   if (gl) {
