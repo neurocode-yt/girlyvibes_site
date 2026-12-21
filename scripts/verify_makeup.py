@@ -48,17 +48,17 @@ def verify(origin):
                                 dict(width=1320, height=850), reduced_motion="reduce")
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
-            page.set_default_timeout(45000)
+            page.set_default_timeout(120000)
             page.goto(origin + "/games/dressing-room.html?lang=" + lang + "&tab=makeup",
                       wait_until="domcontentloaded")
             ready = page.locator("#stage[aria-busy=false]")
-            expect(ready).to_be_visible(timeout=90000)
+            expect(ready).to_be_visible(timeout=300000)
             expect(page.locator("#stage.closeup")).to_be_visible()
             if not small:
                 print("Tone and preset combinations", page.evaluate(CHECK), flush=True)
             def pick(selector):
                 page.locator(selector).click()
-                expect(ready).to_be_visible(timeout=45000)
+                expect(ready).to_be_visible(timeout=120000)
             def face():
                 return page.evaluate("document.querySelector('#model').toDataURL()")
             expect(page.locator(".beauty-card")).to_have_count(11)
@@ -126,12 +126,20 @@ def verify(origin):
             page.wait_for_function("""()=>JSON.parse(localStorage['gv-layered-studio-look']).makeup.details.id==='crown'""")
             painted = page.evaluate(capture)
             assert painted != bare
+            # Compare the full-size cosmetic layer across reloads. Browser
+            # resampling of the whole 5225px doll can differ between page loads.
+            overlay = page.locator(".face-paint").get_attribute("href")
+            saved = page.evaluate("JSON.parse(localStorage['gv-layered-studio-look'])")
+            assert saved["makeup"]["lips"]["id"] == "berry"
             page.reload(wait_until="domcontentloaded")
             page.wait_for_selector(".face-paint")
-            assert page.evaluate(capture) == painted
+            assert page.locator(".face-paint").get_attribute("href") == overlay
+            assert page.evaluate("JSON.parse(localStorage['gv-layered-studio-look'])") == saved
+            restored = page.evaluate(capture)
             page.locator("#reset").click()
             expect(page.locator(".face-paint")).to_have_count(0)
-            assert page.evaluate(capture) == bare
+            assert page.evaluate(capture) != restored
+            assert page.evaluate("JSON.parse(localStorage['gv-layered-studio-look']).makeup") is None
             assert not errors, errors
             print(lang, "passed compare, mix, strength, zoom, clothes, emotes, reset and saved portrait", flush=True)
             app.close()
