@@ -4,7 +4,7 @@ import { byId, regions } from "./looks.js?v=1";
 // have small registration differences at the lids and corners of the smile.
 export const makeupX = 1240,
   makeupY = 400;
-const offsets = {
+export const offsets = {
   "skin-1": [0, 0],
   "skin-2": [-4, 0],
   "skin-3": [-4, 0],
@@ -197,11 +197,11 @@ function brows(g, p) {
   fill(g, paths.brows, p.brows, 0.53);
 }
 // Seeded points keep freckles and glitter still when changing clothes or singing.
-function details(g, p) {
+function details(g, p, moving) {
   let seed = 73;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const a = p.accent;
-  function glitter(x, y, w, h, count, palette) {
+  function glitter(x, y, w, h, count, palette, onLid = false) {
     for (let i = 0; i < count; i++) {
       const u = rand() - 0.5,
         v = rand() - 0.5;
@@ -209,15 +209,19 @@ function details(g, p) {
       const color = palette[Math.floor(rand() * palette.length)];
       const px = x + u * w,
         py = y + v * h - u * w * 0.18;
-      if (i % 13 === 0) star(g, px, py, rand() * 6 + 3, color);
-      else dot(g, px, py, rand() * 2.5 + 0.8, color);
+      const sparkle = i % 13 === 0,
+        draw = sparkle ? star : dot;
+      const radius = sparkle ? rand() * 6 + 3 : rand() * 2.5 + 0.8;
+      if (onLid && moving)
+        moving.push({ x: px, y: py, draw: (ctx, x, y) => draw(ctx, x, y, radius, color) });
+      else draw(g, px, py, radius, color);
     }
   }
-  const pearl = (x, y, r) => {
-    glow(g, x, y, r * 1.6, r * 1.6, "#aa476a", 0.42);
-    dot(g, x, y, r, "#ffdfce");
-    dot(g, x - 1, y - 1, r * 0.8, "#fff8eb");
-    dot(g, x - r * 0.29, y - r * 0.32, r * 0.32, "#ffffff");
+  const pearl = (x, y, r, ctx = g) => {
+    glow(ctx, x, y, r * 1.6, r * 1.6, "#aa476a", 0.42);
+    dot(ctx, x, y, r, "#ffdfce");
+    dot(ctx, x - 1, y - 1, r * 0.8, "#fff8eb");
+    dot(ctx, x - r * 0.29, y - r * 0.32, r * 0.32, "#ffffff");
   };
   const gems = ["#fff7f6", "#ffe199", "#fb88db", "#a6ebff", "#f9b9f6"];
   const white = ["#fffcfa", "#fff0e6", "#ffe2e7"];
@@ -245,8 +249,8 @@ function details(g, p) {
     }
   };
   const lids = (colors) => {
-    glitter(152, 197, 148, 20, 48, colors);
-    glitter(478, 150, 105, 19, 36, colors);
+    glitter(152, 197, 148, 20, 48, colors, true);
+    glitter(478, 150, 105, 19, 36, colors, true);
   };
   switch (a) {
     case "dew":
@@ -407,14 +411,18 @@ function details(g, p) {
         [110, 194],
         [489, 143],
       ]) {
-        g.save();
-        g.translate(x, y);
-        g.rotate(-0.2);
-        const bow = "M0 0Q-37 -29 -26 -3Q-35 15 0 0Q34 18 27 -5Q32 -26 0 0";
-        fill(g, bow, "#fff3f1");
-        line(g, bow, "#df5272", 3);
-        pearl(0, 0, 5);
-        g.restore();
+        const draw = (ctx, cx, cy) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(-0.2);
+          const bow = "M0 0Q-37 -29 -26 -3Q-35 15 0 0Q34 18 27 -5Q32 -26 0 0";
+          fill(ctx, bow, "#fff3f1");
+          line(ctx, bow, "#df5272", 3);
+          pearl(0, 0, 5, ctx);
+          ctx.restore();
+        };
+        if (moving) moving.push({ x, y, draw });
+        else draw(g, x, y);
       }
       heart(g, 131, 316, 10, "#fff6f3");
       heart(g, 490, 284, 9, "#fff6f3");
@@ -445,7 +453,7 @@ function details(g, p) {
   }
 }
 const paint = { shadow, blush, liner, lips, brows, details };
-export function makeupLayer(tone, state) {
+export function makeupLayer(tone, state, moving) {
   if (!state) return null;
   const c = document.createElement("canvas");
   c.width = 600;
@@ -475,7 +483,7 @@ export function makeupLayer(tone, state) {
       g.clip();
       g.translate(dx, 0);
     }
-    paint[key](g, p);
+    paint[key](g, p, moving);
     g.restore();
     if (g !== output) {
       output.save();
