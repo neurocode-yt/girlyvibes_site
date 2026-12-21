@@ -97,7 +97,7 @@ export function PlayCorner() {
               height="960"
               alt={ar ? "دمية جيرلي فايبس تلوّح لكِ" : "The Girly Vibes doll waving hello"}
               loading="lazy"
-              src={`/story/${image}.webp?v=flow1`}
+              src={`/story/${image}.webp?v=arm2`}
             />
           </div>
           <Wings className="wing-one" />
