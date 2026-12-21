@@ -81,6 +81,8 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.08; }
 .stage-floor { position: absolute; bottom: 3.8%; width: 43%; height: 5%; border-radius: 50%; background: #a2639f30; filter: blur(7px); }
 #doll { z-index: 1; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block; width: auto; height: calc(100% - 32px); max-width: 98%; object-fit: contain; }
 #doll > svg { display: block; width: 100%; height: 100%; }
+#doll.closeup { width: 100%; max-width: none; height: 100%; }
+.stage:has(.closeup) .stage-floor { display: none; }
 .stage-message { z-index: 2; position: absolute; max-width: 88%; padding: 8px 12px; border-radius: 10px; background: var(--paper); color: var(--muted); text-align: center; }
 .fitting-tip { padding: 14px 25px; color: var(--muted); font-size: .875rem; }
 .layer-panel { margin: 0 22px 21px; padding: 16px; border-radius: 17px; border: 1px solid var(--rule); background: #fcf3f9; }
@@ -111,6 +113,21 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.08; }
 .item-card[aria-pressed="true"] { border-color: var(--pink); box-shadow: inset 0 0 0 1px var(--pink); background: #fae9f3; }
 .item-card[aria-pressed="true"]::after { content: '✓'; position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: var(--pink); color: white; font-size: .75rem; }
 .item-thumb { display: block; width: 100%; height: 78px; }
+.lens-grid .item-card {
+  background: linear-gradient(135deg, var(--tint), #fff);
+  grid-template-rows: auto 1fr;
+  min-height: 0;
+}
+.lens-card { width: 100%; max-width: 148px; clip-path: ellipse(49% 46%); }
+.lens-grid .item-name { font-size: .8rem; }
+@media (max-width: 690px) {
+  .item-grid.lens-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px; }
+  .lens-grid .item-card { flex: 0 0 27%; scroll-snap-align: start; padding: 5px; }
+  .studio:has(.closeup) .fitting-tip { display: none; }
+  .studio:has(.closeup) .wardrobe-header { display: none; }
+  .studio:has(.closeup) .category { min-height: 35px; padding: 5px 9px; }
+  .is-embedded .studio:has(.closeup) .stage { height: 254px; }
+}
 .item-none { color: var(--pink); font-size: 1.55rem; }
 .item-name { font-size: .875rem; font-weight: 620; line-height: 1.2; overflow-wrap: anywhere; }
 .item-section-actions, .top-scroll-controls { display: flex; align-items: center; gap: 8px; }

@@ -1,4 +1,4 @@
-"use strict";
+import { lensChoices, lensLayer, lensCard, lensX, lensY } from "./lenses.js?v=1";
 
 const { width, height, tones, layers } = window.GIRLY_VIBES_CATALOG;
 const SVG = "http://www.w3.org/2000/svg";
@@ -28,6 +28,7 @@ const catalog = new Map([
   ["dresses", { label: tr("Dresses", "الفساتين"), empty: tr("No dress", "بدون فستان"), items: [] }],
   ["socks", { label: tr("Socks", "الجوارب"), empty: tr("No socks", "بدون جوارب"), items: [] }],
   ["shoes", { label: tr("Shoes", "الأحذية"), empty: tr("No shoes", "بدون حذاء"), items: [] }],
+  ["lenses", { label: tr("Lenses", "عدسات"), items: lensChoices(tr) }],
 ]);
 for (const layer of layers) catalog.get(layer.group).items.push(layer);
 const topShelves = new Map([
@@ -66,6 +67,7 @@ const initialLook = {
   dresses: separates ? null : catalog.get("dresses").items[0] || null,
   socks: null,
   shoes: null,
+  lenses: catalog.get("lenses").items[0],
 };
 
 const doll = document.querySelector("#doll");
@@ -101,6 +103,21 @@ const previewObserver = typeof IntersectionObserver === "function" ? new Interse
   }
 }, { rootMargin: "100px" }) : null;
 doll.style.aspectRatio = width + " / " + height;
+function framePortrait() {
+  const close = active === "lenses";
+  doll.classList.toggle("closeup", close);
+  const scene = doll.firstElementChild;
+  if (!scene) return;
+  if (!close) {
+    scene.setAttribute("viewBox", [0, 0, width, height].join(" "));
+    return;
+  }
+  const scale = Math.min(doll.clientWidth / 970, doll.clientHeight / 870);
+  if (!scale) return;
+  const w = doll.clientWidth / scale, h = doll.clientHeight / scale;
+  scene.setAttribute("viewBox", [1537 - w / 2, 614 - h / 2, w, h].join(" "));
+}
+new ResizeObserver(framePortrait).observe(doll);
 
 if (embedded) {
   try {
@@ -209,7 +226,8 @@ function currentStack() {
     ? [[tr("Socks", "الجوارب"), look.socks], [tr("Shoes", "الحذاء"), look.shoes], [tr("Dress", "الفستان"), look.dresses]]
     : [[tr("Socks", "الجوارب"), look.socks], [tr("Shoes", "الحذاء"), look.shoes], [tr("Bottom", "الجزء السفلي"), look.bottoms], [tr("Top", "البلوزة"), look.tops]];
   const head = {
-    name: tr("Original portrait", "الصورة الأصلية"), label: tr("Head and hair", "الرأس والشعر"),
+    name: look.lenses.palette ? look.lenses.name : tr("Original portrait", "الصورة الأصلية"),
+    label: look.lenses.palette ? tr("Head and lenses", "الرأس والعدسات") : tr("Head and hair", "الرأس والشعر"),
     file: tone.preview, width, height, part: "head",
   };
   return [body, head, ...pieces.filter(([, item]) => item).map(([label, item]) => ({ ...item, label }))];
@@ -364,6 +382,10 @@ function buildScene(stack) {
       defs.append(gradient);
       viewport.setAttribute("mask", maskGraphic(defs, [svg("rect", { width, height: neckBlend.end, fill: `url(#${id})` })]));
       scene.append(viewport);
+      if (layer.lens) {
+        scene.append(svg("image", { href: layer.lens.toDataURL(), x: lensX, y: lensY,
+          width: layer.lens.width, height: layer.lens.height }));
+      }
     } else if (layer.group === "socks" && (sockPath || coveredFrom < height)) {
       const mask = maskGraphic(defs, [
         svg("rect", { width, height: coveredFrom, fill: "white" }),
@@ -396,7 +418,10 @@ async function renderStage() {
     const images = await Promise.all(stack.map(layer => loadImage(layer.file)));
     if (renderVersion !== version) return;
     window.studioFootwear.fit(stack, images);
+    const head = stack.findIndex(layer => layer.part === "head");
+    if (head !== -1) stack[head].lens = lensLayer(images[head], tone, look.lenses);
     doll.replaceChildren(buildScene(stack));
+    framePortrait();
     rendered = stack.map((layer, index) => ({ layer, image: images[index] }));
     doll.setAttribute("aria-label", stack.map(layer => layer.name).join(", "));
     layerList.replaceChildren(...stack.map(layer => {
@@ -502,6 +527,7 @@ if (embedded) {
         temporary.save();
         temporary.scale(displayScale, displayScale);
         temporary.drawImage(image, layer.offsetX || 0, 0);
+        if (layer.lens) temporary.drawImage(layer.lens, lensX, lensY);
         if (layer.part === "body") {
           eraseHiddenBody();
         } else {
@@ -660,12 +686,14 @@ function renderTopShelves(renderCard) {
 
 function renderItems() {
   if (!active) return;
+  framePortrait();
   const group = catalog.get(active);
   const browsesTops = active === "tops";
   topStyles.hidden = !browsesTops;
   topScrollControls.hidden = !browsesTops;
   items.classList.toggle("tops-rail", browsesTops);
   items.classList.toggle("item-grid", !browsesTops);
+  items.classList.toggle("lens-grid", active === "lenses");
   if (browsesTops) {
     items.setAttribute("role", "region");
     items.setAttribute("aria-label", tr("Browse tops", "تصفّح البلوزات"));
@@ -688,7 +716,13 @@ function renderItems() {
     name.textContent = piece?.name || group.empty;
     button.setAttribute("aria-label", name.textContent);
 
-    if (piece) {
+    if (piece?.group === "lenses") {
+      const skin = tone;
+      button.style.setProperty("--tint", piece.tile);
+      loadImage(skin.preview).then(image => {
+        if (button.isConnected) button.prepend(lensCard(image, skin, piece));
+      }).catch(() => {}); // The main portrait reports load errors.
+    } else if (piece) {
       const preview = layerGraphic(piece, null, true);
       preview.viewport.classList.add("item-thumb");
       preview.viewport.setAttribute("preserveAspectRatio", "xMidYMid meet");
@@ -746,6 +780,7 @@ for (const choice of tones) {
   button.append(document.createElement("span"));
   button.onclick = () => {
     tone = choice;
+    if (active === "lenses") renderItems();
     updateControls();
     renderStage();
     saveOutfit();
@@ -764,6 +799,9 @@ for (const [key, group] of available) {
     if (active === key) return;
     active = key;
     renderItems();
+    if (key === "lenses" && matchMedia("(max-width: 690px)").matches) {
+      document.querySelector(".stage").scrollIntoView({ block: "start", behavior: "instant" });
+    }
   };
   categoryList.append(button);
 }
