@@ -6,9 +6,9 @@ from playwright.sync_api import sync_playwright, expect
 # Reproject the unmodified source through just the neck and torso joints.
 # A replacement face, change of scale, or slipping UVs will fail this check.
 PORTRAIT = """async () => {
-  const {createModel, blinkAt} = await import('./room/front.js?v=arm4');
-  const {dress,load} = await import('./room/wardrobe.js?v=arm4');
-  const {pose,durations} = await import('./room/motion.js?v=arm4');
+  const {createModel, blinkAt} = await import('./room/front.js?v=arm5');
+  const {dress,load} = await import('./room/wardrobe.js?v=arm5');
+  const {pose,durations} = await import('./room/motion.js?v=arm5');
   const {tones,groups}=(await import('./room/collection.js?v=closet1')).collection(window.GIRLY_VIBES_CATALOG);
   const output=document.createElement('canvas');
   output.width=1100; output.height=1672;
@@ -119,10 +119,10 @@ PORTRAIT = """async () => {
 # Optional exhaustive visual regression. Render a uniform timeline without
 # requestAnimationFrame skipping poses on a slow test machine.
 FRAMES = """async ({software,fps}) => {
-  const {createModel}=await import('./room/front.js?v=arm4');
-  const {armMesh, xs, ys}=await import('./room/arm.js?v=arm4');
-  const {pose,durations}=await import('./room/motion.js?v=arm4');
-  const {dress}=await import('./room/wardrobe.js?v=arm4');
+  const {createModel}=await import('./room/front.js?v=arm5');
+  const {armMesh, xs, ys}=await import('./room/arm.js?v=arm5');
+  const {pose,durations}=await import('./room/motion.js?v=arm5');
+  const {dress}=await import('./room/wardrobe.js?v=arm5');
   const {tones,groups:g}=(await import('./room/collection.js?v=closet1')).collection(window.GIRLY_VIBES_CATALOG);
   const out=document.createElement("canvas"),W=356,H=560,S=540/1672;
   out.width=W;out.height=H;
@@ -233,9 +233,9 @@ FRAMES = """async ({software,fps}) => {
 # Compare the rendered layers at native resolution. A continuous arm alone
 # doesn't catch a sleeve pulling the embroidered panel away from the torso.
 SLEEVES = """async () => {
-  const {createModel}=await import('./room/front.js?v=arm4');
-  const {dress}=await import('./room/wardrobe.js?v=arm4');
-  const {pose,durations}=await import('./room/motion.js?v=arm4');
+  const {createModel}=await import('./room/front.js?v=arm5');
+  const {dress}=await import('./room/wardrobe.js?v=arm5');
+  const {pose,durations}=await import('./room/motion.js?v=arm5');
   const {collection}=await import('./room/collection.js?v=closet1');
   const {tones,groups:g}=collection(window.GIRLY_VIBES_CATALOG);
   const out=document.createElement('canvas');
@@ -287,10 +287,10 @@ SLEEVES = """async () => {
 # Isolate the wrist at native scale so the checks don't depend on the
 # position of the elbow or on the backdrop showing through finger gaps.
 HANDS = """async () => {
-  const {createModel}=await import('./room/front.js?v=arm4');
-  const {elbowFrame}=await import('./room/arm.js?v=arm4');
-  const {pose,durations}=await import('./room/motion.js?v=arm4');
-  const {dress}=await import('./room/wardrobe.js?v=arm4');
+  const {createModel}=await import('./room/front.js?v=arm5');
+  const {elbowFrame}=await import('./room/arm.js?v=arm5');
+  const {pose,durations}=await import('./room/motion.js?v=arm5');
+  const {dress}=await import('./room/wardrobe.js?v=arm5');
   const {collection}=await import('./room/collection.js?v=closet1');
   const {tones,groups:g}=collection(window.GIRLY_VIBES_CATALOG);
   const out=document.createElement('canvas');
@@ -422,8 +422,11 @@ HANDS = """async () => {
       }
       throw Error('Missing forearm at '+i);
     });
-    check(contour.every((n,j)=>n<23 && (!j||n<=contour[j-1]+1)),
-          'Forearm protrusion at '+i+' '+contour);
+    // Keep the volume immediately above the elbow and preserve the wrist.
+    // A uniformly thin arm can pass the slope check alone.
+    const profile=[25,23,20,16,13];
+    check(contour.every((n,j)=>Math.abs(n-profile[j])<=2 && (!j||n<=contour[j-1]+1)),
+          'Forearm profile at '+i+' '+contour);
   }
   return tones.length;
 }"""
