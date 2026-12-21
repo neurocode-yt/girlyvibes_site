@@ -1,3 +1,4 @@
+import { BOUTIQUE_ITEMS } from "@/components/site/coco/boutique";
 import { useState, useEffect, useRef } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
@@ -141,74 +142,6 @@ function playSynthSound(type: "click" | "pet" | "feed" | "pop" | "sleep" | "win"
     console.warn("AudioContext synthesis failed", error);
   }
 }
-
-// Scenery Configs — Hijab Styles
-const BOUTIQUE_ITEMS = [
-  {
-    id: "boba",
-    nameEn: "Cozy Boba Tea 🧋",
-    nameAr: "شاي بوبا دافئ 🧋",
-    cost: 30,
-    type: "food",
-    value: 15,
-  },
-  {
-    id: "macaron",
-    nameEn: "Strawberry Macaron 🍰",
-    nameAr: "ماكارون فراولة 🍰",
-    cost: 20,
-    type: "food",
-    value: 10,
-  },
-  {
-    id: "candycorn",
-    nameEn: "Magic Star Candy 🍬",
-    nameAr: "حلوى النجم السحرية 🍬",
-    cost: 40,
-    type: "food",
-    value: 25,
-  },
-  {
-    id: "lights",
-    nameEn: "Fairy Lights ✨",
-    nameAr: "سلك أضواء براقة ✨",
-    cost: 80,
-    type: "decor",
-    bgElement: "lights",
-  },
-  {
-    id: "rug",
-    nameEn: "Vintage Persian Rug 🧶",
-    nameAr: "سجادة فارسية عتيقة 🧶",
-    cost: 100,
-    type: "decor",
-    bgElement: "rug",
-  },
-  {
-    id: "plushie",
-    nameEn: "Plushie Collection 🧸",
-    nameAr: "مجموعة دمى محشوة 🧸",
-    cost: 130,
-    type: "decor",
-    bgElement: "plushie",
-  },
-  {
-    id: "wings",
-    nameEn: "Angel Wings Skin 👼",
-    nameAr: "أجنحة ملاك لطيفة 👼",
-    cost: 150,
-    type: "cosmetic",
-    skin: "wings",
-  },
-  {
-    id: "detective",
-    nameEn: "Detective Hat Skin 🕵️",
-    nameAr: "قبعة محققة كلاسيكية 🕵️",
-    cost: 120,
-    type: "cosmetic",
-    skin: "hat",
-  },
-] as const;
 
 const HALLMARK_TEMPLATES = [
   {
