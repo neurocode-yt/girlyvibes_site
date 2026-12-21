@@ -1,4 +1,4 @@
-import { wrist as tile } from "./hand.js?v=arm3";
+import { wrist as tile } from "./hand.js?v=arm4";
 
 // All positions are in the studio's original coordinate space. Concentrate
 // vertices around the elbow and the narrow gap between sleeve and bodice.
@@ -284,6 +284,7 @@ export function armMesh(part) {
           // Taper only the outside of a bent, uncovered elbow. Leave
           // the sleeve's fullness and the straight-arm silhouette alone.
           const outer = smooth(-6, 27, u);
+          const onForearm = v > 0;
           const along = Math.abs(v);
           const narrowing = 1 - smooth(0, v < 0 ? 92 : 125, along);
           const r = mix(inside + 7 - 3.25 * fold, 18 - 7 * fold, smooth(-18, 35 - 14 * fold, u));
@@ -312,6 +313,16 @@ export function armMesh(part) {
             const tip = fold * outer * (1 - smooth(0, 25, Math.abs(side)));
             u += offset * midCos - 4 * tip * midSin;
             v += offset * midSin + 4 * tip * midCos;
+          }
+          if (fold && outer && onForearm) {
+            // Ease the painted outside edge into a continuous taper
+            // between the elbow and wrist. Work in forearm coordinates
+            // so the correction doesn't slide when the arm swings.
+            const distance = v * cb - u * sb;
+            const falloff = smooth(26, 98, distance) * (1 - smooth(98, 192, distance));
+            const inset = 7.5 * fold * outer * falloff;
+            u -= inset * cb;
+            v -= inset * sb;
           }
           px = 325 + ct * u - st * v;
           py = 622 + st * u + ct * v;
