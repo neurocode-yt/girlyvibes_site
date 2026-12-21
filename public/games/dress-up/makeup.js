@@ -450,12 +450,17 @@ export function makeupLayer(tone, state) {
   const c = document.createElement("canvas");
   c.width = 600;
   c.height = 540;
-  const g = c.getContext("2d");
+  const output = c.getContext("2d");
+  let scratch;
   const [dy, dx] = offsets[tone.id] || [0, 0];
   for (const key of regions) {
     const choice = state[key],
       p = byId.get(choice?.id);
     if (!p) continue;
+    // Fade the entire feature uniformly, including overlapping brush strokes.
+    if (choice.amount < 100 && !scratch) scratch = c.cloneNode().getContext("2d");
+    const g = choice.amount < 100 ? scratch : output;
+    if (g !== output) g.clearRect(0, 0, c.width, c.height);
     g.save();
     g.translate(0, dy);
     if (dx && ["shadow", "liner", "brows"].includes(key)) {
@@ -463,7 +468,6 @@ export function makeupLayer(tone, state) {
       g.beginPath();
       g.rect(0, 0, 330, 540);
       g.clip();
-      g.globalAlpha = choice.amount / 100;
       paint[key](g, p);
       g.restore();
       g.beginPath();
@@ -471,9 +475,14 @@ export function makeupLayer(tone, state) {
       g.clip();
       g.translate(dx, 0);
     }
-    g.globalAlpha = choice.amount / 100;
     paint[key](g, p);
     g.restore();
+    if (g !== output) {
+      output.save();
+      output.globalAlpha = choice.amount / 100;
+      output.drawImage(g.canvas, 0, 0);
+      output.restore();
+    }
   }
   return c;
 }

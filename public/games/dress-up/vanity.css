@@ -172,9 +172,6 @@ aside.beauty-open :is(.styles, #pieces, .pager),
   border-radius: 50%;
   background: #f8dbe8;
 }
-.beauty-card:not(:has(canvas)) .beauty-name {
-  padding-top: 85%;
-}
 .mixing .beauty-card canvas {
   aspect-ratio: 1.5;
   object-fit: contain;

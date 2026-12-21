@@ -159,9 +159,9 @@ vec3 eyelid(vec3 skin,vec2 p){
  float blend=smoothstep(-.075,.051,u)*(1.-smoothstep(left?1.29:1.032,left?1.43:1.192,u));
  float fold=left?mix(198.,193.,t)-7.*arc:mix(186.,173.,t)-7.*arc;
  float mask=blend*smoothstep(fold-3.,fold+3.,p.y)*(1.-smoothstep(-.8+blink*5.,1.+blink*7.,height-wing*38.-smoothstep(.8,1.,u)*1.7));
- // Shade the lid from the wearer's own skin and preserve the lash line.
- vec2 cheek=vec2(left?449.:541.,left?232.:220.);
- vec3 tone=textureLod(paint,(cheek-vec2(288.,0.))/vec2(352.,360.),0.).rgb;
+ // The nose bridge is clear of the glitter, freckles and cheek stamps.
+ vec2 bridge=vec2(493.76,205.44);
+ vec3 tone=textureLod(paint,(bridge-vec2(288.,0.))/vec2(352.,360.),0.).rgb;
  vec3 lid=tone*vec3(1.022,1.035,1.035);
  lid*=1.-vec3(.14,.25,.25)*exp(-abs(height)/4.);
  lid+=.06*arc*exp(-abs(height+9.)*.26);

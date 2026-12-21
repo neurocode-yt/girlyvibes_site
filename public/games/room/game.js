@@ -484,7 +484,8 @@ async function update(onLayer, control) {
       [tone, ...outfit, look.socks, look.shoes, look.lenses?.palette && look.lenses]
         .filter(Boolean)
         .map((i) => i.name)
-        .concat(makeupName(outfitLook.makeup, tr) || [])
+        .concat(makeupName(outfitLook.makeup, tr))
+        .filter(Boolean)
         .join(", "),
     );
     if (onLayer) return parts;

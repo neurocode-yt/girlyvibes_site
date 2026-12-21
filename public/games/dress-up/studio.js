@@ -461,7 +461,7 @@ async function renderStage(button, confirmation) {
     worn = { tone, look: { ...look } };
     updateControls();
     finish();
-    if (button || active === "makeup") {
+    if (confirmation) {
       saveOutfit();
       announcement.textContent = confirmation;
     }

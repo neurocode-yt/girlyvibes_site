@@ -18,16 +18,15 @@ function press(node, flag) {
   node.setAttribute("aria-pressed", String(flag));
 }
 const crops = {
-  lips: [210, 361, 282, 168],
+  lips: [218, 378, 249, 134],
   shadow: [30, 109, 263, 205],
   liner: [32, 153, 265, 177],
   blush: [45, 223, 316, 194],
   brows: [38, 72, 268, 158],
 };
-function sample(image, tone, lens, p, key) {
+function sample(c, image, tone, lens, p, key) {
   const state = key ? { [key]: { id: p.id, amount: 100 } } : fullLook(p.id);
   const [x, y, w, h] = crops[key] || [-64, -59, 715, 646];
-  const c = element("canvas", "shade");
   c.width = 244;
   c.height = Math.round((244 * h) / w);
   c.setAttribute("aria-hidden", "true");
@@ -38,7 +37,6 @@ function sample(image, tone, lens, p, key) {
   g.drawImage(image, -makeupX, -makeupY);
   g.drawImage(makeupLayer(tone, state), 0, 0);
   if (lens) g.drawImage(lens, lensX - makeupX, lensY - makeupY);
-  return c;
 }
 
 export function createVanity(root, tr, load, apply, compare) {
@@ -192,7 +190,7 @@ export function createVanity(root, tr, load, apply, compare) {
         });
         btn.dataset.shade = p.id;
         btn.style.setProperty("--wash", (key === "details" ? p.light : p[key]) || p.blush);
-        btn.append(element("span", "beauty-name", tr(p.en, p.ar)));
+        btn.append(element("canvas", "shade"), element("span", "beauty-name", tr(p.en, p.ar)));
         btn.setAttribute("aria-label", tr(p.en, p.ar));
         return btn;
       }),
@@ -200,7 +198,15 @@ export function createVanity(root, tr, load, apply, compare) {
     selection();
     grid.scrollTop = grid.scrollLeft = 0;
     const chosen = grid.querySelector("[aria-pressed=true]");
-    if (chosen) chosen.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (chosen) {
+      // Scroll only the shade rack. Keep the face visible in the embedded page.
+      const card = chosen.getBoundingClientRect(),
+        bounds = grid.getBoundingClientRect();
+      if (card.bottom > bounds.bottom)
+        grid.scrollTop = card.top - bounds.top - (bounds.height - card.height) / 2;
+      if (card.left < bounds.left || card.right > bounds.right)
+        grid.scrollLeft += card.left - bounds.left - (bounds.width - card.width) / 2;
+    }
     arrows();
     try {
       const image = await load(skin.preview);
@@ -209,7 +215,7 @@ export function createVanity(root, tr, load, apply, compare) {
       for (let i = 0; i < items.length; i++) {
         if (i && i % 6 === 0) await new Promise(requestAnimationFrame);
         if (token !== revision) return;
-        grid.children[i].prepend(sample(image, skin, lens, items[i], key));
+        sample(grid.children[i].firstElementChild, image, skin, lens, items[i], key);
       }
     } catch (error) {
       if (token === revision)
