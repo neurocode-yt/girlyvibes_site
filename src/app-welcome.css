@@ -1,6 +1,6 @@
 /* The app and its original home screen lead the page. */
 .ribbon-links {
-  gap: clamp(15px, 1.56vw, 26px);
+  gap: clamp(15px, 1.4vw, 20px);
   font-size: clamp(14px, 1.07vw, 16px);
 }
 .app-status {
@@ -20,7 +20,16 @@
   background: var(--thread);
   color: var(--ink);
 }
-@media (min-width: 1290px) {
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .ribbon-links {
+    gap: 11px;
+    font-size: 13px;
+  }
+  .ribbon-bar {
+    gap: 10px;
+  }
+}
+@media (min-width: 1440px) {
   .app-status {
     display: inline-flex;
   }
