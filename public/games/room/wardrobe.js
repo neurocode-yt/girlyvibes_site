@@ -339,14 +339,19 @@ function portraitFor(head, tone, lens) {
   return part;
 }
 
-export async function dress(tone, look) {
+export async function dress(tone, look, onLayer) {
   const { tops, bottoms, dresses, socks } = look;
   // The fitting pass annotates a disposable shoe layer. Keep the source
   // catalogue and its wardrobe thumbnails independent of the selected tone.
   const shoes = look.shoes ? { ...look.shoes } : null;
   const stack = [socks, shoes, ...(dresses ? [dresses] : [bottoms, tops])].filter(Boolean);
+  const files = [tone.image, tone.preview, ...stack.map((x) => x.file)];
   const [skin, head, ...images] = await Promise.all(
-    [tone.image, tone.preview, ...stack.map((x) => x.file)].map(load),
+    files.map(async (file) => {
+      const image = await load(file);
+      onLayer?.(files.length);
+      return image;
+    }),
   );
   const bodyLayer = { part: "body", file: tone.image, offsetX: tone.bodyOffsetX || 0 };
   const fitted = [skin, ...images];

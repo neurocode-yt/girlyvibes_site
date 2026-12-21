@@ -22,7 +22,7 @@ export function createSoundtrack() {
     return clips.get(key);
   }
   function warm(key) {
-    fetchClip(key).catch(() => {}); // Retry on the next user gesture.
+    return fetchClip(key).catch(() => {}); // Retry on the next user gesture.
   }
   function stop() {
     const previous = active;
