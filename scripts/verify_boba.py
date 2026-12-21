@@ -58,6 +58,12 @@ def shifts(browser):
     visit(page, "en")
     for i, order in enumerate(ORDERS):
         ready(page)
+        counter = page.locator(".pb-shift")
+        expect(counter).to_contain_text(f"{i % 5}/5 served")
+        expect(counter).to_contain_text(f"{5 - i % 5} left")
+        expect(page.locator('.pb-hearts [data-filled="true"]')).to_have_count(i % 5)
+        if i % 5 == 4:
+            expect(page.locator(".pb-count")).to_contain_text("Final order")
         print("Order", i + 1)
         if i == 0:
             ingredient(page, 2).click()
@@ -78,11 +84,13 @@ def shifts(browser):
         page.locator(".pb-bows button").nth(i % 3).click()
         expect(page.locator('.pb-list [data-ticked="true"]')).to_have_count(len(order))
         page.locator(".pb-act").click()
+        expect(counter).to_contain_text(f"{i % 5 + 1}/5 served")
         ready(page)
         assert save(page)["served"] == i % 5 + 1
         if i not in (4, 9):
             continue
         expect(page.locator("dialog.pb-modal")).to_be_visible()
+        expect(counter).to_contain_text("Shift complete!")
         assert len(save(page)["stamps"]) == i + 1
         if i == 4:
             page.reload(wait_until="domcontentloaded")
@@ -93,6 +101,7 @@ def shifts(browser):
             page.locator(".pb-receipt .pb-light").click()
             assert save(page)["coins"] == 0
         page.locator(".pb-receipt .pb-main").click()
+        expect(counter).to_contain_text("0/5 served")
         assert save(page)["coins"] == (140 if i == 4 else 340)
         page.locator(".pb-bank").click()
         page.locator(".pb-shops button").nth(1 if i == 4 else 2).click()
@@ -107,9 +116,11 @@ def shifts(browser):
 def mobile(browser):
     page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
     visit(page, "ar")
+    expect(page.locator(".pb-shift")).to_contain_text("المتبقي 5")
     tools = page.locator(".pb-actions .pb-circle")
     tools.nth(1).tap()
     page.locator(".pb-modes button").last.tap()
+    expect(page.locator(".pb-shift")).to_have_count(0)
     ingredient(page, 7).tap()
     ready(page)
     page.locator(".pb-back").tap()
