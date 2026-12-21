@@ -619,3 +619,23 @@
     display: none;
   }
 }
+.vb-stage > canvas.vb-draw {
+  cursor: crosshair;
+  touch-action: none;
+  z-index: 4;
+}
+.vb-tabs {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0;
+}
+.vb-tabs button {
+  font-size: 11px;
+}
+.vb-panel {
+  container-type: inline-size;
+}
+@container (max-width:312px) {
+  .vb-tabs button {
+    font-size: 10px;
+  }
+}

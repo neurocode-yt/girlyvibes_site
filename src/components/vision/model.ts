@@ -58,7 +58,14 @@ export type Words = {
   paper: string;
 };
 export type Sticker = { kind: "sticker"; art: (typeof stickers)[number] };
-export type Content = Photo | Words | Sticker;
+export type PenStyle = { color: string; size: number };
+export type Sketch = PenStyle & {
+  kind: "sketch";
+  points: [number, number][];
+  w: number;
+  h: number;
+};
+export type Content = Photo | Words | Sticker | Sketch;
 export type Piece = {
   id: string;
   x: number;
@@ -106,7 +113,7 @@ export function starter(ar: boolean): Board {
   });
   put(819, 270, 144, 110, 13, { kind: "sticker", art: "bow" });
   put(373, 509, 110, 110, -12, { kind: "sticker", art: "flower" });
-  put(704, 450, 70, 70, 12, { kind: "sticker", art: "heart" });
+  put(ar ? 755 : 704, 450, 70, 70, 12, { kind: "sticker", art: "heart" });
   put(90, 431, 100, 100, 4, { kind: "sticker", art: "stars" });
   put(1109, 393, 97, 97, 9, { kind: "sticker", art: "stars" });
   return { format: "landscape", background: "#ffebec", grid: true, pieces };

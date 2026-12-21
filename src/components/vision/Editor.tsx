@@ -75,6 +75,7 @@ export function Editor() {
   const [active, setActive] = useState<string>();
   const piece = board.pieces.find((p) => p.id === active && !p.locked);
   const [tab, setTab] = useState<Tab>("photos");
+  const [pen, setPen] = useState({ color: "#d6356a", size: 8 });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [ready, setReady] = useState<"ready" | "loading" | "error">("loading");
@@ -84,7 +85,13 @@ export function Editor() {
     setActive(p?.id);
     if (p)
       setTab(
-        p.content.kind === "photo" ? "photos" : p.content.kind === "text" ? "text" : "stickers",
+        p.content.kind === "photo"
+          ? "photos"
+          : p.content.kind === "text"
+            ? "text"
+            : p.content.kind === "sketch"
+              ? "layers"
+              : "stickers",
       );
   }
   const lastEdit = useRef({ key: "", time: 0 });
@@ -308,18 +315,42 @@ export function Editor() {
         )}
         <div className="vb-work">
           <Tools
+            pen={pen}
+            setPen={setPen}
             showLibrary={() => setLibrary(true)}
             selectLayer={(p) => setActive(p.id)}
-            {...{ ar, tab, setTab, board, piece, change, add, upload, busy }}
+            {...{
+              ar,
+              tab,
+              setTab: (key: Tab) => {
+                if (key === "draw") select();
+                setTab(key);
+              },
+              board,
+              piece,
+              change,
+              add,
+              upload,
+              busy,
+            }}
             commit={(b) => {
               commit({ ...b, id: board.id, name: board.name });
               select();
             }}
           />
           <section className="vb-desk">
-            <Stage {...{ board, canvas, ar, active, select, change, remove }} onReady={setReady} />
+            <Stage
+              pen={tab === "draw" ? pen : undefined}
+              finish={(stroke) => commit({ ...board, pieces: [...board.pieces, stroke] })}
+              {...{ board, canvas, ar, active, select, change, remove }}
+              onReady={setReady}
+            />
             <div className="vb-strip">
-              {piece ? (
+              {tab === "draw" ? (
+                <button className="vb-btn" onClick={() => setTab("layers")}>
+                  {t("Finish drawing", "إنهاء الرسم")}
+                </button>
+              ) : piece ? (
                 <div className="vb-actions">
                   <Action
                     icon={Minus}

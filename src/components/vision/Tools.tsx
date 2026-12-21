@@ -8,6 +8,7 @@ import {
   RefreshCw,
   LayoutTemplate,
   Layers,
+  Pencil,
   Lock,
   Unlock,
 } from "lucide-react";
@@ -22,11 +23,12 @@ import {
   type Format,
   type Frame,
   type Piece,
+  type PenStyle,
   type Words,
 } from "./model";
 import { drawSticker, sheet } from "./paint";
 
-export type Tab = "photos" | "text" | "stickers" | "paper" | "layers";
+export type Tab = "photos" | "text" | "stickers" | "paper" | "layers" | "draw";
 type Props = {
   ar: boolean;
   tab: Tab;
@@ -38,6 +40,8 @@ type Props = {
   commit: (board: Board) => void;
   upload: (files: File[], replace?: boolean) => void;
   busy: boolean;
+  pen: PenStyle;
+  setPen: (pen: PenStyle) => void;
   selectLayer: (p: Piece) => void;
   showLibrary: () => void;
 };
@@ -54,6 +58,8 @@ export function Tools({
   busy,
   selectLayer,
   showLibrary,
+  pen,
+  setPen,
 }: Props) {
   const t = (en: string, arabic: string) => (ar ? arabic : en);
   const input = useRef<HTMLInputElement>(null);
@@ -62,6 +68,7 @@ export function Tools({
     ["photos", PhotoIcon, t("Photos", "صور")],
     ["text", Type, t("Text", "نص")],
     ["stickers", StickerIcon, t("Stickers", "ملصقات")],
+    ["draw", Pencil, t("Draw", "رسم")],
     ["paper", Palette, t("Board", "اللوحة")],
     ["layers", Layers, t("Layers", "الطبقات")],
   ] as const;
@@ -123,6 +130,35 @@ export function Tools({
         }}
       />
       <div className="vb-options" key={tab === "layers" ? tab : tab + (piece?.id ?? "")}>
+        {tab === "draw" && (
+          <>
+            {swatches(
+              t("Ink", "الحبر"),
+              ["#51293c", "#d6356a", "#f4ac23", "#216456", "#28476d", "#ffffff"],
+              pen.color,
+              (color) => setPen({ ...pen, color }),
+            )}
+            <label>
+              {t("Brush size", "سُمك الخط")} · {pen.size}
+              <input
+                type="range"
+                min={2}
+                max={50}
+                value={pen.size}
+                onChange={(e) => setPen({ ...pen, size: e.target.valueAsNumber })}
+              />
+            </label>
+            <small>
+              {t(
+                "Draw on your board. Each stroke becomes a layer you can move or undo.",
+                "ارسمي على اللوحة. يمكنكِ تحريك كل خط أو التراجع عنه.",
+              )}
+            </small>
+            <button className="vb-btn" onClick={() => setTab("layers")}>
+              {t("Finish drawing", "إنهاء الرسم")}
+            </button>
+          </>
+        )}
         {tab === "layers" && (
           <>
             <strong>{t("Layers · top to bottom", "الطبقات من الأعلى للأسفل")}</strong>
@@ -169,9 +205,11 @@ export function Tools({
                     ? c.value
                     : c.kind === "sticker"
                       ? c.art
-                      : typeof c.source === "number"
-                        ? photos[c.source][ar ? 1 : 0]
-                        : t("Your photo", "صورتكِ");
+                      : c.kind === "sketch"
+                        ? t("Drawing", "رسم")
+                        : typeof c.source === "number"
+                          ? photos[c.source][ar ? 1 : 0]
+                          : t("Your photo", "صورتكِ");
                 return (
                   <div key={p.id} data-active={p === piece}>
                     <button disabled={p.locked} onClick={() => selectLayer(p)}>

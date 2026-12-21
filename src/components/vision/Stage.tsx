@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
 import { RotateCw, MoveDiagonal2 } from "lucide-react";
 import { formats, move, resize, photos, type Piece, type Board } from "./model";
+import { Drawing } from "./Drawing";
+import type { PenStyle } from "./model";
 import { prepare } from "./local";
 import { paint } from "./paint";
 
@@ -8,6 +10,8 @@ type Tool = "move" | "rotate" | "resize";
 type Drag = { id: number; tool: Tool; start: Piece; dx: number; dy: number };
 type Props = {
   board: Board;
+  pen?: PenStyle;
+  finish: (p: Piece) => void;
   canvas: RefObject<HTMLCanvasElement | null>;
   ar: boolean;
   active?: string;
@@ -17,7 +21,18 @@ type Props = {
   onReady: (state: "ready" | "loading" | "error") => void;
 };
 
-export function Stage({ board, ar, active, select, change, remove, canvas, onReady }: Props) {
+export function Stage({
+  pen,
+  finish,
+  board,
+  ar,
+  active,
+  select,
+  change,
+  remove,
+  canvas,
+  onReady,
+}: Props) {
   const images = useRef(new Map<string, HTMLImageElement>());
   const drag = useRef<Drag | null>(null);
   const [preview, setPreview] = useState<Piece>();
@@ -126,78 +141,82 @@ export function Stage({ board, ar, active, select, change, remove, canvas, onRea
           {preview.y === h / 2 && <span className="vb-guide vb-h" />}
         </>
       )}
-      {pieces.map((p) => {
-        const { content } = p;
-        const label =
-          content.kind === "photo"
-            ? typeof content.source === "number"
-              ? photos[content.source][ar ? 1 : 0]
-              : t("Your photo", "صورتكِ")
-            : content.kind === "text"
-              ? content.value
-              : t("Sticker", "ملصق") + " " + content.art;
-        return (
-          <div
-            hidden={p.locked}
-            key={p.id}
-            className="vb-piece"
-            data-selected={p.id === active}
-            style={{
-              left: (p.x / w) * 100 + "%",
-              top: (p.y / h) * 100 + "%",
-              width: (p.width / w) * 100 + "%",
-              height: (p.height / h) * 100 + "%",
-              transform: "translate(-50%,-50%) rotate(" + p.angle + "deg)",
-            }}
-          >
-            <button
-              className="vb-hit"
-              aria-label={label || t("Text", "نص")}
-              aria-pressed={active === p.id}
-              onPointerDown={(e) => begin(e, p, "move")}
-              onClick={() => select(p)}
-              onKeyDown={(e) => {
-                if (active !== p.id) return;
-                const step = e.shiftKey ? 20 : 4;
-                const dx = e.key === "ArrowRight" ? step : e.key === "ArrowLeft" ? -step : 0;
-                const dy = e.key === "ArrowDown" ? step : e.key === "ArrowUp" ? -step : 0;
-                if (dx || dy) {
-                  e.preventDefault();
-                  change(move(p, p.x + dx, p.y + dy, board.format));
-                }
-                if (e.key === "Delete" || e.key === "Backspace") {
-                  e.preventDefault();
-                  remove();
-                }
+      {pen && <Drawing {...{ pen, finish, w, h }} />}
+      {!pen &&
+        pieces.map((p) => {
+          const { content } = p;
+          const label =
+            content.kind === "photo"
+              ? typeof content.source === "number"
+                ? photos[content.source][ar ? 1 : 0]
+                : t("Your photo", "صورتكِ")
+              : content.kind === "text"
+                ? content.value
+                : content.kind === "sketch"
+                  ? t("Drawing", "رسم")
+                  : t("Sticker", "ملصق") + " " + content.art;
+          return (
+            <div
+              hidden={p.locked}
+              key={p.id}
+              className="vb-piece"
+              data-selected={p.id === active}
+              style={{
+                left: (p.x / w) * 100 + "%",
+                top: (p.y / h) * 100 + "%",
+                width: (p.width / w) * 100 + "%",
+                height: (p.height / h) * 100 + "%",
+                transform: "translate(-50%,-50%) rotate(" + p.angle + "deg)",
               }}
-            />
-            {active === p.id && (
-              <>
-                <button
-                  className="vb-handle vb-spin"
-                  aria-label={t("Rotate", "تدوير")}
-                  onPointerDown={(e) => begin(e, p, "rotate")}
-                  onClick={(e) => {
-                    if (!e.detail) change({ ...p, angle: p.angle + 15 });
-                  }}
-                >
-                  <RotateCw size={16} />
-                </button>
-                <button
-                  className="vb-handle vb-size"
-                  aria-label={t("Resize", "تغيير الحجم")}
-                  onPointerDown={(e) => begin(e, p, "resize")}
-                  onClick={(e) => {
-                    if (!e.detail) change(resize(p, 1.1));
-                  }}
-                >
-                  <MoveDiagonal2 size={17} />
-                </button>
-              </>
-            )}
-          </div>
-        );
-      })}
+            >
+              <button
+                className="vb-hit"
+                aria-label={label || t("Text", "نص")}
+                aria-pressed={active === p.id}
+                onPointerDown={(e) => begin(e, p, "move")}
+                onClick={() => select(p)}
+                onKeyDown={(e) => {
+                  if (active !== p.id) return;
+                  const step = e.shiftKey ? 20 : 4;
+                  const dx = e.key === "ArrowRight" ? step : e.key === "ArrowLeft" ? -step : 0;
+                  const dy = e.key === "ArrowDown" ? step : e.key === "ArrowUp" ? -step : 0;
+                  if (dx || dy) {
+                    e.preventDefault();
+                    change(move(p, p.x + dx, p.y + dy, board.format));
+                  }
+                  if (e.key === "Delete" || e.key === "Backspace") {
+                    e.preventDefault();
+                    remove();
+                  }
+                }}
+              />
+              {active === p.id && (
+                <>
+                  <button
+                    className="vb-handle vb-spin"
+                    aria-label={t("Rotate", "تدوير")}
+                    onPointerDown={(e) => begin(e, p, "rotate")}
+                    onClick={(e) => {
+                      if (!e.detail) change({ ...p, angle: p.angle + 15 });
+                    }}
+                  >
+                    <RotateCw size={16} />
+                  </button>
+                  <button
+                    className="vb-handle vb-size"
+                    aria-label={t("Resize", "تغيير الحجم")}
+                    onPointerDown={(e) => begin(e, p, "resize")}
+                    onClick={(e) => {
+                      if (!e.detail) change(resize(p, 1.1));
+                    }}
+                  >
+                    <MoveDiagonal2 size={17} />
+                  </button>
+                </>
+              )}
+            </div>
+          );
+        })}
     </div>
   );
 }

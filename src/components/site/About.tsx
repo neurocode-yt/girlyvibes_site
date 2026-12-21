@@ -103,7 +103,10 @@ export function Features() {
                   {t(`features.${k}.d`)}
                 </p>
                 {k === "vision" && (
-                  <Link to="/vision-board" className="inline-block mt-3 font-bold text-[color:var(--rose-deep)] underline underline-offset-4">
+                  <Link
+                    to="/vision-board"
+                    className="inline-block mt-3 font-bold text-[color:var(--rose-deep)] underline underline-offset-4"
+                  >
                     {lang === "ar" ? "صمّمي لوحة أحلامكِ" : "Create your vision board"}
                   </Link>
                 )}

@@ -177,7 +177,16 @@ export function paint(
     c.shadowOffsetY = 5 * ratio;
     c.shadowBlur = 10 * ratio;
     if (content.kind === "text") words(c, content, width, height);
-    else if (content.kind === "sticker") drawSticker(c, content, width, height);
+    else if (content.kind === "sketch") {
+      c.shadowColor = "transparent";
+      c.scale(width / content.w, height / content.h);
+      c.strokeStyle = content.color;
+      c.lineWidth = content.size;
+      c.lineCap = c.lineJoin = "round";
+      c.beginPath();
+      for (const [x, y] of content.points) c.lineTo(x, y);
+      c.stroke();
+    } else if (content.kind === "sticker") drawSticker(c, content, width, height);
     else {
       const img = images.get(typeof content.source === "number" ? sheet : content.source);
       if (img) photo(c, img, content, width, height);
