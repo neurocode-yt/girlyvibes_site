@@ -97,6 +97,47 @@ def check_editor(page):
     assert page.locator(".vb [role=alert]").count() == 0
 
 
+def check_commands(page):
+    page.emulate_media(reduced_motion="no-preference")
+    page.goto(ORIGIN + "/?lang=en")
+    expect(page.locator(".water-task")).to_be_visible()
+    page.mouse.move(75, 180, steps=4)
+    expect(page.locator(".cursor-sparkle").first).to_be_visible()
+    page.locator('.ribbon-links a[href="/vision-board"]').click()
+    expect(page.locator(".vb-top .vb-primary")).to_be_enabled()
+    page.mouse.move(710, 360, steps=7)
+    expect(page.locator(".cursor-sparkle")).to_have_count(0)
+    for target, name in ((".vb-stage", "pointer"), (".vb-hit", "move")):
+        assert name + ".svg" in page.locator(target).first.evaluate("el=>getComputedStyle(el).cursor")
+    page.keyboard.press("Control+k")
+    search = page.locator(".vb-commands input")
+    expect(search).to_be_focused()
+    search.fill("Add text")
+    search.press("Enter")
+    text = page.locator(".vb-options textarea")
+    expect(text).to_be_focused()
+    text.press_sequentially("draw / sticker text")
+    expect(text).to_have_value("draw / sticker text")
+    page.locator(".vb-launch").click()
+    expect(page.locator(".cursor-sparkle")).to_have_count(0)
+    search.fill("duplicate")
+    search.press("Enter")
+    expect(page.locator(".vb-hit")).to_have_count(14)
+    page.keyboard.press("Control+z")
+    expect(page.locator(".vb-hit")).to_have_count(13)
+    page.keyboard.press("/")
+    search.press("Escape")
+    expect(search).to_have_count(0)
+    page.keyboard.press("d")
+    expect(page.locator(".vb-draw")).to_be_visible()
+    assert "pencil.svg" in page.locator(".vb-draw").evaluate("el=>getComputedStyle(el).cursor")
+    page.keyboard.press("Escape")
+    page.locator(".ribbon-bar .signature").click()
+    expect(page.locator(".water-task")).to_be_visible()
+    page.mouse.move(35, 130, steps=8)
+    expect(page.locator(".cursor-sparkle").first).to_be_visible()
+
+
 def check_mobile(page):
     page.goto(ORIGIN + "/vision-board?lang=ar")
     expect(page.locator(".vb-top .vb-primary")).to_be_enabled()
@@ -106,6 +147,10 @@ def check_mobile(page):
         page.set_viewport_size({"width": width, "height": 850})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
     page.set_viewport_size({"width": 390, "height": 850})
+    page.get_by_role("button", name="الأوامر").tap()
+    page.locator(".vb-commands input").fill("ملصقات")
+    page.locator("[cmdk-item]:visible").first.tap()
+    expect(page.locator(".vb-stickers")).to_be_visible()
     page.locator(".vb-tabs button").nth(1).tap()
     page.locator(".vb-options .vb-primary").tap()
     page.locator("textarea").fill("أهداف العام")
@@ -118,7 +163,7 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel="msedge")
         errors = []
-        for test in (check_editor, check_mobile):
+        for test in (check_commands, check_editor, check_mobile):
             page = browser.new_page(has_touch=test == check_mobile, reduced_motion="reduce")
             page.set_default_timeout(7000)
             page.on("pageerror", lambda exc: errors.append(str(exc)))
