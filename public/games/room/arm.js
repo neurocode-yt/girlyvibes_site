@@ -117,6 +117,24 @@ function fittedMesh(point, sleeve = false) {
   };
 }
 
+// Measure the cuff along the forearm, ignoring isolated tassels and
+// transparent pixels. A short cuff stays put when the palm turns.
+function cuffTravel(part) {
+  if (part.sleeve !== "long" || part.split) return 0;
+  const band = part.map.getContext("2d").getImageData(212, 822, 80, 130).data;
+  const ends = [];
+  for (let x = 0; x < 80; x += 4) {
+    for (let y = 129; y >= 0; y--) {
+      if (band[(y * 80 + x) * 4 + 3] < 128) continue;
+      ends.push(822 + y - 0.27 * (212 + x - 263));
+      break;
+    }
+  }
+  if (ends.length < 5) return 0;
+  ends.sort((a, b) => a - b);
+  return Math.max(0, Math.min(80, ends[Math.floor(ends.length * 0.7)] - 853));
+}
+
 export function armMesh(part) {
   const name = part.id ?? part.kind;
   if (name === "opal-gown") return fittedMesh(opalPoint, part.kind === "sleeve");
@@ -129,6 +147,7 @@ export function armMesh(part) {
   const end = part.sleeve === "puff" ? 689 : 602;
   const [pit, seam, inside] = cuts[name] ?? [537, 385, 43];
   const cuff = tuned ? (name === "blue-puff" ? 335 : 308) : 357;
+  const travel = cuffTravel(part);
   const field = new Float32Array(xs.length * ys.length * 3);
   const rows = [];
   const strip = part.map.getContext("2d").getImageData(208, 516, 132, 228).data;
@@ -203,7 +222,7 @@ export function armMesh(part) {
     }
     rows.push({ y, points, correction, reach: smooth(665, 840, y), wrist: smooth(808, 881, y) });
   }
-  function solve([swing, bend, hand], lift) {
+  function solve([swing, bend, hand], lift, palm) {
     const c = Math.cos(swing),
       s = Math.sin(swing),
       a = swing / 0.63;
@@ -217,12 +236,19 @@ export function armMesh(part) {
       normalY = raised * Math.sin(axis);
     const round = smooth(0.2, 1.7, bend);
     for (const { y, points, correction, reach, wrist } of rows) {
-      const cw = Math.cos(hand * wrist),
-        sw = Math.sin(hand * wrist);
+      // Gather excess fabric above the wrist, before rotating it with
+      // the hand. The hem keeps its shape and returns on the downbeat.
+      const slide = travel * (palm?.[0] ?? 0) * smooth(640, 816, y);
+      const flex = slide ? smooth(808, 881, y - slide) : wrist;
+      const extension = slide ? smooth(665, 840, y - slide) : reach;
+      const cw = Math.cos(hand * flex),
+        sw = Math.sin(hand * flex);
       for (const { k, x, dx, dy, follow, taper } of points) {
         // The sleeve and the hand share the wrist transform.
-        let px = 264 + cw * (x - 264) - sw * (y - 841) + 19 * lift * reach;
-        let py = 841 + sw * (x - 264) + cw * (y - 841) - 62 * lift * reach;
+        const wx = x - 264 + slide * 0.27,
+          wy = y - 841 - slide;
+        let px = 264 + cw * wx - sw * wy + 19 * lift * extension;
+        let py = 841 + sw * wx + cw * wy - 62 * lift * extension;
         // Oversized tees stop just above the elbow. Gather the hem on
         // the upper arm so the wrist can rise past the sleeve opening.
         if (part.looseTee) py -= 37 * round * smooth(512, 615, y);
@@ -368,7 +394,7 @@ export function softwareArm(map, solve, hand) {
           ((row + y) * (width + 1) + x + margin) * 4,
         );
     }
-    const field = solve(bones, lift);
+    const field = solve(bones, lift, palm);
     dst.fill(0);
     dst.set(still);
     for (const p of vertices) {

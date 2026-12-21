@@ -385,7 +385,7 @@ function renderer(gl) {
         if (layer.piece === 7 && !mouth) continue;
         if (layer.solve) {
           gl.enableVertexAttribArray(1);
-          gl.bufferData(gl.ARRAY_BUFFER, layer.solve(bones, lift), gl.DYNAMIC_DRAW);
+          gl.bufferData(gl.ARRAY_BUFFER, layer.solve(bones, lift, palm), gl.DYNAMIC_DRAW);
         } else gl.disableVertexAttribArray(1);
         gl.uniform4fv(loc.bounds, layer.bounds);
         gl.uniform1i(loc.piece, layer.piece);
