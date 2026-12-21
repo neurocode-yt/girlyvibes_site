@@ -20,6 +20,7 @@ type Cue = Voice | "click" | "pop" | "fail" | "hop" | "level" | "light" | "star"
 // channel so that leaving, hiding the tab or muting silences even a delayed kick.
 function roomAudio(lang: "ar" | "en") {
   const clips = new Map<Voice, Promise<ArrayBuffer | null>>();
+  const decodedLines = new Map<Voice, AudioBuffer>();
   const abort = new AbortController();
   let context: AudioContext | undefined;
   let output: GainNode | undefined;
@@ -54,7 +55,8 @@ function roomAudio(lang: "ar" | "en") {
     const started = ctx.currentTime;
     const bytes = await preload(key);
     if (!bytes || ticket !== revision) return;
-    const decoded = await ctx.decodeAudioData(bytes.slice(0));
+    const decoded = decodedLines.get(key) ?? (await ctx.decodeAudioData(bytes.slice(0)));
+    decodedLines.set(key, decoded);
     if (ticket !== revision || ctx.currentTime - started > 0.75) return;
     voice = ctx.createGain();
     voice.gain.value = 0.84;
@@ -68,7 +70,7 @@ function roomAudio(lang: "ar" | "en") {
   function play(cue: Cue) {
     if (document.hidden || !window.AudioContext) return;
     const ctx = (context ??= new AudioContext());
-    if (ctx.state === "suspended") void ctx.resume().catch(() => {});
+    if (ctx.state !== "running") void ctx.resume().catch(() => {});
     if (!output) {
       output = ctx.createGain();
       output.gain.value = 0.85;
@@ -108,9 +110,9 @@ function roomAudio(lang: "ar" | "en") {
         bells([988, 1319], 0.09, 0.045);
         break;
       case "roll":
-        tone(0.15, 890, 185, 0.44, 0.075);
-        tone(0.61, 198, 68, 0.29, 0.2);
-        for (let i = 0; i < 8; i++) tone(0.76 + i * 0.22, i % 2 ? 430 : 330, 145, 0.085, 0.043);
+        tone(0.15, 890, 185, 0.44, 0.1);
+        tone(0.61, 198, 68, 0.29, 0.24);
+        for (let i = 0; i < 8; i++) tone(0.76 + i * 0.22, i % 2 ? 430 : 330, 145, 0.11, 0.075);
         bounce(2.43, 510);
         bellsAtLanding();
         break;
