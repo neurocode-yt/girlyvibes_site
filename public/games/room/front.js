@@ -1,4 +1,4 @@
-import { armMesh, softwareArm, xs, ys } from "./arm.js?v=flow1";
+import { armMesh, elbowFrame, softwareArm, xs, ys } from "./arm.js?v=flow1";
 import { W, H } from "./wardrobe.js?v=flow1";
 import { handTile, wrist } from "./hand.js?v=flow1";
 
@@ -181,12 +181,14 @@ vec3 eyelid(vec3 skin,vec2 p){
 const vertex = `#version 300 es
 layout(location=0) in vec2 uv;
 layout(location=1) in vec3 armField;
-uniform vec4 bounds, joints;
+uniform vec4 bounds, joints, elbow;
+out vec3 fold;
 uniform vec3 body;
 uniform vec2 viewport;
 uniform float scale, floorY, hem, breeze, reach;
 uniform highp int piece;
 out vec2 tex;
+centroid out vec2 coveredTex;
 vec2 pivot(vec2 p,vec2 origin,float a){
   float c=cos(a),s=sin(a);
   return origin+mat2(c,s,-s,c)*(p-origin);
@@ -194,8 +196,11 @@ vec2 pivot(vec2 p,vec2 origin,float a){
 
 void main(){
   tex=uv;
+  coveredTex=uv;
   vec2 base=bounds.xy+uv*bounds.zw;
   vec2 p=base+armField.xy;
+  vec2 d=p-elbow.xy;
+  fold=vec3(dot(d,elbow.zw),dot(d,vec2(-elbow.w,elbow.z)),smoothstep(1.2,1.95,joints.y));
   float y=base.y,x=base.x,arm=armField.z;
   // The far arm is partly hidden behind the waist. Keep the upper
   // sleeve rooted and let its forearm counterbalance the dance.
@@ -222,6 +227,8 @@ void main(){
 const fragment = `#version 300 es
 precision highp float;
 in vec2 tex;
+centroid in vec2 coveredTex;
+in vec3 fold;
 uniform sampler2D paint, handPaint;
 uniform bool turning;
 uniform float scale;
@@ -241,6 +248,15 @@ void main(){
       ink=textureLod(handPaint,tile,log2(1./scale));
   }
   if(ink.a<.001)discard;
+  if(piece==1 && fold.z>0. && fold.y>-24. && fold.y<39. && abs(fold.x)<26.){
+    float v=fold.y, u=fold.x+.005*v*v;
+    // Thin triangles can extrapolate a skin texel into empty space
+    // under MSAA. Reject it if the covered portion is transparent.
+    if(textureLod(paint,coveredTex,0.).a<.001) discard;
+    float fade=fold.z*(1.-smoothstep(0.,39.,v))*smoothstep(-8.,-2.,v);
+    float shade=fade*(.54*exp(-u*u/1.1)+.17*exp(-(u-3.)*(u-3.)/57.));
+    ink.rgb*=1.-vec3(.66,1.,.95)*shade;
+  }
   if(piece==5 && blink>0.) ink.rgb=eyelid(ink.rgb, bounds.xy + bounds.zw*tex);
   color=ink;
 }`;
@@ -284,6 +300,7 @@ function programFor(gl) {
       "viewport",
       "bounds",
       "joints",
+      "elbow",
       "body",
       "breeze",
       "blink",
@@ -372,6 +389,7 @@ function renderer(gl) {
       gl.uniform1f(loc.scale, scale);
       gl.uniform1f(loc.floorY, floorY);
       gl.uniform4fv(loc.joints, bones);
+      gl.uniform4fv(loc.elbow, elbowFrame(bones));
       gl.uniform3fv(loc.body, body);
       gl.uniform1f(loc.hem, hem);
       gl.uniform1f(loc.reach, reach);
