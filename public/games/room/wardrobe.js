@@ -1,4 +1,5 @@
 import { sleeveFor } from "./arm.js?v=arm5";
+import { lensX, lensY, lensLayer } from "../dress-up/lenses.js?v=1";
 // All artwork shares the original studio's 941 x 1672 coordinate space.
 // Keep the pieces separate for the joint weights on each sleeve.
 export const W = 941,
@@ -313,8 +314,9 @@ function splitSleeve(g, item, sleeve) {
 
 // A garment change can reuse the portrait and its singing frames.
 const portraits = new WeakMap();
-function portraitFor(head) {
-  if (portraits.has(head)) return portraits.get(head);
+function portraitFor(head, tone, lens) {
+  const cached = portraits.get(head);
+  if (cached && cached.lens === lens) return cached.part;
   // Keep the exact portrait and the same neck blend as in the 2D studio.
   // Copy the original head at its native resolution. Its jaw, brows,
   // lashes and hair keep the same texture for idle and every emote.
@@ -324,6 +326,8 @@ function portraitFor(head) {
   portrait.height = bounds[3] * scale;
   const face = portrait.getContext("2d");
   face.drawImage(head, -bounds[0] * scale, 0);
+  const overlay = lensLayer(head, tone, lens);
+  if (overlay) face.drawImage(overlay, lensX - bounds[0] * scale, lensY);
   face.globalCompositeOperation = "destination-in";
   const fade = face.createLinearGradient(0, 1015, 0, 1125);
   fade.addColorStop(0, "black");
@@ -331,7 +335,7 @@ function portraitFor(head) {
   face.fillStyle = fade;
   face.fillRect(0, 0, portrait.width, portrait.height);
   const part = { kind: "head", map: portrait, bounds };
-  portraits.set(head, part);
+  portraits.set(head, { lens, part });
   return part;
 }
 
@@ -392,7 +396,7 @@ export async function dress(tone, look) {
     ),
   );
   parts.push({ kind: "forearm", map: far.canvas });
-  parts.push({ kind: "body", map: body.canvas }, portraitFor(head));
+  parts.push({ kind: "body", map: body.canvas }, portraitFor(head, tone, look.lenses));
   stack.forEach((item, index) => {
     const g = surface(),
       image = images[index];
