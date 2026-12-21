@@ -708,6 +708,13 @@
   border: none;
   border-radius: 12px;
 }
+/* Reserve room for both rows of flavors, including short portrait screens. */
+@container (max-width:735px) {
+  .pb-full .pb-scene {
+    width: 100%;
+    max-height: calc(100dvh - 190px);
+  }
+}
 @media (hover: hover) {
   .pb-game
     :is(
@@ -914,12 +921,14 @@
   }
   .pb-full .pb-scene {
     height: 100dvh;
+    width: auto;
+    max-height: none;
     flex: 1;
     min-width: 0;
     aspect-ratio: auto;
   }
   .pb-full .pb-tray {
-    width: 21vw;
+    width: max(21vw, 150px);
     display: grid;
     grid-template-columns: 1fr;
     padding: 10px;
@@ -960,6 +969,7 @@
   .pb-full [data-total="8"] {
     grid-template-columns: 1fr 1fr;
     gap: 5px;
+    padding-inline: 5px;
   }
   .pb-full [data-total="8"] .pb-choice {
     width: 100%;
