@@ -35,7 +35,7 @@ def verify(url):
         stop = page.locator("#stop")
         party = page.locator("#party")
         expect(stage).to_have_attribute("aria-busy", "false", timeout=130000)
-        durations = page.evaluate("async()=> (await import('./room/motion.js?v=harmony1')).durations")
+        durations = page.evaluate("async()=> (await import('./room/motion.js?v=palm1')).durations")
         assert set(durations) == {"wave", "dance", "disco", "love", "sway", "bow", "birthday"}
 
         def play(key):

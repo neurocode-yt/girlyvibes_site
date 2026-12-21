@@ -6,9 +6,9 @@ from playwright.sync_api import sync_playwright, expect
 # Reproject the unmodified source through just the neck and torso joints.
 # A replacement face, change of scale, or slipping UVs will fail this check.
 PORTRAIT = """async () => {
-  const {createModel, blinkAt} = await import('./room/front.js?v=opal2');
-  const {dress,load} = await import('./room/wardrobe.js?v=opal2');
-  const {pose,durations} = await import('./room/motion.js?v=harmony1');
+  const {createModel, blinkAt} = await import('./room/front.js?v=palm1');
+  const {dress,load} = await import('./room/wardrobe.js?v=palm1');
+  const {pose,durations} = await import('./room/motion.js?v=palm1');
   const {tones,groups}=(await import('./room/collection.js?v=closet1')).collection(window.GIRLY_VIBES_CATALOG);
   const output=document.createElement('canvas');
   output.width=1100; output.height=1672;
@@ -119,10 +119,10 @@ PORTRAIT = """async () => {
 # Optional exhaustive visual regression. Render a uniform timeline without
 # requestAnimationFrame skipping poses on a slow test machine.
 FRAMES = """async ({software,fps}) => {
-  const {createModel}=await import('./room/front.js?v=opal2');
-  const {armMesh, xs, ys}=await import('./room/arm.js?v=opal2');
-  const {pose,durations}=await import('./room/motion.js?v=harmony1');
-  const {dress}=await import('./room/wardrobe.js?v=opal2');
+  const {createModel}=await import('./room/front.js?v=palm1');
+  const {armMesh, xs, ys}=await import('./room/arm.js?v=palm1');
+  const {pose,durations}=await import('./room/motion.js?v=palm1');
+  const {dress}=await import('./room/wardrobe.js?v=palm1');
   const {tones,groups:g}=(await import('./room/collection.js?v=closet1')).collection(window.GIRLY_VIBES_CATALOG);
   const out=document.createElement("canvas"),W=356,H=560,S=540/1672;
   out.width=W;out.height=H;
@@ -138,7 +138,7 @@ FRAMES = """async ({software,fps}) => {
   // wrist and palm. Test output alpha too, not just joint positions.
   const samples=[[352,435],[346,478],[340,525],[336,562],[330,600],
     [325,622],[317,650],[311,678],[300,710],[288,750],[276,785],
-    [264,839],[249,891],[242,917]].map(([u,v])=>{
+    [264,839],[249,891],[248,902],[242,917]].map(([u,v])=>{
     const i=closest(xs,u),j=closest(ys,v);
     return [xs[i],ys[j],3*(j*xs.length+i)];
   });
@@ -195,6 +195,9 @@ FRAMES = """async ({software,fps}) => {
         }
         const track=[];
         for(const [x,y,k] of samples){
+          // The last disk sits between the middle and ring fingers
+          // when they spread. Track the palm instead for open poses.
+          if(y>=917 && motion.palm?.[0]>.5)continue;
           const u=x+field[k]-ox,v=y+field[k+1]-oy;
           const px=W/2+S*(ox-470.5+c*u-s*v+(software?0:dx));
           const py=550+S*(oy-1672+s*u+c*v+(software ? .35*dy : dy));
@@ -210,6 +213,7 @@ FRAMES = """async ({software,fps}) => {
             fail("gap between joints");
         }
         if(last)track.forEach(([x,y],i)=>{
+           if(!last[i])return;
            const speed=Math.hypot(x-last[i][0],y-last[i][1]);
            maxDelta=Math.max(speed,maxDelta);
            if(speed>1100/fps)fail("jump between frames");
@@ -229,9 +233,9 @@ FRAMES = """async ({software,fps}) => {
 # Compare the rendered layers at native resolution. A continuous arm alone
 # doesn't catch a sleeve pulling the embroidered panel away from the torso.
 SLEEVES = """async () => {
-  const {createModel}=await import('./room/front.js?v=opal2');
-  const {dress}=await import('./room/wardrobe.js?v=opal2');
-  const {pose,durations}=await import('./room/motion.js?v=harmony1');
+  const {createModel}=await import('./room/front.js?v=palm1');
+  const {dress}=await import('./room/wardrobe.js?v=palm1');
+  const {pose,durations}=await import('./room/motion.js?v=palm1');
   const {collection}=await import('./room/collection.js?v=closet1');
   const {tones,groups:g}=collection(window.GIRLY_VIBES_CATALOG);
   const out=document.createElement('canvas');
@@ -280,6 +284,58 @@ SLEEVES = """async () => {
 }"""
 
 
+# Isolate the wrist at native scale so the checks don't depend on the
+# position of the elbow or on the backdrop showing through finger gaps.
+HANDS = """async () => {
+  const {createModel}=await import('./room/front.js?v=palm1');
+  const {pose,durations}=await import('./room/motion.js?v=palm1');
+  const {dress}=await import('./room/wardrobe.js?v=palm1');
+  const {collection}=await import('./room/collection.js?v=closet1');
+  const {tones,groups:g}=collection(window.GIRLY_VIBES_CATALOG);
+  const out=document.createElement('canvas');
+  out.width=621;out.height=192;
+  const model=createModel(out);
+  model.resize(1672,1672-816);
+  const read=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+  read.canvas.width=144;read.canvas.height=192;
+  const frame=palm=>{
+    model.draw({palm},0,true);
+    read.clearRect(0,0,144,192);
+    read.drawImage(out,0,0);
+    return read.getImageData(0,0,144,192).data;
+  };
+  const at=(u,v)=>4*(Math.round(24-.262*u+.965*v)*144+Math.round(103-.965*u-.262*v));
+  function check(condition,why){if(!condition)throw Error(why)}
+  for(const move of ['wave','disco','dance','sway','birthday']){
+    const t=move==='birthday'?3.5/30:.5;
+    check(pose(move,t).palm[0]===1,move+' did not turn toward the audience');
+    check(!pose(move,0).palm?.[0]&&!pose(move,1).palm?.[0],move+' did not relax');
+  }
+  for(const tone of tones){
+    const look={tops:g.tops[0],bottoms:g.bottoms[0],dresses:null,socks:null,shoes:null};
+    const parts=await dress(tone,look);
+    model.wear(parts.filter(piece=>piece.kind==='body'));
+    const rest=frame();
+    const open=frame(pose('wave',.5).palm);
+    const solid=(u,v)=>open[at(u,v)+3]>190;
+    check(solid(53,73)&&!solid(-53,73),'Wrong thumb side '+tone.id);
+    let count=0;
+    for(let x=-50;x<50;x++)if(solid(x,105)&&!solid(x-1,105))count++;
+    check(count===4,'Expected four separated fingers '+tone.id);
+    for(let c=0;c<3;c++)
+      check(Math.abs(rest[at(0,-5)+c]-open[at(0,16)+c])<14,'Wrist tone '+tone.id);
+    check(frame().every((v,i)=>Math.abs(rest[i]-v)<=1),'Hand did not reset '+tone.id);
+  }
+  const steps=Math.ceil(durations.wave*60/1000);
+  for(let i=0;i<=steps;i++){
+    const data=frame(pose('wave',i/steps).palm);
+    for(let v=-10;v<64;v++)for(let u=-10;u<=10;u++)
+      check(data[at(u,v)+3]>235,'Gap through wrist at frame '+i);
+  }
+  return tones.length;
+}"""
+
+
 def verify(url, frames):
     retired = ("orbit.js", "volume.js", "portrait.js", "hair.js", "hair.png",
                "strands.js", "anatomy.js", "light.js")
@@ -304,6 +360,7 @@ def verify(url, frames):
             page.goto(url.split("?")[0]+("?lang=ar" if software else "?lang=en"))
             ready()
             print("Checked Opal and gingham seams in", page.evaluate(SLEEVES), "frames each", flush=True)
+            print("Checked palm orientation, wrist and finger gaps on", page.evaluate(HANDS), "tones", flush=True)
             expect(page.locator(".turn,#front,#left,#right,#spin,[data-rotation]")).to_have_count(0)
             expect(page.locator("[data-move]")).to_have_count(7)
             expect(page).to_have_title(
@@ -322,8 +379,10 @@ def verify(url, frames):
                 button.click()
                 expect(stage).to_have_attribute("data-emote", key)
                 page.wait_for_function('!document.querySelector("#stage").dataset.waiting')
-                page.wait_for_timeout(630)
-                assert frame() != resting, key
+                # The audio clock can stay at zero while the output device wakes up.
+                page.wait_for_function("still=>document.querySelector('#model').toDataURL()!==still",
+                                       arg=resting, polling=125, timeout=5000)
+                expect(stage).to_have_attribute("data-emote", key)
                 page.keyboard.press("Escape")
                 expect(button).to_have_attribute("aria-pressed", "false")
                 assert frame() == resting, key + " did not restore the original pose"
