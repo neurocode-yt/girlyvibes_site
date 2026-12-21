@@ -88,7 +88,7 @@
 }
 .pb-game {
   width: 100%;
-  max-width: clamp(800px, calc((100svh - 300px) * 1.8), 1150px);
+  max-width: clamp(710px, calc((100svh - 202px) * 1.44), 1150px);
   min-width: 0;
   --coffee: #663143;
   --jam: #bf345c;
@@ -98,6 +98,14 @@
   font-size: 16px;
   line-height: 1.3;
   isolation: isolate;
+}
+.pb-tip {
+  margin: 20px auto 0;
+  color: var(--ink);
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.6;
 }
 .pb-game button {
   font-family: inherit;
@@ -392,6 +400,7 @@
   height: 54%;
   aspect-ratio: 210/260;
   touch-action: none;
+  -webkit-touch-callout: none;
   transform-origin: 50% 90%;
 }
 .pb-drink {
@@ -485,6 +494,7 @@
   font-size: clamp(13px, 1.55cqw, 17px);
   line-height: 1.1;
   touch-action: none;
+  -webkit-touch-callout: none;
 }
 .pb-choice .pb-icon,
 .pb-choice > svg {

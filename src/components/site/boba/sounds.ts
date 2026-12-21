@@ -94,5 +94,5 @@ export function useSounds(ar: boolean, muted: boolean) {
       /* Silent play still works. */
     }
   }
-  return { voice, sound };
+  return { voice, sound, stopVoice: () => line.current?.pause() };
 }

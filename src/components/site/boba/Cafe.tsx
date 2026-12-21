@@ -146,7 +146,7 @@ export function Cafe({ ar }: { ar: boolean }) {
   const pointer = useRef<{ x: number; y: number; id: number } | null>(null);
   const [drag, setDrag] = useState<{ x: number; y: number; id: number }>();
   const locked = useRef(false);
-  const { sound, voice } = useSounds(ar, data.muted);
+  const { sound, voice, stopVoice } = useSounds(ar, data.muted);
   const handing = motion === "handoff";
   const served = Math.max(0, Math.min(shiftSize - 1, data.served - Number(handing)));
   const index = guide ?? orderIndex(data.shift, served);
@@ -303,6 +303,7 @@ export function Cafe({ ar }: { ar: boolean }) {
   }
   function switchMode(next: boolean, recipe?: number) {
     if (locked.current || finished) return;
+    stopVoice();
     setRelax(next);
     setGuide(recipe);
     reset();
@@ -329,18 +330,44 @@ export function Cafe({ ar }: { ar: boolean }) {
       }
     }
   }
+  const hold = useRef<number | undefined>(undefined);
+  function cancelPointer() {
+    window.clearTimeout(hold.current);
+    pointer.current = null;
+    setDrag(undefined);
+  }
+  useEffect(() => {
+    cancelPointer();
+    window.addEventListener("blur", cancelPointer);
+    return () => {
+      window.clearTimeout(hold.current);
+      window.removeEventListener("blur", cancelPointer);
+    };
+  }, [modal, relax, guide, stage]);
   function point(e: PointerEvent<HTMLButtonElement>, id: number) {
-    if (locked.current || !e.isPrimary || e.button !== 0) return;
-    pointer.current = { x: e.clientX, y: e.clientY, id };
+    if (locked.current || !e.isPrimary || e.button !== 0 || pointer.current) return;
+    const start = { x: e.clientX, y: e.clientY, id };
+    pointer.current = start;
+    dragged.current = false;
     e.currentTarget.setPointerCapture(e.pointerId);
+    if (id >= 0 && id <= 10) {
+      hold.current = window.setTimeout(() => {
+        if (pointer.current !== start) return;
+        pointer.current = null;
+        dragged.current = true;
+        choose(id);
+      }, 350);
+    }
   }
   function move(e: PointerEvent<HTMLButtonElement>) {
     const start = pointer.current;
     if (!start || !e.isPrimary) return;
     if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 9) {
+      window.clearTimeout(hold.current);
+      dragged.current = true;
       if (start.id === -2) {
         pointer.current = null;
-        act();
+        if (stage === "shake") act();
       } else setDrag({ x: e.clientX, y: e.clientY, id: start.id });
     }
   }
@@ -348,9 +375,8 @@ export function Cafe({ ar }: { ar: boolean }) {
   function release(e: PointerEvent<HTMLButtonElement>) {
     if (!e.isPrimary) return;
     const start = pointer.current;
-    pointer.current = null;
-    if (start && drag && glass.current) {
-      dragged.current = true;
+    cancelPointer();
+    if (start && start.id !== -2 && dragged.current && glass.current) {
       const { left, right, top, bottom } = glass.current.getBoundingClientRect();
       if (
         e.clientX >= left - 16 &&
@@ -360,7 +386,6 @@ export function Cafe({ ar }: { ar: boolean }) {
       )
         choose(start.id);
     }
-    setDrag(undefined);
   }
   const close = () => setPanel(undefined);
   const replay = () => {
@@ -499,13 +524,16 @@ export function Cafe({ ar }: { ar: boolean }) {
           <button
             className="pb-glass"
             ref={glass}
-            onClick={act}
+            onClick={(e) => {
+              if (!dragged.current || e.detail === 0) act();
+            }}
             aria-label={stage === "shake" || stage === "serve" ? hint : t("Drink", "الكوب")}
             disabled={!!motion || !(stage === "shake" || stage === "serve")}
             onPointerDown={(e) => point(e, -2)}
             onPointerMove={move}
             onPointerUp={release}
-            onPointerCancel={() => (pointer.current = null)}
+            onPointerCancel={cancelPointer}
+            onLostPointerCapture={cancelPointer}
           >
             <Drink mix={mix} shake={motion === "shake"} seal={stage === "serve" || handing} />
             {motion === "pour" && (
@@ -560,16 +588,11 @@ export function Cafe({ ar }: { ar: boolean }) {
                 (warning || (!relax && data.shift === 1 && served === 0)) && id === expected
               }
               disabled={!!motion}
-              onPointerDown={(e) => {
-                dragged.current = false;
-                point(e, id);
-              }}
+              onPointerDown={(e) => point(e, id)}
               onPointerMove={move}
               onPointerUp={release}
-              onPointerCancel={() => {
-                setDrag(undefined);
-                pointer.current = null;
-              }}
+              onPointerCancel={cancelPointer}
+              onLostPointerCapture={cancelPointer}
               onClick={(e) => {
                 if (!dragged.current || e.detail === 0) choose(id);
                 dragged.current = false;
@@ -617,6 +640,14 @@ export function Cafe({ ar }: { ar: boolean }) {
           )}
         </div>
       </div>
+      {!expanded && (
+        <p className="pb-tip">
+          {t(
+            "Tap or drag ingredients into the cup. Hold to pour, then swipe the cup to shake.",
+            "اضغطي على المكونات أو اسحبيها إلى الكوب. اضغطي مطوّلًا للصبّ وحرّكي الكوب لرجّه.",
+          )}
+        </p>
+      )}
       {drag && (
         <div className="pb-drag" style={{ left: drag.x, top: drag.y }}>
           {drag.id >= 0 ? <Icon item={drag.id} /> : <X />}
