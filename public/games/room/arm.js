@@ -1,4 +1,4 @@
-import { wrist as tile } from "./hand.js?v=arm4";
+import { wrist as tile } from "./hand.js?v=arm5";
 
 // All positions are in the studio's original coordinate space. Concentrate
 // vertices around the elbow and the narrow gap between sleeve and bodice.
@@ -315,14 +315,15 @@ export function armMesh(part) {
             v += offset * midSin + 4 * tip * midCos;
           }
           if (fold && outer && onForearm) {
-            // Ease the painted outside edge into a continuous taper
-            // between the elbow and wrist. Work in forearm coordinates
-            // so the correction doesn't slide when the arm swings.
+            // Keep the fullness next to the fold. Its widest point sits
+            // closer to the elbow than the bump on the painted arm.
+            // Both curves end before the wrist and follow the arm axis.
             const distance = v * cb - u * sb;
-            const falloff = smooth(26, 98, distance) * (1 - smooth(98, 192, distance));
-            const inset = 7.5 * fold * outer * falloff;
-            u -= inset * cb;
-            v -= inset * sb;
+            const fullness = smooth(-9, 54, distance) * (1 - smooth(64, 176, distance));
+            const bulge = smooth(26, 98, distance) * (1 - smooth(98, 192, distance));
+            const offset = fold * outer * (6.25 * fullness - 7.5 * bulge);
+            u += offset * cb;
+            v += offset * sb;
           }
           px = 325 + ct * u - st * v;
           py = 622 + st * u + ct * v;
