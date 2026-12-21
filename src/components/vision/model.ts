@@ -70,7 +70,14 @@ export type Piece = {
   locked?: boolean;
   content: Content;
 };
-export type Board = { format: Format; background: string; grid: boolean; pieces: Piece[] };
+export type Board = {
+  id?: string;
+  name?: string;
+  format: Format;
+  background: string;
+  grid: boolean;
+  pieces: Piece[];
+};
 
 export function starter(ar: boolean): Board {
   const pieces: Piece[] = [];

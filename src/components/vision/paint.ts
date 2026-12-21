@@ -150,9 +150,10 @@ export function paint(
   canvas: HTMLCanvasElement,
   board: Board,
   images: Map<string, HTMLImageElement>,
+  ratio = 2,
 ) {
   const [w, h] = formats[board.format];
-  const ratio = 2;
+
   if (canvas.width !== w * ratio || canvas.height !== h * ratio) {
     canvas.width = w * ratio;
     canvas.height = h * ratio;

@@ -2,21 +2,70 @@ import { useEffect, useState } from "react";
 import { fonts, type Board } from "./model";
 import { sheet } from "./paint";
 
-function draft(board?: Board) {
-  return new Promise<Board | undefined>((resolve, reject) => {
+type Entry = { id: string; name: string; time: number };
+
+function transaction<T>(
+  mode: IDBTransactionMode,
+  run: (store: IDBObjectStore, finish: (result: T) => void) => void,
+) {
+  return new Promise<T>((resolve, reject) => {
     const open = indexedDB.open("gv-vision-board", 1);
     open.onupgradeneeded = () => open.result.createObjectStore("boards");
     open.onerror = () => reject(open.error);
     open.onblocked = () => reject(new Error("Database busy"));
     open.onsuccess = () => {
       const db = open.result;
-      const tx = db.transaction("boards", board ? "readwrite" : "readonly");
-      const store = tx.objectStore("boards");
-      const request = board ? store.put(board, "draft") : store.get("draft");
-      tx.oncomplete = () => resolve(board ?? request.result);
+      const tx = db.transaction("boards", mode);
+      let result: T;
+      tx.oncomplete = () => resolve(result);
       tx.onabort = () => reject(tx.error);
+      try {
+        run(tx.objectStore("boards"), (value) => (result = value));
+      } catch (error) {
+        tx.abort();
+        reject(error);
+      }
       db.close();
     };
+  });
+}
+
+export function openProject(id?: string) {
+  return transaction<Board | undefined>("readonly", (store, done) => {
+    function read(key: string) {
+      const request = store.get(key);
+      request.onsuccess = () => done(request.result);
+    }
+    if (id) return read(id);
+    const last = store.get("last");
+    last.onsuccess = () => read(last.result ?? "draft");
+  });
+}
+
+export function listProjects() {
+  return transaction<Entry[]>("readonly", (store, done) => {
+    const request = store.getAll(IDBKeyRange.bound("info:", "info:~"));
+    request.onsuccess = () => done((request.result as Entry[]).sort((a, b) => b.time - a.time));
+  });
+}
+
+export function deleteProject(id: string) {
+  return transaction<void>("readwrite", (store) => {
+    store.delete(id);
+    store.delete("info:" + id);
+    const last = store.get("last");
+    last.onsuccess = () => {
+      if (last.result === id) store.delete("last");
+    };
+  });
+}
+
+function saveProject(board: Board) {
+  const id = board.id ?? "draft";
+  return transaction<void>("readwrite", (store) => {
+    store.put(board, id);
+    store.put({ id, name: board.name ?? "", time: Date.now() }, "info:" + id);
+    store.put(id, "last");
   });
 }
 
@@ -25,7 +74,7 @@ export function useDraft(board: Board | null, restore: (board?: Board) => void) 
   const [writable, setWritable] = useState(false);
   useEffect(() => {
     let active = true;
-    draft()
+    openProject()
       .then((saved) => {
         if (!active) return;
         restore(saved);
@@ -47,7 +96,7 @@ export function useDraft(board: Board | null, restore: (board?: Board) => void) 
     let active = true;
     setStatus("saving");
     const save = () => {
-      draft(board).then(
+      saveProject(board).then(
         () => {
           if (active) setStatus("saved");
         },
