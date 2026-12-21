@@ -17,6 +17,12 @@ def verify(origin):
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.add_init_script("""
               window.readings = [];
+              window.landed = 0;
+              new MutationObserver(()=>{
+                if (document.querySelector('#welcome.arriving')) {
+                  landed = document.querySelectorAll('.outfit-charm.flying canvas').length;
+                }
+              }).observe(document,{subtree:true,attributes:true,attributeFilter:['class']});
               new MutationObserver(records=>{
                 for (const change of records){
                   if (change.target.id==='ribbon-track')
@@ -36,6 +42,10 @@ def verify(origin):
             expect(page.locator("#stage")).to_have_attribute("aria-busy", "true")
             if mobile:
                 assert page.locator("#welcome").evaluate("el=>!el.getAnimations({subtree:true}).length")
+            else:
+                charm = page.locator('.outfit-charm[data-group=shoes]')
+                charm.click()
+                expect(charm.locator("span")).to_have_count(6)
             page.keyboard.press("Tab")
             assert not page.evaluate("document.querySelector('main').contains(document.activeElement)")
             assert page.evaluate("""()=>{
@@ -48,6 +58,11 @@ def verify(origin):
                 route.continue_()
             page.unroute(pattern)
             page.wait_for_selector("#stage[aria-busy=false]")
+            if mobile:
+                assert page.evaluate("landed") == 0
+                expect(page.locator("#stage.closeup")).to_have_count(1)
+            else:
+                assert page.evaluate("landed") == 4
             values = page.evaluate("readings")
             assert values == sorted(values) and values[-1] == 100, values
             expect(page.locator("#welcome,main[inert]")).to_have_count(0)
