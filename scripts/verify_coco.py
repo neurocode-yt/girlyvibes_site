@@ -6,11 +6,41 @@ ORIGIN = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:4187").rstrip(
 
 
 def visit(page, lang):
+    # Observe real audio buffer starts without depending on speakers or system volume.
+    page.add_init_script("""
+        window.voices = [];
+        const start = AudioBufferSourceNode.prototype.start;
+        AudioBufferSourceNode.prototype.start = function (...args) {
+          window.voices.push(this.buffer.duration);
+          return start.apply(this, args);
+        };
+    """)
+    voice_urls = []
+    page.on("response", lambda r: voice_urls.append(r.url) if "/coco/voice/" in r.url and r.ok else None)
     page.goto(f"{ORIGIN}/games?lang={lang}#tamagotchi", wait_until="domcontentloaded")
     expect(page.locator(".cc-friend")).to_be_visible(timeout=30000)
     expect(page.locator(".cc-dock button")).to_have_count(6)
     expect(page.locator(".cc-loading")).to_have_count(0)
     expect(page.locator(".coco-room")).to_have_attribute("dir", "rtl" if lang == "ar" else "ltr")
+    page.wait_for_load_state("networkidle")
+    for action in ("pet", "tickle", "roll"):
+        assert any(url.endswith(f"/{lang}-{action}.mp3") for url in voice_urls), voice_urls
+    assert all(f"/voice/{lang}-" in url for url in voice_urls)
+
+
+def tickles(page, tap):
+    frame = page.locator(".cc-frame")
+    for n, mood in enumerate(("petting", "giggling", "tumbling"), 1):
+        tap()
+        expect(frame).to_have_attribute("data-mood", mood)
+        expect(page.locator('.cc-tickles svg[fill="currentColor"]')).to_have_count(n)
+        page.wait_for_function(f"window.voices.length === {n}", timeout=1500)
+    # Extra taps during the roll should neither spend more energy nor restart playback.
+    tap()
+    expect(frame).to_have_attribute("data-mood", "tumbling")
+    expect(frame).to_have_attribute("data-mood", "idle", timeout=4000)
+    assert page.evaluate("window.voices.length") == 3
+    expect(page.locator(".cc-stat-row").last).to_contain_text("45")
 
 
 def desktop(browser):
@@ -28,7 +58,7 @@ def desktop(browser):
     friend = page.locator(".cc-friend")
     balance = page.locator(".cc-tools .cc-balance")
     expect(balance).to_have_text("213")
-    friend.click()
+    tickles(page, friend.click)
     expect(page.locator(".cc-stats")).to_contain_text("10/100 XP")
     dock.nth(1).click()
     page.locator(".cc-shelf button:has(.cc-macaron)").click()
@@ -73,6 +103,15 @@ def mobile(browser):
     page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True,
                             is_mobile=True, reduced_motion="reduce")
     visit(page, "ar")
+    tickles(page, page.locator(".cc-friend").tap)
+    sound = page.locator(".cc-tools button").nth(1)
+    sound.tap()
+    page.locator(".cc-stats").tap()
+    page.wait_for_timeout(350)
+    assert page.evaluate("window.voices.length") == 3
+    sound.tap()
+    page.locator(".cc-stats").tap()
+    page.wait_for_function("window.voices.length === 4", timeout=2000)
     page.locator(".cc-pan").first.tap()
     page.locator(".cc-spot").first.tap()
     expect(page.locator(".cc-frame")).to_have_attribute("data-mood", "sleeping")
