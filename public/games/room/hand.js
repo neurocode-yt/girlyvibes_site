@@ -3,71 +3,24 @@
 // wrist pivot and the layer order of the original outfit.
 export const wrist = { x: 160, y: 816, width: 144, height: 192 };
 
-// Each finger has a base, middle joint and fingertip. The four poses
-// are the resting curl, the edge-on turn, a relaxed palm and a full wave.
+// Base, middle joint and tip at rest, edge-on and palm forward.
+// Keep one open silhouette through the whole greeting.
 // In palm space y runs toward the fingers and +x toward the thumb.
 const fingers = [
-  [
-    7.1,
-    [30, 70, 34, 114, 20, 129],
-    [-9, 60, -14, 94, -23, 111],
-    [-22.6, 62, -24, 84, -23, 110],
-    [-22.6, 62, -29.6, 84, -38, 110],
-  ],
-  [
-    8.5,
-    [16, 76, 20, 121, -2, 136],
-    [-3, 68, -3, 110, -20, 132],
-    [-10.6, 68, -10.5, 95, -9, 133],
-    [-10.6, 68, -15.9, 95, -24, 134],
-  ],
-  [
-    8.9,
-    [1, 76, 7, 129, -19, 142],
-    [4, 70, 10, 116, -12, 142],
-    [3.4, 71, 3, 104, 5, 146],
-    [4, 71, -1.2, 104, -7.7, 147],
-  ],
-  [
-    8.6,
-    [-11, 77, -10, 130, -37, 152],
-    [10, 69, 18, 112, 2, 134],
-    [19.6, 72, 19.4, 102, 20, 140],
-    [19.6, 72, 19.6, 102, 18, 141],
-  ],
-  [
-    10.7,
-    [-31, 51, -32, 108, -39, 128],
-    [7, 35, 15, 65, 8, 99],
-    [36, 38, 43, 65, 49, 88],
-    [36, 38, 52, 65, 66, 87],
-  ],
+  [7.1, [30, 70, 34, 114, 20, 129], [-9, 60, -14, 94, -23, 111], [-22.6, 62, -28.3, 84, -35, 110]],
+  [8.5, [16, 76, 20, 121, -2, 136], [-3, 68, -3, 110, -20, 132], [-10.6, 68, -15, 95, -21, 134]],
+  [8.9, [1, 76, 7, 129, -19, 142], [4, 70, 10, 116, -12, 142], [4, 71, 0, 104, -5, 147]],
+  [8.6, [-11, 77, -10, 130, -37, 152], [10, 69, 18, 112, 2, 134], [19.6, 72, 19, 102, 18.2, 141]],
+  [10.7, [-31, 51, -32, 108, -39, 128], [7, 35, 15, 65, 8, 99], [36, 38, 50, 65, 62.6, 87]],
 ];
 
 const mix = (a, b, t) => a + (b - a) * t;
 const color = (rgb, a = 1) => `rgba(${rgb.join(",")},${a})`;
 
-// Flex the proximal, middle and distal bones in depth. Their lengths
-// stay fixed, but each projects to a shorter distance as it curls toward
-// us. A small sideways follow-through keeps the tips behind the wrist.
-function articulate([x, y, j, k, u, v], bend, trail, n) {
-  const thumb = n === 4;
-  const drift = trail * (thumb ? 2 : 5) + bend * (thumb ? -7 : 2 - n);
-  const a = 0.37 * bend;
-  const b = (thumb ? 0.76 : 1.2) * bend;
-  const c = (thumb ? 1.1 : 1.35) * bend;
-  const jointX = x + (j - x) * Math.cos(a) + drift * 0.24;
-  const jointY = y + (k - y) * Math.cos(a);
-  const midX = jointX + (u - j) * 0.56 * Math.cos(b) + drift * 0.34;
-  const midY = jointY + (v - k) * 0.56 * Math.cos(b);
-  const tipX = midX + (u - j) * 0.44 * Math.cos(c) + drift * 0.42;
-  const tipY = midY + (v - k) * 0.44 * Math.cos(c);
-  return [x, y, jointX, jointY, tipX, tipY, midX, midY];
-}
-
-function finger(shape, r, [x, y, j, k, u, v, m, l], thumb, face) {
-  // Normal to the distal phalanx. Round the tip along the finger axis
-  // so the thumb and little finger can fan out independently.
+function finger(shape, r, [x, y, j, k, u, v], thumb, face) {
+  // The last segment stays on the same axis as the fingertip.
+  const m = mix(j, u, 0.56),
+    l = mix(k, v, 0.56);
   const len = Math.hypot(v - k, u - j);
   const dx = (u - j) / len,
     dy = (v - k) / len;
@@ -112,7 +65,7 @@ function finger(shape, r, [x, y, j, k, u, v, m, l], thumb, face) {
   return digit;
 }
 
-function paint(g, skin, ink, turn, spread, trail, flex) {
+function paint(g, skin, ink, turn) {
   const angle = Math.cos(turn * Math.PI);
   const back = Math.max(0, angle),
     face = Math.max(0, -angle);
@@ -133,20 +86,17 @@ function paint(g, skin, ink, turn, spread, trail, flex) {
   hand.bezierCurveTo(right, 33 + 14 * face, 20, 19, 21, -12);
   const joints = [];
   const contours = [];
-  for (const [n, [radius, rest, profile, relaxed, wave]] of fingers.entries()) {
-    const digit = rest.map((value, i) =>
-      blend(value, profile[i], mix(relaxed[i], wave[i], spread)),
-    );
+  for (const [n, [radius, rest, profile, open]] of fingers.entries()) {
+    const digit = rest.map((value, i) => blend(value, profile[i], open[i]));
     // Follow the arc through the turn rather than crossing all five
     // knuckles at once as the thumb moves behind the palm.
     const offset = [9, 4, 0, -3, -7][n] * curl;
     digit[0] += offset;
     digit[2] += offset * 0.77;
     digit[4] += offset * 0.65;
-    const joint = articulate(digit, face * (flex[n] ?? 0), face * trail, n);
-    joints.push(joint);
+    joints.push(digit);
     const width = mix(radius, [5.85, 6.88, 7.29, 7.45, 8.95][n], face);
-    contours.push(finger(hand, width, joint, n === 4, face));
+    contours.push(finger(hand, width, digit, n === 4, face));
   }
   // Thenar pad and curved web joining the thumb to the index finger.
   if (face > 0) {
@@ -183,7 +133,7 @@ function paint(g, skin, ink, turn, spread, trail, flex) {
     soft.addColorStop(0, "transparent");
     soft.addColorStop(0.22, color(ink, 0.055));
     soft.addColorStop(0.55, "rgba(255,225,205,.05)");
-    soft.addColorStop(0.75, color(ink, 0.04 + face * (flex[i] ?? 0) * 0.18));
+    soft.addColorStop(0.75, color(ink, 0.04));
     soft.addColorStop(0.93, "rgba(255,240,237,.13)");
     soft.addColorStop(1, color(ink, 0.13));
     g.fillStyle = soft;
@@ -279,10 +229,9 @@ export function handTile(map) {
   let last;
   return {
     canvas,
-    update(pose = [0, 0]) {
-      if (last?.length === pose.length && pose.every((v, i) => v === last[i])) return false;
-      last = pose.slice();
-      const [turn, spread, trail = 0, ...flex] = pose;
+    update([turn = 0] = []) {
+      if (last === turn) return false;
+      last = turn;
       g.putImageData(original, 0, 0);
       if (!turn) return true;
       h.clearRect(0, 0, width, height);
@@ -290,7 +239,7 @@ export function handTile(map) {
       h.translate(263 - x, 840 - y);
       h.rotate(0.265);
       h.scale(-1, 1);
-      paint(h, skin, ink, turn, spread, trail, flex);
+      paint(h, skin, ink, turn);
       h.restore();
       // Complementary masks keep the wrist opaque through the turn.
       const join = g.createLinearGradient(106, 14, 103, 25);

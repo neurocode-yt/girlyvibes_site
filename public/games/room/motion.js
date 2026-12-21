@@ -86,17 +86,6 @@ function birthday(t) {
     position += length;
   }
 }
-// The wrist trails the forearm. Let the index lead the other fingers
-// and give the little finger the most curl. Use the gesture's clock
-// so seeking, looping and offline renders always produce the same pose.
-function palmMotion(turn, fan, phase, strength, softness) {
-  const flex = [0.78, 0.67, 0.51, 0.33, 0.52].map((range, digit) => {
-    const lag = [0.86, 0.54, 0.31, 0, 1.21][digit];
-    return range * (softness + strength * (0.5 + 0.5 * Math.cos(phase - lag)));
-  });
-  const trail = Math.cos(phase - 0.6) * strength;
-  return [turn, fan, trail, ...flex];
-}
 
 export function pose(key, t) {
   if (key === "birthday") return birthday(t);
@@ -121,21 +110,12 @@ export function pose(key, t) {
       const phase = 2 * cycle - 0.68 * Math.sin(cycle);
       const liftHand = hold(t, 0.32, 0.68);
       const accent = (0.82 - 0.18 * Math.sin(cycle)) * liftHand;
-      const stroke = (lag) => accent * Math.sin(phase - lag);
-      // Turn the forearm first, then fan out the fingers. Close them
-      // before the hand reaches the skirt on the way down.
-      palm = palmMotion(
-        hold(t, 0.21, 0.79),
-        liftHand * (0.56 - 0.28 * stroke(1.55)),
-        phase + Math.PI + 0.55,
-        0.9 * accent,
-        0.16,
-      );
+      // Rotate the forearm and the open palm together. The elbow
+      // carries both strokes while the wrist stays in line with it.
+      const stroke = accent * Math.sin(phase);
+      palm = [hold(t, 0.21, 0.79)];
       bones[0] = rad * 36 * liftHand;
-      // Keep the open little finger inside the square greeting crop
-      // even at the outermost point of the wave.
-      bones[1] = rad * (118 * hold(t, 0.243, 0.757) + 3.1 * stroke(0));
-      bones[2] = rad * (11 * pulse + 14 * stroke(0.59) - 2 * stroke(1.2) * Math.cos(cycle));
+      bones[1] = rad * (124 * hold(t, 0.243, 0.757) + 8 * stroke);
       bones[3] = rad * 7 * pulse;
       body[0] = rad * 2.5 * pulse;
       body[1] = 12 * pulse;
@@ -147,10 +127,9 @@ export function pose(key, t) {
         swing = Math.sin(beat),
         bounce = 0.5 - 0.5 * Math.cos(beat * 2);
       const weight = hold(t, 0.12, 0.88);
-      palm = palmMotion(weight, 0.34 - 0.26 * Math.sin(beat - 0.5), beat - 0.2, 0.85, 0.34);
+      palm = [weight];
       bones[0] = rad * (10 - 8 * swing) * weight;
       bones[1] = rad * (10 + 6 * Math.cos(beat)) * weight;
-      bones[2] = rad * (14 * Math.cos(beat - 0.32) + 3 * Math.sin(2 * beat - 0.7)) * weight;
       bones[3] = rad * 8 * Math.sin(beat - 0.58) * weight;
       body[0] = -rad * 4 * swing * weight;
       body[1] = 29 * swing * weight;
@@ -166,11 +145,10 @@ export function pose(key, t) {
       const weight = hold(t, 0.13, 0.87);
       const accent = hold(t, 0.18, 0.82);
       const pop = 0.5 - 0.5 * Math.cos(beat);
-      palm = palmMotion(weight, 0.57 - 0.31 * Math.cos(beat - 0.34), beat, 1.04, 0.14);
+      palm = [weight];
       const hip = Math.sin(beat * 0.5 - 0.7);
       bones[0] = rad * (24 + 14 * pop) * accent;
       bones[1] = rad * (103 + 9 * pop) * weight;
-      bones[2] = rad * (13 - 15 * Math.cos(beat - 0.54)) * weight;
       bones[3] = rad * 6 * Math.sin(beat - 0.65) * weight;
       body[0] = rad * (2 - 3 * hip) * weight;
       body[1] = 30 * hip * weight;
@@ -181,15 +159,14 @@ export function pose(key, t) {
       break;
     }
     case "sway": {
-      // Alternating weight shifts. The wrists and hem trail the hips.
+      // Alternating weight shifts. The arm and hem trail the hips.
       const beat = tau * 2 * t,
         weight = hold(t, 0.16, 0.84);
       const step = Math.sin(beat),
         follow = Math.sin(beat - 0.7);
-      palm = palmMotion(weight, 0.26 - 0.2 * follow, beat - 1.15, 0.67, 0.39);
+      palm = [weight];
       bones[0] = rad * (12 - 8 * follow) * weight;
       bones[1] = rad * (19 - 13 * step) * weight;
-      bones[2] = rad * 15 * Math.sin(beat - 1.25) * weight;
       bones[3] = rad * 8.5 * Math.sin(beat - 0.95) * weight;
       body[0] = rad * 5.4 * step * weight;
       body[1] = -43 * follow * weight;
