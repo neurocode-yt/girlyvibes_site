@@ -11,70 +11,98 @@ const fingers = [
     7.1,
     [30, 70, 34, 114, 20, 129],
     [-9, 60, -14, 94, -23, 111],
-    [-25, 59, -31, 98, -28, 112],
-    [-25, 59, -39, 97, -41, 117],
+    [-24, 58, -29, 91, -24, 111],
+    [-24, 58, -34, 94, -36, 116],
   ],
   [
     8.5,
     [16, 76, 20, 121, -2, 136],
     [-3, 68, -3, 110, -20, 132],
-    [-10, 66, -14, 113, -10, 132],
-    [-10, 66, -17, 111, -17, 140],
+    [-10, 66, -12, 106, -7, 128],
+    [-10, 66, -16, 109, -15, 136],
   ],
   [
     8.9,
     [1, 76, 7, 129, -19, 142],
     [4, 70, 10, 116, -12, 142],
-    [7, 69, 9, 113, 8, 141],
-    [7, 69, 10, 117, 8, 149],
+    [6, 69, 5, 111, 9, 140],
+    [6, 69, 6, 114, 8, 145],
   ],
   [
     8.6,
     [-11, 77, -10, 130, -37, 152],
     [10, 69, 18, 112, 2, 134],
-    [23, 65, 29, 114, 26, 132],
-    [23, 65, 34, 114, 34, 138],
+    [22, 67, 22, 106, 26, 130],
+    [22, 67, 29, 111, 32, 136],
   ],
   [
     10.7,
     [-31, 51, -32, 108, -39, 128],
     [7, 35, 15, 65, 8, 99],
-    [15, 26, 44, 55, 46, 91],
-    [15, 26, 51, 54, 64, 90],
+    [15, 27, 35, 55, 47, 90],
+    [15, 27, 45, 59, 65, 90],
   ],
 ];
 
 const mix = (a, b, t) => a + (b - a) * t;
 const color = (rgb, a = 1) => `rgba(${rgb.join(",")},${a})`;
 
-function finger(shape, r, [x, y, j, k, u, v]) {
+// Flex the proximal, middle and distal bones in depth. Their lengths
+// stay fixed, but each projects to a shorter distance as it curls toward
+// us. A small sideways follow-through keeps the tips behind the wrist.
+function articulate([x, y, j, k, u, v], bend, trail, n) {
+  const thumb = n === 4;
+  const drift = trail * (thumb ? 2 : 5) + bend * (thumb ? -7 : 2 - n);
+  const a = 0.37 * bend;
+  const b = (thumb ? 0.76 : 1.2) * bend;
+  const c = (thumb ? 1.1 : 1.35) * bend;
+  const jointX = x + (j - x) * Math.cos(a) + drift * 0.24;
+  const jointY = y + (k - y) * Math.cos(a);
+  const midX = jointX + (u - j) * 0.56 * Math.cos(b) + drift * 0.34;
+  const midY = jointY + (v - k) * 0.56 * Math.cos(b);
+  const tipX = midX + (u - j) * 0.44 * Math.cos(c) + drift * 0.42;
+  const tipY = midY + (v - k) * 0.44 * Math.cos(c);
+  return [x, y, jointX, jointY, tipX, tipY, midX, midY];
+}
+
+function finger(shape, r, [x, y, j, k, u, v, m, l], thumb) {
   // Normal to the distal phalanx. Round the tip along the finger axis
   // so the thumb and little finger can fan out independently.
   const len = Math.hypot(v - k, u - j);
   const dx = (u - j) / len,
     dy = (v - k) / len;
-  const a = r * 0.63;
+  const a = r * 0.57;
   const cx = u - dx * a,
     cy = v - dy * a;
   const digit = new Path2D();
   digit.moveTo(x * 0.58, y * 0.6);
   digit.quadraticCurveTo(x - r, y - 12, x - r, y);
-  digit.bezierCurveTo(
-    x - r + (j - x) * 0.5,
-    mix(y, k, 0.5),
-    j - r * 0.88,
-    k,
-    cx - dy * a,
-    cy + dx * a,
-  );
+  if (thumb) {
+    digit.bezierCurveTo(x - r + 3, y + 9, j - r * 0.9, k + 1, cx - dy * a, cy + dx * a);
+  } else {
+    digit.bezierCurveTo(
+      x - r + (j - x) * 0.45,
+      mix(y, k, 0.35),
+      j - r * 0.89,
+      k - 5,
+      j - r * 0.84,
+      k,
+    );
+    digit.bezierCurveTo(j - r * 0.78, k + 5, m - r * 0.74, l, cx - dy * a, cy + dx * a);
+  }
   digit.arc(cx, cy, a, Math.atan2(dx, -dy), Math.atan2(-dx, dy), true);
-  digit.quadraticCurveTo(j + r, k, x + r, y);
+  if (thumb) {
+    digit.bezierCurveTo(j + r * 0.68, k + 3, j + r, k - 1, x + r, y);
+  } else {
+    digit.bezierCurveTo(m + r * 0.77, l, j + r * 0.79, k + 6, j + r * 0.86, k);
+    digit.bezierCurveTo(j + r * 0.86, k - 5, x + r + (j - x) * 0.6, mix(y, k, 0.5), x + r, y);
+  }
   digit.quadraticCurveTo(x + r, y - 15, x * 0.58, y * 0.6);
   shape.addPath(digit);
   return digit;
 }
 
-function paint(g, skin, ink, turn, spread) {
+function paint(g, skin, ink, turn, spread, trail, flex) {
   const angle = Math.cos(turn * Math.PI);
   const back = Math.max(0, angle),
     face = Math.max(0, -angle);
@@ -102,12 +130,13 @@ function paint(g, skin, ink, turn, spread) {
     digit[0] += offset;
     digit[2] += offset * 0.77;
     digit[4] += offset * 0.65;
-    joints.push(digit);
-    contours.push(finger(hand, radius, digit));
+    const joint = articulate(digit, face * (flex[n] ?? 0), face * trail, n);
+    joints.push(joint);
+    contours.push(finger(hand, radius, joint, n === 4));
   }
   // Thenar pad and curved web joining the thumb to the index finger.
   if (face > 0) {
-    const pad = new Path2D("M17 8 L9 48 L30 72 Q31 47 46 65 L47 44 Q33 22 17 8 Z");
+    const pad = new Path2D("M19 4 L9 48 L30 72 Q31 49 40 60 L40 44 Q26 24 19 4 Z");
     const matrix = new DOMMatrix().scale((0.48 + 0.52 * face) * (0.78 + 0.22 * spread), 1);
     hand.addPath(pad, matrix);
   }
@@ -131,8 +160,28 @@ function paint(g, skin, ink, turn, spread) {
     g.lineWidth = 2;
     g.strokeStyle = rim;
     g.stroke(contours[i]);
+    const [x, y, , , u, v] = joints[i];
     g.fillStyle = color(skin);
     g.fill(contours[i]);
+    const soft = g.createLinearGradient(x, y - 4, u, v);
+    soft.addColorStop(0, "transparent");
+    soft.addColorStop(0.22, color(ink, 0.055));
+    soft.addColorStop(0.55, "rgba(255,225,205,.05)");
+    soft.addColorStop(0.75, color(ink, 0.04 + face * (flex[i] ?? 0) * 0.18));
+    soft.addColorStop(0.93, "rgba(255,240,237,.13)");
+    soft.addColorStop(1, color(ink, 0.13));
+    g.fillStyle = soft;
+    g.fill(contours[i]);
+    // Feather each side shadow into the pad at the base of the finger.
+    g.save();
+    g.clip(contours[i]);
+    const edgeShade = g.createLinearGradient(0, y, 0, y + 20);
+    edgeShade.addColorStop(0, "transparent");
+    edgeShade.addColorStop(1, color(ink, 0.13));
+    g.strokeStyle = edgeShade;
+    g.lineWidth = 3.25;
+    g.stroke(contours[i]);
+    g.restore();
   }
   const shade = g.createLinearGradient(left, 0, right, 0);
   shade.addColorStop(0, color(ink, 0.16));
@@ -156,7 +205,7 @@ function paint(g, skin, ink, turn, spread) {
     const dx = (u - j) * 0.19,
       dy = (v - k) * 0.19;
     g.lineWidth = 1.05;
-    g.strokeStyle = color(ink, face * 0.24);
+    g.strokeStyle = color(ink, face * 0.19);
     g.beginPath();
     g.moveTo(j - dy, k + dx);
     g.quadraticCurveTo(j, k - 2, j + dy, k - dx);
@@ -164,9 +213,9 @@ function paint(g, skin, ink, turn, spread) {
   }
   // Creases on the palm and at the base of the thumb. They rotate
   // away with the palm, leaving the relaxed back of the hand unmarked.
-  g.strokeStyle = color(ink, 0.32 * face);
+  g.strokeStyle = color(ink, 0.21 * face);
   g.lineWidth = 1.15;
-  g.stroke(new Path2D("M-27 58Q-13 53 10 61M-12 47Q3 46 18 53M26 54Q10 46 9 23"));
+  g.stroke(new Path2D("M-25 58Q-13 54 -1 58T11 60M-8 48Q3 48 18 53M23 52Q8 42 9 24"));
   g.restore();
 }
 
@@ -192,15 +241,13 @@ export function handTile(map) {
   layer.width = width;
   layer.height = height;
   const h = layer.getContext("2d");
-  let last = -1;
+  let last;
   return {
     canvas,
-    update([roll, fan] = [0, 0]) {
-      const turn = Math.round(roll * 120) / 120;
-      const spread = turn > 0.5 ? Math.round(fan * 60) / 60 : 0;
-      const key = Math.round(turn * 120) * 61 + Math.round(spread * 60);
-      if (key === last) return false;
-      last = key;
+    update(pose = [0, 0]) {
+      if (last?.length === pose.length && pose.every((v, i) => v === last[i])) return false;
+      last = pose.slice();
+      const [turn, spread, trail = 0, ...flex] = pose;
       g.putImageData(original, 0, 0);
       if (!turn) return true;
       h.clearRect(0, 0, width, height);
@@ -208,7 +255,7 @@ export function handTile(map) {
       h.translate(263 - x, 840 - y);
       h.rotate(0.265);
       h.scale(-1, 1);
-      paint(h, skin, ink, turn, spread);
+      paint(h, skin, ink, turn, spread, trail, flex);
       h.restore();
       // Complementary masks keep the wrist opaque through the turn.
       const join = g.createLinearGradient(103, 20, 99, 36);
