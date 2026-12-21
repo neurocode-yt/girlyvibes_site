@@ -235,7 +235,13 @@ function Arcade({ game, ar, close }: Props) {
                   : "Balloon"
           }
           className={"cc-target " + kind}
-          style={{ left: x + "%" }}
+          style={
+            {
+              left: x + "%",
+              "--column": ((id % 3) + 0.5) * (100 / 3) + "%",
+              "--row": 20 + (Math.floor(id / 3) % 3) * 26 + "%",
+            } as React.CSSProperties
+          }
           onAnimationEnd={() => setTargets((all) => all.filter((b) => b.id !== id))}
           onClick={() => {
             setTargets((all) => all.filter((b) => b.id !== id));

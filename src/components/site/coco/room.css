@@ -969,3 +969,18 @@
     rotate: 0deg;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .coco-room .cc-target {
+    animation: none;
+    left: var(--column) !important;
+    bottom: var(--row);
+    translate: -50% 50%;
+    width: clamp(40px, 9dvh, 62px);
+  }
+}
+@media (min-width: 850px) and (orientation: landscape) {
+  .coco-room:not(.cc-expanded):not(:fullscreen) {
+    max-width: max(780px, calc((100dvh - 272px) * 1.777));
+  }
+}
