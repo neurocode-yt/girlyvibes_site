@@ -79,11 +79,8 @@ button.pw-filter[hidden],
   border-color: #d9c2ef;
   color: #6c378e;
 }
-.wardrobe-header:has(.pw-balance),
-#stage header {
-  container-type: inline-size;
-}
 .wardrobe-header:has(.pw-balance) {
+  container-type: inline-size;
   display: flex;
   gap: 8px;
   align-items: center;
@@ -110,7 +107,11 @@ button.pw-filter[hidden],
   padding: 6px 10px;
   pointer-events: none;
 }
-@container (max-width: 900px) {
+#stage[data-emote="birthday"] .logo,
+#stage[data-emote="birthday"] .pw-unit {
+  display: none;
+}
+@container (max-width: 940px) {
   #stage .pw-unit {
     display: none;
   }
@@ -119,9 +120,15 @@ button.pw-filter[hidden],
     gap: 3px;
   }
 }
-@container (max-width: 720px) {
+@container (max-width: 760px) {
   #stage header .logo {
     display: none;
+  }
+  #stage[data-emote="birthday"] .pw-balance {
+    position: absolute;
+    left: 0;
+    top: 52px;
+    padding-block: 3px;
   }
 }
 @container (max-width: 430px) {
@@ -147,6 +154,9 @@ button.pw-filter[hidden],
   font-size: 11px;
 }
 @media (max-aspect-ratio: 1/1), (max-height: 620px) {
+  #stage[data-emote="birthday"] .pw-balance {
+    top: 40px;
+  }
   .styles .pw-filter {
     height: 28px;
     font-size: 12px;
@@ -166,6 +176,8 @@ button.pw-filter[hidden],
   #pieces[data-rows="1"]:has([data-sku]) {
     --row-height: 96px;
   }
+}
+@media (orientation: portrait) and (max-height: 720px), (max-height: 460px) {
   #pieces .piece[data-sku] span {
     -webkit-line-clamp: 1;
   }
