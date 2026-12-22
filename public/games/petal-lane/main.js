@@ -30,11 +30,8 @@ async function startGame() {
   window.addEventListener('resize', () => {
     sizeChanged = true;
   });
-  const loader = new THREE.TextureLoader();
-  const [atlas, surfaces, shootSheet] = await Promise.all([
-    loader.loadAsync(botanicalAtlas),
-    loader.loadAsync(surfaceAtlas),
-    loader.loadAsync(shootAtlas),
+  const [[atlas, surfaces, shootSheet]] = await Promise.all([
+    petalTextures(),
     document.fonts.load('1000 24px Nunito').catch(() => {}),
   ]);
   const shoots = foliageTexture(shootSheet);
@@ -141,6 +138,13 @@ async function startGame() {
 }
 startGame().catch((error) => {
   console.error(error);
-  document.getElementById('loading').textContent =
-    'Petal Lane needs WebGL 2. Open it in a browser with hardware acceleration enabled.';
+  const loading = document.getElementById('loading');
+  const ar = new URLSearchParams(location.search).get('lang') === 'ar';
+  loading.textContent = /WebGL/i.test(error.message)
+    ? 'Petal Lane needs WebGL 2. Open it in a browser with hardware acceleration enabled.'
+    : (ar ? 'تعذّر تحميل اللعبة.' : 'Petal Lane could not finish loading.');
+  const retry = document.createElement('button');
+  retry.textContent = ar ? 'حاولي مجددًا' : 'Try again';
+  retry.onclick = () => location.reload();
+  loading.append(retry);
 });

@@ -1,24 +1,8 @@
-// Resolve soft white gaps in the photographed foliage into coverage before mip filtering.
-// This preserves thin blades and gaps between petals at all distances.
+// Leaf color and coverage are baked into the lossless foliage sheet.
 function foliageTexture(sheet) {
   const { width, height } = sheet.image;
-  const map = Art.texture(width, height, (ctx) => {
-    ctx.drawImage(sheet.image, 0, 0);
-    const pixels = ctx.getImageData(0, 0, width, height);
-    const data = pixels.data;
-    for (let i = 0; i < data.length; i += 4) {
-      const pink = i < width * height * 2 && (i / 4) % width > width / 2;
-      const dark = 255 - Math.min(data[i], data[i + 1], data[i + 2]);
-      const coverage = THREE.MathUtils.smoothstep(dark, pink ? 16 : 70, pink ? 48 : 141);
-      data[i + 3] *= coverage;
-      if (!pink && data[i + 1] > data[i]) {
-        data[i] *= 0.91;
-        data[i + 1] *= 0.93;
-        data[i + 2] = data[i + 2] * 0.7 + data[i + 1] * 0.12;
-      }
-    }
-    ctx.putImageData(pixels, 0, 0);
-  });
+  const map = Art.texture(width, height, ctx => ctx.drawImage(sheet.image, 0, 0));
+  sheet.image.close?.();
   map.anisotropy = 2;
   map.premultiplyAlpha = true;
   return map;

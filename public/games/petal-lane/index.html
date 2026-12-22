@@ -9,6 +9,7 @@
     />
     <meta name="theme-color" content="#ffc1d5" />
     <title>Petal Lane · Treasure Valley</title>
+    <script src="textures.js"></script>
     <link rel="stylesheet" href="style.css" />
     <script defer src="vendor/three.min.js"></script>
     <script defer src="routes.js"></script>
@@ -16,9 +17,6 @@
     <script defer src="art.js"></script>
     <script defer src="landscape.js"></script>
     <script defer src="shops.js"></script>
-    <script defer src="botanical-atlas.js"></script>
-    <script defer src="surfaces.js"></script>
-    <script defer src="shoots.js"></script>
     <script defer src="vegetation.js"></script>
     <script defer src="terrain.js"></script>
     <script defer src="meadow.js"></script>
@@ -160,6 +158,10 @@
       <button id="restart">Restart coin hunt</button>
       <a id="arcade" href="/games?lang=en">Back to the arcade</a>
     </dialog>
-    <p id="loading" role="status">Opening Petal Lane…</p>
+    <div id="loading">
+      <img src="cover.jpg" alt="" fetchpriority="low" />
+      <label id="load-label" for="texture-progress">Petal Lane</label>
+      <progress id="texture-progress" max="100"></progress>
+    </div>
   </body>
 </html>
