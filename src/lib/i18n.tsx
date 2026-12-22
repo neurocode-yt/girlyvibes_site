@@ -433,10 +433,17 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const fromLink = new URLSearchParams(location.search).get("lang");
-    const saved =
-      fromLink === "ar" || fromLink === "en" ? fromLink : localStorage.getItem("gv-lang");
-    if (fromLink === "ar" || fromLink === "en") localStorage.setItem("gv-lang", fromLink);
-    if (saved === "ar" || saved === "en") setLangState(saved);
+    try {
+      if (fromLink === "ar" || fromLink === "en") {
+        setLangState(fromLink);
+        localStorage.setItem("gv-lang", fromLink);
+      } else {
+        const saved = localStorage.getItem("gv-lang");
+        if (saved === "ar" || saved === "en") setLangState(saved);
+      }
+    } catch {
+      // Keep the requested language when storage is disabled.
+    }
   }, []);
 
   useEffect(() => {
@@ -448,7 +455,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const setLang = (l: Lang) => {
     setLangState(l);
-    localStorage.setItem("gv-lang", l);
+    try {
+      localStorage.setItem("gv-lang", l);
+    } catch {
+      // The language still applies to this visit.
+    }
     const url = new URL(location.href);
     if (url.searchParams.has("lang")) {
       url.searchParams.set("lang", l);

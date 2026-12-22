@@ -165,8 +165,12 @@ function RootComponent() {
     select: (state) => state.matches.some((match) => match.routeId === "/vision-board"),
   });
   useEffect(() => {
-    const theme = localStorage.getItem("gv-selected-theme");
-    if (theme) applyTheme(theme);
+    try {
+      const theme = localStorage.getItem("gv-selected-theme");
+      if (theme) applyTheme(theme);
+    } catch {
+      // Games and the temporary wallet can run without browser storage.
+    }
   }, []);
 
   return (

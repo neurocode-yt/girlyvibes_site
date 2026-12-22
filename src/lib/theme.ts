@@ -48,7 +48,7 @@ export const applyTheme = (themeName: string | null, isDark?: boolean) => {
 
   if (!themeName) {
     clearInlineThemeStyles(root);
-    if (isDark === undefined) localStorage.removeItem("gv-selected-theme");
+    if (isDark === undefined) rememberTheme(null);
     // Set the current scroll colors before the theme transition takes its snapshot.
     window.dispatchEvent(new Event("gv-palette-reset"));
     return;
@@ -59,7 +59,7 @@ export const applyTheme = (themeName: string | null, isDark?: boolean) => {
 
   clearInlineThemeStyles(root);
   root.setAttribute("data-selected-theme", themeName);
-  if (isDark === undefined) localStorage.setItem("gv-selected-theme", themeName);
+  if (isDark === undefined) rememberTheme(themeName);
   root.style.setProperty("--glow", th.c[1]);
 
   const velvet = th.n === "Black Velvet";
@@ -88,3 +88,12 @@ export const applyTheme = (themeName: string | null, isDark?: boolean) => {
     root.style.setProperty("--card", "#ffffff");
   }
 };
+
+function rememberTheme(name: string | null) {
+  try {
+    if (name) localStorage.setItem("gv-selected-theme", name);
+    else localStorage.removeItem("gv-selected-theme");
+  } catch {
+    // Colors still apply when storage is unavailable.
+  }
+}

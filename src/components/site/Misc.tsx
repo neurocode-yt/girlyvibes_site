@@ -27,10 +27,14 @@ export function Themes() {
   const [selectedTheme, setSelectedTheme] = useState<string | null>(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem("gv-selected-theme");
-    if (saved) {
-      setSelectedTheme(saved);
-      applyTheme(saved);
+    try {
+      const saved = localStorage.getItem("gv-selected-theme");
+      if (saved) {
+        setSelectedTheme(saved);
+        applyTheme(saved);
+      }
+    } catch {
+      // The home page also works with temporary game progress.
     }
   }, []);
 
