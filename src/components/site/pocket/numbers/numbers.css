@@ -277,8 +277,15 @@
   --crust: #df7191;
   color: #562044;
   font-size: clamp(18px, 6cqi, 24px);
-  background: linear-gradient(transparent 25%, #fff8ec 25% 70%, #f8e1c5 70%);
-  border-radius: 50%;
+  background: linear-gradient(
+      transparent 28%,
+      var(--crust) 28% 48%,
+      #fff8ec 53% 59%,
+      var(--crust) 66% 70%,
+      transparent 70%
+    )
+    center / 93% 100% no-repeat;
+  border-radius: 40%;
   aspect-ratio: 1.28;
   width: 100%;
   min-height: 44px;
@@ -325,7 +332,7 @@
   color: #442038;
   z-index: 1;
   text-shadow: 0 1px 3px white;
-  transform: translateY(-15%);
+  transform: translateY(-26%);
   animation: pn-pop 0.25s;
 }
 .pn-game .pn-tray button[aria-pressed="true"] {
