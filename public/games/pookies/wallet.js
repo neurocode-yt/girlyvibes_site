@@ -8,6 +8,7 @@ export const startingWallet = {
   inventory: ["boba"],
   equipped: [],
   cafe: null,
+  kitchen: null,
   temporary: false,
 };
 
@@ -66,6 +67,7 @@ function createStore(host) {
         inventory: ids(data.inventory, startingWallet.inventory),
         equipped: ids(data.equipped),
         cafe: data.cafe ?? null,
+        kitchen: data.kitchen ?? null,
         temporary: false,
       };
     } catch {

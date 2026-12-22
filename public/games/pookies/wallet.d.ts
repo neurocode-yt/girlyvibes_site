@@ -4,6 +4,7 @@ export interface Wallet {
   inventory: string[];
   equipped: string[];
   cafe: unknown;
+  kitchen: unknown;
   temporary: boolean;
 }
 
