@@ -1,0 +1,135 @@
+.ps-studio {
+  container-type: inline-size;
+  display: grid;
+  width: min(100%, 560px);
+  margin-inline: auto;
+  gap: 14px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--pk-ink);
+  user-select: none;
+}
+
+.ps-studio .ps-guide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8em;
+  margin: 0;
+  min-height: 2em;
+  font-size: clamp(15px, 3.6cqw, 19px);
+  text-wrap: balance;
+  line-height: 1.2;
+}
+
+.ps-guide bdi {
+  flex: none;
+  font-size: 0.9em;
+  border-radius: 16px;
+  border: 1px solid #edb4c2;
+  background: #fff9f2;
+  color: #9a3157;
+  padding: 0.23em 0.65em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ps-studio button {
+  touch-action: manipulation;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.14s,
+    filter 0.14s;
+}
+
+.ps-studio button:focus-visible {
+  outline: 3px solid #63235e;
+  outline-offset: 3px;
+  z-index: 1;
+}
+
+.ps-studio button:is(:disabled, [aria-disabled="true"]) {
+  cursor: default;
+}
+
+.ps-studio button[data-miss="true"] {
+  animation: ps-miss 0.3s;
+}
+
+.ps-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-block: 2px 6px;
+  font-size: clamp(14px, 5cqw, 16px);
+}
+
+.ps-studio .ps-action {
+  display: inline-flex;
+  gap: 0.4em;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  padding: 0.38em min(3.5cqw, 1.12em);
+  min-height: 43px;
+  background: linear-gradient(#fffffb, #fff0e7);
+  box-shadow:
+    0 0 0 1px #eca4b8,
+    0 4px 0 #d8889c,
+    0 7px 10px #99446618;
+  color: #993859;
+  font: inherit;
+}
+
+.ps-studio .ps-primary {
+  color: #fff;
+  background: linear-gradient(#e2487a, #bb265a);
+  border-color: #ffe2e9;
+  text-shadow: 0 1px 2px #a11f4e;
+  box-shadow:
+    0 0 0 1px #bb265a,
+    inset 0 2px #ff9cbd,
+    0 4px 0 #a52852,
+    0 6px 10px #99446633;
+}
+
+.ps-action svg {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.ps-action:disabled {
+  opacity: 0.55;
+}
+
+.ps-studio .ps-action:active:not(:disabled, [aria-disabled="true"]) {
+  transform: translateY(2px);
+}
+
+@media (hover: hover) {
+  .ps-studio button:hover:not(:disabled, [aria-disabled="true"]) {
+    filter: brightness(1.06);
+  }
+}
+
+@keyframes ps-miss {
+  25% {
+    transform: translateX(-4px);
+  }
+  65% {
+    transform: translateX(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-studio *,
+  .ps-studio *::after,
+  .ps-studio *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
