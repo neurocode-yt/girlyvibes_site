@@ -133,9 +133,9 @@ function Bowl({ items, blend = 0, dish }: { items: Ingredient[]; blend?: number;
 
 function Skillet({
   dish,
-  food,
   oil,
-  flips = 0,
+  food,
+  flips,
 }: {
   dish: Dish;
   food: boolean;
@@ -146,33 +146,44 @@ function Skillet({
   const cooked = dish === "burger" ? "patty" : dish === "shawarma" ? "chicken" : "pancake";
   return (
     <>
-      {flips > 0 && (
+      {!!flips && (
         <span className="mk-flipped">
-          <Piece name="plate" size={31} x={81} y={76} />
+          <Piece name="plate" size={31} x={83} y={85} />
           {Array.from({ length: flips }, (_, i) => (
             <Piece
               key={i}
               name="pancake"
               size={21}
-              x={81}
-              y={74 - i * 3}
+              x={83}
+              y={83 - i * 3}
               height={0.62}
               effect="drop"
             />
           ))}
         </span>
       )}
-      <Piece name="pan" x={54} y={57} size={91} effect="shadow" />
+      <Piece name="pan" x={54} y={70} size={91} effect="shadow" />
       {oil && <span className="mk-oil" />}
       {food && (
-        <span key={flips}>
-          <Piece name={raw} x={40} size={44} y={53} height={0.69} effect="sizzle" />
-          <Piece name={cooked} x={40} size={44} y={53} height={0.69} effect="cook" />
-          <span className="mk-steam">
-            <i />
-            <i />
-            <i />
-          </span>
+        <span key={flips ?? "prep"}>
+          <Piece
+            name={raw}
+            x={40}
+            size={44}
+            y={66}
+            height={0.69}
+            effect={flips === undefined ? "drop" : "sizzle"}
+          />
+          {flips !== undefined && (
+            <>
+              <Piece name={cooked} x={40} size={44} y={66} height={0.69} effect="cook" />
+              <span className="mk-steam">
+                <i />
+                <i />
+                <i />
+              </span>
+            </>
+          )}
         </span>
       )}
     </>
@@ -225,43 +236,82 @@ function Burger({ layers }: { layers: number }) {
   );
 }
 
-function Flatbread({ dish, count }: { dish: Dish; count: number }) {
+function PitaFlap({ left, folded }: { left: boolean; folded: number }) {
+  // Reflect just the outside edge about the crease, keeping the filling still.
+  const crease = left ? 36 : 64;
+  return (
+    <span
+      className="mk-flap"
+      style={{
+        transformOrigin: crease + "% center",
+        clipPath: left ? "inset(0 64% 0 0)" : "inset(0 0 0 64%)",
+        transform: "scaleX(" + (1 - 2 * folded) + ")",
+      }}
+    >
+      <Piece name="pita" size={72} y={59} height={0.75} />
+    </span>
+  );
+}
+
+function Flatbread({ dish, count, wrap }: { dish: Dish; count: number; wrap?: number }) {
   const pizza = dish === "pizza";
+  if (wrap === 1)
+    return (
+      <>
+        <Board />
+        <Piece name="shawarma" y={57} size={61} angle={-12} effect="dish" />
+      </>
+    );
   return (
     <>
       <Board />
-      <Piece name={pizza ? "base" : "pita"} size={72} y={59} height={0.75} />
-      {pizza ? (
-        <>
-          {count > 0 && <Piece name="marinara" size={58} y={58} height={0.72} effect="drop" />}
-          {count > 1 && <Piece name="mozzarella" size={49} y={56} height={0.65} effect="drop" />}
-          {count > 2 &&
-            [
-              [36, 52],
-              [48, 66],
-              [62, 51],
-              [65, 62],
-              [48, 47],
-            ].map(([x, y]) => (
-              <Piece
-                name="tomato"
-                key={x + "-" + y}
-                x={x}
-                y={y}
-                size={13}
-                height={0.73}
-                effect="drop"
-              />
-            ))}
-          {count > 3 && <Piece name="basil" y={55} size={19} effect="drop" />}
-        </>
-      ) : (
-        <>
-          {count > 0 && <span className="mk-garlic" />}
-          {count > 1 && <Piece name="chicken" size={45} y={56} height={0.68} effect="drop" />}
-          {count > 2 && <Piece name="pickle" size={22} x={41} y={54} height={0.66} effect="drop" />}
-          {count > 3 && <Piece name="tomato" size={20} x={60} y={53} height={0.63} effect="drop" />}
-        </>
+      <span
+        className="mk-fold"
+        style={{ clipPath: wrap === undefined ? undefined : "inset(0 35.8%)" }}
+      >
+        <Piece name={pizza ? "base" : "pita"} size={72} y={59} height={0.75} />
+        {pizza ? (
+          <>
+            {count > 0 && <Piece name="marinara" size={58} y={58} height={0.72} effect="drop" />}
+            {count > 1 && <Piece name="mozzarella" size={49} y={56} height={0.65} effect="drop" />}
+            {count > 2 &&
+              [
+                [36, 52],
+                [48, 66],
+                [62, 51],
+                [65, 62],
+                [48, 47],
+              ].map(([x, y]) => (
+                <Piece
+                  name="tomato"
+                  key={x + "-" + y}
+                  x={x}
+                  y={y}
+                  size={13}
+                  height={0.73}
+                  effect="drop"
+                />
+              ))}
+            {count > 3 && <Piece name="basil" y={55} size={19} effect="drop" />}
+          </>
+        ) : (
+          <>
+            {count > 0 && <span className="mk-garlic" />}
+            {count > 1 && <Piece name="chicken" size={45} y={56} height={0.68} effect="drop" />}
+            {count > 2 && (
+              <Piece name="pickle" size={22} x={41} y={54} height={0.66} effect="drop" />
+            )}
+            {count > 3 && (
+              <Piece name="tomato" size={20} x={60} y={53} height={0.63} effect="drop" />
+            )}
+          </>
+        )}
+      </span>
+      {wrap !== undefined && (
+        <span className="mk-fold mk-flaps">
+          <PitaFlap left folded={Math.min(1, 3 * wrap)} />
+          <PitaFlap left={false} folded={Math.max(0, Math.min(1, 3 * wrap - 1))} />
+        </span>
       )}
     </>
   );
@@ -369,6 +419,19 @@ function Assembly({
   }
 }
 
+// Lower flat breads onto the plate, leaving space above for the taller desserts.
+const servings: Record<Dish, Pick<PieceProps, "size" | "y" | "height" | "angle">> = {
+  cake: { size: 63, y: 51 },
+  burger: { size: 63, y: 52 },
+  pizza: { size: 71, y: 68, height: 0.68 },
+  manoushe: { size: 71, y: 68, height: 0.65 },
+  kunafa: { size: 66, y: 61, height: 0.87 },
+  shawarma: { size: 68, y: 61, height: 0.78, angle: 12 },
+  cupcake: { size: 63, y: 53 },
+  maamoul: { size: 66, y: 64, height: 0.76 },
+  pancakes: { size: 63, y: 55 },
+};
+
 export function WorkspaceFood({
   dish,
   round,
@@ -392,7 +455,7 @@ export function WorkspaceFood({
     return (
       <>
         <Plate />
-        <Piece name={dish} y={51} size={dish === "shawarma" ? 68 : 63} effect="dish" />
+        <Piece name={dish} {...servings[dish]} effect="dish" />
         {round.garnishes.map(({ item, x, y }, i) => (
           <Piece
             key={i}
@@ -436,17 +499,7 @@ export function WorkspaceFood({
         </>
       );
     case "wrap":
-      return (
-        <>
-          <span style={{ opacity: 1 - ratio }}>
-            <Flatbread dish={dish} count={4} />
-          </span>
-          <span style={{ opacity: ratio }}>
-            <Board />
-            <Piece name="shawarma" y={57} size={61} angle={-14} />
-          </span>
-        </>
-      );
+      return <Flatbread dish={dish} count={4} wrap={ratio} />;
     case "press":
       return <Pastry layers={2} ratio={ratio} />;
     case "shape":

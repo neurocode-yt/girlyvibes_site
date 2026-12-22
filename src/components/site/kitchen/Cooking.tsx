@@ -90,7 +90,7 @@ function Guide({
       return (
         <>
           <strong>
-            {t("Add", "أضيفي")} {ingredients[goal][lang]}
+            {ar ? "أضيفي " + ingredients[goal][1] : "Add " + ingredients[goal][0].toLowerCase()}
           </strong>
           <span className="mk-list">
             {step.items.map((id, i) => (
@@ -260,9 +260,11 @@ export function Cooking({ ar, dish, round, muted, back }: Props) {
     if (at) {
       // Keep the center of every garnish on the food or on its plate.
       const x = Math.max(20, Math.min(80, at.x));
+      const flat = dish === "pizza" || dish === "manoushe" || dish === "maamoul";
+      const top = flat ? 53 : 35;
       const y = Math.max(
-        35 + Math.abs(x - 50) * 0.65,
-        Math.min(85 - Math.abs(x - 50) * 0.35, at.y),
+        top + Math.abs(x - 50) * (flat ? 0.34 : 0.7),
+        Math.min(83 - Math.abs(x - 50) * 0.35, at.y),
       );
       void act({ type: "place", mark: { item, x: Math.round(x), y: Math.round(y) } });
     } else sound("tap");
@@ -334,12 +336,14 @@ export function Cooking({ ar, dish, round, muted, back }: Props) {
           choose(selected, at);
         }}
       >
-        <WorkspaceFood
-          dish={dish}
-          round={page}
-          ratio={progress / total}
-          finishing={motion?.finishing}
-        />
+        <span className="mk-counter">
+          <WorkspaceFood
+            dish={dish}
+            round={page}
+            ratio={progress / total}
+            finishing={motion?.finishing}
+          />
+        </span>
         {page.served && (
           <span className="mk-confetti" aria-hidden>
             {Array.from({ length: 12 }, (_, i) => (

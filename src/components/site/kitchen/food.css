@@ -37,12 +37,24 @@
     0 100%
   );
 }
+.mk-counter,
+.mk-fold,
+.mk-flap,
 .mk-inside,
 .mk-mix,
 .mk-flipped {
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+.mk-counter:has([data-sprite="board"]) {
+  translate: 0 6%;
+}
+.mk-flap {
+  transition: transform 0.22s ease-out;
+}
+.mk-flaps {
+  filter: drop-shadow(0 2px 3px #93451c59);
 }
 .mk-inside {
   clip-path: ellipse(31% 12% at 50% 48%);
@@ -88,7 +100,7 @@
   width: 40%;
   height: 20%;
   left: 20%;
-  top: 44%;
+  top: 57%;
   border-radius: 50%;
   animation: mk-drop 0.36s both;
 }
@@ -118,7 +130,7 @@
 }
 .mk-steam {
   position: absolute;
-  inset: 29% 48% 51% 30%;
+  inset: 42% 48% 38% 30%;
   display: flex;
   justify-content: space-between;
   filter: blur(3px);
@@ -137,7 +149,7 @@
   animation-delay: -0.91s;
 }
 .mk-piece[data-fx="whisk"],
-.mk-piece[data-fx="pin"],
+.mk-piece[data-fx="roll"],
 .mk-piece[data-fx="pipe"] {
   filter: drop-shadow(2px 4px 3px #80391533);
 }
@@ -160,7 +172,11 @@
   animation: mk-rise 1.1s ease-out both;
 }
 .mk-piece[data-fx="cook"] .mk-sprite {
-  animation: mk-cook 1.1s ease-in both;
+  animation: mk-cook 0.85s ease-in both;
+}
+.mk-piece[data-fx="sizzle"] .mk-sprite {
+  opacity: 0;
+  animation: mk-cook 0.85s ease-out both reverse;
 }
 .mk-surface[data-working="false"] [data-fx="whisk"] .mk-sprite {
   transform-origin: 50% 88%;
@@ -182,6 +198,10 @@
 }
 .mk-surface[data-turn="flip"] [data-fx="cook"] {
   animation: mk-flip 0.46s ease both;
+}
+.mk-surface:is([data-turn="flip"], [data-turn="grill"]) [data-fx="sizzle"] .mk-sprite,
+.mk-surface:is([data-turn="flip"], [data-turn="grill"]) [data-fx="cook"] .mk-sprite {
+  animation: none;
 }
 .mk-surface[data-turn="bake"] [data-fx="rise"],
 .mk-surface[data-turn="grill"] [data-fx="cook"] {
