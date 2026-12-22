@@ -516,7 +516,7 @@ h3 {
   border: 0;
 }
 nav {
-  gap: 5px;
+  gap: 3px;
   container-type: inline-size;
 }
 nav button {
@@ -528,11 +528,24 @@ nav button {
   gap: 5px;
   height: 69px;
   min-width: 0;
-  font-size: clamp(9px, 3.5cqi, 11px);
+  font-size: clamp(9px, 2.3cqi, 11px);
+  line-height: 1.05;
 }
 nav svg {
   width: 26px;
   height: 26px;
+}
+nav button:is([data-key="bottoms"], [data-key="dresses"], [data-key="makeup"]) {
+  flex-grow: 1.32;
+}
+@container (max-width: 344px) {
+  nav button[data-key] {
+    font-size: 0;
+    gap: 0;
+  }
+  nav svg {
+    width: min(22px, 8cqi);
+  }
 }
 nav button[aria-pressed="true"],
 .piece[aria-pressed="true"] {
@@ -588,6 +601,25 @@ nav button[aria-pressed="true"],
   box-shadow: inset 0 0 0 2px var(--pink);
   color: #98214c;
   outline: none;
+}
+#filters.hair-colors {
+  justify-content: center;
+  gap: clamp(6px, 2vw, 14px);
+}
+#filters.hair-colors button {
+  width: clamp(29px, 8vw, 36px);
+  height: clamp(29px, 8vw, 36px);
+  padding: 4px;
+  font-size: 0;
+  border-radius: 50%;
+  background: white;
+}
+#filters.hair-colors button::before {
+  content: "";
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(140deg, #fff6, transparent 53%, #35142842), var(--swatch);
 }
 .pager {
   justify-content: center;

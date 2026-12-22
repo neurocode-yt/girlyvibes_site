@@ -1,3 +1,5 @@
+import { bagChoices } from "./bags.js";
+
 // Keep the original room defaults and their translated labels in slot order.
 const featured = {
   tops: ["blue-puff", "wine-wrap", "black-moto-jacket"],
@@ -17,7 +19,7 @@ export const openingPieces = ["tops", "bottoms", "socks", "shoes"].map((group) =
   id: featured[group][0],
 }));
 
-export function collection({ tones, layers }) {
+export function collection({ tones, layers }, tr = (en) => en) {
   const groups = {};
   for (const [group, ids] of Object.entries(featured)) {
     const items = layers.filter((item) => item.group === group);
@@ -28,5 +30,6 @@ export function collection({ tones, layers }) {
     });
     groups[group] = [...first, ...items.filter((item) => !ids.includes(item.id))];
   }
+  groups.bags = bagChoices(tr);
   return { groups, tones };
 }

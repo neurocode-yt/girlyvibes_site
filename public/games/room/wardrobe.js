@@ -1,3 +1,4 @@
+import { hairPart } from "./hair.js?v=1";
 import { sleeveFor } from "./arm.js?v=arm5";
 import { lensX, lensY, lensLayer } from "../dress-up/lenses.js?v=1";
 import { makeupX, makeupY, makeupLayer, offsets } from "../dress-up/makeup.js?v=blink1";
@@ -371,6 +372,33 @@ function splitSleeve(g, item, sleeve) {
   };
 }
 
+// The default portrait includes a short cut. For other styles use the bare
+// scalp from the matching body, retaining the portrait's eyes and expression.
+const bareHeads = new WeakMap();
+export function headFor(head, skin, tone) {
+  if (!skin) return head;
+  if (bareHeads.has(head)) return bareHeads.get(head);
+  const canvas = document.createElement("canvas");
+  canvas.width = 2000;
+  canvas.height = 1125;
+  const g = canvas.getContext("2d");
+  // Feather the portrait into the bare scalp before adding the cosmetics.
+  // The native shading differs slightly at the temples and along the jaw.
+  g.save();
+  g.scale(scale, scale);
+  g.filter = "blur(23px)";
+  // Keep the feather inside the hairline, especially above the right brow.
+  g.clip(new Path2D("M419 157H564L577 189V360H419Z"));
+  g.fill(new Path2D("M427 179Q493 169 557 166L573 190Q568 282 516 300Q443 293 422 226Z"));
+  g.restore();
+  g.globalCompositeOperation = "source-in";
+  g.drawImage(head, 0, 0);
+  g.globalCompositeOperation = "destination-over";
+  g.drawImage(skin, tone.bodyOffsetX || 0, 0);
+  bareHeads.set(head, canvas);
+  return canvas;
+}
+
 // A garment change can reuse the portrait and its singing frames.
 const portraits = new WeakMap();
 export function portraitFor(head, tone, lens, makeup) {
@@ -412,6 +440,50 @@ export function portraitFor(head, tone, lens, makeup) {
   return part;
 }
 
+// Bring the exposed arm in front of wide skirts, following each sleeve opening.
+const elbow = "M585 641Q588 628 589 601L652 616";
+const sleeveOpenings = {
+  "pink-gown": elbow,
+  "evergreen-gown": elbow,
+  "violet-gown": elbow,
+  "piano-dress": elbow,
+  "opal-gown": "M585 639Q583 644 622 657L658 655",
+  "midnight-sheer-gown": "M701 874Q719 840 766 849",
+};
+
+function armDetail(forearm, bounds, path) {
+  const [x, y, width, height] = bounds;
+  const map = document.createElement("canvas");
+  map.width = width;
+  map.height = height;
+  const g = map.getContext("2d");
+  g.translate(-x, -y);
+  g.clip(new Path2D(path));
+  g.drawImage(forearm, 0, 0);
+  return { kind: "forearm", map, bounds };
+}
+
+// Hang the cropped handle between the fingers and the original painted thumb.
+export const leftGrip = [766, 905];
+function addBag(parts, look, image, forearm) {
+  const opening = sleeveOpenings[look.dresses?.id];
+  if (opening) {
+    const path = opening + "L824 854V966H682L637 765L599 708Z";
+    parts.push(armDetail(forearm, [570, 598, 256, 370], path));
+  }
+  const [x, y] = leftGrip;
+  const { id, gripX } = look.bags;
+  const size = Math.min(1.12, 229 / image.width, 324 / image.height);
+  parts.push({
+    kind: "bags",
+    id,
+    map: image,
+    bounds: [x - gripX * size, y - 5, image.width * size, image.height * size],
+  });
+  const thumb = "M739 880H769Q773 894 786 910Q792 926 778 919Q760 910 750 892Z";
+  parts.push(armDetail(forearm, [736, 880, 60, 45], thumb));
+}
+
 export async function dress(tone, look, onLayer) {
   const { tops, bottoms, dresses, socks } = look;
   // The fitting pass annotates a disposable shoe layer. Keep the source
@@ -419,6 +491,10 @@ export async function dress(tone, look, onLayer) {
   const shoes = look.shoes ? { ...look.shoes } : null;
   const stack = [socks, shoes, ...(dresses ? [dresses] : [bottoms, tops])].filter(Boolean);
   const files = [tone.image, tone.preview, ...stack.map((x) => x.file)];
+  if (look.bags) files.push(look.bags.file);
+  const { hair } = look;
+  if (hair) files.push(hair.file);
+  if (hair?.backFile) files.push(hair.backFile);
   const [skin, head, ...images] = await Promise.all(
     files.map(async (file) => {
       const image = await load(file);
@@ -426,6 +502,9 @@ export async function dress(tone, look, onLayer) {
       return image;
     }),
   );
+  const hairBack = hair?.backFile && images.pop();
+  const hairFront = hair && images.pop();
+  const bagImage = look.bags && images.pop();
   const bodyLayer = { part: "body", file: tone.image, offsetX: tone.bodyOffsetX || 0 };
   const fitted = [skin, ...images];
   window.studioFootwear.fit([bodyLayer, ...stack], fitted);
@@ -474,7 +553,8 @@ export async function dress(tone, look, onLayer) {
     ),
   );
   parts.push({ kind: "forearm", map: far.canvas });
-  parts.push({ kind: "body", map: body.canvas }, portraitFor(head, tone, look.lenses, look.makeup));
+  const face = headFor(head, hair && skin, tone);
+  parts.push({ kind: "body", map: body.canvas }, portraitFor(face, tone, look.lenses, look.makeup));
   stack.forEach((item, index) => {
     const g = surface(),
       image = images[index];
@@ -539,5 +619,8 @@ export async function dress(tone, look, onLayer) {
     if (item.id === "lavender-fur-gown") parts.unshift({ kind: "lining", map: winterLining(g) });
     if (folds[item.id]) parts.unshift({ kind: "lining", map: continueFold(g, folds[item.id]) });
   });
+  if (hairBack) parts.unshift(hairPart(hair, hairBack, hair.back));
+  if (hairFront) parts.push(hairPart(hair, hairFront, hair.front));
+  if (bagImage) addBag(parts, look, bagImage, far.canvas);
   return parts;
 }

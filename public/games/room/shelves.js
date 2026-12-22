@@ -1,5 +1,13 @@
 // Match the studio's top categories. The first matching rule wins.
 // Anything new still appears on All and in the last (fallback) shelf.
+const bagStyles = {
+  bows: ["Bows", "فيونكات"],
+  floral: ["Floral", "زهور"],
+  whimsy: ["Playful", "مرحة"],
+  classic: ["Classic", "كلاسيكية"],
+  edgy: ["Edgy", "جريئة"],
+  glam: ["Glam", "لامعة"],
+};
 const rules = {
   lenses: [
     ["Natural", "طبيعية", /^lens-(natural|onyx-black|honey|hazel-green)$/],
@@ -47,10 +55,12 @@ const pastels = ["#e1eefb", "#f6e1f2", "#ffebd7", "#e4f5ef", "#ede5ff", "#ffdfdf
 export function shelves(group, items, tr) {
   const bins = new Map();
   for (const item of items) {
-    const [en, ar] = rules[group].find(
-      ([, , pattern]) =>
-        !pattern || (group === "tops" ? pattern.test(item.name) : pattern.test(item.id)),
-    );
+    const [en, ar] = group === "bags"
+      ? bagStyles[item.style]
+      : rules[group].find(
+          ([, , pattern]) =>
+            !pattern || (group === "tops" ? pattern.test(item.name) : pattern.test(item.id)),
+        );
     const name = tr(en, ar);
     if (!bins.has(name))
       bins.set(name, { name, color: pastels[bins.size % pastels.length], items: [] });

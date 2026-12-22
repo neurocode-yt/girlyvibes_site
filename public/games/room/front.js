@@ -1,5 +1,5 @@
 import { armMesh, elbowFrame, softwareArm, xs, ys } from "./arm.js?v=arm5";
-import { W, H } from "./wardrobe.js?v=blink1";
+import { W, H, leftGrip } from "./wardrobe.js?v=hair1";
 import { handTile, wrist } from "./hand.js?v=arm5";
 import { blinkPatch, eyeTile } from "./blink.js?v=1";
 
@@ -183,6 +183,13 @@ void main(){
     p=pivot(p,vec2(608.,626.),-reach*free);
     arm=max(arm,free);
   }
+  if(piece==8){
+    // Move the entire bag with the far hand. Counter-rotate about the grip
+    // so gravity keeps the bag nearly vertical as the elbow swings.
+    p=pivot(p,vec2(${leftGrip[0]}.,${leftGrip[1]}.),.85*(reach+body.x));
+    p=pivot(p,vec2(608.,626.),-reach);
+    arm=1.;
+  }
   if(piece==4||piece==3)p.x+=hem*smoothstep(692.,1050.,y);
   if(piece==5){
     // Let the ends of the hair respond independently of the face.
@@ -190,6 +197,7 @@ void main(){
     float crown=(1.-smoothstep(40.,114.,y))*.23;
     p.x+=breeze*(ends+crown);
   }
+  if(piece==9) p.x+=breeze*smoothstep(318.,660.,y);
   float neck=1.-smoothstep(321.,376.,y);
   p=pivot(p,vec2(480.,346.),-joints.w*neck);
   float upper=max(arm,1.-smoothstep(622.,955.,y));
@@ -240,6 +248,8 @@ function rig(part) {
   if (part.kind === "voice") return 7;
   if (part.kind === "body") return 1;
   if (part.kind === "forearm") return 6;
+  if (part.kind === "bags") return 8;
+  if (part.kind === "hair") return 9;
   if (part.sleeve === "long") return 2;
   if (part.id === "navy-sailor-pleated-dress") return 3;
   if (
@@ -460,7 +470,8 @@ function canvasRenderer(canvas) {
       g.translate(0, body[2] * 0.35);
       for (const part of stack) {
         g.save();
-        if (part.kind === "head" || part.kind === "voice") pivot(480, 346, -bones[3] * 0.52);
+        if (part.kind === "head" || part.kind === "voice" || part.kind === "hair")
+          pivot(480, 346, -bones[3] * 0.52);
         const moving = bones[0] || bones[1] || bones[2] || (part.kind === "body" && palm?.[0]);
         const { map, bounds = [0, 0, W, H] } =
           part.arm && moving ? part.arm(bones, lift, palm) : part;

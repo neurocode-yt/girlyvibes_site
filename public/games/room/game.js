@@ -3,12 +3,13 @@ import { createCloset } from "../pookies/closet.js";
 import { wearable } from "../pookies/prices.js";
 import { birthdayScene } from "./birthday.js?v=party1";
 import { createSoundtrack } from "./sound.js?v=welcome1";
-import { collection } from "./collection.js?v=arrival1";
-import { shelves } from "./shelves.js?v=lens1";
-import { dress, portraitFor, thumbnail, load, H, W } from "./wardrobe.js?v=blink1";
+import { collection } from "./collection.js?v=bags1";
+import { shelves } from "./shelves.js?v=bags1";
+import { dress, headFor, portraitFor, thumbnail, load, H, W } from "./wardrobe.js?v=hair1";
+import { hairColors } from "./hair.js?v=1";
 import { createVanity } from "../dress-up/vanity.js?v=blink1";
 import { makeupName } from "../dress-up/looks.js?v=1";
-import { createModel } from "./front.js?v=blink1";
+import { createModel } from "./front.js?v=hair1";
 import { lensChoices, lensCard } from "../dress-up/lenses.js?v=1";
 import { pose, durations } from "./motion.js?v=arm5";
 const $ = (s) => document.querySelector(s);
@@ -44,6 +45,8 @@ const icons = {
   dresses: "M8 2l4 3 4-3 1 5-2 3 6 10q-9 4-18 0l6-10-2-3ZM9 10h6",
   socks: "M10 3h9v12q0 3-3 4l-8 3q-5 1-5-4 0-2 3-3l4-2ZM10 7h9M15 19q0-4 4-4",
   shoes: "M3 7q4 5 8-1l5 6 4 1q2 1 2 4v2H2ZM2 16h20M14 9l-3 2M16 12l-2 1",
+  bags: "M4 9h16l2 11H2ZM8 10V7a4 4 0 0 1 8 0v3M4 10q8 8 16 0M12 13v2",
+  hair: "M5 20Q1 18 3 13C4 9 3 2 12 2S20 9 21 13Q23 18 19 20L16 21Q19 16 16 11L12 6Q10 11 7 12Q6 17 9 21ZM7 12Q9 18 12 18T17 13",
   check: "M5 12l5 5 9-10",
   lenses: "M2 13Q12 1 22 13Q12 24 2 13ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 7V4M5 9 3 6M19 9l2-3",
 };
@@ -107,6 +110,8 @@ const categories = {
     ["Mary Janes", "Berry sneakers", "Mint heels"],
     ["ماري جين", "حذاء رياضي", "كعب نعناعي"],
   ],
+  bags: [tr("Bags", "حقائب"), "#fbe2ee", [], []],
+  hair: [tr("Hair", "شعر"), "#fbe6d7", [], []],
   lenses: [tr("Lenses", "عدسات"), "#e1f1ff", [], []],
   makeup: [tr("Makeup", "مكياج"), "#ffe0ea", [], []],
 };
@@ -121,6 +126,7 @@ let model,
   version = 0,
   tab = "tops";
 const preview = new Map();
+const colors = hairColors(tr);
 const closeTab = (key) => key === "lenses" || key === "makeup";
 let comparing = false;
 const vanity = createVanity(
@@ -358,8 +364,10 @@ function resize() {
         ? 42
         : 16;
   const room = Math.max(1, height - top - bottom);
-  const artHeight = Math.min(room, width * 1.52);
-  const foot = top + (room + artHeight) / 2;
+  // Reserve space above the original crown for the tallest hair bun.
+  const headroom = worn?.look.hair ? 92 : 0;
+  const artHeight = Math.min((room * H) / (H + headroom), width * 1.52);
+  const foot = top + (room + artHeight * (1 + headroom / H)) / 2;
   stage.style.setProperty("--floor", foot + "px");
   stage.style.setProperty("--art", artHeight + "px");
   stage.style.setProperty("--shadow", artHeight * 0.35 + "px");
@@ -424,6 +432,7 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && stage.dataset.emote) stopMotion();
   else if (e.key === "Escape" && $("aside").hidden) focusRoom();
 });
+const removable = new Set(["socks", "shoes", "dresses", "bags", "hair"]);
 function refresh() {
   const selectedLook = worn?.look ?? look;
   if (tab === "makeup") vanity.update(worn?.tone ?? tone, selectedLook);
@@ -435,7 +444,7 @@ function refresh() {
   }
   for (const btn of document.querySelectorAll("[data-tone]"))
     btn.setAttribute("aria-pressed", String(btn.dataset.tone === (worn?.tone ?? tone).id));
-  $("#clear").hidden = !["socks", "shoes", "dresses"].includes(tab) || !selectedLook[tab];
+  $("#clear").hidden = !removable.has(tab) || !selectedLook[tab];
   $("#clear").textContent =
     tab === "dresses" && !compact.matches ? tr("Wear separates", "قطعتان") : tr("Remove", "إزالة");
 }
@@ -462,7 +471,7 @@ async function update(onLayer, control) {
       !onLayer &&
       Object.keys(groups).every((k) => worn.look[k] === look[k])
     ) {
-      const head = await load(tone.preview);
+      const head = headFor(await load(tone.preview), look.hair && (await load(tone.image)), tone);
       if (current !== version) return;
       parts = worn.parts.map((part) =>
         part.kind === "head" ? portraitFor(head, tone, look.lenses, outfitLook.makeup) : part,
@@ -470,8 +479,10 @@ async function update(onLayer, control) {
     } else parts = await dress(tone, outfitLook, onLayer);
     if (current !== version) return;
     model.wear(parts);
-    repaint();
+    const reframe = Boolean(worn?.look.hair) !== Boolean(look.hair);
     worn = { ...requested, parts };
+    if (reframe) resize();
+    else repaint();
     refresh();
     finish();
     if (!onLayer) stage.setAttribute("aria-busy", "false");
@@ -484,7 +495,7 @@ async function update(onLayer, control) {
     const outfit = look.dresses ? [look.dresses] : [look.tops, look.bottoms];
     canvas.setAttribute(
       "aria-label",
-      [tone, ...outfit, look.socks, look.shoes, look.lenses?.palette && look.lenses]
+      [tone, ...outfit, look.socks, look.shoes, look.bags, look.hair, look.lenses?.palette && look.lenses]
         .filter(Boolean)
         .map((i) => i.name)
         .concat(makeupName(outfitLook.makeup, tr))
@@ -501,6 +512,7 @@ async function update(onLayer, control) {
       tone = state.tone;
       look = { ...state.look };
       if (tab === "lenses") drawPage(pages.selectedIndex);
+      if (tab === "hair") show(tab);
       refresh();
     }
     restore(worn);
@@ -514,8 +526,7 @@ function choose(key, item, button) {
   if (button.hasAttribute("aria-busy")) return;
   if (key === "lenses" && stage.dataset.emote) stopMotion();
   if (key === "tops" || key === "bottoms") look.dresses = null;
-  const optional = ["socks", "shoes", "dresses"].includes(key);
-  look[key] = optional && look[key] === item ? null : item;
+  look[key] = removable.has(key) && look[key] === item ? null : item;
   update(undefined, button);
 }
 const compact = matchMedia("(max-aspect-ratio: 1/1), (max-height: 620px)");
@@ -627,7 +638,7 @@ function show(key, control) {
   if (closeTab(tab) && stage.dataset.emote) stopMotion();
   if (cameraChange) resize();
   const [title, tile] = categories[key];
-  closet.filter.hidden = closeTab(key);
+  closet.filter.hidden = closeTab(key) || key === "hair";
   for (const b of $("nav").children) b.setAttribute("aria-pressed", String(b.dataset.key === key));
   $("aside").classList.toggle("beauty-open", key === "makeup");
   if (key === "makeup") {
@@ -638,9 +649,12 @@ function show(key, control) {
     return;
   }
   vanity.hide();
-  const choices = closet.choices(groups[key]);
+  const hair = key === "hair";
+  const choices = hair ? colors[0].items : closet.choices(groups[key]);
   $("h2").textContent = title + " · " + choices.length;
-  const bins = shelves(key, choices, tr);
+  const bins = hair ? colors : shelves(key, choices, tr);
+  filters.classList.toggle("hair-colors", hair);
+  label(filters, hair ? tr("Hair color", "لون الشعر") : tr("Styles", "الأنماط"));
   const old = browsing.get(key);
   function filter(index, start = 0, button) {
     const bin = bins[index];
@@ -652,17 +666,27 @@ function show(key, control) {
     drawPage(Math.floor(start / sizeOfPage()), button);
   }
   filters.replaceChildren(
-    ...bins.map(({ name, color, items }, i) => {
+    ...bins.map(({ name, color, swatch, items }, i) => {
       const btn = document.createElement("button");
       btn.textContent = name;
       btn.title = name + " · " + items.length;
-      btn.style.background = color || tile;
-      btn.onclick = () => filter(i, 0, btn);
+      if (!hair) btn.style.background = color || tile;
+      if (hair) {
+        label(btn, name);
+        btn.style.setProperty("--swatch", swatch);
+        btn.onclick = () => {
+          // Change color in place, including when browsing past the worn cut.
+          const { start } = browsing.get(key);
+          filter(i, start);
+          if (look.hair && look.hair.shade !== i) choose(key, items[look.hair.cut], btn);
+        };
+      } else btn.onclick = () => filter(i, 0, btn);
       return btn;
     }),
   );
   measureFilters();
-  filter(old?.index ?? 0, old?.start ?? Math.max(0, bins[0].items.indexOf(look[key])), control);
+  const index = (hair && look.hair ? look.hair.shade : old?.index) ?? 0;
+  filter(index, old?.start ?? Math.max(0, bins[index].items.indexOf(look[key])), control);
 }
 // Browsing a rack should never fetch six full-resolution garments.
 // Newly added items still work before their small cards are generated.
@@ -674,7 +698,9 @@ async function previewCard(item) {
   const card = new Image();
   card.alt = "";
   card.fetchPriority = "low";
-  card.src = cardURL(item);
+  if (item.card) card.src = new URL(item.card, import.meta.url);
+  else if (item.group === "bags") card.src = new URL("../dress-up/" + item.file, import.meta.url);
+  else card.src = cardURL(item);
   try {
     await card.decode();
     return card;
@@ -713,7 +739,7 @@ function drawPage(number, control) {
       const name = (arabic ? ar : en)[index] || item.name;
       label(btn, name);
       btn.innerHTML = '<span dir="auto"></span><i>' + icon("check") + "</i>";
-      btn.querySelector("span").textContent = name;
+      btn.querySelector("span").textContent = item.label || name;
       const cacheKey = key === "lenses" ? tone.id + item.id : item.id;
       if (!preview.has(cacheKey)) {
         if (preview.size >= 48) preview.delete(preview.keys().next().value);
@@ -741,7 +767,7 @@ function reset(firstTab = "tops", onLayer) {
   stopMotion();
   tone = tones[0];
   look = Object.fromEntries(
-    Object.entries(groups).map(([k, v]) => [k, k === "dresses" ? null : v[0]]),
+    Object.entries(groups).map(([k, v]) => [k, ["dresses", "bags", "hair"].includes(k) ? null : v[0]]),
   );
   browsing.clear();
   show(firstTab);
@@ -777,13 +803,15 @@ export async function startRoom(progress) {
   model = createModel(canvas);
   new ResizeObserver(resize).observe(stage);
   resize();
-  ({ groups, tones } = collection(window.GIRLY_VIBES_CATALOG));
+  ({ groups, tones } = collection(window.GIRLY_VIBES_CATALOG, tr));
+  groups.hair = colors.flatMap(({ items }) => items);
   groups.lenses = lensChoices(tr);
   for (const [key, [name, color]] of Object.entries(categories)) {
     const btn = document.createElement("button");
     btn.innerHTML = icon(key);
     btn.append(name);
     btn.dataset.key = key;
+    label(btn, name);
     btn.style.setProperty("--tile", color);
     btn.onclick = () => show(key, btn);
     $("nav").append(btn);
@@ -813,7 +841,7 @@ export async function startRoom(progress) {
   };
   $("#reset").onclick = () => reset();
   const tabParam = new URLSearchParams(location.search).get("tab");
-  const firstTab = closeTab(tabParam) ? tabParam : "tops";
+  const firstTab = closeTab(tabParam) || tabParam === "bags" || tabParam === "hair" ? tabParam : "tops";
   const [parts] = await Promise.all([
     reset(firstTab, progress.layer).then((layers) => {
       progress.dressed();
