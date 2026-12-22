@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 type Effect =
   | "tap"
+  | "note"
   | "pour"
   | "ice"
   | "pearls"
@@ -38,7 +39,7 @@ export function useSounds(ar: boolean, muted: boolean) {
     line.current = next;
     void next.play().catch(() => {});
   }
-  function sound(key: Effect) {
+  function sound(key: Effect, pitch = 0) {
     if (muted || document.hidden || !window.AudioContext) return;
     try {
       const ctx = (context.current ??= new AudioContext());
@@ -70,6 +71,12 @@ export function useSounds(ar: boolean, muted: boolean) {
         src.start(t + start);
       }
       switch (key) {
+        case "note": {
+          const hz = [523.25, 587.33, 659.25, 698.46, 783.99, 880, 987.77, 1046.5][pitch];
+          ring(0, hz, hz, 0.7, 0.115);
+          ring(0, hz * 2, hz * 2, 0.32, 0.031);
+          break;
+        }
         case "whisk":
           rush(0, 0.115, 1750);
           rush(0.1, 0.15, 1180);

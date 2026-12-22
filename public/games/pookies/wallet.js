@@ -9,6 +9,8 @@ export const startingWallet = {
   equipped: [],
   cafe: null,
   kitchen: null,
+  puzzleStars: [],
+  puzzlesMuted: false,
   temporary: false,
 };
 
@@ -68,6 +70,8 @@ function createStore(host) {
         equipped: ids(data.equipped),
         cafe: data.cafe ?? null,
         kitchen: data.kitchen ?? null,
+        puzzleStars: ids(data.puzzleStars),
+        puzzlesMuted: data.puzzlesMuted === true,
         temporary: false,
       };
     } catch {

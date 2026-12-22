@@ -5,6 +5,8 @@ export interface Wallet {
   equipped: string[];
   cafe: unknown;
   kitchen: unknown;
+  puzzleStars: string[];
+  puzzlesMuted: boolean;
   temporary: boolean;
 }
 
