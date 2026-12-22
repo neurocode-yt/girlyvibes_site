@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import { applyTheme } from "@/lib/theme";
 import { prepareSweep, sweepTheme } from "@/lib/themeSweep";
 import { Ribbon } from "./Ribbon";
+import { Pookies, type SelectGame } from "./Pookies";
 
 const sectionLinks = [
   { id: "about", label: "about.title" },
@@ -156,7 +157,7 @@ function ThemeSwitch({
   );
 }
 
-export function Header() {
+export function Header({ selectGame }: { selectGame?: SelectGame }) {
   const { t, lang, setLang } = useI18n();
   const home = useHomePath();
   const [scrolled, setScrolled] = useState(false);
@@ -239,6 +240,7 @@ export function Header() {
                 <span lang={otherLanguage}>{otherLanguage === "en" ? "EN" : "العربية"}</span>
               </button>
 
+              <Pookies select={selectGame} />
               <a href={home + "#download"} className="app-status">
                 {t("nav.download")}
               </a>

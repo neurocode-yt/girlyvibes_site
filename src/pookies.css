@@ -1,0 +1,221 @@
+.pookie-coin {
+  display: inline-block;
+  width: 1.45em;
+  aspect-ratio: 1;
+  flex: none;
+  background: url("/pookie.webp") center / contain no-repeat;
+  vertical-align: middle;
+  pointer-events: none;
+}
+
+.pookie-chip,
+.ribbon-settings .pookie-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  height: 42px;
+  gap: 5px;
+  padding-inline: 8px 12px;
+  color: #822644;
+  border: 1px solid #f2bd83;
+  background: linear-gradient(#fff8d9, #ffe6c9);
+  box-shadow:
+    inset 0 2px #fff9,
+    0 2px 0 #b854311a;
+  font-size: 14px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  border-radius: 100px;
+  transition: box-shadow 0.2s;
+}
+.pookie-chip .pookie-coin {
+  width: 24px;
+}
+.pookie-chip:hover,
+.ribbon-settings .pookie-chip:hover {
+  background: linear-gradient(#fff7e8, #ffdab5);
+  box-shadow: 0 3px 12px #ed993942;
+}
+.dark .pookie-chip {
+  border-color: #b57461;
+  box-shadow: inset 0 2px #ffffff18;
+  color: #ffdfab;
+  background: linear-gradient(#64384a, #472836);
+}
+.pookie-chip:focus-visible,
+.pookie-wallet :focus-visible {
+  outline: 3px solid var(--cherry);
+  outline-offset: 3px;
+}
+.pookie-shade {
+  position: fixed;
+  z-index: 1100;
+  inset: 0;
+  background: #30152c77;
+  backdrop-filter: blur(5px);
+}
+.pookie-wallet {
+  position: fixed;
+  z-index: 1101;
+  width: min(390px, calc(100vw - 30px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  overscroll-behavior: contain;
+  text-align: center;
+  background: radial-gradient(ellipse 85% 45% at 50% -5%, #ffcc7955, transparent), var(--icing);
+  color: var(--ink);
+  border: 1px solid var(--thread);
+  border-radius: 30px;
+  padding: 24px 20px 20px;
+  box-shadow: 0 22px 74px #3c182d45;
+}
+.pookie-close {
+  display: grid;
+  position: absolute;
+  inset-inline-end: 13px;
+  top: 13px;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.pookie-wallet > .pookie-coin {
+  width: 74px;
+  filter: drop-shadow(0 5px 5px #aa422b24);
+}
+.pookie-wallet h2 {
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--cherry);
+  margin: 8px 0 4px;
+  overflow-wrap: anywhere;
+}
+.pookie-wallet p {
+  font-size: 14px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.pookie-activities {
+  margin-top: 19px;
+  display: grid;
+  gap: 8px;
+}
+.pookie-activities a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: start;
+  padding: 10px 15px;
+  border: 1px solid var(--thread);
+  border-radius: 18px;
+  background: var(--paper);
+}
+.pookie-activities svg {
+  color: var(--cherry);
+  flex: none;
+}
+.pookie-activities svg:last-child {
+  margin-inline-start: auto;
+}
+.pookie-wallet:dir(rtl) .pookie-activities svg:last-child {
+  transform: rotate(180deg);
+}
+.pookie-activities strong,
+.pookie-activities small {
+  display: block;
+}
+.pookie-activities strong {
+  font-size: 15px;
+  font-weight: 800;
+}
+.pookie-activities small {
+  font-size: 13px;
+}
+.pookie-close:hover,
+.pookie-activities a:hover {
+  background: var(--thread);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pookie-wallet > .pookie-coin {
+    animation: pookie-arrive 0.5s ease-out;
+  }
+  @keyframes pookie-arrive {
+    0% {
+      transform: translateY(-8px) rotate(-18deg) scale(0.72);
+    }
+    60% {
+      transform: rotate(7deg) scale(1.08);
+    }
+  }
+}
+@media (min-width: 1024px) {
+  .ribbon-header .story-width {
+    width: min(94%, 1440px);
+  }
+  .ambient-player {
+    inset-inline-end: max(3%, calc(50% - 720px));
+  }
+  .ribbon-links {
+    gap: clamp(12px, 1.05vw, 16px);
+    font-size: clamp(13px, 1.07vw, 15px);
+  }
+}
+@media (max-width: 580px),
+  (min-width: 1024px) and (max-width: 1279px),
+  (min-width: 1440px) and (max-width: 1535px) {
+  .pookie-unit {
+    display: none;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1130px) {
+  .ribbon-settings {
+    gap: 6px;
+    padding-inline-end: 50px;
+  }
+  .ribbon-settings button:nth-child(2) {
+    padding-inline: 8px;
+  }
+  .ribbon-settings button:nth-child(2) svg {
+    display: none;
+  }
+  .ribbon-links {
+    gap: 9px;
+  }
+  .ribbon-bar .signature {
+    font-size: 26px;
+  }
+}
+@media (max-width: 580px) {
+  .ribbon-settings .pookie-chip {
+    padding-inline: 6px;
+    gap: 3px;
+    height: 39px;
+  }
+  .pookie-chip .pookie-coin {
+    width: 21px;
+  }
+}
+@media (max-width: 510px) {
+  .ribbon-settings button:nth-child(2) {
+    display: none;
+  }
+}
+@media (max-width: 389px) {
+  .ribbon-bar .signature {
+    font-size: 21px;
+    gap: 3px;
+  }
+}
+@media (max-width: 359px) {
+  .ribbon-settings .day-night {
+    display: none;
+  }
+}

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
 import { HeartIcon } from "./Decor";
+import { Pookies } from "./Pookies";
 
 type LegalSection = { title: { ar: string; en: string }; body: { ar: string; en: string } };
 
@@ -29,6 +30,7 @@ export function LegalPage({
             </span>
             Girly Vibes
           </Link>
+          <Pookies />
           <Link
             to="/"
             className="px-4 py-2 rounded-full text-sm bg-white border border-[color:var(--border)] text-[color:var(--rose-deep)] hover:bg-[color:var(--rose-soft)] transition"

@@ -10,6 +10,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { Pookies } from "@/components/site/Pookies";
 import { PRIVACY_CONTACT_EMAIL, PRIVACY_UPDATED, PUBLIC_SITE_URL } from "@/lib/legal";
 
 const CONTACT_EMAIL = PRIVACY_CONTACT_EMAIL;
@@ -89,7 +90,7 @@ function DeleteAccountPage() {
       dir={dir}
     >
       <header className="border-b border-[color:var(--border)] bg-white/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-4">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-4">
           <Link
             to="/"
             className="inline-flex items-center gap-2 font-display text-lg font-semibold text-[color:var(--rose-deep)]"
@@ -100,6 +101,7 @@ function DeleteAccountPage() {
             Girly Vibes
           </Link>
           <div className="flex items-center gap-2">
+            <Pookies />
             <button
               type="button"
               onClick={() => setLang(isAr ? "en" : "ar")}
