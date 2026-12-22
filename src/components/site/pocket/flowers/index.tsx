@@ -3,7 +3,6 @@ import { Lightbulb, Undo2, Check } from "lucide-react";
 import type { GameProps } from "../play";
 import { Blossoms } from "./Blossoms";
 import { bouquet, deal, fits, suggest, transfer, topCount } from "./sort";
-import "./flowers.css";
 
 const names = [
   ["Pink", "وردي"],

@@ -20,7 +20,6 @@ import { Pictures } from "./Pictures";
 import { Flowers } from "./flowers";
 import { Sudoku, Sums, Trail } from "./numbers";
 import { Bracelet, Melody } from "./studio";
-import "./pictures.css";
 import "./pocket.css";
 
 // Covers are arranged by row in covers.webp.

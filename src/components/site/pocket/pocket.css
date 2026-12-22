@@ -1,3 +1,10 @@
+@import "./pictures.css";
+@import "./numbers/numbers.css";
+@import "./studio/studio.css";
+@import "./studio/bracelet.css";
+@import "./studio/melody.css";
+@import "./flowers/flowers.css";
+
 .pk-arcade {
   --pk-ink: #62334b;
   --pk-rose: #c53169;
