@@ -1,0 +1,311 @@
+.pk-art {
+  container-type: inline-size;
+  font-size: clamp(15px, 2vw, 17px);
+  font-weight: 800;
+  text-align: center;
+  user-select: none;
+}
+.pk-guide {
+  margin: 0 auto 14px;
+  text-wrap: balance;
+}
+.pk-count,
+.pk-count button,
+.pk-target {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.pk-count {
+  margin-top: 14px;
+  gap: 20px;
+  font-size: 15px;
+}
+.pk-count button,
+.pk-count span,
+.pk-target {
+  border-radius: 24px;
+  background: #fff;
+  color: #953058;
+  border: 1px solid #edbace;
+  padding: 7px 13px;
+}
+.pk-count button {
+  min-height: 40px;
+}
+.pk-count button[aria-pressed="true"] {
+  background: #a33366;
+  color: white;
+}
+.pk-paint,
+.pk-scenes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+}
+.pk-puzzle,
+.pk-memory,
+.pk-hunt {
+  display: grid;
+  width: min(100%, 400px);
+  gap: 3px;
+  border: 5px solid #fff;
+  border-radius: 20px;
+  box-shadow:
+    0 0 0 1px #ebbfcc,
+    0 6px 0 #e6a6b8,
+    0 10px 18px #a761831f;
+  background: #fff;
+}
+.pk-puzzle {
+  direction: ltr;
+  touch-action: none;
+  overflow: hidden;
+}
+.pk-puzzle button,
+.pk-example,
+.pk-scenes button {
+  background-image: url(/games/pocket/scenes.webp);
+  aspect-ratio: 1;
+  border-radius: 6px;
+  position: relative;
+}
+.pk-puzzle button {
+  touch-action: none;
+  cursor: grab;
+}
+.pk-puzzle button:disabled {
+  cursor: default;
+}
+.pk-puzzle button:focus-visible {
+  outline-offset: -5px;
+}
+.pk-puzzle button[aria-pressed="true"] {
+  box-shadow:
+    inset 0 0 0 4px #d01b64,
+    inset 0 0 0 6px white;
+  filter: brightness(1.18);
+}
+.pk-puzzle button b,
+.pk-puzzle button svg {
+  position: absolute;
+  inset: 4px auto auto 4px;
+  border-radius: 50%;
+  font-size: 14px;
+  line-height: 24px;
+  width: 24px;
+  height: 24px;
+  background: #fffdf3ec;
+  color: #742241;
+}
+.pk-puzzle button svg {
+  background: #20865f;
+  color: white;
+  stroke-width: 3px;
+  padding: 3px;
+  width: 19px;
+  height: 19px;
+}
+.pk-puzzle[data-solved="true"] {
+  gap: 0;
+}
+.pk-puzzle[data-solved="true"] button {
+  border-radius: 0;
+}
+.pk-gallery {
+  width: 215px;
+}
+.pk-example {
+  display: block;
+  border: 5px solid white;
+  border-radius: 16px;
+  box-shadow: 0 4px 13px #8738553d;
+}
+.pk-scenes {
+  gap: 7px;
+  margin-top: 13px;
+}
+.pk-scenes button {
+  width: 23%;
+  border-radius: 9px;
+  border: 2px solid white;
+}
+.pk-scenes button[aria-pressed="true"] {
+  outline: 2px solid var(--pk-rose);
+}
+.pk-options .pk-count {
+  gap: 10px;
+}
+@container (max-width:650px) {
+  .pk-paint {
+    flex-direction: column-reverse;
+    gap: 10px;
+  }
+  .pk-puzzle,
+  .pk-gallery {
+    width: min(100%, 370px);
+  }
+  .pk-gallery {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 9px;
+  }
+  .pk-example {
+    width: 31%;
+    border-width: 3px;
+  }
+  .pk-scenes {
+    margin-top: 0;
+    gap: 4px;
+  }
+  .pk-options {
+    width: min(65%, 206px);
+  }
+  .pk-options .pk-count {
+    margin: 7px auto 0;
+    font-size: 14px;
+  }
+  .pk-count button {
+    padding: 6px 9px;
+    gap: 3px;
+  }
+}
+.pk-charm {
+  aspect-ratio: 1;
+  display: block;
+  width: 100%;
+  background: url(/games/pocket/charms.webp) no-repeat;
+  background-size: 400%;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 1px #70375336);
+}
+.pk-memory {
+  margin: auto;
+  width: min(100%, 396px);
+  gap: clamp(5px, 1.3cqw, 10px);
+  grid-template-columns: repeat(4, 1fr);
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.pk-memory[data-level="1"] {
+  width: min(100%, 470px);
+}
+.pk-memory[data-level="3"] {
+  grid-template-columns: repeat(5, 1fr);
+  width: min(100%, 490px);
+}
+.pk-memory button {
+  perspective: 650px;
+  aspect-ratio: 1;
+  border-radius: 14px;
+}
+.pk-card,
+.pk-back,
+.pk-face {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border-radius: inherit;
+}
+.pk-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.32s;
+}
+.pk-back,
+.pk-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  box-shadow:
+    inset 0 0 0 3px white,
+    0 3px #b986ba;
+  border: 1px solid #d7a0c6;
+}
+.pk-back {
+  background:
+    linear-gradient(90deg, #fffb 50%, transparent 50%) 0 0/16px 16px,
+    linear-gradient(#ffe7f570 50%, transparent 50%) 0 0/16px 16px,
+    #cb9be3;
+}
+.pk-back svg {
+  width: 49%;
+  height: 49%;
+  color: #ed6695;
+  stroke: white;
+  filter: drop-shadow(0 2px 1px #9b32697d);
+}
+.pk-face {
+  transform: rotateY(180deg);
+  background: #fff6e3;
+}
+.pk-face .pk-charm {
+  width: 76%;
+}
+.pk-memory button[aria-pressed="true"] .pk-card {
+  transform: rotateY(180deg);
+}
+.pk-memory button[aria-disabled="true"] .pk-face {
+  background: #d9f6e6;
+  box-shadow:
+    inset 0 0 0 3px white,
+    0 3px #83bfa0;
+  border-color: #76bc9c;
+}
+.pk-target {
+  width: fit-content;
+  padding: 4px 14px;
+  margin: 0 auto 14px;
+  line-height: 1.2;
+}
+.pk-target bdi {
+  white-space: nowrap;
+}
+.pk-target .pk-charm {
+  width: 40px;
+  flex: none;
+}
+.pk-hunt {
+  margin: auto;
+  width: min(100%, 390px);
+  padding: 10px;
+  background:
+    radial-gradient(#c58e8126 1px, transparent 1.5px) 0 0 / 14px 14px,
+    linear-gradient(#fff7da, #ffebe3);
+  border-radius: 24px;
+}
+.pk-hunt button {
+  border-radius: 50%;
+  padding: 7%;
+  aspect-ratio: 1;
+}
+.pk-hunt button[aria-pressed="true"] {
+  background: #cbf6d9;
+  box-shadow: inset 0 0 0 2px #52ac90;
+}
+.pk-hunt button[aria-pressed="true"] .pk-charm {
+  scale: 0.7;
+  opacity: 0.6;
+  transition: scale 0.24s;
+}
+.pk-hunt button[data-miss="true"] {
+  box-shadow: inset 0 0 0 2px #da4674;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pk-hunt button[data-miss="true"] {
+    animation: pk-wiggle 0.32s ease;
+  }
+  @keyframes pk-wiggle {
+    30% {
+      translate: 4px;
+    }
+    65% {
+      translate: -4px;
+    }
+  }
+}
