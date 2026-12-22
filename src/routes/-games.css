@@ -81,10 +81,6 @@
   font-weight: 700;
 }
 
-.games-coins svg {
-  color: var(--atelier-accent);
-}
-
 .atelier {
   width: 100%;
   color: var(--atelier-ink);

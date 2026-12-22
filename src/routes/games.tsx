@@ -14,7 +14,9 @@ import { Footer } from "@/components/site/Download";
 import { Blob } from "@/components/site/Decor";
 import { renderGreetingCard } from "@/lib/greetingCard";
 import { motion, AnimatePresence } from "framer-motion";
-import { Camera, Coins, Heart, Sparkles } from "lucide-react";
+import { Camera, Heart, Sparkles } from "lucide-react";
+import { PookieCoin } from "@/components/site/Pookies";
+import { earnPookies } from "@/lib/pookies";
 import { captureDressUp, LayeredDressUp } from "@/components/site/LayeredDressUp";
 import {
   copyPortrait,
@@ -194,19 +196,8 @@ function GamesPage() {
     preview: string;
   } | null>(null);
 
-  // --- PERSISTENT USER COINS & STATS ---
-  const [carrotCoins, setCarrotCoins] = useState(100);
   const [scrapbook, setScrapbook] = useState<ScrapbookEntry[]>([]);
-  // Load persistence on mount
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    try {
-      const coins = localStorage.getItem("gv-carrot-coins");
-      if (coins) setCarrotCoins(Number(coins));
-    } catch (e) {
-      console.warn("Failed to load coins", e);
-    }
-
     try {
       setScrapbook(readScrapbook(localStorage));
     } catch {
@@ -214,16 +205,7 @@ function GamesPage() {
     }
   }, []);
 
-  // Save helpers
-  const saveCoins = (newVal: number) => {
-    setCarrotCoins(newVal);
-    try {
-      localStorage.setItem("gv-carrot-coins", String(newVal));
-    } catch {
-      // Coins still work for the current visit if storage is blocked.
-    }
-  };
-  const coco = useCoco(carrotCoins, saveCoins, activeTab === "tamagotchi", isArabic);
+  const coco = useCoco(activeTab === "tamagotchi", isArabic);
   const [cardNotice, triggerEmitter] = useState("");
   useEffect(() => {
     if (!cardNotice) return;
@@ -322,8 +304,10 @@ function GamesPage() {
       link.download = "girly-vibes-greeting-card.png";
       link.click();
     } else if (saveScrapbookImage(hallmarkTitle.trim() || greetingHeading, image)) {
-      saveCoins(carrotCoins + 50);
-      triggerEmitter(isArabic ? "تم الحفظ في القصاصات" : "Saved to scrapbook");
+      void earnPookies(50);
+      triggerEmitter(
+        isArabic ? "تم الحفظ في القصاصات · +50 بوكيز" : "Saved to scrapbook · +50 Pookies",
+      );
     }
   };
 
@@ -333,7 +317,7 @@ function GamesPage() {
       <Blob className="w-[500px] h-[500px] bottom-20 -right-20" color="rgba(200, 182, 255, 0.15)" />
 
       <div className="relative z-10 flex-grow flex flex-col justify-start">
-        <Header />
+        <Header selectGame={openGame} />
 
         <main
           id="main-content"
@@ -348,11 +332,10 @@ function GamesPage() {
             <Explore arcade active={activeTab} select={openGame} />
             <div className="game-caption" id="now-playing">
               <h2>{destinations.find((game) => game.id === activeTab)?.[lang]}</h2>
-              {activeTab !== "tamagotchi" && activeTab !== "boba" && (
+              {activeTab === "hallmark" && (
                 <span className="games-coins">
-                  <Coins size={18} aria-hidden="true" />
-                  {isArabic ? "عملات الجزر" : "Carrot Coins"}:{" "}
-                  {new Intl.NumberFormat(lang).format(carrotCoins)}
+                  <PookieCoin />
+                  {new Intl.NumberFormat(lang).format(coco.coins)} {isArabic ? "بوكيز" : "Pookies"}
                 </span>
               )}
             </div>
@@ -580,10 +563,10 @@ function GamesPage() {
                       </button>
                       <button
                         onClick={() => exportGreeting("scrapbook")}
-                        className="py-3 px-4 rounded-2xl bg-amber-500 text-white font-bold text-xs shadow-soft hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                        className="py-3 px-4 rounded-2xl bg-amber-100 text-rose-950 font-bold text-xs shadow-soft hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
                       >
-                        <Coins className="w-4 h-4 fill-white" />
-                        {lang === "ar" ? "حفظ للقصاصات (+50 عملة)" : "Save (+50 Coins)"}
+                        <PookieCoin />
+                        {lang === "ar" ? "حفظ للقصاصات (+50 بوكيز)" : "Save (+50 Pookies)"}
                       </button>
                     </div>
                   </div>

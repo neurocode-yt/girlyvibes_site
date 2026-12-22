@@ -229,8 +229,8 @@
   background-size: 300% 300%;
   pointer-events: none;
 }
-.cc-balance .cc-coin,
-.cc-shelf button .cc-coin {
+.cc-balance .pookie-coin,
+.cc-shelf button .pookie-coin {
   width: 1.65em;
 }
 .coco-scene > .cc-sticker {

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Bomb, Check, Heart, Star, X } from "lucide-react";
 import type { CocoGame } from "./useCoco";
 import { BOUTIQUE_ITEMS } from "./boutique";
+import { PookieCoin } from "../Pookies";
 
 export type Panel = "shop" | "bag" | "feed" | "play";
 type Props = {
@@ -11,7 +12,7 @@ type Props = {
   close: () => void;
   open: (p: Panel) => void;
 };
-const ids: string[] = [...BOUTIQUE_ITEMS.map((i) => i.id), "coin"];
+const ids: string[] = BOUTIQUE_ITEMS.map((i) => i.id);
 export function Sticker({ id }: { id: string }) {
   const i = ids.indexOf(id);
   return (
@@ -60,8 +61,8 @@ export function Activities(props: Props) {
         <header>
           <h3>{titles[panel]}</h3>
           {panel !== "play" && (
-            <span className="cc-balance">
-              <Sticker id="coin" />
+            <span className="cc-balance" title={ar ? "بوكيز" : "Pookies"}>
+              <PookieCoin />
               {game.coins}
             </span>
           )}
@@ -108,10 +109,10 @@ export function Activities(props: Props) {
                         ? owned || game.coins < item.cost
                         : item.type === "food" && game.mood !== "idle"
                     }
-                    onClick={() => {
+                    onClick={async () => {
                       if (shop) {
-                        game.buy(item);
-                        setNotice(name + (ar ? " · تمت الإضافة!" : " · Added!"));
+                        if (await game.buy(item))
+                          setNotice(name + (ar ? " · تمت الإضافة!" : " · Added!"));
                       } else {
                         game.useItem(item);
                         close();
@@ -125,7 +126,7 @@ export function Activities(props: Props) {
                     </strong>
                     <span>
                       {shop && !owned ? (
-                        <Sticker id="coin" />
+                        <PookieCoin />
                       ) : (
                         (shop ? owned : worn) && <Check size={16} />
                       )}
@@ -149,8 +150,8 @@ export function Activities(props: Props) {
                       : "Wake Coco before feeding her."
                     : shop
                       ? ar
-                        ? "العبي لكسب العملات"
-                        : "Play Balloon Pop to earn coins."
+                        ? "العبي فرقعة البالونات لكسب البوكيز"
+                        : "Play Balloon Pop to earn Pookies."
                       : ar
                         ? "اختاري غرضاً لاستخدامه"
                         : "Tap an item to use it.")}
@@ -266,7 +267,8 @@ function Arcade({ game, ar, close }: Props) {
       ) : (
         <p>
           {ar ? "نقاطكِ" : "Your score"} <b>{score}</b>
-          <br />+{earned} {ar ? "عملة جزر" : "Carrot Coins"} · +30 XP
+          <br />
+          <PookieCoin /> +{earned} {ar ? "بوكيز" : "Pookies"} · +30 XP
         </p>
       )}
       <button className="cc-primary" onClick={start}>

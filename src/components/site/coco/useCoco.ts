@@ -1,12 +1,11 @@
 import { useRoomAudio } from "./audio";
 import { useEffect, useState } from "react";
 import { BOUTIQUE_ITEMS, type Item } from "./boutique";
+import { earnPookies, updateWallet, usePookies } from "@/lib/pookies";
 
 export type Mood = "idle" | "sleeping" | "petting" | "giggling" | "tumbling" | "eating";
 const reactionMs = { petting: 1800, giggling: 1650, tumbling: 2950, eating: 1800 };
 type State = {
-  inventory: string[];
-  equipped: string[];
   level: number;
   xp: number;
   love: number;
@@ -14,8 +13,6 @@ type State = {
   muted: boolean;
 };
 const initial: State = {
-  inventory: ["boba"],
-  equipped: [],
   level: 1,
   xp: 20,
   love: 50,
@@ -23,8 +20,6 @@ const initial: State = {
   muted: false,
 };
 const keys: Record<keyof State, string> = {
-  inventory: "gv-bunny-inventory",
-  equipped: "gv-bunny-equipped",
   level: "gv-bunny-lvl",
   xp: "gv-bunny-xp",
   love: "gv-bunny-love",
@@ -34,10 +29,7 @@ const keys: Record<keyof State, string> = {
 function read<T extends keyof State>(key: T): State[T] {
   try {
     const value = JSON.parse(localStorage.getItem(keys[key]) ?? "null");
-    if (Array.isArray(initial[key])) {
-      if (Array.isArray(value) && value.every((v) => typeof v === "string"))
-        return value as State[T];
-    } else if (
+    if (
       typeof value === typeof initial[key] &&
       (typeof value === "boolean" || Number.isFinite(value))
     )
@@ -48,12 +40,8 @@ function read<T extends keyof State>(key: T): State[T] {
   return initial[key];
 }
 
-export function useCoco(
-  coins: number,
-  saveCoins: (n: number) => void,
-  active: boolean,
-  ar: boolean,
-) {
+export function useCoco(active: boolean, ar: boolean) {
+  const { balance, inventory, equipped } = usePookies();
   const [state, setState] = useState(initial);
   const [ready, setReady] = useState(false);
   const play = useRoomAudio(active && ready && !state.muted, ar);
@@ -61,8 +49,6 @@ export function useCoco(
   const [treat, setTreat] = useState<string>();
   useEffect(() => {
     setState({
-      inventory: read("inventory"),
-      equipped: read("equipped"),
       level: read("level"),
       xp: read("xp"),
       energy: read("energy"),
@@ -117,49 +103,64 @@ export function useCoco(
       update({ energy: Math.min(100, state.energy + 35), love: Math.min(100, state.love + 10) });
     }
   }
-  function useItem(item: Item) {
-    const index = state.inventory.indexOf(item.id);
-    if (index < 0) return;
+  async function useItem(item: Item) {
     if (item.type === "food") {
       if (mood !== "idle") return;
+      const consumed = await updateWallet((wallet) => {
+        const index = wallet.inventory.indexOf(item.id);
+        if (index < 0) return wallet;
+        return { ...wallet, inventory: wallet.inventory.filter((_, i) => i !== index) };
+      });
+      if (!consumed) return;
       play("feed");
       setMood("eating");
       setTreat(item.id);
       update(
         {
-          inventory: state.inventory.filter((_, i) => i !== index),
           energy: Math.min(100, state.energy + item.value),
           love: Math.min(100, state.love + 8),
         },
         20,
       );
     } else {
-      play("click");
-      update({
-        equipped: state.equipped.includes(item.id)
-          ? state.equipped.filter((id) => id !== item.id)
-          : [...state.equipped, item.id],
+      const changed = await updateWallet((wallet) => {
+        if (!wallet.inventory.includes(item.id)) return wallet;
+        return {
+          ...wallet,
+          equipped: wallet.equipped.includes(item.id)
+            ? wallet.equipped.filter((id) => id !== item.id)
+            : [...wallet.equipped, item.id],
+        };
       });
+      if (changed) play("click");
     }
   }
-  function buy(item: Item) {
-    if (coins < item.cost || (item.type !== "food" && state.inventory.includes(item.id))) return;
-    play("buy");
-    saveCoins(coins - item.cost);
-    update({
-      inventory: [...state.inventory, item.id],
-      ...(item.type !== "food" ? { equipped: [...state.equipped, item.id] } : {}),
+  async function buy(item: Item) {
+    const purchased = await updateWallet((wallet) => {
+      const food = item.type === "food";
+      if (wallet.balance < item.cost || (!food && wallet.inventory.includes(item.id)))
+        return wallet;
+      return {
+        ...wallet,
+        balance: wallet.balance - item.cost,
+        inventory: [...wallet.inventory, item.id],
+        equipped: food ? wallet.equipped : [...wallet.equipped, item.id],
+      };
     });
+    if (purchased) play("buy");
+    return purchased;
   }
   function reward(earned: number) {
-    saveCoins(coins + earned);
+    void earnPookies(earned);
     update({}, 30);
     play("win");
   }
   return {
     ...state,
     ready,
-    coins,
+    inventory,
+    equipped,
+    coins: balance,
     mood,
     treat,
     play,

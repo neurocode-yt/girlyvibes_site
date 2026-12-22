@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Bunny } from "./Bunny";
+import { PookieCoin } from "../Pookies";
 import { Activities, Sticker, type Panel } from "./Activities";
 import type { CocoGame } from "./useCoco";
 
@@ -320,8 +321,8 @@ export function CocoRoom({ game, ar }: { game: CocoGame; ar: boolean }) {
               </span>
             </button>
             <div className="cc-tools">
-              <span className="cc-balance">
-                <Sticker id="coin" />
+              <span className="cc-balance" title={text("Pookies", "بوكيز")}>
+                <PookieCoin />
                 {game.coins}
               </span>
               <button className="cc-round" onClick={light} title={timeLabel} aria-label={timeLabel}>
