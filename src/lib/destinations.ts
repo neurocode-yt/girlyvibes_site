@@ -55,6 +55,14 @@ export const destinations = [
     enHint: "Cook with Maryam",
     arHint: "اطبخي مع مريم",
   },
+  {
+    id: "puzzles",
+    en: "Pookie Puzzles",
+    ar: "ألغاز بوكي",
+    href: "/games#puzzles",
+    enHint: "9 mini games",
+    arHint: "٩ ألعاب صغيرة",
+  },
 ] as const;
 
 export type GameId = Exclude<(typeof destinations)[number]["id"], "room" | "calm">;

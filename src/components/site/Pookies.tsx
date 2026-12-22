@@ -1,6 +1,6 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { useState } from "react";
-import { ArrowRight, ChefHat, CupSoda, Heart, Mail, Shirt, X } from "lucide-react";
+import { ArrowRight, ChefHat, CupSoda, Heart, Mail, Puzzle, Shirt, X } from "lucide-react";
 import { destinations } from "@/lib/destinations";
 import { useI18n } from "@/lib/i18n";
 import { usePookies } from "@/lib/pookies";
@@ -12,6 +12,7 @@ export function PookieCoin() {
 const activities = [
   { id: "boba", icon: CupSoda, en: "100–150 per shift", ar: "١٠٠–١٥٠ لكل وردية" },
   { id: "kitchen", icon: ChefHat, en: "20–30 per dish", ar: "٢٠–٣٠ لكل طبق" },
+  { id: "puzzles", icon: Puzzle, en: "10–20 per win", ar: "١٠–٢٠ لكل فوز" },
   { id: "tamagotchi", icon: Heart, en: "10+ per balloon game", ar: "١٠ أو أكثر في لعبة البالونات" },
   { id: "hallmark", icon: Mail, en: "50 per saved card", ar: "٥٠ لكل بطاقة تحفظينها" },
   { id: "dressup", icon: Shirt, en: "Unlock new outfits", ar: "افتحي أزياء جديدة" },

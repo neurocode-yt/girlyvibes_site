@@ -28,6 +28,7 @@ import {
 import stylesheet from "./-games.css?url";
 
 const Kitchen = lazy(() => import("@/components/site/kitchen/Kitchen"));
+const Pocket = lazy(() => import("@/components/site/pocket/Pocket"));
 
 export const Route = createFileRoute("/games")({
   component: GamesPage,
@@ -37,7 +38,7 @@ export const Route = createFileRoute("/games")({
       {
         name: "description",
         content:
-          "Mix and match original Girly Vibes outfits, create greeting cards, and play with Coco in the bilingual games arcade.",
+          "Dress up, play picture puzzles and number games, cook with Maryam, mix boba and care for Coco in English or Arabic.",
       },
       { property: "og:title", content: "The Dress-Up Studio | Girly Vibes" },
       {
@@ -634,6 +635,18 @@ function GamesPage() {
               )}
 
               {activeTab === "boba" && <Cafe key="boba" ar={isArabic} />}
+              {activeTab === "puzzles" && (
+                <Suspense
+                  key="puzzles"
+                  fallback={
+                    <div role="status" className="kitchen-loading">
+                      {isArabic ? "نرتّب الألعاب…" : "Setting up the games…"}
+                    </div>
+                  }
+                >
+                  <Pocket ar={isArabic} />
+                </Suspense>
+              )}
               {activeTab === "kitchen" && (
                 <Suspense
                   key="kitchen"

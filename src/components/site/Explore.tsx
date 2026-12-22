@@ -5,8 +5,8 @@ import { Ribbon } from "./Ribbon";
 
 import { destinations, type GameId } from "@/lib/destinations";
 
-const arcadeGames = ["dressup", "room", "boba", "kitchen", "tamagotchi", "hallmark"].map((id) =>
-  destinations.find((place) => place.id === id)!,
+const arcadeGames = ["dressup", "puzzles", "room", "boba", "kitchen", "tamagotchi", "hallmark"].map(
+  (id) => destinations.find((place) => place.id === id)!,
 );
 
 export function Explore({
