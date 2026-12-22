@@ -24,7 +24,8 @@ import {
   type Words,
 } from "./recipes";
 import { maxGarnishes, reward, stars, takeTurn, type Play, type Round } from "./progress";
-import { HeatControl, Tray, useGesture } from "./controls";
+import { HeatControl, Tray } from "./controls";
+import { localPoint, useGesture } from "./useGesture";
 import { Sprite, WorkspaceFood } from "./Food";
 
 const gestures: Record<Action, Words> = {
@@ -58,11 +59,13 @@ function Guide({
   step,
   round,
   alert,
+  release,
 }: {
   ar: boolean;
   step: Step;
   round: Round;
   alert: boolean;
+  release: boolean;
 }) {
   const lang = ar ? 1 : 0;
   const t = (en: string, arabic: string) => (ar ? arabic : en);
@@ -87,7 +90,7 @@ function Guide({
       return (
         <>
           <strong>
-            {alert ? t("Try this one!", "جرّبي هذه!") : t("Add", "أضيفي")} {ingredients[goal][lang]}
+            {t("Add", "أضيفي")} {ingredients[goal][lang]}
           </strong>
           <span className="mk-list">
             {step.items.map((id, i) => (
@@ -97,7 +100,11 @@ function Guide({
               </span>
             ))}
           </span>
-          <small>{t("Tap or drag it over", "اضغطي أو اسحبي المكوّن")}</small>
+          <small>
+            {alert
+              ? t("Try the pink one", "جرّبي المكوّن المحدّد بالوردي")
+              : t("Tap or drag it over", "اضغطي أو اسحبي المكوّن")}
+          </small>
         </>
       );
     }
@@ -105,7 +112,11 @@ function Guide({
       return (
         <>
           <strong>{gestures[step.action][lang]}</strong>
-          <small>{t("Or tap the button below", "أو اضغطي الزر بالأسفل")}</small>
+          <small>
+            {release
+              ? t("All done! Let go", "أحسنتِ! ارفعي إصبعكِ")
+              : t("Or tap the button below", "أو اضغطي الزر بالأسفل")}
+          </small>
         </>
       );
     case "heat":
@@ -291,7 +302,13 @@ export function Cooking({ ar, dish, round, muted, back }: Props) {
         {failed ? (
           <strong>{t("Please try that again.", "حاولي مرة أخرى.")}</strong>
         ) : (
-          <Guide ar={ar} step={step} round={page} alert={warning} />
+          <Guide
+            ar={ar}
+            step={step}
+            round={page}
+            alert={warning}
+            release={gesture.units > 0 && Math.round(progress) >= total}
+          />
         )}
       </div>
       <button
@@ -310,13 +327,9 @@ export function Cooking({ ar, dish, round, muted, back }: Props) {
         onClick={(e) => {
           if (step.kind === "move") gesture.click(e);
           if (!selected) return;
-          const rect = e.currentTarget.getBoundingClientRect();
           const theta = page.garnishes.length * Math.PI * 0.76;
           const at = e.detail
-            ? {
-                x: ((e.clientX - rect.left) * 100) / rect.width,
-                y: ((e.clientY - rect.top) * 100) / rect.height,
-              }
+            ? localPoint({ x: e.clientX, y: e.clientY }, e.currentTarget)
             : { x: 50 + 18 * Math.sin(theta), y: 55 - 14 * Math.cos(theta) };
           choose(selected, at);
         }}
