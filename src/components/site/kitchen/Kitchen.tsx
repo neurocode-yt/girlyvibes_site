@@ -90,7 +90,7 @@ export default function Kitchen({ ar }: { ar: boolean }) {
   const t = (en: string, arabic: string) => (ar ? arabic : en);
   const wallet = usePookies();
   const book = readBook(wallet.kitchen);
-  const { sound } = useSounds(ar, book.muted);
+  const audio = useSounds(ar, book.muted);
   const [dish, setDish] = useState<Dish>();
   const [expanded, setExpanded] = useState(false);
   const host = useRef<HTMLElement>(null);
@@ -136,7 +136,8 @@ export default function Kitchen({ ar }: { ar: boolean }) {
     }
   }
   function back() {
-    sound("tap");
+    audio.stopVoice();
+    audio.sound("tap");
     setDish(undefined);
     requestAnimationFrame(() =>
       scene.current
@@ -145,7 +146,7 @@ export default function Kitchen({ ar }: { ar: boolean }) {
     );
   }
   async function open(id: Dish) {
-    sound("tap");
+    audio.sound("tap");
     const saved = book.pages[id];
     if (saved?.served) await takeTurn(id, saved.revision, { type: "restart" });
     lastDish.current = id;
@@ -230,7 +231,7 @@ export default function Kitchen({ ar }: { ar: boolean }) {
             </button>
           </div>
           {dish ? (
-            <Cooking ar={ar} dish={dish} round={round} muted={book.muted} back={back} />
+            <Cooking ar={ar} dish={dish} round={round} audio={audio} back={back} />
           ) : (
             <RecipeBook ar={ar} book={book} open={open} />
           )}

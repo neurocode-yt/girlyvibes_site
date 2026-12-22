@@ -10,7 +10,7 @@ import {
   Undo2,
 } from "lucide-react";
 import { PookieCoin } from "../Pookies";
-import { useSounds } from "../boba/sounds";
+import type { useSounds } from "../boba/sounds";
 import {
   actions,
   ingredients,
@@ -182,42 +182,66 @@ function MotionMeter({
   );
 }
 
-type Animation = { kind: string; prior: Round; finishing: boolean };
-type Props = { ar: boolean; dish: Dish; round: Round; muted: boolean; back: () => void };
+type Animation = { kind: string; prior: Round; finishing?: boolean; duration: number };
+type Props = {
+  ar: boolean;
+  dish: Dish;
+  round: Round;
+  audio: ReturnType<typeof useSounds>;
+  back: () => void;
+};
 
-export function Cooking({ ar, dish, round, muted, back }: Props) {
+function feedback(step: Step, prior: Round, event: Play): Animation | undefined {
+  if (event.type === "add" && step.kind === "add") {
+    if (step.items[prior.count] !== event.item) return { kind: "oops", prior, duration: 300 };
+    if (prior.count + 1 === step.items.length)
+      return { kind: "drop", prior, duration: 350, finishing: true };
+  }
+  if (event.type === "heat" && step.kind === "heat") {
+    if (!event.hit) return { kind: "oops", prior, duration: 300 };
+    return { kind: step.action, prior, duration: 470 };
+  }
+  if (event.type === "move" && prior.count + event.units >= targetCount(step)) {
+    return { kind: "tap", prior, duration: 280, finishing: true };
+  }
+}
+
+export function Cooking({ ar, dish, round, audio, back }: Props) {
   const t = (en: string, arabic: string) => (ar ? arabic : en);
   const [motion, setMotion] = useState<Animation>();
   const [warning, setWarning] = useState(false);
   const [garnish, setGarnish] = useState<Ingredient>();
   const [failed, setFailed] = useState(false);
   const surface = useRef<HTMLButtonElement>(null);
-  const timer = useRef<number>(undefined);
   const pending = useRef(false);
-  const { sound, voice } = useSounds(ar, muted);
+  const { sound, voice } = audio;
   const page = motion?.prior ?? round;
   const steps = recipes[dish];
   const step = steps[page.stage];
   const total = targetCount(step);
   const selected = step.kind === "decorate" ? (garnish ?? step.toppings[0]) : undefined;
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (!motion || motion.prior.revision === round.revision) return;
+    const timer = window.setTimeout(() => setMotion(undefined), motion.duration);
+    return () => clearTimeout(timer);
+  }, [motion, round.revision]);
 
-  function animate(kind: string, duration: number, finishing = false) {
-    setMotion({ kind, prior: page, finishing });
-    timer.current = window.setTimeout(() => setMotion(undefined), duration);
-  }
   async function act(event: Play) {
     if (motion || pending.current) return;
     pending.current = true;
     setFailed(false);
+    // Pin the current station before the shared wallet publishes its new step.
+    // Otherwise the next tool can flash on screen before the previous action ends.
+    const effect = feedback(step, round, event);
+    setMotion(effect);
     try {
       const changed = await takeTurn(dish, round.revision, event);
-      if (!changed) return;
-      const badChoice =
-        event.type === "add" && step.kind === "add" && step.items[round.count] !== event.item;
-      if (badChoice || (event.type === "heat" && !event.hit)) {
+      if (!changed) {
+        setMotion(undefined);
+        return;
+      }
+      if (effect?.kind === "oops") {
         setWarning(true);
-        animate("oops", 300);
         sound("oops");
         return;
       }
@@ -226,20 +250,28 @@ export function Cooking({ ar, dish, round, muted, back }: Props) {
         sound("cash");
         voice(stars(round) === 3 ? "perfect" : "love");
       } else if (event.type === "heat" && step.kind === "heat") {
-        animate(step.action, 470);
-        sound("serve");
-      } else if (event.type === "move") {
-        const done = round.count + event.units >= total;
-        if (done) animate("tap", 280, true);
-        sound(done ? "serve" : "tap");
+        sound(step.action === "bake" ? "oven" : "flip");
+      } else if (event.type === "move" && step.kind === "move") {
+        const stirring = step.action === "mix" || step.action === "whisk";
+        sound(effect ? "serve" : stirring ? "whisk" : "tap");
       } else if (event.type === "add") {
-        if (round.count + 1 === total) animate("drop", 350, true);
-        sound(["oil", "milk", "syrup", "sauce"].includes(event.item) ? "pour" : "tap");
+        const liquid = ["oil", "milk", "syrup", "sauce"].includes(event.item);
+        sound(
+          step.kind === "add" && step.station === "pan" && !liquid
+            ? "sizzle"
+            : liquid
+              ? "pour"
+              : "tap",
+        );
       } else {
-        if (event.type === "restart") setGarnish(undefined);
+        if (event.type === "restart") {
+          audio.stopVoice();
+          setGarnish(undefined);
+        }
         sound("tap");
       }
     } catch {
+      setMotion(undefined);
       setFailed(true);
     } finally {
       pending.current = false;

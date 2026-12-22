@@ -1,5 +1,17 @@
 import { useEffect, useRef } from "react";
-type Effect = "tap" | "pour" | "ice" | "pearls" | "shake" | "serve" | "oops" | "cash";
+type Effect =
+  | "tap"
+  | "pour"
+  | "ice"
+  | "pearls"
+  | "shake"
+  | "serve"
+  | "oops"
+  | "cash"
+  | "whisk"
+  | "oven"
+  | "flip"
+  | "sizzle";
 export function useSounds(ar: boolean, muted: boolean) {
   const context = useRef<AudioContext | null>(null);
   const line = useRef<HTMLAudioElement | null>(null);
@@ -58,6 +70,29 @@ export function useSounds(ar: boolean, muted: boolean) {
         src.start(t + start);
       }
       switch (key) {
+        case "whisk":
+          rush(0, 0.115, 1750);
+          rush(0.1, 0.15, 1180);
+          ring(0.17, 1420, 1320, 0.11, 0.031);
+          break;
+        case "oven":
+          ring(0, 1175, 1175, 0.46, 0.076);
+          ring(0, 2350, 2350, 0.19, 0.012);
+          ring(0.16, 1568, 1568, 0.58, 0.064);
+          break;
+        case "flip":
+          rush(0, 0.28, 980);
+          ring(0, 305, 760, 0.19, 0.058);
+          ring(0.32, 360, 135, 0.13, 0.11);
+          break;
+        case "sizzle":
+          rush(0, 0.66, 3300);
+          rush(0.26, 0.65, 2080);
+          for (let i = 0; i < 15; i++) {
+            const hz = 900 + Math.random() * 1650;
+            ring(0.05 * i + 0.03 * Math.random(), hz, hz * 0.32, 0.021, 0.018);
+          }
+          break;
         case "pour":
           rush(0, 0.55, 960);
           for (let i = 0; i < 24; i++) {
