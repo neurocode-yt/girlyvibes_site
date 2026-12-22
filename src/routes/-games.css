@@ -517,6 +517,41 @@
 }
 .arcade-covers .scene-label {
   padding-block: 0.65rem;
+  flex: 1;
+}
+.arcade-covers [data-place="kitchen"] .scene-illustration {
+  background: url("/games/kitchen/cover.webp") center / cover;
+}
+.arcade-covers .scene-link {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.arcade-covers .scene-label svg {
+  display: none;
+}
+@media (max-height: 690px) {
+  .game-caption[data-game="kitchen"] {
+    padding-top: 0;
+    border: 0;
+  }
+  .game-caption[data-game="kitchen"] h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .games-masthead.story-arcade:has([data-game="kitchen"]) {
+    margin-block-end: 6px;
+  }
+}
+.kitchen-loading {
+  min-height: min(65vh, 660px);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: var(--cherry);
 }
 @media (max-width: 600px) {
   .game-caption {

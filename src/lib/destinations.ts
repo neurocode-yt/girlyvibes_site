@@ -47,4 +47,18 @@ export const destinations = [
     enHint: "Mix a dreamy drink",
     arHint: "حضّري مشروبكِ المفضّل",
   },
+  {
+    id: "kitchen",
+    en: "Maryam’s Kitchen",
+    ar: "مطبخ مريم",
+    href: "/games#kitchen",
+    enHint: "Cook with Maryam",
+    arHint: "اطبخي مع مريم",
+  },
 ] as const;
+
+export type GameId = Exclude<(typeof destinations)[number]["id"], "room" | "calm">;
+
+export function isGameId(target: string): target is GameId {
+  return destinations.some(({ id }) => id === target && id !== "room" && id !== "calm");
+}

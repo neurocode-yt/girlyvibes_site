@@ -3,7 +3,11 @@ import { ArrowRight, Play } from "lucide-react";
 import { Drink } from "./boba/CounterArt";
 import { Ribbon } from "./Ribbon";
 
-import { destinations } from "@/lib/destinations";
+import { destinations, type GameId } from "@/lib/destinations";
+
+const arcadeGames = ["dressup", "room", "boba", "kitchen", "tamagotchi", "hallmark"].map((id) =>
+  destinations.find((place) => place.id === id)!,
+);
 
 export function Explore({
   arcade = false,
@@ -12,16 +16,13 @@ export function Explore({
 }: {
   arcade?: boolean;
   active?: string;
-  select?: (key: "dressup" | "tamagotchi" | "hallmark" | "boba") => void;
+  select?: (key: GameId) => void;
 }) {
   const { lang } = useI18n();
   const ar = lang === "ar";
   return (
     <div className={arcade ? "keepsakes arcade-covers" : "keepsakes"}>
-      {(arcade
-        ? [destinations[0], destinations[4], destinations[5], destinations[1], destinations[2]]
-        : destinations.slice(0, 4)
-      ).map((item) => {
+      {(arcade ? arcadeGames : destinations.slice(0, 4)).map((item) => {
         const content = (
           <>
             <span className="scene-cover" aria-hidden="true">

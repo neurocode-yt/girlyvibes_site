@@ -3,10 +3,10 @@ import { useCoco } from "@/components/site/coco/useCoco";
 import roomStyles from "@/components/site/coco/room.css?url";
 import { Cafe } from "@/components/site/boba/Cafe";
 import cafeStyles from "@/components/site/boba/cafe.css?url";
-import { useState, useEffect, useRef } from "react";
+import { lazy, Suspense, useState, useEffect, useRef } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
-import { destinations } from "@/lib/destinations";
+import { destinations, isGameId, type GameId } from "@/lib/destinations";
 import { Explore } from "@/components/site/Explore";
 import { Ribbon } from "@/components/site/Ribbon";
 import { Header } from "@/components/site/Header";
@@ -26,6 +26,8 @@ import {
   type ScrapbookEntry,
 } from "@/components/site/dress-up/look";
 import stylesheet from "./-games.css?url";
+
+const Kitchen = lazy(() => import("@/components/site/kitchen/Kitchen"));
 
 export const Route = createFileRoute("/games")({
   component: GamesPage,
@@ -170,9 +172,7 @@ const HALLMARK_TEMPLATES = [
 
 function GamesPage() {
   const { lang } = useI18n();
-  const [activeTab, setActiveTab] = useState<"dressup" | "tamagotchi" | "hallmark" | "boba">(
-    "dressup",
-  );
+  const [activeTab, setActiveTab] = useState<GameId>("dressup");
 
   // Greeting card customization
   const [hallmarkTemplate, setHallmarkTemplate] = useState("eid");
@@ -220,13 +220,7 @@ function GamesPage() {
     let frame: number;
     function followGameLink() {
       const target = window.location.hash.slice(1);
-      if (
-        target !== "dressup" &&
-        target !== "hallmark" &&
-        target !== "tamagotchi" &&
-        target !== "boba"
-      )
-        return;
+      if (!isGameId(target)) return;
       setActiveTab(target);
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
@@ -344,7 +338,7 @@ function GamesPage() {
             </div>
             <h1>{isArabic ? "ركن الألعاب" : "The Girly Arcade"}</h1>
             <Explore arcade active={activeTab} select={openGame} />
-            <div className="game-caption" id="now-playing">
+            <div className="game-caption" id="now-playing" data-game={activeTab}>
               <h2>{destinations.find((game) => game.id === activeTab)?.[lang]}</h2>
               {activeTab === "hallmark" && (
                 <span className="games-coins">
@@ -640,6 +634,18 @@ function GamesPage() {
               )}
 
               {activeTab === "boba" && <Cafe key="boba" ar={isArabic} />}
+              {activeTab === "kitchen" && (
+                <Suspense
+                  key="kitchen"
+                  fallback={
+                    <div className="kitchen-loading" role="status">
+                      {isArabic ? "نجهّز المطبخ…" : "Getting the kitchen ready…"}
+                    </div>
+                  }
+                >
+                  <Kitchen ar={isArabic} />
+                </Suspense>
+              )}
               {activeTab === "tamagotchi" && (
                 <CocoRoom key="tamagotchi" ar={isArabic} game={coco} />
               )}
