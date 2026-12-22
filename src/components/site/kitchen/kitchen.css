@@ -615,6 +615,9 @@
 .mk-option:enabled {
   cursor: grab;
 }
+.mk-game[dir="rtl"] .mk-option {
+  line-height: 1.32;
+}
 .mk-option:enabled:active {
   cursor: grabbing;
 }

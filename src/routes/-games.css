@@ -546,6 +546,19 @@
     margin-block-end: 6px;
   }
 }
+@media (orientation: landscape) and (max-height: 450px) {
+  /* Let the navigation scroll away on short phones so the cooking controls fit. */
+  .ribbon-header:has(~ main [data-game="kitchen"]),
+  body:has(.game-caption[data-game="kitchen"]) .ambient-player {
+    position: absolute;
+  }
+  .game-caption[data-game="kitchen"] {
+    scroll-margin-top: calc(-1 * var(--bar));
+  }
+}
+body:has(.mk-full) .ambient-player {
+  visibility: hidden;
+}
 .kitchen-loading {
   min-height: min(65vh, 660px);
   display: grid;
