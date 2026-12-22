@@ -156,6 +156,22 @@
     }
   }
 }
+/* Keep the floating sound control beside the account links in both languages. */
+.account-toolbar {
+  padding-inline-end: 74px;
+}
+body:has(.account-toolbar) .ambient-player {
+  top: 16px;
+  inset-inline-end: max(20px, calc(50% - 492px));
+}
+@media (max-width: 510px) {
+  .account-toolbar {
+    padding-inline-end: 20px;
+  }
+  .account-toolbar > div {
+    flex-basis: 100%;
+  }
+}
 @media (min-width: 1024px) {
   .ribbon-header .story-width {
     width: min(94%, 1440px);

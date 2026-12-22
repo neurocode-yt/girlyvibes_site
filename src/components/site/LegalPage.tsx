@@ -21,7 +21,7 @@ export function LegalPage({
   const pick = (v: { ar: string; en: string }) => (isAr ? v.ar : v.en);
 
   return (
-    <div className="min-h-screen bg-[color:var(--background)] text-[color:var(--mauve)] px-5 py-10 md:py-16">
+    <div className="min-h-screen bg-[color:var(--background)] text-[color:var(--mauve)] px-5 pt-[var(--bar)] pb-10 md:pb-16">
       <div className="max-w-3xl mx-auto">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <Link to="/" className="flex items-center gap-2 font-display text-xl font-semibold text-[color:var(--rose-deep)]">

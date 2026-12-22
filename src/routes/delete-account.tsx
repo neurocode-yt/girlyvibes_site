@@ -90,7 +90,7 @@ function DeleteAccountPage() {
       dir={dir}
     >
       <header className="border-b border-[color:var(--border)] bg-white/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-4">
+        <div className="account-toolbar mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-4">
           <Link
             to="/"
             className="inline-flex items-center gap-2 font-display text-lg font-semibold text-[color:var(--rose-deep)]"
@@ -100,7 +100,7 @@ function DeleteAccountPage() {
             </span>
             Girly Vibes
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Pookies />
             <button
               type="button"
