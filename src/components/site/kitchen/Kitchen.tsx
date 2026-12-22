@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useGameScreen } from "../useGameScreen";
 import {
   BookHeart,
   ChefHat,
@@ -92,8 +93,8 @@ export default function Kitchen({ ar }: { ar: boolean }) {
   const book = readBook(wallet.kitchen);
   const audio = useSounds(ar, book.muted);
   const [dish, setDish] = useState<Dish>();
-  const [expanded, setExpanded] = useState(false);
   const host = useRef<HTMLElement>(null);
+  const { expanded, full } = useGameScreen(host);
   const scene = useRef<HTMLDivElement>(null);
   const lastDish = useRef<Dish>(undefined);
   const round = dish ? (book.pages[dish] ?? fresh) : fresh;
@@ -105,36 +106,7 @@ export default function Kitchen({ ar }: { ar: boolean }) {
       image.fetchPriority = "low";
       image.src = "/games/kitchen/" + name + ".webp";
     }
-    function sync() {
-      setExpanded(document.fullscreenElement === host.current);
-    }
-    document.addEventListener("fullscreenchange", sync);
-    return () => document.removeEventListener("fullscreenchange", sync);
   }, []);
-  useEffect(() => {
-    if (!expanded) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const escape = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.fullscreenElement) setExpanded(false);
-    };
-    window.addEventListener("keydown", escape);
-    return () => {
-      window.removeEventListener("keydown", escape);
-      document.body.style.overflow = previous;
-    };
-  }, [expanded]);
-  function full() {
-    if (expanded) {
-      if (document.fullscreenElement === host.current)
-        void document.exitFullscreen().catch(() => setExpanded(false));
-      else setExpanded(false);
-    } else {
-      setExpanded(true);
-      // iOS can use the fixed, viewport-sized scene when native fullscreen is unavailable.
-      if (document.fullscreenEnabled) void host.current?.requestFullscreen?.().catch(() => {});
-    }
-  }
   function back() {
     audio.stopVoice();
     audio.sound("tap");
