@@ -67,7 +67,7 @@ export const destinations = [
     id: "petal-lane",
     en: "Petal Lane",
     ar: "درب الزهور",
-    href: "/games/petal-lane",
+    href: "/games/petal-lane/index.html",
     enHint: "Explore Treasure Valley",
     arHint: "استكشفي وادي الكنوز",
   },
