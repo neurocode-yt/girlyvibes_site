@@ -79,8 +79,14 @@
 .pk-puzzle button:disabled {
   cursor: default;
 }
-.pk-puzzle button:focus-visible {
-  outline-offset: -5px;
+.pk-puzzle .pk-floating {
+  z-index: 3;
+  cursor: grabbing;
+  scale: 0.93;
+  opacity: 0.82;
+  box-shadow:
+    0 0 0 3px white,
+    0 6px 18px #4b143b8c;
 }
 .pk-puzzle button[aria-pressed="true"] {
   box-shadow:

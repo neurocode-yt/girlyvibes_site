@@ -16,6 +16,7 @@ export function Sudoku({ ar, level, win, sound }: GameProps) {
   const filled = blanks - cells.filter((n) => !n).length;
 
   function feedback() {
+    if (active < 0) return ar ? "اكتملت اللوحة!" : "Every square is filled!";
     if (miss) return ar ? "جرّبي رقماً آخر" : "Try another number";
     if (hint)
       return ar ? `ضعي ${solution[active]} في خانة القلب` : `Put ${solution[active]} on the heart`;

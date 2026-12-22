@@ -41,7 +41,7 @@ export function Pictures({ ar, level, win, sound }: GameProps) {
   const [picked, pick] = useState<number>();
   const [hint, setHint] = useState(false);
   const completed = tiles.filter((part, i) => i === part).length;
-  const drag = useRef<number>(undefined);
+  const drag = useRef<{ index: number; x: number; y: number; pointer: number }>(undefined);
   const skipClick = useRef(false);
 
   function swap(a: number, b: number) {
@@ -53,18 +53,32 @@ export function Pictures({ ar, level, win, sound }: GameProps) {
     else sound(next[a] === a || next[b] === b ? "match" : "flip");
   }
 
+  function follow(event: PointerEvent<HTMLButtonElement>) {
+    const start = drag.current;
+    if (!start || start.pointer !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) + Math.abs(dy) < 6 && !skipClick.current) return;
+    skipClick.current = true;
+    const tile = event.currentTarget;
+    tile.classList.add("pk-floating");
+    tile.style.translate = dx + "px " + dy + "px";
+  }
+
   function release(event: PointerEvent<HTMLButtonElement>) {
-    const a = drag.current;
+    const start = drag.current;
+    if (!start || start.pointer !== event.pointerId) return;
     drag.current = undefined;
-    if (a === undefined) return;
+    const tile = event.currentTarget;
+    tile.classList.remove("pk-floating");
+    tile.style.translate = "";
+    if (event.type !== "pointerup" || !skipClick.current) return;
     const target = document
       .elementFromPoint(event.clientX, event.clientY)
       ?.closest<HTMLButtonElement>("[data-piece]");
     if (!target || target.disabled) return;
     const b = Number(target.dataset.piece);
-    if (a === b) return;
-    skipClick.current = true;
-    swap(a, b);
+    if (start.index !== b) swap(start.index, b);
   }
 
   return (
@@ -99,13 +113,18 @@ export function Pictures({ ar, level, win, sound }: GameProps) {
               onPointerDown={(event) => {
                 if (!event.isPrimary || event.button !== 0) return;
                 skipClick.current = false;
-                drag.current = i;
+                drag.current = {
+                  index: i,
+                  x: event.clientX,
+                  y: event.clientY,
+                  pointer: event.pointerId,
+                };
                 event.currentTarget.setPointerCapture(event.pointerId);
               }}
+              onPointerMove={follow}
               onPointerUp={release}
-              onPointerCancel={() => {
-                drag.current = undefined;
-              }}
+              onPointerCancel={release}
+              onLostPointerCapture={release}
               onClick={(event) => {
                 if (event.detail && skipClick.current) return;
                 if (picked === undefined || picked === i) {

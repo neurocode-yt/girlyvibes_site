@@ -34,7 +34,7 @@ export function Sums({ ar, level, win, sound }: GameProps) {
     const next = picked.includes(n)
       ? picked.filter((value) => value !== n)
       : full
-        ? [n]
+        ? [...picked.slice(0, -1), n]
         : [...picked, n];
     setPicked(next);
     if (next.length < count) sound("tap");
