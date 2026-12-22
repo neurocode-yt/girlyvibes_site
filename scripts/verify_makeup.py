@@ -1,6 +1,7 @@
 """Browser checks for makeup in the animated room and saved studio portrait."""
 import sys
 from playwright.sync_api import sync_playwright, expect
+from wardrobe_fixture import own_wardrobe
 
 CHECK = """async () => {
  const {looks,fullLook,regions,matchingLook,readMakeup}=await import('./dress-up/looks.js?v=1');
@@ -49,6 +50,7 @@ def verify(origin):
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.set_default_timeout(120000)
+            own_wardrobe(page)
             page.goto(origin + "/games/dressing-room.html?lang=" + lang + "&tab=makeup",
                       wait_until="domcontentloaded")
             ready = page.locator("#stage[aria-busy=false]")

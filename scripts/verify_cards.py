@@ -2,6 +2,7 @@
 import argparse
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
+from wardrobe_fixture import own_wardrobe
 
 
 def check(origin, output):
@@ -16,6 +17,7 @@ def check(origin, output):
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             lang = "ar" if mobile else "en"
+            own_wardrobe(page)
             page.goto(origin + "/games/dressing-room.html?lang=" + lang, wait_until="domcontentloaded")
             ready = page.locator("#stage[aria-busy=false]")
             expect(ready).to_be_visible(timeout=90000)

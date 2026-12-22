@@ -1,6 +1,7 @@
 """Check the two wardrobes with a local or deployed site origin."""
 import sys
 from playwright.sync_api import sync_playwright, expect
+from wardrobe_fixture import own_wardrobe
 
 
 MASKS = """async () => {
@@ -47,6 +48,7 @@ def check(origin):
             page.set_default_timeout(60000)
             errors = []
             page.on('pageerror', lambda e: errors.append(str(e)))
+            own_wardrobe(page)
             page.goto(origin+'/games/dressing-room.html?tab=lenses&lang='+language,
                       wait_until='domcontentloaded')
             ready = page.locator('#stage[aria-busy=false]')

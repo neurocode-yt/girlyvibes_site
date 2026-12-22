@@ -1,6 +1,7 @@
 """Run against public/ or pass the deployed dressing room URL."""
 import argparse
 from playwright.sync_api import sync_playwright, expect
+from wardrobe_fixture import own_wardrobe
 
 
 # Reproject the unmodified source through just the neck and torso joints.
@@ -453,6 +454,7 @@ def verify(url, frames):
             def frame():
                 return canvas.evaluate("c=>c.toDataURL()")
 
+            own_wardrobe(page)
             page.goto(url.split("?")[0]+("?lang=ar" if software else "?lang=en"))
             ready()
             print("Checked Opal and gingham seams in", page.evaluate(SLEEVES), "frames each", flush=True)

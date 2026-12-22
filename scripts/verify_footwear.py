@@ -2,12 +2,16 @@
 import argparse
 
 from playwright.sync_api import sync_playwright, expect
+from wardrobe_fixture import own_wardrobe
 
 
 # Check both rendered layers and the exported portrait. The probe points are
 # inside former transparent holes, in the 941 x 1672 artwork coordinates.
 CHECK = """async (quick) => {
-  const group = key => catalog.get(key).items;
+  const {layers, tones} = window.GIRLY_VIBES_CATALOG;
+  const group = key => layers.filter(item => item.group === key);
+  const doll = document.querySelector('#doll');
+  const loading = document.querySelector('#loading');
   const shoes = group('shoes'), socks = group('socks');
   const skirt = group('bottoms').find(item => item.id === 'blue-plaid-mini');
   const white = socks.find(item => item.id === 'opaque-white-tights');
@@ -26,20 +30,30 @@ CHECK = """async (quick) => {
   const saved = JSON.stringify(shoes);
   const check = (condition, why) => { if(!condition) throw new Error(why); };
   check(shoes.length >= 116 && skirt && white, 'Incomplete wardrobe');
-  look.dresses = null;
-  look.bottoms = skirt;
+  // Go through the actual wardrobe so we also exercise its ownership checks.
+  async function pick(group, item) {
+    const tones = group === 'tones';
+    if (!tones) document.querySelector('#categories [data-id="'+group+'"]').click();
+    const id = item?.id || '';
+    const button = document.querySelector((tones ? '#tones' : '#items')+' [data-id="'+id+'"]');
+    if (button.getAttribute('aria-pressed') === 'true') return;
+    button.click();
+    const deadline = performance.now() + 30000;
+    while (button.hasAttribute('aria-busy') && performance.now() < deadline)
+      await new Promise(requestAnimationFrame);
+    check(button.getAttribute('aria-pressed') === 'true', 'Could not select '+group+' '+id);
+  }
+  await pick('bottoms', skirt);
   let combinations = 0;
   async function wear(pair, sock, skin) {
-    look.shoes = pair;
-    look.socks = sock;
-    tone = skin;
-    await renderStage();
+    await pick('tones', skin);
+    await pick('socks', sock);
+    await pick('shoes', pair);
     const label = [pair.id, sock?.id, skin.id].join(' ');
     check(loading.hidden, 'Render failed '+label);
-    const art = rendered.find(entry => entry.layer.group === 'shoes');
-    check(art?.layer.id === pair.id && art.layer.frame, 'Missing stage art '+label);
+    check(doll.getAttribute('aria-label').includes(pair.name), 'Missing stage art '+label);
     const node = doll.querySelector('image[href^="data:image/png"]');
-    check(node && node.getAttribute('href') === art.layer.file,'Stale SVG '+label);
+    check(node && node.hasAttribute('y') && node.width.baseVal.value > 0,'Missing fitted SVG '+label);
     const ctx = captureGirlyVibesPortrait(1672).getContext('2d');
     for(const [x,y] of samples.get(pair.id) || []) {
       const alpha = ctx.getImageData(x,y,1,1).data[3];
@@ -69,9 +83,8 @@ CHECK = """async (quick) => {
   if(!quick) for(const [index, sock] of socks.entries()) {
     await wear(sandal, sock, tones[index%tones.length]);
   }
-  look.shoes = null;
-  look.socks = null;
-  await renderStage();
+  await pick('shoes', null);
+  await pick('socks', null);
   check(!doll.querySelector('image[href^="data:image/png"]'), 'Shoe still visible after removal');
   check(saved===JSON.stringify(shoes), 'Catalog modified while dressing');
   return {pairs: shoes.length, combinations};
@@ -87,6 +100,7 @@ def verify(url, quick):
         page.on("requestfailed", lambda req: print(req.url[:150], req.failure))
         page.on("response", lambda r: errors.append((r.status, r.url))
                 if r.status >= 400 and "/games/dress-up/" in r.url else None)
+        own_wardrobe(page)
         page.goto(url)
         page.wait_for_selector("#loading", state="hidden", timeout=45000)
         print(page.evaluate(CHECK, quick), flush=True)

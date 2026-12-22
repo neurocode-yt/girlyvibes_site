@@ -1,6 +1,7 @@
 """Check the Dressing Room's opening curtain under delayed and failed requests."""
 import sys
 from playwright.sync_api import expect, sync_playwright
+from wardrobe_fixture import own_wardrobe
 
 
 def verify(origin):
@@ -34,6 +35,7 @@ def verify(origin):
             pattern = "**/blue-puff.webp" if mobile else "**/room/cards/blue-puff.webp"
             # In mobile lens mode the card is already generated from the portrait.
             page.route(pattern, lambda route: held.append(route))
+            own_wardrobe(page)
             page.goto(url + ("?lang=ar&tab=lenses" if mobile else "?lang=en"),
                       wait_until="domcontentloaded")
             page.wait_for_function("Number(document.querySelector('#ribbon-track')?.ariaValueNow)>=45")

@@ -1,6 +1,7 @@
 """Exercise the rendered room and listen for real Web Audio sources in Edge."""
 import argparse
 from playwright.sync_api import sync_playwright, expect
+from wardrobe_fixture import own_wardrobe
 
 MONITOR = """() => {
   window.notes = [];
@@ -28,6 +29,7 @@ def verify(url):
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.add_init_script("("+MONITOR+")()")
+        own_wardrobe(page)
         page.goto(url, timeout=150000, wait_until="domcontentloaded")
         stage = page.locator("#stage")
         music = page.locator("#music")

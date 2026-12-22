@@ -4,6 +4,7 @@ import base64
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+from wardrobe_fixture import own_wardrobe
 
 REVIEW = r"""async ({group,indices,move,large})=>{
   const $=s=>document.querySelector(s);
@@ -96,6 +97,7 @@ def run(args):
         page = app.new_page(viewport={"width": 1120, "height": 800}, reduced_motion="reduce")
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
+        own_wardrobe(page)
         page.goto(args.url.split("?")[0]+"?lang=en")
         page.wait_for_selector('#stage[aria-busy="false"]', timeout=45000)
         for group in args.groups:
