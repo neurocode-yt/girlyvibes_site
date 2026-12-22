@@ -20,8 +20,8 @@ import { Pictures } from "./Pictures";
 import { Flowers } from "./flowers";
 import { Sudoku, Sums, Trail } from "./numbers";
 import { Bracelet, Melody } from "./studio";
-import "./pocket.css";
 import "./pictures.css";
+import "./pocket.css";
 
 // Covers are arranged by row in covers.webp.
 const games = [
@@ -132,6 +132,13 @@ export default function Pocket({ ar }: { ar: boolean }) {
   const settled = useRef(false);
   const { expanded, full } = useGameScreen(host);
   const { puzzlesMuted, puzzleStars, balance } = usePookies();
+  useEffect(() => {
+    for (const sheet of ["scenes", "charms"]) {
+      const image = new Image();
+      image.fetchPriority = "low";
+      image.src = "/games/pocket/" + sheet + ".webp";
+    }
+  }, []);
   const audio = useSounds(ar, puzzlesMuted);
   const lang = ar ? "ar" : "en";
   const t = (en: string, arabic: string) => (ar ? arabic : en);
@@ -381,7 +388,7 @@ export default function Pocket({ ar }: { ar: boolean }) {
                     data-action="again"
                     onClick={() => open(game)}
                   >
-                    {t("Play again", "العبِي مجدداً")}
+                    {t("Play again", "العبي مجدداً")}
                   </button>
                   {level.value < 3 ? (
                     <button
