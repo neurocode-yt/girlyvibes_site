@@ -1,0 +1,289 @@
+.mk-sprite {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  background-repeat: no-repeat;
+}
+.mk-piece,
+.mk-pool {
+  position: absolute;
+  translate: -50% -50%;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.mk-piece {
+  transition:
+    width 0.24s,
+    top 0.24s,
+    left 0.24s,
+    scale 0.24s;
+}
+.mk-piece[data-fx="shadow"] {
+  filter: drop-shadow(0 8px 5px #742a163d);
+}
+.mk-piece[data-fx="rim"] {
+  clip-path: polygon(
+    0 27%,
+    7% 37%,
+    18% 45%,
+    32% 50%,
+    50% 53%,
+    68% 50%,
+    82% 45%,
+    93% 37%,
+    100% 27%,
+    100% 100%,
+    0 100%
+  );
+}
+.mk-inside,
+.mk-mix,
+.mk-flipped {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.mk-inside {
+  clip-path: ellipse(31% 12% at 50% 48%);
+}
+.mk-mix {
+  transition: opacity 0.24s;
+}
+.mk-pool {
+  width: 34%;
+  height: 19%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 55% 35%, white 15%, #fff6da 55%, #eab479);
+  box-shadow: inset 0 -2px 8px #c8774644;
+  animation: mk-drop 0.35s both;
+}
+.mk-pool[data-food="semolina"] {
+  background: radial-gradient(ellipse, #fdeb9e, #edac3b);
+}
+.mk-pool[data-food="eggs"] {
+  background: radial-gradient(
+    ellipse at 53% 38%,
+    #fffba4 2%,
+    #ffc336 9%,
+    #ff9f08 30%,
+    #fd8613 37%,
+    #fafaeb 40%
+  );
+  width: 25%;
+  height: 14%;
+}
+.mk-pool[data-food="milk"] {
+  background: #fffcf1;
+}
+.mk-pool[data-food="oil"],
+.mk-oil {
+  background: linear-gradient(10deg, #ffcb12aa, #ffdb1755 60%, #ffe769cb);
+  box-shadow: inset 0 -2px 4px #ffde66;
+}
+.mk-oil,
+.mk-garlic,
+.mk-syrup {
+  position: absolute;
+  width: 40%;
+  height: 20%;
+  left: 20%;
+  top: 44%;
+  border-radius: 50%;
+  animation: mk-drop 0.36s both;
+}
+.mk-garlic {
+  width: 55%;
+  left: 22%;
+  top: 46%;
+  background: linear-gradient(-20deg, #f7dbab, #fffbe9 45%, #ffe6be);
+  box-shadow: 0 3px 4px #8f411926;
+}
+.mk-syrup {
+  background: linear-gradient(20deg, #c95c0744, #fd9728a6, #f9dc7e75 80%, #ffefe5);
+  left: 27%;
+  top: 39%;
+  width: 46%;
+  box-shadow: inset 0 2px 3px #ffe490;
+}
+.mk-oven-glow {
+  position: absolute;
+  left: 21%;
+  top: 50%;
+  width: 58%;
+  height: 27%;
+  border-radius: 12%;
+  background: radial-gradient(ellipse at center, #ffb02dbf, transparent 80%);
+  animation: mk-glow 1.2s ease-in-out infinite alternate;
+}
+.mk-steam {
+  position: absolute;
+  inset: 29% 48% 51% 30%;
+  display: flex;
+  justify-content: space-between;
+  filter: blur(3px);
+}
+.mk-steam i {
+  width: 14%;
+  height: 80%;
+  border-radius: 100%;
+  border-inline-start: 5px solid white;
+  animation: mk-steam 1.38s ease-out infinite both;
+}
+.mk-steam i:nth-child(2) {
+  animation-delay: -0.44s;
+}
+.mk-steam i:nth-child(3) {
+  animation-delay: -0.91s;
+}
+.mk-piece[data-fx="whisk"],
+.mk-piece[data-fx="pin"],
+.mk-piece[data-fx="pipe"] {
+  filter: drop-shadow(2px 4px 3px #80391533);
+}
+.mk-piece[data-fx="whisk"] {
+  transform: translate(var(--tool-x, 0), var(--tool-y, 0));
+  transform-origin: 50% 85%;
+}
+.mk-piece[data-fx="roll"],
+.mk-piece[data-fx="pipe"] {
+  transform: translate(var(--tool-x, 0), var(--tool-y, 0));
+}
+.mk-piece[data-fx="drop"] .mk-sprite {
+  animation: mk-drop 0.35s both;
+}
+.mk-piece[data-fx="dish"] .mk-sprite {
+  filter: drop-shadow(0 7px 4px #86360f42);
+  animation: mk-rise 0.45s both;
+}
+.mk-piece[data-fx="rise"] .mk-sprite {
+  animation: mk-rise 1.1s ease-out both;
+}
+.mk-piece[data-fx="cook"] .mk-sprite {
+  animation: mk-cook 1.1s ease-in both;
+}
+.mk-surface[data-working="false"] [data-fx="whisk"] .mk-sprite {
+  transform-origin: 50% 88%;
+  animation: mk-whisk 1.6s ease-in-out infinite;
+}
+.mk-surface[data-working="false"] [data-fx="roll"] .mk-sprite {
+  animation: mk-roll 1.8s ease-in-out infinite;
+}
+.mk-surface[data-working="false"] [data-fx="pipe"] .mk-sprite {
+  animation: mk-pipe 1.8s ease-in-out infinite;
+}
+.mk-surface[data-working="true"] [data-fx="blend"] .mk-sprite,
+.mk-surface[data-working="true"] [data-fx="spread"] .mk-sprite {
+  animation: mk-swirl 0.92s linear infinite;
+}
+.mk-surface[data-turn="tap"] [data-fx="press"] .mk-sprite,
+.mk-surface[data-turn="tap"] [data-fx="blend"] .mk-sprite {
+  animation: mk-press 0.3s ease;
+}
+.mk-surface[data-turn="flip"] [data-fx="cook"] {
+  animation: mk-flip 0.46s ease both;
+}
+.mk-surface[data-turn="bake"] [data-fx="rise"],
+.mk-surface[data-turn="grill"] [data-fx="cook"] {
+  filter: brightness(1.23) saturate(1.3);
+}
+@keyframes mk-drop {
+  0% {
+    transform: translateY(-44%) scale(0.48);
+    opacity: 0;
+  }
+  68% {
+    transform: translateY(5%) scale(1.05, 0.94);
+    opacity: 1;
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes mk-rise {
+  from {
+    transform: translateY(16%) scale(0.72, 0.38);
+    opacity: 0.3;
+  }
+  80% {
+    transform: translateY(-2%) scale(1.02, 1.05);
+    opacity: 1;
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes mk-cook {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes mk-glow {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes mk-steam {
+  0% {
+    opacity: 0;
+    transform: translate(18%, 40%) scale(0.6);
+  }
+  40% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-18%, -70%) scale(1.15);
+  }
+}
+@keyframes mk-whisk {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(7deg) translateX(-9%);
+  }
+}
+@keyframes mk-roll {
+  0%,
+  100% {
+    transform: translateY(-6%);
+  }
+  50% {
+    transform: translateY(6%);
+  }
+}
+@keyframes mk-pipe {
+  0%,
+  100% {
+    transform: translate(5%, -6%);
+  }
+  50% {
+    transform: translate(-7%, 3%);
+  }
+}
+@keyframes mk-swirl {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes mk-press {
+  50% {
+    transform: scale(1.06, 0.88);
+  }
+}
+@keyframes mk-flip {
+  45% {
+    transform: translateY(-106%) rotateX(130deg);
+  }
+  to {
+    transform: rotateX(360deg);
+  }
+}
