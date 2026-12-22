@@ -1,4 +1,6 @@
 import { cardURL, pickerFeedback } from "../dress-up/feedback.js?v=1";
+import { createCloset } from "../pookies/closet.js";
+import { wearable } from "../pookies/prices.js";
 import { birthdayScene } from "./birthday.js?v=party1";
 import { createSoundtrack } from "./sound.js?v=welcome1";
 import { collection } from "./collection.js?v=arrival1";
@@ -418,6 +420,7 @@ $("#full").onclick = async () => {
 };
 if (!document.fullscreenEnabled) $("#full").hidden = true;
 window.addEventListener("keydown", (e) => {
+  if (document.querySelector(".pw-checkout[open]")) return;
   if (e.key === "Escape" && stage.dataset.emote) stopMotion();
   else if (e.key === "Escape" && $("aside").hidden) focusRoom();
 });
@@ -521,6 +524,12 @@ const pages = $("#pages"),
   filters = $("#filters"),
   pieces = $("#pieces");
 const browsing = new Map();
+const closet = createCloset(tr, () => {
+  browsing.clear();
+  show(tab);
+});
+$(".logo").after(closet.balance);
+filters.before(closet.filter);
 function placeClear() {
   $(compact.matches ? ".pager" : ".subtitle").append($("#clear"));
 }
@@ -551,7 +560,7 @@ more.onclick = () => {
 };
 function measureFilters() {
   if (!filters.clientWidth) return;
-  more.hidden = filters.scrollWidth <= filters.parentElement.clientWidth;
+  more.hidden = filters.scrollWidth <= filters.clientWidth + more.offsetWidth;
 }
 new ResizeObserver(measureFilters).observe(filters.parentElement);
 label(pages, tr("Jump to items", "انتقلي إلى القطع"));
@@ -618,6 +627,7 @@ function show(key, control) {
   if (closeTab(tab) && stage.dataset.emote) stopMotion();
   if (cameraChange) resize();
   const [title, tile] = categories[key];
+  closet.filter.hidden = closeTab(key);
   for (const b of $("nav").children) b.setAttribute("aria-pressed", String(b.dataset.key === key));
   $("aside").classList.toggle("beauty-open", key === "makeup");
   if (key === "makeup") {
@@ -628,8 +638,9 @@ function show(key, control) {
     return;
   }
   vanity.hide();
-  $("h2").textContent = title + " · " + groups[key].length;
-  const bins = shelves(key, groups[key], tr);
+  const choices = closet.choices(groups[key]);
+  $("h2").textContent = title + " · " + choices.length;
+  const bins = shelves(key, choices, tr);
   const old = browsing.get(key);
   function filter(index, start = 0, button) {
     const bin = bins[index];
@@ -651,7 +662,7 @@ function show(key, control) {
     }),
   );
   measureFilters();
-  filter(old?.index ?? 0, old?.start ?? Math.max(0, groups[key].indexOf(look[key])), control);
+  filter(old?.index ?? 0, old?.start ?? Math.max(0, bins[0].items.indexOf(look[key])), control);
 }
 // Browsing a rack should never fetch six full-resolution garments.
 // Newly added items still work before their small cards are generated.
@@ -719,7 +730,7 @@ function drawPage(number, control) {
           if (btn.isConnected) btn.title = tr("Select to load ", "اختاري لتحميل ") + name;
         })
         .finally(() => btn.classList.remove("preview-loading"));
-      btn.onclick = () => choose(key, item, btn);
+      closet.bind(btn, item, name, () => choose(key, item, btn));
       return btn;
     }),
   );
@@ -791,7 +802,10 @@ export async function startRoom(progress) {
   });
   $("#clear").onclick = () => choose(tab, null, $("#clear"));
   $("#shuffle").onclick = () => {
-    for (const [k, v] of Object.entries(groups)) look[k] = v[Math.floor(Math.random() * v.length)];
+    for (const [group, items] of Object.entries(groups)) {
+      const unlocked = items.filter((item) => wearable(item));
+      look[group] = unlocked[Math.floor(Math.random() * unlocked.length)];
+    }
     if (Math.random() < 0.6) look.dresses = null;
     browsing.clear();
     show(look.dresses ? "dresses" : "tops");
