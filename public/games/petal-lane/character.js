@@ -1,0 +1,378 @@
+function createCharacter(scene) {
+  const pi = Math.PI;
+  const skin = 0xffbb91,
+    cream = 0xfff7e7,
+    rose = 0xed376c,
+    ruby = 0xc72355,
+    petal = 0xff8fb6;
+  const hair = 0x773e2e,
+    cocoa = 0x4c2427,
+    chestnut = 0x934736,
+    gold = 0xffbe39;
+  const palette = new Map();
+  function group(parent, x = 0, y = 0, z = 0) {
+    const node = new THREE.Group();
+    parent.add(node);
+    node.position.set(x, y, z);
+    return node;
+  }
+  function part(parent, geometry, c, x, y, z) {
+    if (!palette.has(c))
+      palette.set(
+        c,
+        Art.satin(
+          new THREE.MeshPhongMaterial({
+            color: c,
+            shininess: c === gold ? 38 : 16,
+            specular: c === gold ? 0xffbe8a : 0x211014,
+            side: THREE.DoubleSide,
+          }),
+          0.12,
+        ),
+      );
+    const node = new THREE.Mesh(geometry, palette.get(c));
+    node.position.set(x, y, z);
+    parent.add(node);
+    return node;
+  }
+  const orb = new THREE.SphereGeometry(1, 24, 16);
+  const smallOrb = new THREE.SphereGeometry(1, 12, 8);
+  const heartShape = Art.heartGeometry();
+  function puff(parent, c, x, y, z, w, h, d) {
+    const node = part(parent, Math.max(w, h, d) < 0.199 ? smallOrb : orb, c, x, y, z);
+    node.scale.set(w, h, d);
+    return node;
+  }
+  function heart(parent, c, x, y, z, s) {
+    const node = part(parent, heartShape, c, x, y, z);
+    node.scale.setScalar(s);
+    return node;
+  }
+  function rod(parent, c, x, y, z, r1, r2, height) {
+    return part(parent, new THREE.CylinderGeometry(r1, r2, height, 18), c, x, y, z);
+  }
+  function strand(parent, c, points, thickness) {
+    const path = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)));
+    return part(parent, new THREE.TubeGeometry(path, 18, thickness, 7, false), c, 0, 0, 0);
+  }
+
+  const base = group(scene);
+  const body = group(base, 0, 0.73);
+  const chest = group(body);
+  const head = group(chest, 0, 0.87);
+  head.scale.setScalar(0.82);
+  head.position.y = 0.911;
+  chest.scale.set(1.06, 1.13, 1.06);
+  const dress = group(body);
+  const shadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.7, 1.02),
+    new THREE.MeshBasicMaterial({
+      map: Art.shadeMap,
+      transparent: true,
+      depthWrite: false,
+    }),
+  );
+  shadow.rotation.x = -pi / 2;
+  scene.add(shadow);
+  const cast = shadow.clone();
+  cast.material = shadow.material.clone();
+  cast.material.opacity = 0.44;
+  cast.rotation.order = 'YXZ';
+  cast.rotation.y = -0.928;
+  cast.scale.set(0.87, 2.43, 1);
+  scene.add(cast);
+  const limbs = [],
+    curls = [],
+    eyes = [];
+  // Fit each skirt layer to a gathered radial profile with a scalloped hem.
+  function skirt(y0, y1, r0, r1, ruffle, c) {
+    const g = new THREE.CylinderGeometry(1, 1, 1, 96, 7, true);
+    const pos = g.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const a = Math.atan2(pos.getX(i), pos.getZ(i));
+      const v = 0.5 - pos.getY(i);
+      const r = r0 + ((r1 - r0) * Math.sin(v * 1.25)) / Math.sin(1.25) + Math.cos(a * 12) * v * 0.019;
+      pos.setXYZ(
+        i,
+        Math.sin(a) * r,
+        y0 + (y1 - y0) * v + ruffle * Math.cos(a * 12) * v,
+        Math.cos(a) * r * 0.87,
+      );
+    }
+    g.computeVertexNormals();
+    part(dress, g, c, 0, 0, 0);
+  }
+  skirt(0.154, -0.168, 0.165, 0.418, 0.014, cream);
+  skirt(0.167, -0.12, 0.166, 0.426, 0.012, rose);
+  skirt(-0.059, -0.088, 0.406, 0.422, 0.01, petal);
+  for (let i = 0; i < 24; i++) {
+    const a = (i * pi) / 12;
+    puff(dress, cream, 0.377 * Math.sin(a), -0.159, 0.33 * Math.cos(a), 0.064, 0.04, 0.064);
+  }
+  puff(chest, rose, 0, 0.297, 0, 0.221, 0.244, 0.157);
+  rod(chest, ruby, 0, 0.176, 0, 0.196, 0.199, 0.069).scale.z = 0.8;
+  rod(chest, skin, 0, 0.509, 0, 0.099, 0.105, 0.14);
+  for (const side of [-1, 1]) {
+    puff(chest, cream, 0.076 * side, 0.449, 0.088, 0.1, 0.093, 0.074);
+    const arm = group(chest, side * 0.235, 0.417, 0);
+    puff(arm, rose, 0, -0.046, 0, 0.107, 0.118, 0.108);
+    rod(arm, cream, 0, -0.118, 0, 0.098, 0.093, 0.056);
+    rod(arm, skin, 0, -0.208, 0, 0.073, 0.059, 0.158);
+    const elbow = group(arm, 0, -0.274, 0);
+    puff(elbow, skin, 0, -0.065, 0, 0.063, 0.117, 0.063);
+    puff(elbow, skin, 0, -0.171, 0.01, 0.074, 0.085, 0.075);
+
+    const hip = group(body, side * 0.133, 0);
+    const knee = group(hip, 0, -0.4);
+    const foot = group(knee, 0, -0.4);
+    rod(hip, skin, 0, -0.201, 0, 0.099, 0.079, 0.409);
+    puff(knee, skin, 0, 0, 0, 0.08, 0.085, 0.079);
+    rod(knee, cream, 0, -0.226, 0, 0.087, 0.064, 0.363);
+    rod(knee, petal, 0, -0.073, 0, 0.088, 0.086, 0.035);
+    rod(knee, cream, 0, -0.039, 0, 0.093, 0.093, 0.036);
+    puff(foot, ruby, 0, -0.052, 0.04, 0.113, 0.052, 0.163);
+    puff(foot, rose, 0, -0.026, 0.049, 0.11, 0.073, 0.151);
+    puff(foot, cream, 0, 0.012, 0.025, 0.082, 0.067, 0.077);
+    puff(foot, rose, 0, 0.033, 0.041, 0.09, 0.037, 0.026);
+    heart(foot, cream, 0, -0.019, -0.098, 0.067);
+    limbs.push({ side, arm, elbow, hip, knee, foot });
+
+    // Chest straps and a tiny heart-shaped satchel.
+    strand(
+      chest,
+      ruby,
+      [
+        [0.18 * side, 0.29, 0.106],
+        [0.173 * side, 0.484, 0],
+        [0.139 * side, 0.309, -0.144],
+      ],
+      0.026,
+    );
+  }
+  heart(chest, gold, 0, 0.393, 0.178, 0.078);
+  function pouch(color, x, y, z, w, h, r, depth) {
+    const outline = new THREE.Shape();
+    outline.moveTo(-w / 2 + r, -h / 2);
+    outline.lineTo(w / 2 - r, -h / 2);
+    outline.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
+    outline.lineTo(w / 2, h / 2 - r);
+    outline.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
+    outline.lineTo(-w / 2 + r, h / 2);
+    outline.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r);
+    outline.lineTo(-w / 2, -h / 2 + r);
+    outline.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+    part(
+      chest,
+      new THREE.ExtrudeGeometry(outline, {
+        depth,
+        bevelSize: 0.014,
+        bevelThickness: 0.014,
+        bevelSegments: 3,
+      }),
+      color,
+      x,
+      y,
+      z,
+    );
+  }
+  pouch(0xda7753, 0, 0.273, -0.26, 0.352, 0.31, 0.075, 0.116);
+  pouch(0xffcb91, 0, 0.276, -0.273, 0.331, 0.292, 0.068, 0.05);
+  pouch(0xffdfb6, 0, 0.33, -0.292, 0.342, 0.174, 0.072, 0.039);
+  heart(chest, ruby, 0, 0.268, -0.318, 0.119);
+  for (const side of [-1, 1]) {
+    puff(chest, gold, side * 0.144, 0.264, -0.313, 0.018, 0.019, 0.015);
+    strand(
+      chest,
+      0xffdb98,
+      [
+        [0.137 * side, 0.38, -0.194],
+        [0.168 * side, 0.469, -0.094],
+        [0.16 * side, 0.49, 0.045],
+      ],
+      0.023,
+    );
+  }
+
+  puff(head, skin, 0, -0.018, 0.049, 0.444, 0.44, 0.431);
+  puff(head, hair, 0, 0.061, -0.089, 0.502, 0.515, 0.458);
+  puff(head, cocoa, 0, -0.161, -0.105, 0.465, 0.314, 0.381);
+  puff(head, hair, 0, 0.01, -0.154, 0.491, 0.457, 0.427);
+  for (const side of [-1, 1]) {
+    puff(head, skin, 0.422 * side, -0.078, 0.068, 0.084, 0.115, 0.062);
+    puff(head, gold, 0.45 * side, -0.169, 0.087, 0.039, 0.046, 0.035);
+    const eye = group(head, 0.175 * side, -0.047, 0.44);
+    eye.rotation.y = side * 0.36;
+    puff(eye, 0x391d29, 0, 0, 0, 0.052, 0.083, 0.025);
+    puff(eye, 0x8f4530, 0, -0.027, 0.011, 0.041, 0.045, 0.018);
+    puff(eye, cream, -0.014, 0.03, 0.022, 0.019, 0.022, 0.01);
+    puff(eye, cream, 0.018, -0.027, 0.029, 0.009, 0.009, 0.005);
+    eyes.push(eye);
+    puff(head, 0xff816e, side * 0.253, -0.132, 0.37, 0.078, 0.037, 0.021).rotation.y = side * 0.57;
+    puff(head, hair, side * 0.399, 0.059, 0.204, 0.094, 0.253, 0.127).rotation.z = 0.18 * side;
+    const tail = group(head, 0.394 * side, -0.139, -0.185);
+    curls.push({ tail, side });
+    puff(tail, ruby, 0.019 * side, 0.03, 0, 0.105, 0.116, 0.122);
+    puff(tail, hair, 0.156 * side, -0.096, -0.071, 0.207, 0.204, 0.19);
+    const spiral = [];
+    for (let k = 0; k <= 32; k++) {
+      const a = k * 0.296;
+      const r = 0.202 - 0.005 * k;
+      spiral.push([side * (0.156 - r * Math.cos(a)), -0.096 + r * Math.sin(a), -0.174 - 0.0028 * k]);
+    }
+    strand(tail, chestnut, spiral, 0.031);
+    for (let j = 0; j < 3; j++) {
+      const x = (0.073 + j * 0.112) * side;
+      const fringe = puff(
+        head,
+        j === 1 ? chestnut : hair,
+        x,
+        0.276,
+        0.367 - j * 0.047,
+        0.158,
+        0.214,
+        0.107,
+      );
+      fringe.rotation.z = side * (0.39 + 0.14 * j);
+      fringe.rotation.x = -0.54;
+    }
+    strand(
+      head,
+      chestnut,
+      [
+        [0.01 * side, 0.34, -0.474],
+        [0.23 * side, 0.37, -0.395],
+        [0.37 * side, 0.32, -0.262],
+        [0.45 * side, 0.191, -0.18],
+      ],
+      0.026,
+    );
+    // Swept locks meet under the bow at the back.
+    for (let j = 0; j < 3; j++) {
+      const y = 0.165 + 0.086 * j;
+      strand(
+        head,
+        j === 1 ? chestnut : hair,
+        [
+          [0.03 * side, y + 0.035, -0.535 + j * 0.035],
+          [0.205 * side, y, -0.504 + j * 0.034],
+          [0.404 * side, y - 0.09, -0.324 + j * 0.018],
+          [0.442 * side, y - 0.205, -0.22],
+        ],
+        0.029,
+      );
+    }
+  }
+  strand(
+    head,
+    0x943e46,
+    [
+      [-0.058, -0.158, 0.453],
+      [0, -0.185, 0.446],
+      [0.058, -0.158, 0.453],
+    ],
+    0.009,
+  );
+
+  // Folded satin bow. The profile flares out from a narrow fabric knot.
+  const bow = group(head, 0, 0.055, -0.572);
+  for (const side of [-1, 1]) {
+    const loop = new THREE.SphereGeometry(1, 28, 18);
+    const v = loop.attributes.position;
+    for (let i = 0; i < v.count; i++) {
+      const u = 0.5 + 0.5 * v.getX(i),
+        y = v.getY(i);
+      v.setXYZ(
+        i,
+        side * (0.012 + 0.401 * u),
+        y * (0.084 + 0.173 * u) + 0.046 * u,
+        v.getZ(i) * 0.087 - 0.041 * Math.cos(y * 6) * (1 - u) + 0.102 * u * u,
+      );
+    }
+    loop.computeVertexNormals();
+    part(bow, loop, rose, 0, 0, 0);
+    const ribbon = new THREE.BoxGeometry(0.139, 0.382, 0.043, 8, 10, 1);
+    const edge = ribbon.attributes.position;
+    for (let i = 0; i < edge.count; i++) {
+      const u = 0.5 - edge.getY(i) / 0.382;
+      edge.setXYZ(
+        i,
+        edge.getX(i) + side * (0.045 + 0.197 * u * u),
+        -0.335 * u - 0.042 + 0.028 * Math.cos(edge.getX(i) * 39) * u,
+        edge.getZ(i) + 0.084 * u * u,
+      );
+    }
+    ribbon.computeVertexNormals();
+    part(bow, ribbon, rose, 0, 0, 0);
+  }
+  puff(bow, ruby, 0, 0, -0.066, 0.08, 0.104, 0.059);
+  puff(bow, rose, 0, 0.011, -0.093, 0.071, 0.099, 0.054);
+  for (let k = -6; k <= 6; k++) {
+    const a = k * 0.175;
+    const line = [];
+    for (let i = 0; i <= 12; i++) {
+      const u = i * 0.157;
+      line.push([
+        0.49 * Math.sin(u) * Math.sin(a),
+        0.032 + 0.532 * Math.cos(u),
+        -0.126 - 0.445 * Math.cos(a) * Math.sin(u),
+      ]);
+    }
+    strand(head, k % 2 ? chestnut : hair, line, 0.008);
+  }
+
+  return function animate(s) {
+    base.visible = cast.visible = shadow.visible = !s.firstPerson;
+    if (s.firstPerson) return;
+    const { gait, dash, turn, stride, time: t } = s;
+    const air = THREE.MathUtils.smoothstep(s.y, 0, 0.6);
+    const walk = gait * (1 - air);
+    const sway = Math.sin(stride) * walk;
+    const bounce = Math.cos(2 * stride) * walk;
+    const breathe = 0.009 * Math.sin(t * 2.5) * (1 - gait);
+    base.position.set(s.x, s.y + 0.012 + 0.027 * THREE.MathUtils.smoothstep(s.z, -10.4, -9.3), s.z);
+    base.rotation.y = s.facing;
+    cast.position.set(s.x + 0.51 + 0.48 * s.y, 0.06, s.z - 0.39 - 0.37 * s.y);
+    shadow.position.set(s.x, 0.062, s.z);
+    shadow.material.opacity = 1 - 0.53 * air;
+    body.position.y = 0.868 + breathe - 0.041 * walk - 0.056 * bounce - 0.072 * s.landing;
+    chest.position.x = 0.022 * sway;
+    chest.rotation.set(
+      0.085 * gait + 0.14 * dash + 0.078 * air,
+      0.127 * sway,
+      -0.051 * sway - 0.147 * turn,
+    );
+    dress.rotation.set(0.02 + 0.073 * gait + 0.095 * air, -0.17 * sway, 0.058 * sway + 0.084 * turn);
+    dress.scale.set(1.08 + dash * 0.044, 1.25, 1.08 + air * 0.11);
+    head.rotation.set(
+      -chest.rotation.x * 0.65 + 0.022 * Math.sin(t * 2.08),
+      0.071 * Math.sin(t * 1.15) - 0.083 * sway + 0.16 * turn,
+      0.022 * Math.sin(t * 1.52) - chest.rotation.z * 0.47,
+    );
+    bow.rotation.x = 0.11 + 0.082 * bounce;
+    for (const eye of eyes) eye.scale.y = Math.max(0.045, Math.min(1, Math.abs((t % 4.73) - 2.92) * 13));
+    for (const { tail, side } of curls) {
+      tail.rotation.x = 0.14 + 0.51 * gait + 0.18 * Math.sin(2 * stride - 0.54) * walk + 0.22 * air;
+      tail.rotation.z =
+        side * (0.054 + 0.038 * Math.sin(t * 3.1 + side) - 0.19 * bounce + 0.28 * air) - turn * 0.42;
+    }
+    for (const { side, arm, elbow, hip, knee, foot } of limbs) {
+      const phase = (stride / (2 * pi) + (side < 0 ? 0.5 : 0)) % 1;
+      const support = 0.5 - 0.155 * dash;
+      const swing = Math.max(0, (phase - support) / (1 - support));
+      const progress = phase <= support ? phase / support : 1 - swing * swing * (3 - 2 * swing);
+      const reach = (0.5 - progress) * (0.79 + 0.55 * dash) * 2 * support;
+      const lift = Math.sin(pi * swing) ** 2 * (0.177 + 0.167 * dash);
+      const armSweep = Math.cos(phase * 2 * pi + 0.11) * walk;
+      arm.rotation.x = 0.13 + armSweep * (0.63 + 0.24 * dash);
+      arm.rotation.z = side * (0.29 + 0.036 * Math.sin(t * 2) + air * 0.96);
+      elbow.rotation.x = -0.18 - 0.28 * gait - 0.59 * dash;
+      // Stance speed matches forward travel. Solve ankle position for both links.
+      const forward = walk * reach + side * (0.031 * (1 - gait) + air * 0.173);
+      const height = body.position.y - 0.104 - lift * walk - air * (side < 0 ? 0.265 : 0.088);
+      const bend = Math.acos(THREE.MathUtils.clamp(Math.hypot(height, forward) / 0.8, 0, 1));
+      hip.rotation.x = -Math.atan2(forward, height) - bend;
+      knee.rotation.x = 2 * bend;
+      foot.rotation.x = -hip.rotation.x - knee.rotation.x + lift * walk * 1.45 + air * 0.32;
+    }
+  };
+}

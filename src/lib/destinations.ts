@@ -63,10 +63,18 @@ export const destinations = [
     enHint: "9 mini games",
     arHint: "٩ ألعاب صغيرة",
   },
+  {
+    id: "petal-lane",
+    en: "Petal Lane",
+    ar: "درب الزهور",
+    href: "/games/petal-lane",
+    enHint: "Explore Treasure Valley",
+    arHint: "استكشفي وادي الكنوز",
+  },
 ] as const;
 
-export type GameId = Exclude<(typeof destinations)[number]["id"], "room" | "calm">;
+export type GameId = Exclude<(typeof destinations)[number]["id"], "room" | "calm" | "petal-lane">;
 
 export function isGameId(target: string): target is GameId {
-  return destinations.some(({ id }) => id === target && id !== "room" && id !== "calm");
+  return destinations.some(({ id }) => id === target && id !== "room" && id !== "calm" && id !== "petal-lane");
 }

@@ -5,7 +5,7 @@ import { Ribbon } from "./Ribbon";
 
 import { destinations, type GameId } from "@/lib/destinations";
 
-const arcadeGames = ["dressup", "puzzles", "room", "boba", "kitchen", "tamagotchi", "hallmark"].map(
+const arcadeGames = ["dressup", "petal-lane", "puzzles", "room", "boba", "kitchen", "tamagotchi", "hallmark"].map(
   (id) => destinations.find((place) => place.id === id)!,
 );
 
@@ -42,7 +42,7 @@ export function Explore({
             </span>
           </>
         );
-        if (arcade && select && item.id !== "room" && item.id !== "calm") {
+        if (arcade && select && item.id !== "room" && item.id !== "calm" && item.id !== "petal-lane") {
           const id = item.id;
           return (
             <button
@@ -62,7 +62,7 @@ export function Explore({
             key={item.id}
             className="scene-link"
             data-place={item.id}
-            href={item.id === "room" ? item.href + "?lang=" + lang : item.href}
+            href={item.id === "room" || item.id === "petal-lane" ? item.href + "?lang=" + lang : item.href}
           >
             {content}
           </a>

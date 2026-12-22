@@ -522,6 +522,9 @@
 .arcade-covers [data-place="kitchen"] .scene-illustration {
   background: url("/games/kitchen/cover.webp") center / cover;
 }
+.arcade-covers [data-place="petal-lane"] .scene-illustration {
+  background: url("/games/petal-lane/cover.jpg") center / cover;
+}
 .arcade-covers [data-place="puzzles"] .scene-illustration {
   background: url("/games/pocket/covers.webp") 0 0 / 301% 302%;
 }
