@@ -120,12 +120,12 @@ export function HeatControl({
 }) {
   const target = useRef<HTMLSpanElement>(null);
   const pointer = useRef<HTMLSpanElement>(null);
-  function stop() {
-    // Score the position the player can actually see, even on a slow device.
+  const pressed = useRef<boolean>(undefined);
+  function inZone() {
     const zone = target.current!.getBoundingClientRect();
     const heart = pointer.current!.getBoundingClientRect();
     const middle = heart.left + heart.width / 2;
-    check(middle >= zone.left - 2 && middle <= zone.right + 2);
+    return middle >= zone.left - 2 && middle <= zone.right + 2;
   }
   return (
     <div className="mk-heat" data-help={retries >= 3}>
@@ -133,19 +133,34 @@ export function HeatControl({
         <span
           ref={target}
           className="mk-zone"
-          style={{ width: Math.min(63, 32 + retries * 10) + "%" }}
+          style={{ width: Math.min(65, 35 + retries * 10) + "%" }}
         >
           <Star size={19} fill="currentColor" />
         </span>
         <span
           className="mk-pointer"
           ref={pointer}
-          style={{ animationDuration: Math.min(2.6, 1.42 + retries * 0.37) + "s" }}
+          style={{ animationDuration: Math.min(2.6, 1.8 + retries * 0.35) + "s" }}
         >
           <Heart fill="currentColor" strokeWidth={2.5} />
         </span>
       </span>
-      <button className="mk-primary" type="button" data-action="heat" onClick={stop}>
+      <button
+        className="mk-primary"
+        type="button"
+        data-action="heat"
+        onPointerDown={(e) => {
+          // Judge a tap when the finger lands, even if the release takes longer.
+          if (e.isPrimary && e.button === 0) pressed.current = inZone();
+        }}
+        onPointerCancel={() => {
+          pressed.current = undefined;
+        }}
+        onClick={(e) => {
+          check(e.detail ? (pressed.current ?? inZone()) : inZone());
+          pressed.current = undefined;
+        }}
+      >
         <Sprite name={action === "bake" ? "mitt" : "pan"} />
         {heatNames[action][ar ? 1 : 0]}
       </button>

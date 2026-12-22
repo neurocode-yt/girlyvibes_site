@@ -725,7 +725,7 @@
   bottom: 56%;
   left: 50%;
   translate: -50% 0;
-  animation: mk-time 1.42s linear alternate infinite;
+  animation: mk-time linear alternate infinite;
 }
 .mk-pointer svg {
   color: var(--jam);
@@ -737,7 +737,8 @@
 .mk-heat[data-help="true"] .mk-pointer {
   animation: none;
 }
-.mk-play[data-busy="true"] .mk-pointer {
+.mk-play[data-busy="true"] .mk-pointer,
+.mk-heat:has(button:active) .mk-pointer {
   animation-play-state: paused;
 }
 .mk-confetti {
