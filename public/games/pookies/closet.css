@@ -1,0 +1,306 @@
+.pw-balance,
+.pw-tag,
+.pw-cost,
+button.pw-filter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 5px;
+  line-height: 1.15;
+  white-space: nowrap;
+  border: 1px solid #f2bf88;
+  border-radius: 99px;
+  background: linear-gradient(#fff9df, #ffe6c9);
+  color: #792e43;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.pw-balance::before,
+.pw-cost::before,
+.pw-tag[data-kind="price"]::before {
+  content: "";
+  flex: none;
+  width: 1.45em;
+  aspect-ratio: 1;
+  background: url("/pookie.webp") no-repeat center / contain;
+}
+.pw-balance {
+  font-size: 14px;
+  padding: 6px 11px;
+  box-shadow:
+    inset 0 2px #fff9,
+    0 2px 3px #aa513522;
+}
+button.pw-filter {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  color: #93315a;
+  border-color: #e6a9c1;
+  height: 32px;
+  background: #fff6fa;
+  padding-inline: 11px;
+}
+button.pw-filter[aria-pressed="true"] {
+  color: white;
+  background: #b12d64;
+  border-color: #ae275f;
+}
+button.pw-filter::before {
+  content: "♡";
+  font:
+    bold 16px/1 Arial,
+    sans-serif;
+}
+button.pw-filter[aria-pressed="true"]::before {
+  content: "♥";
+}
+button.pw-filter[hidden],
+.pw-balance [hidden],
+.pw-checkout [hidden] {
+  display: none;
+}
+.pw-tag {
+  padding: 1px 7px;
+  gap: 3px;
+  height: 22px;
+  font-size: 12px;
+  pointer-events: none;
+}
+.pw-tag[data-kind="free"] {
+  background: #e1f8ed;
+  border-color: #a4dec2;
+  color: #17684d;
+}
+.pw-tag[data-kind="owned"] {
+  background: #f1e8ff;
+  border-color: #d9c2ef;
+  color: #6c378e;
+}
+.wardrobe-header:has(.pw-balance),
+#stage header {
+  container-type: inline-size;
+}
+.wardrobe-header:has(.pw-balance) {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.wardrobe-header #wardrobe-title {
+  margin-inline-end: auto;
+}
+.wardrobe-header .pw-filter {
+  height: 34px;
+}
+.wardrobe .item-card[data-sku] {
+  grid-template-rows: 78px 1fr auto;
+}
+.wardrobe .top-shelf .item-card[data-sku] {
+  grid-template-rows: 83px 1fr auto;
+}
+#stage .pw-balance {
+  box-shadow:
+    0 3px #bc706641,
+    inset 0 2px #fff9;
+  border: 2px solid #fff9e7;
+  font-size: clamp(12px, 1.1vw, 16px);
+  padding: 6px 10px;
+  pointer-events: none;
+}
+@container (max-width: 900px) {
+  #stage .pw-unit {
+    display: none;
+  }
+  #stage .pw-balance {
+    padding-inline: 6px;
+    gap: 3px;
+  }
+}
+@container (max-width: 720px) {
+  #stage header .logo {
+    display: none;
+  }
+}
+@container (max-width: 430px) {
+  .wardrobe-header .pw-unit {
+    display: none;
+  }
+  .wardrobe-header .pw-balance,
+  .wardrobe-header button.pw-filter {
+    padding-inline: 7px;
+    gap: 3px;
+    font-size: 12px;
+  }
+  .wardrobe-header #wardrobe-title {
+    font-size: clamp(17px, 6cqi, 24px);
+  }
+}
+.styles .pw-filter {
+  margin-inline-end: 6px;
+  height: 30px;
+}
+.piece .pw-tag {
+  height: 20px;
+  font-size: 11px;
+}
+@media (max-aspect-ratio: 1/1), (max-height: 620px) {
+  .styles .pw-filter {
+    height: 28px;
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .piece .pw-tag {
+    height: 17px;
+    font-size: 10px;
+    padding-inline: 5px;
+  }
+  .piece[data-sku] {
+    gap: 2px;
+    padding-block: 3px;
+  }
+}
+@media (orientation: portrait) and (max-height: 720px) {
+  #pieces[data-rows="1"]:has([data-sku]) {
+    --row-height: 96px;
+  }
+  #pieces .piece[data-sku] span {
+    -webkit-line-clamp: 1;
+  }
+}
+@media (orientation: portrait), (max-height: 620px) {
+  #pieces .piece[data-sku]:has(.piece-style) {
+    padding-top: 19px;
+  }
+}
+.pw-checkout {
+  position: fixed;
+  margin: auto;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(350px, calc(100vw - 28px));
+  height: fit-content;
+  max-height: calc(100dvh - 26px);
+  padding: 18px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  text-align: center;
+  font:
+    600 15px/1.45 Nunito,
+    Tajawal,
+    system-ui,
+    sans-serif;
+  color: #56213c;
+  background: #fff9f8;
+  border: 2px solid white;
+  border-radius: 27px;
+  box-shadow: 0 20px 70px #460a343b;
+}
+.pw-checkout::backdrop {
+  background: #35163180;
+  backdrop-filter: blur(5px);
+}
+.pw-checkout .pw-preview {
+  display: block;
+  width: 100%;
+  height: clamp(110px, 24dvh, 190px);
+  padding: 13px;
+  box-sizing: border-box;
+  border-radius: 17px;
+  background: radial-gradient(ellipse, white, #ffe9f2 72%, #f2e5ff);
+  object-fit: contain;
+}
+.pw-name {
+  display: block;
+  font-size: 20px;
+  font-weight: 850;
+  margin: 13px auto 10px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.pw-cost {
+  padding: 5px 14px;
+  font-size: 16px;
+}
+.pw-summary {
+  font-size: 14px;
+  margin: 12px auto;
+  text-wrap: balance;
+}
+.pw-notice {
+  display: block;
+  color: #983443;
+  margin-bottom: 8px;
+}
+.pw-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.pw-actions button,
+.pw-actions a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #dfa0b4;
+  border-radius: 24px;
+  background: white;
+  padding: 10px 13px;
+  min-height: 44px;
+  font: inherit;
+  color: #95254d;
+  cursor: pointer;
+  text-decoration: none;
+}
+.pw-actions .pw-buy,
+.pw-actions .pw-earn {
+  flex: 1;
+  background: linear-gradient(#ce4779, #b12558);
+  color: white;
+  font-weight: 800;
+  border-color: #bd3863;
+}
+.pw-actions :hover {
+  filter: brightness(0.96);
+}
+.pw-actions :focus-visible,
+.pw-filter:focus-visible {
+  outline: 3px solid #973055;
+  outline-offset: 2px;
+}
+@media (max-height: 450px) and (min-width: 510px) {
+  .pw-checkout[open] {
+    display: grid;
+    width: min(530px, 95vw);
+    align-items: center;
+    justify-items: center;
+    grid-template-columns: 32% 1fr;
+    gap: 6px 12px;
+  }
+  .pw-checkout .pw-preview {
+    grid-row: 1 / span 5;
+    height: 100%;
+    min-height: 140px;
+    max-height: 200px;
+  }
+  .pw-name,
+  .pw-summary {
+    margin: 2px auto;
+  }
+  .pw-actions {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pw-checkout[open] {
+    animation: pw-open 190ms ease-out;
+  }
+  @keyframes pw-open {
+    from {
+      opacity: 0;
+      transform: scale(0.96) translateY(6px);
+    }
+  }
+}

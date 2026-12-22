@@ -48,6 +48,7 @@ export const Route = createFileRoute("/games")({
       { rel: "stylesheet", href: stylesheet },
       { rel: "stylesheet", href: roomStyles },
       { rel: "stylesheet", href: cafeStyles },
+      { rel: "stylesheet", href: "/games/pookies/closet.css" },
     ],
   }),
 });
@@ -213,19 +214,32 @@ function GamesPage() {
     return () => window.clearTimeout(id);
   }, [cardNotice]);
 
-  // Direct links to the other games should never load the wardrobe iframe.
+  // The embedded shop can link back to a game on this same page.
   const [gameReady, setGameReady] = useState(false);
   useEffect(() => {
-    const target = window.location.hash.slice(1);
-    const fromCover =
-      target === "dressup" || target === "hallmark" || target === "tamagotchi" || target === "boba";
-    if (fromCover) setActiveTab(target);
+    let frame: number;
+    function followGameLink() {
+      const target = window.location.hash.slice(1);
+      if (
+        target !== "dressup" &&
+        target !== "hallmark" &&
+        target !== "tamagotchi" &&
+        target !== "boba"
+      )
+        return;
+      setActiveTab(target);
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        document.getElementById("now-playing")?.scrollIntoView({ behavior: "instant" });
+      });
+    }
+    followGameLink();
     setGameReady(true);
-    if (!fromCover) return;
-    const frame = requestAnimationFrame(() => {
-      document.getElementById("now-playing")?.scrollIntoView({ behavior: "instant" });
-    });
-    return () => cancelAnimationFrame(frame);
+    window.addEventListener("hashchange", followGameLink);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", followGameLink);
+    };
   }, []);
 
   const openGame = (tab: typeof activeTab) => {

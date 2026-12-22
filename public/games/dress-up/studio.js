@@ -3,6 +3,8 @@ import { cardURL, fittedCard, pickerFeedback } from "./feedback.js?v=1";
 import { createVanity } from "./vanity.js?v=blink1";
 import { readMakeup, makeupName, looks } from "./looks.js?v=1";
 import { makeupX, makeupY, makeupLayer } from "./makeup.js?v=blink1";
+import { createCloset } from "../pookies/closet.js";
+import { wearable } from "../pookies/prices.js";
 
 const { width, height, tones, layers } = window.GIRLY_VIBES_CATALOG;
 const SVG = "http://www.w3.org/2000/svg";
@@ -103,6 +105,8 @@ let worn;
 let maskId = 0;
 let rendered = [];
 const faceTab = key => key === "lenses" || key === "makeup";
+const closet = createCloset(tr, renderItems);
+document.querySelector(".wardrobe-header").append(closet.filter, closet.balance);
 const vanity = createVanity(document.querySelector("#vanity"), tr, loadImage, (makeup, button) => {
   look.makeup = makeup;
   renderStage(button, makeupName(makeup, tr) || tr("Original face", "الوجه الأصلي"));
@@ -143,7 +147,7 @@ if (embedded) {
           continue;
         }
         if (saved[key] === null && group.empty) look[key] = null;
-        else look[key] = group.items.find(piece => piece.id === saved[key]) || look[key];
+        else look[key] = group.items.find(piece => piece.id === saved[key] && wearable(piece)) || look[key];
       }
     }
   } catch {
@@ -661,7 +665,7 @@ function updateControls() {
 }
 
 function updateTopNavigation() {
-  if (active !== "tops") return;
+  if (active !== "tops" || closet.onlyMine) return;
   topScrollLeft = items.scrollLeft;
   const offset = Math.abs(topScrollLeft);
   previousTops.disabled = offset <= 1;
@@ -730,7 +734,8 @@ function renderItems() {
   if (!active) return;
   framePortrait();
   const group = catalog.get(active);
-  const browsesTops = active === "tops";
+  closet.filter.hidden = faceTab(active);
+  const browsesTops = active === "tops" && !closet.onlyMine;
   topStyles.hidden = !browsesTops;
   topScrollControls.hidden = !browsesTops;
   items.classList.toggle("tops-rail", browsesTops);
@@ -754,7 +759,8 @@ function renderItems() {
     return;
   }
   vanity.hide();
-  document.querySelector("#item-count").textContent = formatNumber.format(group.items.length) + tr(group.items.length === 1 ? " piece" : " pieces", " قطعة");
+  const visible = closet.choices(group.items);
+  document.querySelector("#item-count").textContent = formatNumber.format(visible.length) + tr(visible.length === 1 ? " piece" : " pieces", " قطعة");
   const previews = [];
   function renderCard(piece) {
     const button = document.createElement("button");
@@ -805,17 +811,17 @@ function renderItems() {
     }
 
     button.append(name);
-    button.onclick = () => {
+    closet.bind(button, piece, name.textContent, () => {
       look[active] = piece;
       if (["tops", "bottoms"].includes(active)) look.dresses = null;
       renderStage(button, tr(name.textContent + " selected.", "تم اختيار " + name.textContent));
-    };
+    });
     return button;
   }
   if (browsesTops) {
     renderTopShelves(renderCard);
   } else {
-    const choices = group.empty ? [null, ...group.items] : group.items;
+    const choices = group.empty ? [null, ...visible] : visible;
     items.replaceChildren(...choices.map(renderCard));
   }
   for (const { viewport, outline } of previews) {

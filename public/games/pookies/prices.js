@@ -55,8 +55,14 @@ const tiers = {
   ],
   shoes: [
     [150, /butterfly|gladiator|wing|orchid|blossom|vine|starfish|celestial|crystal-fringe/],
-    [120, /crystal|embroidery|corset|gothic|glitter-chain|fur.*bow|starry|crescent|leaf|rose|floral-ribbon/],
-    [95, /glitter|holographic|iridescent|knee-boots|fur|heart|chain|ruffle|pearl-scallop|star-platform/],
+    [
+      120,
+      /crystal|embroidery|corset|gothic|glitter-chain|fur.*bow|starry|crescent|leaf|rose|floral-ribbon/,
+    ],
+    [
+      95,
+      /glitter|holographic|iridescent|knee-boots|fur|heart|chain|ruffle|pearl-scallop|star-platform/,
+    ],
     [75, /boots|daisy|bow|ribbon|floral|leopard|striped|stiletto|strawberry/],
     [55, /platform|buckle|strap|chunky/],
   ],
