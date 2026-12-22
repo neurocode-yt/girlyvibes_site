@@ -112,7 +112,7 @@ export type Ingredient = keyof typeof ingredients;
 export const names: Record<Dish, Words> = {
   cake: ["Berry cake", "كيكة الفراولة"],
   burger: ["Cheeseburger", "برغر بالجبنة"],
-  pizza: ["Margherita", "بيتزا مارغريتا"],
+  pizza: ["Margherita pizza", "بيتزا مارغريتا"],
   manoushe: ["Za’atar manoushe", "منقوشة زعتر"],
   kunafa: ["Kunafa", "كنافة"],
   shawarma: ["Shawarma", "شاورما"],
