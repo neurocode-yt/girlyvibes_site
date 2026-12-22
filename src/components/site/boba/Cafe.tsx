@@ -3,7 +3,6 @@ import {
   BookOpen,
   Check,
   ChevronRight,
-  Coins,
   CupSoda,
   Heart,
   IceCreamBowl,
@@ -20,8 +19,9 @@ import {
   ReceiptText,
 } from "lucide-react";
 import { Drink, Guest, Icon, RibbonBow } from "./CounterArt";
+import { PookieCoin } from "../Pookies";
+import { updateWallet, usePookies } from "@/lib/pookies";
 import {
-  fresh,
   flavors,
   menu,
   guests,
@@ -30,7 +30,6 @@ import {
   shiftSize,
   ingredients,
   progress,
-  saveKey,
   loadCafe,
   wages,
   reactions,
@@ -145,7 +144,8 @@ function Simulation({ done, cancel, ar }: { done: () => void; cancel: () => void
 export function Cafe({ ar }: { ar: boolean }) {
   const lang = ar ? 1 : 0;
   const t = (en: string, arabic: string) => (ar ? arabic : en);
-  const [data, setData] = useState(fresh);
+  const wallet = usePookies();
+  const data = loadCafe(wallet.cafe, wallet.balance);
   const [relax, setRelax] = useState(false);
   const [panel, setPanel] = useState<Panel>();
   const [mix, setMix] = useState<number[]>([]);
@@ -154,7 +154,6 @@ export function Cafe({ ar }: { ar: boolean }) {
   const [shaken, setShaken] = useState(false);
   const [motion, setMotion] = useState<"pour" | "drop" | "shake" | "handoff">();
   const [expanded, setExpanded] = useState(false);
-  const [temporary, setTemporary] = useState(false);
   const [demo, setDemo] = useState(false);
   const [guide, setGuide] = useState<number>();
   const game = useRef<HTMLElement>(null);
@@ -212,7 +211,6 @@ export function Cafe({ ar }: { ar: boolean }) {
   const remaining = shiftSize - data.served;
   const modal = panel ?? (finished && !handing ? "receipt" : undefined);
   useEffect(() => {
-    setData(loadCafe());
     setDemo(["localhost", "127.0.0.1", "[::1]"].includes(location.hostname));
     const onResize = () => setExpanded(document.fullscreenElement === game.current);
     document.addEventListener("fullscreenchange", onResize);
@@ -232,13 +230,18 @@ export function Cafe({ ar }: { ar: boolean }) {
     };
   }, [expanded, modal]);
   function change(action: Change) {
-    const next = progress(data, action);
-    setData(next);
-    try {
-      localStorage.setItem(saveKey, JSON.stringify(next));
-    } catch {
-      setTemporary(true);
-    }
+    return updateWallet((current) => {
+      const latest = loadCafe(current.cafe, current.balance);
+      if (
+        (action.type === "serve" || action.type === "collect") &&
+        (data.shift !== latest.shift || data.served !== latest.served)
+      )
+        return current;
+      const next = progress(latest, action);
+      if (next === latest) return current;
+      const { coins, ...cafe } = next;
+      return { ...current, balance: coins, cafe };
+    });
   }
   function reset() {
     setMix([]);
@@ -246,6 +249,11 @@ export function Cafe({ ar }: { ar: boolean }) {
     setWarning(false);
     setMistake(false);
   }
+  // Another tab can finish this order or collect its receipt while we play.
+  useEffect(() => {
+    if (!locked.current && !relax) reset();
+    if (!finished) setPanel((current) => (current === "bonus" ? undefined : current));
+  }, [data.shift, data.served, finished, relax]);
   useEffect(() => {
     if (!motion) return;
     const id = setTimeout(
@@ -470,11 +478,11 @@ export function Cafe({ ar }: { ar: boolean }) {
             <div className="pb-actions">
               <button
                 className="pb-bank"
-                aria-label={t("My cafés", "مقاهيّ") + " · " + data.coins}
+                aria-label={t("My cafés", "مقاهيّ") + " · " + data.coins + t(" Pookies", " بوكيز")}
                 onClick={() => setPanel("shop")}
                 disabled={!!motion}
               >
-                <Coins />
+                <PookieCoin />
                 {data.coins}
                 <Store />
               </button>
@@ -597,7 +605,7 @@ export function Cafe({ ar }: { ar: boolean }) {
           </button>
           {handing && (
             <div className="pb-pay">
-              <Coins />+{mistake ? 20 : 30}
+              <PookieCoin />+{mistake ? 20 : 30}
             </div>
           )}
           <div className="pb-prompt" role="status" data-warn={warning}>
@@ -697,7 +705,7 @@ export function Cafe({ ar }: { ar: boolean }) {
           {drag.id >= 0 ? <Icon item={drag.id} /> : <X />}
         </div>
       )}
-      {temporary && (
+      {wallet.temporary && (
         <p role="status">
           {t("Progress is available for this visit only.", "التقدم محفوظ لهذه الزيارة فقط.")}
         </p>
@@ -715,12 +723,12 @@ export function Cafe({ ar }: { ar: boolean }) {
               </strong>
               <p>
                 {t(
-                  "20 per drink + 10 for each perfect order",
-                  "٢٠ لكل مشروب و١٠ إضافية لكل طلب مثالي",
+                  "20 Pookies per drink + 10 for each perfect order",
+                  "٢٠ بوكيز لكل مشروب و١٠ إضافية لكل طلب مثالي",
                 )}
               </p>
               <button className="pb-main" onClick={() => collect(false)}>
-                <Coins />
+                <PookieCoin />
                 {t("Collect ", "استلمي ")}
                 {receipt}
               </button>
@@ -745,8 +753,8 @@ export function Cafe({ ar }: { ar: boolean }) {
           {modal === "shop" && (
             <>
               <div className="pb-wallet">
-                <Coins />
-                {data.coins} {t("Bow Coins", "عملة فيونكة")}
+                <PookieCoin />
+                {data.coins} {t("Pookies", "بوكيز")}
               </div>
               <div className="pb-shops">
                 {shops.map((shop, i) => (
@@ -768,7 +776,7 @@ export function Cafe({ ar }: { ar: boolean }) {
                         t("Open", "فتح")
                       ) : (
                         <>
-                          <Coins />
+                          <PookieCoin />
                           {shop.price}
                         </>
                       )}
@@ -776,9 +784,7 @@ export function Cafe({ ar }: { ar: boolean }) {
                   </button>
                 ))}
               </div>
-              <p>
-                {t("Earn Bow Coins at the end of each shift.", "اجمعي العملات عند نهاية كل وردية.")}
-              </p>
+              <p>{t("Collect Pookies after five orders.", "اجمعي البوكيز بعد خمسة طلبات.")}</p>
             </>
           )}
           {modal === "book" && (

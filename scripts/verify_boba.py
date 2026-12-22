@@ -31,7 +31,8 @@ def visit(page, lang):
 
 
 def save(page):
-    return page.evaluate("JSON.parse(localStorage.getItem('gv-pookie-cafe-v1'))")
+    wallet = page.evaluate("JSON.parse(localStorage.getItem('gv-pookies-v1'))")
+    return {**wallet["cafe"], "coins": wallet["balance"]}
 
 
 def ingredient(page, index):
@@ -99,17 +100,18 @@ def shifts(browser):
         expect(page.locator(".pb-receipt .pb-main")).to_be_disabled()
         if i == 4:
             page.locator(".pb-receipt .pb-light").click()
-            assert save(page)["coins"] == 0
+            assert save(page)["coins"] == 100
         page.locator(".pb-receipt .pb-main").click()
         expect(counter).to_contain_text("0/5 served")
-        assert save(page)["coins"] == (140 if i == 4 else 340)
+        assert save(page)["coins"] == (240 if i == 4 else 440)
         page.locator(".pb-bank").click()
         page.locator(".pb-shops button").nth(1 if i == 4 else 2).click()
-        assert save(page)["coins"] == (40 if i == 4 else 100)
+        expect(page.locator(".pb-bank")).to_have_text("140" if i == 4 else "200")
+        assert save(page)["coins"] == (140 if i == 4 else 200)
     page.reload(wait_until="domcontentloaded")
     expect(page.locator(".pb-frame")).to_have_attribute("data-shop", "luna")
     expect(page.locator("dialog")).to_have_count(0)
-    assert save(page)["owned"] == [0, 1, 2] and save(page)["coins"] == 100
+    assert save(page)["owned"] == [0, 1, 2] and save(page)["coins"] == 200
     page.close()
 
 

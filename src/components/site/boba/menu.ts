@@ -91,40 +91,34 @@ export const fresh: Progress = {
   muted: false,
   favorites: [],
 };
-export const saveKey = "gv-pookie-cafe-v1";
-export function loadCafe(): Progress {
-  try {
-    const s = JSON.parse(localStorage.getItem(saveKey) ?? "null");
-    const valid = (v: number, limit: number) => Number.isSafeInteger(v) && v >= 0 && v < limit;
-    if (
-      !s ||
-      !valid(s.coins, 1e9) ||
-      !valid(s.shift, 1e6) ||
-      s.shift === 0 ||
-      !valid(s.served, shiftSize + 1) ||
-      !valid(s.perfect, s.served + 1) ||
-      !Array.isArray(s.owned) ||
-      !s.owned.every((n: number) => valid(n, shops.length)) ||
-      !s.owned.includes(s.shop) ||
-      !Array.isArray(s.stamps) ||
-      !s.stamps.every((n: number) => valid(n, menu.length)) ||
-      typeof s.muted !== "boolean" ||
-      !Array.isArray(s.favorites) ||
-      !s.favorites.every(
-        (f: number[]) =>
-          Array.isArray(f) &&
-          (f.length === 4 || (f.length === 5 && valid(f[4], 3))) &&
-          valid(f[0], 8) &&
-          [8, 9, 10].includes(f[1]) &&
-          [11, -1].includes(f[2]) &&
-          [12, 13, 14, 15].includes(f[3]),
-      )
+export function loadCafe(saved: unknown, coins: number): Progress {
+  const s = saved as Progress | null;
+  const valid = (v: number, limit: number) => Number.isSafeInteger(v) && v >= 0 && v < limit;
+  if (
+    !s ||
+    !valid(s.shift, 1e6) ||
+    s.shift === 0 ||
+    !valid(s.served, shiftSize + 1) ||
+    !valid(s.perfect, s.served + 1) ||
+    !Array.isArray(s.owned) ||
+    !s.owned.every((n: number) => valid(n, shops.length)) ||
+    !s.owned.includes(s.shop) ||
+    !Array.isArray(s.stamps) ||
+    !s.stamps.every((n: number) => valid(n, menu.length)) ||
+    typeof s.muted !== "boolean" ||
+    !Array.isArray(s.favorites) ||
+    !s.favorites.every(
+      (f: number[]) =>
+        Array.isArray(f) &&
+        (f.length === 4 || (f.length === 5 && valid(f[4], 3))) &&
+        valid(f[0], 8) &&
+        [8, 9, 10].includes(f[1]) &&
+        [11, -1].includes(f[2]) &&
+        [12, 13, 14, 15].includes(f[3]),
     )
-      return fresh;
-    return s;
-  } catch {
-    return fresh;
-  }
+  )
+    return { ...fresh, coins };
+  return { ...s, coins };
 }
 export type Change =
   | { type: "serve"; perfect: boolean }

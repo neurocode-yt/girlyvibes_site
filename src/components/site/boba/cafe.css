@@ -296,13 +296,6 @@
   font-size: 1.1em;
   direction: ltr;
 }
-.pb-bank svg:first-child,
-.pb-wallet svg,
-.pb-shops span svg,
-.pb-pay svg {
-  color: #ba6416;
-  fill: #ffcd50;
-}
 .pb-bank svg:last-child {
   color: var(--jam);
   width: 1.1em;
