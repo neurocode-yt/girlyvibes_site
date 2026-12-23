@@ -1,3 +1,5 @@
+import { litHair } from "./hair-light.js?v=1";
+
 // The six colorways share the same cut and placement on the 734 × 1024 source.
 // Each pair is the top-left of a trimmed layer, front first, then optional back.
 const cuts = [
@@ -114,13 +116,39 @@ export function hairColors(tr) {
 }
 
 // Both layers share a transform so the join follows the head during a pose.
-export function hairPart(item, map, origin) {
+function hairPart(item, map, origin) {
   const scale = 1.37;
   const [x, y] = origin;
-  return {
-    kind: "hair",
-    id: item.id,
-    map,
-    bounds: [x * scale - 30, y * scale - 98, map.width * scale, map.height * scale],
-  };
+  const bounds = [x * scale - 30, y * scale - 98, map.width * scale, map.height * scale];
+  return { kind: "hair", id: item.id, map, bounds };
+}
+
+export function hairLayers(item, image, rear, preview = false) {
+  const front = hairPart(item, image, item.front);
+  const back = rear && hairPart(item, rear, item.back);
+  const lining = hairLining(front, back);
+  const layers = { front, back, lining };
+  return preview ? layers : litHair(item, layers);
+}
+
+// Continue the inside edge behind the ears and jaw. The five portraits have
+// slightly different outlines, especially where the jaw meets the neck.
+function hairLining(front, back) {
+  const map = document.createElement("canvas");
+  map.width = 500;
+  map.height = 400;
+  const g = map.getContext("2d");
+  g.scale(2, 2);
+  g.translate(-346, -176);
+  g.clip(new Path2D("M353 200H590L576 302L545 367H412L388 287L350 254Z"));
+  // Narrow the silhouette toward the midline on the hidden side only.
+  g.translate(472, 186);
+  g.scale(0.87, 0.95);
+  g.translate(-472, -186);
+  if (back) g.drawImage(back.map, ...back.bounds);
+  g.drawImage(front.map, ...front.bounds);
+  g.globalCompositeOperation = "source-atop";
+  g.fillStyle = "rgba(51,12,30,.28)";
+  g.fillRect(300, 120, 400, 360);
+  return { kind: "hair", map, bounds: [346, 176, 250, 200] };
 }

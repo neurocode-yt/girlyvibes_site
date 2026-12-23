@@ -689,6 +689,14 @@ nav button[aria-pressed="true"],
   overflow: hidden;
   overflow-wrap: anywhere;
 }
+.piece canvas.hair-card {
+  mask-image: linear-gradient(black 88%, transparent 100%);
+  filter: none;
+}
+.piece:has(.hair-card) {
+  background: radial-gradient(ellipse at 50% 28%, #fff 10%, #fff3ee 65%, #fae3ed);
+  gap: 1px;
+}
 .piece canvas.lens-card {
   max-width: 156px;
   max-height: 85px;

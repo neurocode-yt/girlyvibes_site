@@ -5,11 +5,11 @@ import { birthdayScene } from "./birthday.js?v=party1";
 import { createSoundtrack } from "./sound.js?v=welcome1";
 import { collection } from "./collection.js?v=bags1";
 import { shelves } from "./shelves.js?v=bags1";
-import { dress, headFor, portraitFor, thumbnail, load, H, W } from "./wardrobe.js?v=hair1";
-import { hairColors } from "./hair.js?v=1";
+import { dress, headFor, portraitFor, thumbnail, hairCard, load, H, W } from "./wardrobe.js?v=hair2";
+import { hairColors } from "./hair.js?v=2";
 import { createVanity } from "../dress-up/vanity.js?v=blink1";
 import { makeupName } from "../dress-up/looks.js?v=1";
-import { createModel } from "./front.js?v=hair1";
+import { createModel } from "./front.js?v=hair2";
 import { lensChoices, lensCard } from "../dress-up/lenses.js?v=1";
 import { pose, durations } from "./motion.js?v=arm5";
 const $ = (s) => document.querySelector(s);
@@ -127,7 +127,7 @@ let model,
   tab = "tops";
 const preview = new Map();
 const colors = hairColors(tr);
-const closeTab = (key) => key === "lenses" || key === "makeup";
+const closeTab = (key) => key === "lenses" || key === "makeup" || key === "hair";
 let comparing = false;
 const vanity = createVanity(
   $("#vanity"),
@@ -347,7 +347,7 @@ function repaint(now = performance.now()) {
   paintedAt = now;
   model.draw(current, now, reduced.matches);
 }
-let zoom = 0,
+let camera,
   cameraFrame;
 function resize() {
   const density = Math.min(2, Math.max(devicePixelRatio || 1, 1.5));
@@ -377,28 +377,37 @@ function resize() {
   if (canvas.height !== h) canvas.height = h;
   // Keep the eyes between the controls. Magnify the native head texture,
   // never the already rasterized full-length view.
-  const target =
+  const close =
     closeTab(tab) &&
     !document.querySelector("main").inert &&
     !$("aside").hidden &&
-    !stage.dataset.emote
-      ? 1
-      : 0;
-  const faceScale = Math.min(room / (tab === "makeup" ? 338 : 294), width / 345, 3.125);
-  const closeFoot = top + room * 0.51 + (H - 197) * faceScale;
-  const start = performance.now(),
-    from = zoom;
-  stage.classList.toggle("closeup", !!target);
+    !stage.dataset.emote;
+  let target = [artHeight, foot, W / 2];
+  if (close && tab === "hair") {
+    // Include the ends of long braids and the tops of high buns. Keep a
+    // shoulder view for shorter cuts and restore the full body for emotes.
+    const layers = worn?.parts.filter((p) => p.kind === "hair") ?? [];
+    const upper = Math.min(-24, ...layers.map(({ bounds }) => bounds[1] - 14));
+    const lower = Math.max(715, ...layers.map(({ bounds }) => bounds[1] + bounds[3] + 24));
+    const span = Math.max(680, ...layers.map(({ bounds }) =>
+      2 * Math.max(470 - bounds[0], bounds[0] + bounds[2] - 470) + 46,
+    ));
+    const scale = Math.min(room / (lower - upper), width / span, 1.62);
+    target = [H * scale, top + (H - upper) * scale, W / 2];
+  } else if (close) {
+    const faceScale = Math.min(room / (tab === "makeup" ? 338 : 294), width / 345, 3.125);
+    target = [H * faceScale, top + room * 0.51 + (H - 197) * faceScale, 492];
+  }
+  const start = performance.now();
+  const from = camera ?? target;
+  const moving = !reduced.matches && target.some((v, i) => v !== from[i]);
+  stage.classList.toggle("closeup", close);
   cancelAnimationFrame(cameraFrame);
   function pan(now) {
-    const t =
-      reduced.matches || from === target ? 1 : Math.min(1, Math.max(0, (now - start) / 360));
-    zoom = from + (target - from) * t * t * (3 - 2 * t);
-    model.resize(
-      (artHeight + zoom * (H * faceScale - artHeight)) * density,
-      (foot + zoom * (closeFoot - foot)) * density,
-      W / 2 + (492 - W / 2) * zoom,
-    );
+    const t = moving ? Math.min(1, Math.max(0, (now - start) / 320)) : 1;
+    const ease = t * t * (3 - 2 * t);
+    camera = target.map((v, i) => from[i] + (v - from[i]) * ease);
+    model.resize(camera[0] * density, camera[1] * density, camera[2]);
     repaint();
     if (t < 1) cameraFrame = requestAnimationFrame(pan);
   }
@@ -479,7 +488,8 @@ async function update(onLayer, control) {
     } else parts = await dress(tone, outfitLook, onLayer);
     if (current !== version) return;
     model.wear(parts);
-    const reframe = Boolean(worn?.look.hair) !== Boolean(look.hair);
+    const reframe = (tab === "hair" && worn?.look.hair?.cut !== look.hair?.cut) ||
+      Boolean(worn?.look.hair) !== Boolean(look.hair);
     worn = { ...requested, parts };
     if (reframe) resize();
     else repaint();
@@ -638,7 +648,7 @@ function show(key, control) {
   if (closeTab(tab) && stage.dataset.emote) stopMotion();
   if (cameraChange) resize();
   const [title, tile] = categories[key];
-  closet.filter.hidden = closeTab(key) || key === "hair";
+  closet.filter.hidden = closeTab(key);
   for (const b of $("nav").children) b.setAttribute("aria-pressed", String(b.dataset.key === key));
   $("aside").classList.toggle("beauty-open", key === "makeup");
   if (key === "makeup") {
@@ -690,7 +700,17 @@ function show(key, control) {
 }
 // Browsing a rack should never fetch six full-resolution garments.
 // Newly added items still work before their small cards are generated.
+function previewKey(key, id) {
+  return key === "lenses" || key === "hair" ? tone.id + id : id;
+}
 async function previewCard(item) {
+  if (item.group === "hair") {
+    try {
+      return await hairCard(item, tone, groups.tops[0]);
+    } catch {
+      // The small standalone cutout is still available if a layer fails.
+    }
+  }
   if (item.group === "lenses") {
     const skin = tone;
     return lensCard(await load(skin.preview), skin, item);
@@ -740,7 +760,7 @@ function drawPage(number, control) {
       label(btn, name);
       btn.innerHTML = '<span dir="auto"></span><i>' + icon("check") + "</i>";
       btn.querySelector("span").textContent = item.label || name;
-      const cacheKey = key === "lenses" ? tone.id + item.id : item.id;
+      const cacheKey = previewKey(key, item.id);
       if (!preview.has(cacheKey)) {
         if (preview.size >= 48) preview.delete(preview.keys().next().value);
         preview.set(cacheKey, previewCard(item));
@@ -782,7 +802,7 @@ async function visibleCards() {
     await Promise.allSettled(
       Array.from(pieces.children, (button) => {
         const id = button.dataset.piece;
-        return preview.get(tab === "lenses" ? tone.id + id : id);
+        return preview.get(previewKey(tab, id));
       }),
     );
   } while (first !== pieces.firstElementChild);
@@ -823,7 +843,7 @@ export async function startRoom(progress) {
     label(btn, tr(swatch.name, "الدرجة " + (i + 1)));
     btn.onclick = () => {
       tone = swatch;
-      if (tab === "lenses") drawPage(pages.selectedIndex);
+      if (tab === "lenses" || tab === "hair") drawPage(pages.selectedIndex);
       update(undefined, btn);
     };
     $("#tones").append(btn);
@@ -841,7 +861,7 @@ export async function startRoom(progress) {
   };
   $("#reset").onclick = () => reset();
   const tabParam = new URLSearchParams(location.search).get("tab");
-  const firstTab = closeTab(tabParam) || tabParam === "bags" || tabParam === "hair" ? tabParam : "tops";
+  const firstTab = closeTab(tabParam) || tabParam === "bags" ? tabParam : "tops";
   const [parts] = await Promise.all([
     reset(firstTab, progress.layer).then((layers) => {
       progress.dressed();

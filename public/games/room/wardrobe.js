@@ -1,4 +1,4 @@
-import { hairPart } from "./hair.js?v=1";
+import { hairLayers } from "./hair.js?v=2";
 import { sleeveFor } from "./arm.js?v=arm5";
 import { lensX, lensY, lensLayer } from "../dress-up/lenses.js?v=1";
 import { makeupX, makeupY, makeupLayer, offsets } from "../dress-up/makeup.js?v=blink1";
@@ -8,8 +8,10 @@ export const W = 941,
   H = 1672;
 const scale = 3.125;
 const hipLimit = new Path2D("M0 0H941V540H568V650C568 675 613 690 629.5 738L670 796H941V1672H0Z");
-const cache = new Map();
+const wardrobeCache = new Map();
+const hairCache = new Map();
 export function load(file) {
+  const cache = file.startsWith("../room/hair/") ? hairCache : wardrobeCache;
   // Refresh frequently worn layers while paging through the closet.
   if (cache.has(file)) {
     const ready = cache.get(file);
@@ -399,6 +401,37 @@ export function headFor(head, skin, tone) {
   return canvas;
 }
 
+// Preview the same two layers at the same scale as on the stage. Keep the
+// face, neckline and crop consistent so the player can compare cuts.
+export async function hairCard(item, tone, top) {
+  const [skin, head, shirt, front, back] = await Promise.all([
+    load(tone.image), load(tone.preview), load(top.file), load(item.file),
+    item.backFile && load(item.backFile),
+  ]);
+  const face = headFor(head, skin, tone);
+  const layers = hairLayers(item, front, back, true);
+  const g = document.createElement("canvas").getContext("2d");
+  g.canvas.width = 320;
+  g.canvas.height = 288;
+  const start = Math.min(-4, layers.front.bounds[1] - 24);
+  const ratio = 288 / (544 - start);
+  g.scale(ratio, ratio);
+  g.translate(160 / ratio - 472, -start);
+  g.imageSmoothingQuality = "high";
+  const draw = ({ map, bounds }) => g.drawImage(map, ...bounds);
+  draw(layers.lining);
+  if (back) draw(layers.back);
+  g.drawImage(skin, tone.bodyOffsetX / scale, 0, skin.width / scale, H);
+  g.drawImage(face, 0, 0, face.width / scale, face.height / scale);
+  g.save();
+  print(g, top, shirt);
+  g.restore();
+  draw(layers.front);
+  g.canvas.className = "hair-card";
+  g.canvas.setAttribute("aria-hidden", "true");
+  return g.canvas;
+}
+
 // A garment change can reuse the portrait and its singing frames.
 const portraits = new WeakMap();
 export function portraitFor(head, tone, lens, makeup) {
@@ -619,8 +652,12 @@ export async function dress(tone, look, onLayer) {
     if (item.id === "lavender-fur-gown") parts.unshift({ kind: "lining", map: winterLining(g) });
     if (folds[item.id]) parts.unshift({ kind: "lining", map: continueFold(g, folds[item.id]) });
   });
-  if (hairBack) parts.unshift(hairPart(hair, hairBack, hair.back));
-  if (hairFront) parts.push(hairPart(hair, hairFront, hair.front));
+  if (hairFront) {
+    const layers = hairLayers(hair, hairFront, hairBack);
+    if (layers.back) parts.unshift(layers.back);
+    parts.unshift(layers.lining);
+    parts.push(layers.front);
+  }
   if (bagImage) addBag(parts, look, bagImage, far.canvas);
   return parts;
 }

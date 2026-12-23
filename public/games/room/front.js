@@ -1,5 +1,5 @@
 import { armMesh, elbowFrame, softwareArm, xs, ys } from "./arm.js?v=arm5";
-import { W, H, leftGrip } from "./wardrobe.js?v=hair1";
+import { W, H, leftGrip } from "./wardrobe.js?v=hair2";
 import { handTile, wrist } from "./hand.js?v=arm5";
 import { blinkPatch, eyeTile } from "./blink.js?v=1";
 
