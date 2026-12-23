@@ -47,6 +47,16 @@ for (const fps of [24, 30, 120]) {
     "frame rate changed motion",
   );
 }
+// A raised arm lifts only the hair resting on that shoulder.
+const raised = hairMotion(layers(43));
+const relaxed = hairMotion(layers(43));
+for (let i = 0; i < 60; i++) {
+  advance(raised, i * 1000 / 60, { ...still, bones: [Math.min(i / 30, 0.7), 1.8, 0, 0] });
+  advance(relaxed, i * 1000 / 60);
+}
+const rise = (x) => relaxed.sample(x, 435, 1) - raised.sample(x, 435, 1);
+assert.ok(rise(260) > 5, "hair ignored the raised shoulder");
+assert.ok(Math.abs(rise(680)) < 0.1, "opposite lock lifted with the arm");
 const hair = hairMotion(layers(43));
 for (const [key, ms] of Object.entries(durations)) {
   for (let t = 0; t < ms; t += 1000 / 30) advance(hair, t, pose(key, t / ms));

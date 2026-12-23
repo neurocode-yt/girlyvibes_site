@@ -1,5 +1,6 @@
 import { hairLayers } from "./hair.js?v=3";
-import { sleeveFor } from "./arm.js?v=arm5";
+import { carriedBag } from "./bag-light.js?v=1";
+import { sleeveFor } from "./arm.js?v=arm6";
 import { lensX, lensY, lensLayer } from "../dress-up/lenses.js?v=1";
 import { makeupX, makeupY, makeupLayer, offsets } from "../dress-up/makeup.js?v=blink1";
 // All artwork shares the original studio's 941 x 1672 coordinate space.
@@ -10,8 +11,13 @@ const scale = 3.125;
 const hipLimit = new Path2D("M0 0H941V540H568V650C568 675 613 690 629.5 738L670 796H941V1672H0Z");
 const wardrobeCache = new Map();
 const hairCache = new Map();
+const bagCache = new Map();
 export function load(file) {
-  const cache = file.startsWith("../room/hair/") ? hairCache : wardrobeCache;
+  const cache = file.startsWith("../room/hair/")
+    ? hairCache
+    : file.startsWith("../room/bags/")
+      ? bagCache
+      : wardrobeCache;
   // Refresh frequently worn layers while paging through the closet.
   if (cache.has(file)) {
     const ready = cache.get(file);
@@ -504,15 +510,7 @@ function addBag(parts, look, image, forearm) {
     const path = opening + "L824 854V966H682L637 765L599 708Z";
     parts.push(armDetail(forearm, [570, 598, 256, 370], path));
   }
-  const [x, y] = leftGrip;
-  const { id, gripX } = look.bags;
-  const size = Math.min(1.12, 229 / image.width, 324 / image.height);
-  parts.push({
-    kind: "bags",
-    id,
-    map: image,
-    bounds: [x - gripX * size, y - 5, image.width * size, image.height * size],
-  });
+  parts.push(carriedBag(image, look.bags, leftGrip));
   const thumb = "M739 880H769Q773 894 786 910Q792 926 778 919Q760 910 750 892Z";
   parts.push(armDetail(forearm, [736, 880, 60, 45], thumb));
 }

@@ -1,9 +1,9 @@
-import { armMesh, elbowFrame, softwareArm, xs, ys } from "./arm.js?v=arm5";
-import { W, H, leftGrip } from "./wardrobe.js?v=hair3";
+import { armMesh, elbowFrame, softwareArm, xs, ys } from "./arm.js?v=arm6";
+import { W, H, leftGrip } from "./wardrobe.js?v=detail1";
 import { handTile, wrist } from "./hand.js?v=arm5";
 import { blinkPatch, eyeTile } from "./blink.js?v=1";
-import { hairMotion, hairShader } from "./hair-motion.js?v=1";
-import { ribbons, softwareHair, strandsFor } from "./hair-strands.js?v=1";
+import { hairMotion, hairShader } from "./hair-motion.js?v=2";
+import { ribbons, softwareHair, strandsFor } from "./hair-strands.js?v=2";
 
 export function blinkAt(ms, reduced) {
   if (reduced) return 0;
@@ -161,6 +161,7 @@ layout(location=2) in vec4 fiber;
 out vec4 tint;
 ${hairShader}
 uniform vec4 bounds, joints, elbow;
+uniform bool crossing;
 out vec3 fold;
 uniform vec3 body;
 uniform vec2 viewport;
@@ -205,7 +206,15 @@ void main(){
   }
   float neck=1.-smoothstep(321.,376.,y);
   if(piece==9 || piece==10){
-    p+=hairOffset(base);
+    vec2 delta=hairOffset(base);
+    p+=delta;
+    // The reflection shifts slightly as a lock turns under the lights.
+    // Follow the bend of the lock and the tilt of the head.
+    float bend=(hairOffset(base+vec2(0.,32.)).x-delta.x)/32.;
+    float slope=bend+body.x+joints.w*neck;
+    float arc=y+0.00135*(x-470.)*(x-470.);
+    float phase=arc*.024+(x-470.)*.003;
+    if(piece==9)tint.x=clamp(0.11*(sin(phase+2.9*slope)-sin(phase)), -.115,.115);
     // Spread the head rotation into the lengths, without shearing the
     // outline at the narrow neck joint used by the face.
     float outer=smoothstep(95.,230.,abs(x-480.));
@@ -216,7 +225,11 @@ void main(){
   p=pivot(p,vec2(487.,739.),-body.x*upper);
   p+=body.yz*max(arm,1.-smoothstep(670.,1410.,y));
   vec2 screen=vec2(viewport.x*.5+(p.x-centerX)*scale,floorY+(p.y-1672.)*scale);
-  gl_Position=vec4(screen/viewport*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
+  // The hand and cuff sweep in front of the hanging hair during a lift.
+  float raised=crossing ? smoothstep(1.02,1.67,joints.y) : 0.;
+  float depth=-armField.z*smoothstep(490.,610.,y)*raised;
+  if(piece==9 || piece==10)depth=-0.5;
+  gl_Position=vec4(screen/viewport*vec2(2.,-2.)+vec2(-1.,1.),depth,1.);
 }`;
 const fragment = `#version 300 es
 precision highp float;
@@ -241,12 +254,19 @@ void main(){
   // the border. Filter at the actual painted resolution of the doll.
   vec2 sampleAt=piece==7 ? vec2(tex.x,(tex.y+mouth)/${lipFrames}.) : tex;
   vec4 ink=textureLod(paint,sampleAt,log2(float(textureSize(paint,0).x)/(bounds.z*scale)));
+  if(piece==9){
+    float value=dot(ink.rgb,vec3(.25,.6,.15));
+    float sheen=smoothstep(.04,.57,value)*(1.-smoothstep(.78,1.,value));
+    ink.rgb+=tint.x*sheen*ink.a*vec3(1.,.94,.88);
+  }
   if(piece==1 && turning){
     vec2 tile=(bounds.zw*tex-vec2(${wrist.x},${wrist.y}))/vec2(${wrist.width},${wrist.height});
     if(all(greaterThanEqual(tile,vec2(0.))) && all(lessThan(tile,vec2(1.))))
       ink=textureLod(handPaint,tile,log2(1./scale));
   }
-  if(ink.a<.001)discard;
+  // Only solid arm pixels occlude the hair. A transparent sleeve fringe
+  // must not punch a pale halo into the lock behind it.
+  if(ink.a<.001 || (gl_FragCoord.z<.25 && ink.a<.5))discard;
   if(piece==1 && fold.z>0. && fold.y>-24. && fold.y<39. && abs(fold.x)<26.){
     float v=fold.y, u=fold.x+.005*v*v;
     // Thin triangles can extrapolate a skin texel into empty space
@@ -311,6 +331,7 @@ function programFor(gl) {
       "handPaint",
       "eyePaint",
       "turning",
+      "crossing",
       "piece",
       "hem",
       "reach",
@@ -422,7 +443,9 @@ function renderer(gl) {
       const { width, height } = gl.canvas;
       if (hair) gl.uniform2fv(loc["locks[0]"], hair.field);
       gl.viewport(0, 0, width, height);
-      gl.clear(gl.COLOR_BUFFER_BIT);
+      const crossing = !!hair && bones[1] > 1.02;
+      gl.uniform1i(loc.crossing, crossing);
+      gl.clear(gl.COLOR_BUFFER_BIT | (crossing ? gl.DEPTH_BUFFER_BIT : 0));
       gl.uniform2f(loc.viewport, width, height);
       gl.uniform1f(loc.scale, scale);
       gl.uniform1f(loc.floorY, floorY);
@@ -440,6 +463,10 @@ function renderer(gl) {
 
       for (const layer of layers) {
         if (layer.piece === 7 && !mouth) continue;
+        if (crossing && (layer.solve || layer.piece === 9)) {
+          gl.enable(gl.DEPTH_TEST);
+          gl.depthFunc(layer.solve ? gl.ALWAYS : gl.LEQUAL);
+        }
         if (layer.solve) {
           gl.enableVertexAttribArray(1);
           gl.bufferData(gl.ARRAY_BUFFER, layer.solve(bones, lift, palm), gl.DYNAMIC_DRAW);
@@ -478,6 +505,7 @@ function renderer(gl) {
           gl.bindVertexArray(null);
           gl.bindBuffer(gl.ARRAY_BUFFER, jointBuffer);
         }
+        if (crossing && (layer.solve || layer.piece === 9)) gl.disable(gl.DEPTH_TEST);
       }
     },
   };
@@ -510,13 +538,14 @@ function canvasRenderer(canvas) {
       g.translate(-centerX, -H);
       pivot(W / 2, H, -body[0] * 0.24 + body[1] / H);
       g.translate(0, body[2] * 0.35);
+      const raised = hair && bones[1] > 1.345 ? [] : null;
       for (const part of stack) {
         g.save();
         if (part.kind === "head" || part.kind === "voice" || part.kind === "hair")
           pivot(480, 346, -bones[3] * 0.52);
         const moving = bones[0] || bones[1] || bones[2] || (part.kind === "body" && palm?.[0]);
         const { map, bounds = [0, 0, W, H] } =
-          part.arm && moving ? part.arm(bones, lift, palm) : part;
+          part.arm && moving ? part.arm(bones, lift, palm, raised) : part;
         if (part.kind === "voice") {
           const height = map.height / lipFrames;
           if (mouth) g.drawImage(map, 0, mouth * height, map.width, height, ...bounds);
@@ -527,6 +556,12 @@ function canvasRenderer(canvas) {
           g.drawImage(blinkPatch(part, blink), x, y, width / scale, height / scale);
         }
         g.restore();
+        if (raised?.length && part.kind === "hair") {
+          // Draw only the already posed forearm above the falling locks.
+          g.save();
+          for (const layer of raised) g.drawImage(layer.map, layer.x, 0);
+          g.restore();
+        }
       }
     },
   };

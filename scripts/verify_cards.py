@@ -5,6 +5,25 @@ from playwright.sync_api import expect, sync_playwright
 from wardrobe_fixture import own_wardrobe
 
 
+def check_bag_fit(page):
+    """Check the actual catalog, including narrow bags with tall handles."""
+    page.evaluate("""async () => {
+        const {bagChoices} = await import("./room/bags.js");
+        const {leftGrip, load, W} = await import("./room/wardrobe.js");
+        const {carriedBag} = await import("./room/bag-light.js");
+        for (const bag of bagChoices(en => en)) {
+            const {map, bounds} = carriedBag(await load(bag.file), bag, leftGrip);
+            const [x, y, width, height] = bounds;
+            if (!(width >= 200 && width <= 266 && height <= 350 && x + width <= W))
+                throw Error(bag.id + " outside medium size or stage bounds " + bounds);
+            const u = Math.round((leftGrip[0] - x) * map.width / width);
+            const v = Math.round((leftGrip[1] - y) * map.height / height);
+            if (map.getContext("2d").getImageData(u, v, 1, 1).data[3] < 160)
+                throw Error(bag.id + " handle misses the left hand");
+        }
+    }""")
+
+
 def check(origin, output):
     if output:
         output.mkdir(exist_ok=True, parents=True)
@@ -73,9 +92,16 @@ def check(origin, output):
             # Keep the selected bag and the current page when recoloring a cut.
             page.locator("[data-key=bags]").click()
             bag = page.locator("[data-piece=bag-01]")
+            expect(bag.locator("canvas.bag-card")).to_be_visible(timeout=30000)
             bag.click()
             expect(bag).to_have_attribute("aria-pressed", "true", timeout=30000)
+            zoom = page.locator("#bag-zoom")
+            zoom.click()
+            expect(page.locator("#stage.closeup")).to_be_visible()
+            expect(zoom).to_have_attribute("aria-pressed", "true")
             page.locator("[data-key=hair]").click()
+            expect(zoom).to_be_hidden()
+            expect(zoom).to_have_attribute("aria-pressed", "false")
             expect(page.locator("#filters button")).to_have_count(6)
             cards = page.locator("#pieces canvas.hair-card")
             expect(cards).to_have_count(3 if mobile else 6, timeout=30000)
@@ -96,6 +122,8 @@ def check(origin, output):
             expect(pink).to_have_attribute("aria-pressed", "false", timeout=30000)
             page.locator("[data-key=bags]").click()
             expect(bag).to_have_attribute("aria-pressed", "true")
+            if not mobile:
+                check_bag_fit(page)
             page.goto(origin + "/games/dress-up/studio.html?embed=1&lang=" + lang,
                       wait_until="domcontentloaded")
             page.wait_for_selector("#doll > svg")

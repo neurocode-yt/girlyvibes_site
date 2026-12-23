@@ -116,6 +116,22 @@ export function strandsFor(part) {
     const rgb = side > 0 ? [255, 237, 213] : [34, 12, 29];
     hairs.push({ points, rgb, phase: random() * 6.28, side, span: 64, strength: 0.32 });
   }
+  // Resolve the motion along the curve's normal. On a curling lock this
+  // lets the tips rise and fall as well as moving across the silhouette.
+  for (const hair of hairs) {
+    const pts = hair.points;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[Math.max(i - 2, 0)],
+        b = pts[Math.min(i + 2, segments)];
+      const length = Math.hypot(b.x - a.x, b.y - a.y);
+      const u = i / segments;
+      const point = pts[i];
+      point.nx = (b.y - a.y) / length;
+      point.ny = (a.x - b.x) / length;
+      point.ripple = point.weight * Math.sin(u * 3.7);
+      point.taper = 1 - 0.55 * u * u;
+    }
+  }
   const result = { hairs, vertices: new Float32Array(hairs.length * ((segments + 1) * 2 + 2) * 6) };
   cache.set(part.map, result);
   return result;
@@ -128,9 +144,11 @@ function tip(hair, motion, t) {
   const p = points.at(-1),
     root = points[0];
   const follow = motion.sample(p.x, p.y) - motion.sample(root.x, root.y);
+  const vertical = motion.sample(p.x, p.y, 1) - motion.sample(root.x, root.y, 1);
   return (
     hair.strength *
-    (0.62 * follow +
+    (0.64 * follow +
+      0.27 * vertical * p.ny +
       (3.6 * Math.sin(3.8 * t + phase) +
         2.2 * Math.sin(6.7 * t + 1.7 * phase) +
         1.2 * side * Math.sin(8.9 * t + phase)) *
@@ -148,14 +166,16 @@ export function ribbons(bundle, motion, scale) {
   for (const hair of hairs) {
     const [r, g, b] = hair.rgb;
     const swing = tip(hair, motion, motion.time);
+    const ripple = hair.strength * 2.1 * Math.sin(motion.time * 5.3 + hair.phase);
     const last = hair.points.length - 1;
     for (let j = 0; j <= last; j++) {
       const p = hair.points[j];
-      const x = p.x + p.weight * swing;
+      const offset = p.weight * swing + p.ripple * ripple;
       const alpha = p.alpha * opacity;
       for (let k = j === 0 ? -1 : 0; k <= (j === last ? 2 : 1); k++) {
-        vertices[i++] = x + (k > 0 ? half : -half);
-        vertices[i++] = p.y;
+        const side = offset + (k > 0 ? half : -half) * p.taper;
+        vertices[i++] = p.x + p.nx * side;
+        vertices[i++] = p.y + p.ny * side;
         vertices[i++] = r / 255;
         vertices[i++] = g / 255;
         vertices[i++] = b / 255;
@@ -213,10 +233,15 @@ export function softwareHair(part) {
     g.lineWidth = 1.05;
     for (const hair of bundle.hairs) {
       const swing = tip(hair, motion, motion.time);
-      g.strokeStyle = "rgba(" + hair.rgb.join(",") + (hair.strength === 1 ? ",.43)" : ",.067)");
+      const ripple = hair.strength * 2.1 * Math.sin(motion.time * 5.3 + hair.phase);
+      g.strokeStyle = "rgba(" + hair.rgb.join(",") + (hair.strength === 1 ? ",.35)" : ",.053)");
       g.beginPath();
       for (const p of hair.points) {
-        g.lineTo(p.x + shiftAt(p.y) + swing * p.weight, p.y + motion.sample(470, p.y, 1));
+        const offset = p.weight * swing + p.ripple * ripple;
+        g.lineTo(
+          p.x + shiftAt(p.y) + offset * p.nx,
+          p.y + motion.sample(470, p.y, 1) + offset * p.ny,
+        );
       }
       g.stroke();
     }

@@ -387,6 +387,9 @@ export function softwareArm(map, solve, hand) {
     }
   }
   const vertices = points.filter(Boolean);
+  // Preserve the visible side of the lifted forearm for use in front of hair.
+  // Select in sleeve coordinates, before its contour bends around the elbow.
+  let raisedArm, raisedPixels, crossing;
   function triangle(a, b, c) {
     const bx = b.x - a.x,
       by = b.y - a.y,
@@ -436,10 +439,27 @@ export function softwareArm(map, solve, hand) {
             (src[p] * tl + src[p + 4] * tr + src[q] * bl + src[q + 4] * br) / alpha;
         }
         dst[target + 3] = alpha;
+        if (crossing && v > 550 && u < margin + 379 - (v - 495) * 0.17) {
+          const top = raisedPixels.data;
+          top[target] = dst[target];
+          top[target + 1] = dst[target + 1];
+          top[target + 2] = dst[target + 2];
+          top[target + 3] = alpha;
+        }
       }
     }
   }
-  return (bones, lift, palm) => {
+  return (bones, lift, palm, foreground) => {
+    crossing = !!foreground;
+    if (crossing) {
+      if (!raisedArm) {
+        raisedArm = document.createElement("canvas").getContext("2d");
+        raisedArm.canvas.width = width;
+        raisedArm.canvas.height = bottom;
+        raisedPixels = raisedArm.createImageData(width, bottom);
+      }
+      raisedPixels.data.fill(0);
+    }
     if (hand?.update(palm)) {
       const { x, y, width: w, height: h } = tile;
       const data = hand.canvas.getContext("2d").getImageData(0, 0, w, h).data;
@@ -486,6 +506,10 @@ export function softwareArm(map, solve, hand) {
           dst[k + 2] *= 1 - 0.95 * shade;
         }
       }
+    }
+    if (crossing) {
+      raisedArm.putImageData(raisedPixels, 0, 0);
+      foreground.push({ map: raisedArm.canvas, x: -margin });
     }
     g.putImageData(pixels, 0, 0);
     return { map: layer, bounds: [-margin, 0, layer.width, layer.height] };

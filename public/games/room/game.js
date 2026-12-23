@@ -5,17 +5,20 @@ import { birthdayScene } from "./birthday.js?v=party1";
 import { createSoundtrack } from "./sound.js?v=welcome1";
 import { collection } from "./collection.js?v=bags1";
 import { shelves } from "./shelves.js?v=bags1";
-import { dress, headFor, portraitFor, thumbnail, hairCard, load, H, W } from "./wardrobe.js?v=hair3";
+import { dress, headFor, portraitFor, thumbnail, hairCard, load, H, W } from "./wardrobe.js?v=detail1";
 import { hairColors } from "./hair.js?v=3";
+import { bagCard } from "./bag-light.js?v=1";
 import { createVanity } from "../dress-up/vanity.js?v=blink1";
 import { makeupName } from "../dress-up/looks.js?v=1";
-import { createModel } from "./front.js?v=hair3";
+import { createModel } from "./front.js?v=detail1";
 import { lensChoices, lensCard } from "../dress-up/lenses.js?v=1";
 import { pose, durations } from "./motion.js?v=arm5";
 const $ = (s) => document.querySelector(s);
 const arabic = new URLSearchParams(location.search).get("lang") === "ar";
 const tr = (a, b) => (arabic ? b : a);
 const icons = {
+  bagIn: "M20 20l-4.6-4.6M10 17a7 7 0 1 1 0-14 7 7 0 1 1 0 14M7 10h6M10 7v6",
+  bagOut: "M20 20l-4.6-4.6M10 17a7 7 0 1 1 0-14 7 7 0 1 1 0 14M7 10h6",
   makeup:
     "M4 20l7-8 3 3-8 7z M11 12l2-3 4 4-3 2 M13 9c1-5 5-7 9-7 0 5-1 9-5 11 M4 3v6 M1 6h6 M19 16v5 M16.5 18.5h5",
   loop: "M12 12C9 8 8 7 6 7a5 5 0 0 0 0 10c4 0 8-10 12-10a5 5 0 0 1 0 10c-2 0-3-1-6-5Z",
@@ -128,6 +131,23 @@ let model,
 const preview = new Map();
 const colors = hairColors(tr);
 const closeTab = (key) => key === "lenses" || key === "makeup" || key === "hair";
+let bagDetail = false;
+const bagZoom = $("#bag-zoom");
+function setBagDetail(active) {
+  bagDetail = active;
+  bagZoom.setAttribute("aria-pressed", String(active));
+  bagZoom.innerHTML = icon(active ? "bagOut" : "bagIn");
+  label(
+    bagZoom,
+    active ? tr("Show full outfit", "عرض الإطلالة كاملة") : tr("Zoom in on bag", "تكبير الحقيبة"),
+  );
+}
+setBagDetail(false);
+bagZoom.onclick = () => {
+  if (stage.dataset.emote) stopMotion();
+  setBagDetail(!bagDetail);
+  resize();
+};
 let comparing = false;
 const vanity = createVanity(
   $("#vanity"),
@@ -229,7 +249,7 @@ function stopMotion() {
   stage.removeAttribute("data-waiting");
   for (const btn of emotes.children) btn.setAttribute("aria-pressed", "false");
   effects.replaceChildren();
-  if (party || closeTab(tab)) resize();
+  if (party || closeTab(tab) || bagDetail) resize();
   else repaint();
 }
 document.addEventListener("visibilitychange", () => {
@@ -311,7 +331,7 @@ function play(key) {
     if (!$("#party").childElementCount)
       birthdayScene($("#party"), tr("Happy Birthday!", "عيد ميلاد سعيد!"));
     resize();
-  } else if (closeTab(tab)) resize();
+  } else if (closeTab(tab) || bagDetail) resize();
   stop.disabled = false;
   emotes.querySelector('[data-move="' + key + '"]').setAttribute("aria-pressed", "true");
   waiting = true;
@@ -380,12 +400,16 @@ function resize() {
   // Keep the eyes between the controls. Magnify the native head texture,
   // never the already rasterized full-length view.
   const close =
-    closeTab(tab) &&
+    (closeTab(tab) || bagDetail) &&
     !document.querySelector("main").inert &&
     !$("aside").hidden &&
     !stage.dataset.emote;
   let target = [artHeight, foot, W / 2];
-  if (close && tab === "hair") {
+  if (close && bagDetail) {
+    // A fixed camera preserves the relative sizes when comparing bags.
+    const scale = Math.min(room / 631, width / 565, 1.42);
+    target = [H * scale, top + room * 0.5 + (H - 1006) * scale, 728];
+  } else if (close && tab === "hair") {
     // Include the ends of long braids and the tops of high buns. Keep a
     // shoulder view for shorter cuts and restore the full body for emotes.
     const layers = worn?.parts.filter((p) => p.kind === "hair") ?? [];
@@ -442,6 +466,7 @@ window.addEventListener("keydown", (e) => {
   if (document.querySelector(".pw-checkout[open]")) return;
   if (e.key === "Escape" && stage.dataset.emote) stopMotion();
   else if (e.key === "Escape" && $("aside").hidden) focusRoom();
+  else if (e.key === "Escape" && bagDetail) bagZoom.click();
 });
 const removable = new Set(["socks", "shoes", "dresses", "bags", "hair"]);
 function refresh() {
@@ -455,6 +480,7 @@ function refresh() {
   }
   for (const btn of document.querySelectorAll("[data-tone]"))
     btn.setAttribute("aria-pressed", String(btn.dataset.tone === (worn?.tone ?? tone).id));
+  bagZoom.hidden = tab !== "bags" || !selectedLook.bags;
   $("#clear").hidden = !removable.has(tab) || !selectedLook[tab];
   $("#clear").textContent =
     tab === "dresses" && !compact.matches ? tr("Wear separates", "قطعتان") : tr("Remove", "إزالة");
@@ -490,8 +516,11 @@ async function update(onLayer, control) {
     } else parts = await dress(tone, outfitLook, onLayer);
     if (current !== version) return;
     model.wear(parts);
-    const reframe = (tab === "hair" && worn?.look.hair?.cut !== look.hair?.cut) ||
+    const reframe =
+      (bagDetail && !look.bags) ||
+      (tab === "hair" && worn?.look.hair?.cut !== look.hair?.cut) ||
       Boolean(worn?.look.hair) !== Boolean(look.hair);
+    if (bagDetail && !look.bags) setBagDetail(false);
     worn = { ...requested, parts };
     if (reframe) resize();
     else repaint();
@@ -645,7 +674,9 @@ filters.addEventListener(
   { passive: false },
 );
 function show(key, control) {
-  const cameraChange = closeTab(key) || closeTab(tab);
+  const cameraChange = closeTab(key) || closeTab(tab) || bagDetail;
+  if (key !== "bags") bagZoom.hidden = true;
+  if (bagDetail && key !== "bags") setBagDetail(false);
   tab = key;
   if (closeTab(tab) && stage.dataset.emote) stopMotion();
   if (cameraChange) resize();
@@ -706,6 +737,13 @@ function previewKey(key, id) {
   return key === "lenses" || key === "hair" ? tone.id + id : id;
 }
 async function previewCard(item) {
+  if (item.group === "bags") {
+    try {
+      return bagCard(await load(item.file), item);
+    } catch {
+      // The original transparent image can still serve as a preview.
+    }
+  }
   if (item.group === "hair") {
     try {
       return await hairCard(item, tone, groups.tops[0]);
