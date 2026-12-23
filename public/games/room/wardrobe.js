@@ -1,4 +1,4 @@
-import { hairLayers } from "./hair.js?v=2";
+import { hairLayers } from "./hair.js?v=3";
 import { sleeveFor } from "./arm.js?v=arm5";
 import { lensX, lensY, lensLayer } from "../dress-up/lenses.js?v=1";
 import { makeupX, makeupY, makeupLayer, offsets } from "../dress-up/makeup.js?v=blink1";

@@ -92,6 +92,20 @@ function texture(image, item, rear = false) {
   const w = image.width, h = image.height;
   const base = surface(w, h);
   base.drawImage(image, 0, 0);
+  // These waist-length cuts have gaps where the hands were in the source
+  // pose. Continue the adjacent locks underneath before animating the arms.
+  if (rear && [11, 69, 76].includes(item.cut + 1)) {
+    base.save();
+    base.globalCompositeOperation = "destination-over";
+    const [x, y] = item.back;
+    base.translate(-x, -y);
+    base.clip(new Path2D(item.cut + 1 === 69
+      ? "M525 622Q607 643 619 711Q613 762 552 799Z"
+      : "M142 670L228 665L217 803Q163 796 142 670ZM512 630L574 647Q612 705 578 785L522 785Z"));
+    base.drawImage(image, x - 54, y);
+    base.drawImage(image, x + 74, y);
+    base.restore();
+  }
   const path = !rear && hairlines[String(item.cut + 1).padStart(2, "0")];
   if (path) {
     base.globalCompositeOperation = "destination-out";

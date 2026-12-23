@@ -1,7 +1,9 @@
 import { armMesh, elbowFrame, softwareArm, xs, ys } from "./arm.js?v=arm5";
-import { W, H, leftGrip } from "./wardrobe.js?v=hair2";
+import { W, H, leftGrip } from "./wardrobe.js?v=hair3";
 import { handTile, wrist } from "./hand.js?v=arm5";
 import { blinkPatch, eyeTile } from "./blink.js?v=1";
+import { hairMotion, hairShader } from "./hair-motion.js?v=1";
+import { ribbons, softwareHair, strandsFor } from "./hair-strands.js?v=1";
 
 export function blinkAt(ms, reduced) {
   if (reduced) return 0;
@@ -155,6 +157,9 @@ vec3 eyelid(vec3 skin,vec2 p){
 const vertex = `#version 300 es
 layout(location=0) in vec2 uv;
 layout(location=1) in vec3 armField;
+layout(location=2) in vec4 fiber;
+out vec4 tint;
+${hairShader}
 uniform vec4 bounds, joints, elbow;
 out vec3 fold;
 uniform vec3 body;
@@ -171,7 +176,8 @@ vec2 pivot(vec2 p,vec2 origin,float a){
 void main(){
   tex=uv;
   coveredTex=uv;
-  vec2 base=bounds.xy+uv*bounds.zw;
+  tint=fiber;
+  vec2 base=piece==10 ? uv : bounds.xy+uv*bounds.zw;
   vec2 p=base+armField.xy;
   vec2 d=p-elbow.xy;
   fold=vec3(dot(d,elbow.zw),dot(d,vec2(-elbow.w,elbow.z)),smoothstep(1.2,1.95,joints.y));
@@ -197,8 +203,14 @@ void main(){
     float crown=(1.-smoothstep(40.,114.,y))*.23;
     p.x+=breeze*(ends+crown);
   }
-  if(piece==9) p.x+=breeze*smoothstep(318.,660.,y);
   float neck=1.-smoothstep(321.,376.,y);
+  if(piece==9 || piece==10){
+    p+=hairOffset(base);
+    // Spread the head rotation into the lengths, without shearing the
+    // outline at the narrow neck joint used by the face.
+    float outer=smoothstep(95.,230.,abs(x-480.));
+    neck=mix(neck,1.-smoothstep(252.,540.,y),outer);
+  }
   p=pivot(p,vec2(480.,346.),-joints.w*neck);
   float upper=max(arm,1.-smoothstep(622.,955.,y));
   p=pivot(p,vec2(487.,739.),-body.x*upper);
@@ -211,6 +223,7 @@ precision highp float;
 in vec2 tex;
 centroid in vec2 coveredTex;
 in vec3 fold;
+in vec4 tint;
 uniform sampler2D paint, handPaint;
 uniform bool turning;
 uniform float scale;
@@ -219,6 +232,10 @@ uniform vec4 bounds;
 out vec4 color;
 ${lids}
 void main(){
+  if(piece==10){
+    color=vec4(tint.rgb*tint.a,tint.a);
+    return;
+  }
   // A heavily bent elbow compresses its inner edge. Implicit UV
   // derivatives there would sample a distant mip, leaking through
   // the border. Filter at the actual painted resolution of the doll.
@@ -288,6 +305,7 @@ function programFor(gl) {
       "elbow",
       "body",
       "breeze",
+      "locks[0]",
       "blink",
       "mouth",
       "handPaint",
@@ -329,8 +347,19 @@ function grid(gl) {
 function renderer(gl) {
   const loc = programFor(gl),
     count = grid(gl);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  const jointBuffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, jointBuffer);
   gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+  const strandGrid = gl.createVertexArray();
+  const strandBuffer = gl.createBuffer();
+  gl.bindVertexArray(strandGrid);
+  gl.bindBuffer(gl.ARRAY_BUFFER, strandBuffer);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 24, 8);
+  gl.enableVertexAttribArray(2);
+  gl.bindVertexArray(null);
+  gl.bindBuffer(gl.ARRAY_BUFFER, jointBuffer);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -379,6 +408,7 @@ function renderer(gl) {
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
         return {
           source: part,
+          strands: strandsFor(part),
           texture,
           hand: part.kind === "body" ? handTile(part.map) : null,
           solve: armMesh(part),
@@ -388,8 +418,9 @@ function renderer(gl) {
       });
       for (const item of previous.values()) gl.deleteTexture(item.texture);
     },
-    draw(scale, floorY, centerX, bones, body, hem, wind, blink, lift, reach, mouth, palm) {
+    draw(scale, floorY, centerX, bones, body, hem, wind, blink, lift, reach, mouth, palm, hair) {
       const { width, height } = gl.canvas;
+      if (hair) gl.uniform2fv(loc["locks[0]"], hair.field);
       gl.viewport(0, 0, width, height);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform2f(loc.viewport, width, height);
@@ -401,7 +432,7 @@ function renderer(gl) {
       gl.uniform3fv(loc.body, body);
       gl.uniform1f(loc.hem, hem);
       gl.uniform1f(loc.reach, reach);
-      gl.uniform1f(loc.breeze, wind);
+      gl.uniform1f(loc.breeze, hair ? 0 : wind);
       gl.uniform1f(loc.blink, blink);
       gl.uniform1f(loc.mouth, mouth);
       const turning = palm?.[0] > 0;
@@ -437,6 +468,16 @@ function renderer(gl) {
           gl.activeTexture(gl.TEXTURE0);
         }
         gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+        if (hair?.active && layer.strands?.hairs.length) {
+          const data = ribbons(layer.strands, hair, scale);
+          gl.bindVertexArray(strandGrid);
+          gl.bindBuffer(gl.ARRAY_BUFFER, strandBuffer);
+          gl.bufferData(gl.ARRAY_BUFFER, data, gl.STREAM_DRAW);
+          gl.uniform1i(loc.piece, 10);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, data.length / 6);
+          gl.bindVertexArray(null);
+          gl.bindBuffer(gl.ARRAY_BUFFER, jointBuffer);
+        }
       }
     },
   };
@@ -455,12 +496,13 @@ function canvasRenderer(canvas) {
   return {
     wear(parts) {
       stack = withVoice(parts).map((part) => {
+        if (part.kind === "hair") return { ...part, flow: softwareHair(part) };
         const solve = armMesh(part);
         const hand = part.kind === "body" ? handTile(part.map) : null;
         return solve ? { ...part, arm: softwareArm(part.map, solve, hand) } : part;
       });
     },
-    draw(scale, floorY, centerX, bones, body, hem, wind, blink, lift, reach, mouth, palm) {
+    draw(scale, floorY, centerX, bones, body, hem, wind, blink, lift, reach, mouth, palm, hair) {
       g.resetTransform();
       g.clearRect(0, 0, canvas.width, canvas.height);
       g.translate(canvas.width / 2, floorY);
@@ -478,7 +520,8 @@ function canvasRenderer(canvas) {
         if (part.kind === "voice") {
           const height = map.height / lipFrames;
           if (mouth) g.drawImage(map, 0, mouth * height, map.width, height, ...bounds);
-        } else g.drawImage(map, ...bounds);
+        } else if (part.flow && hair?.active) part.flow(g, hair, bones[3] * 0.52);
+        else g.drawImage(map, ...bounds);
         if (part.kind === "head" && blink > 0) {
           const { x, y, width, height, scale } = eyeTile;
           g.drawImage(blinkPatch(part, blink), x, y, width / scale, height / scale);
@@ -500,6 +543,7 @@ export function createModel(canvas) {
     centerX = W / 2,
     parts = [],
     closedCuff = false,
+    hair,
     last;
   function draw(action, now, reduced) {
     last = [action, now, reduced];
@@ -507,12 +551,14 @@ export function createModel(canvas) {
     const wind = reduced ? 0 : Math.sin(now * 0.0022) * 2.8 + Math.sin(now * 0.0041);
     const bones = action?.bones ?? [0, 0, 0, 0];
     const [lean, x, y] = action?.body ?? [0, 0, 0];
+    const body = [lean, x, y - 2.2 * breath];
+    hair?.update(now, bones, body, reduced);
     paint.draw(
       scale,
       floorY,
       centerX,
       bones,
-      [lean, x, y - 2.2 * breath],
+      body,
       closedCuff ? 0 : (action?.hem ?? 0),
       wind,
       blinkAt(now, reduced),
@@ -520,6 +566,7 @@ export function createModel(canvas) {
       closedCuff ? 0 : (action?.reach ?? 0),
       Math.round((action?.mouth ?? 0) * (lipFrames - 1)),
       action?.palm,
+      hair,
     );
   }
   if (gl) {
@@ -535,6 +582,7 @@ export function createModel(canvas) {
       // These coat sleeves and skirts are painted as one continuous piece.
       // Their far wrist stays with the hip during the counter-swing.
       closedCuff = layers.some((p) => p.kind === "dresses" && p.sleeve === "long");
+      hair = hairMotion(layers, hair);
       parts = layers;
       paint.wear(parts);
     },

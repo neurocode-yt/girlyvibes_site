@@ -5,11 +5,11 @@ import { birthdayScene } from "./birthday.js?v=party1";
 import { createSoundtrack } from "./sound.js?v=welcome1";
 import { collection } from "./collection.js?v=bags1";
 import { shelves } from "./shelves.js?v=bags1";
-import { dress, headFor, portraitFor, thumbnail, hairCard, load, H, W } from "./wardrobe.js?v=hair2";
-import { hairColors } from "./hair.js?v=2";
+import { dress, headFor, portraitFor, thumbnail, hairCard, load, H, W } from "./wardrobe.js?v=hair3";
+import { hairColors } from "./hair.js?v=3";
 import { createVanity } from "../dress-up/vanity.js?v=blink1";
 import { makeupName } from "../dress-up/looks.js?v=1";
-import { createModel } from "./front.js?v=hair2";
+import { createModel } from "./front.js?v=hair3";
 import { lensChoices, lensCard } from "../dress-up/lenses.js?v=1";
 import { pose, durations } from "./motion.js?v=arm5";
 const $ = (s) => document.querySelector(s);
@@ -339,7 +339,9 @@ for (const [key, name] of Object.entries(names)) {
 let paintedAt = 0,
   idleFrame;
 function breeze(now) {
-  if (!current && now - paintedAt >= 32) repaint(now);
+  // Fine strands need smaller steps in the close-up than in the full-room view.
+  const interval = tab === "hair" && worn?.look.hair ? 16 : 32;
+  if (!current && now - paintedAt >= interval) repaint(now);
   if (!reduced.matches) idleFrame = requestAnimationFrame(breeze);
 }
 function repaint(now = performance.now()) {

@@ -1,4 +1,4 @@
-import { litHair } from "./hair-light.js?v=1";
+import { litHair } from "./hair-light.js?v=2";
 
 // The six colorways share the same cut and placement on the 734 × 1024 source.
 // Each pair is the top-left of a trimmed layer, front first, then optional back.
