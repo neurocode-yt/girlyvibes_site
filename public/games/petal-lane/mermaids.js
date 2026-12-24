@@ -216,69 +216,7 @@ function riverFamily(root) {
   };
 }
 
-function queenPortrait(head, map, blink, sculpt) {
-  const { vertices, indices } = pearlScan,
-    xyz = [],
-    uv = [],
-    triangles = [...indices],
-    edge = new Map();
-  // Connect the scan perimeter to the back of the skull under the hair.
-  for (let i = 0; i < indices.length; i += 3)
-    for (let j = 0; j < 3; j++) {
-      const a = indices[i + j],
-        b = indices[i + ((j + 1) % 3)];
-      if (!edge.delete(b + ',' + a)) edge.set(a + ',' + b, [a, b]);
-    }
-  for (let j = 0; j < vertices.length; j += 3) {
-    const u = vertices[j] / 10000,
-      v = vertices[j + 1] / 10000,
-      z = vertices[j + 2] / 10000;
-    xyz.push((u - 0.508) * 0.54, (0.545 - v) * 0.54, 0.158 - z * 0.5);
-    uv.push(u, 1 - v);
-  }
-  const count = xyz.length / 3;
-  for (let i = 0; i < count; i++) {
-    const y = xyz[3 * i + 1];
-    xyz.push(xyz[3 * i] * 0.93, y * 0.86 + 0.082, -0.112);
-    uv.push(uv[2 * i], uv[2 * i + 1]);
-  }
-  for (const [a, b] of edge.values()) triangles.push(b, a, a + count, b, a + count, b + count);
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(xyz, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.setIndex(triangles);
-  g.computeVertexNormals();
-  const m = new THREE.MeshPhongMaterial({
-    map,
-    side: THREE.DoubleSide,
-    specular: 0x140f0a,
-    shininess: 28,
-    emissiveMap: map,
-    emissive: 0x68605b,
-  });
-  // Close the eye aperture over the iris, drawing lid colour from above the lash line.
-  if (map)
-    m.onBeforeCompile = (shader) => {
-      shader.uniforms.blink = blink;
-      shader.fragmentShader =
-        'uniform float blink;\n' +
-        shader.fragmentShader.replace(
-          '#include <map_fragment>',
-          `
-   vec2 st=vMapUv;
-   float x=(st.x-(st.x<.5?.346:.662))/.083;
-   float lid=1.-smoothstep(.65,1.16,abs(x));
-   float upper=.577-.027*x*x;
-   float lower=.527+.011*x*x;
-   float close=blink*lid;
-   if(st.y<upper+.025 && st.y>lower-.008 && close>.001){
-     float seam=mix(upper,lower,close);
-     st.y+=close*.058*(1.-smoothstep(-.005,.005,seam-st.y))*(1.-smoothstep(upper-.02,upper+.025,st.y));
-   }
-   diffuseColor*=texture2D(map,st);`,
-        );
-    };
-  head.add(new THREE.Mesh(g, m));
+function queenJewels(head, sculpt) {
   sculpt(head, (d) => {
     for (const k of [-1, 1]) {
       d(0.183 * k, -0.025, 0.009, 0.03, 0.061, 0.028, 0xe69f79);
@@ -423,7 +361,7 @@ function pearlSiren(i, root, group, sculpt, star) {
   body.rotation.order = 'YXZ';
   body.scale.setScalar([1.16, 0.79, 0.69][i]);
   head.scale.setScalar(child ? 1.21 : 1);
-  const skin = [0xe4a182, 0xd78e6d, 0xffc49b][i],
+  const skin = [0xf8b88e, 0xd78e6d, 0xffc49b][i],
     dark = [0x531330, 0x24133c, 0x802441][i],
     copper = [0xe34835, 0x89469c, 0xfa783c][i],
     shine = [0xff9660, 0xe59bff, 0xffc852][i],
@@ -552,6 +490,15 @@ function pearlSiren(i, root, group, sculpt, star) {
       if (child) {
         ctx.translate(1, -8);
         ctx.scale(0.96, 1.09);
+      } else {
+        ctx.translate(0, -26);
+        ctx.scale(1, 1.19);
+        const glow = ctx.createRadialGradient(43, 123, 1, 43, 123, 35);
+        glow.addColorStop(0, '#87428098');
+        glow.addColorStop(1, '#c5689300');
+        dot(43, 123, 36, 22, glow);
+        for (let j = 0; j < 3; j++)
+          dot(65 + j * 4, 146 - j * 3, 1.7 - j * 0.3, 1.6 - j * 0.3, '#fff1ae');
       }
       blush(59, 160, 29);
       for (let p = 0; p < 7; p++) dot(32 + p * 5, 152 + sin(p * 2) * 4, 1.1, 1.2, '#ad42255c');
@@ -571,6 +518,13 @@ function pearlSiren(i, root, group, sculpt, star) {
         iris.addColorStop(0.65, i === 1 ? '#814d94' : '#058994');
         iris.addColorStop(1, '#b2ffbc');
         dot(39, 132, 13.7, 16, iris);
+        if (!child) {
+          for (let j = 0; j < 42; j++) {
+            const a = (j * tau) / 42;
+            dot(39 + 11 * cos(a), 132 + 12 * sin(a), 0.53, 0.86, j % 2 ? '#afffefaa' : '#00295988');
+          }
+          paint('M56 123 Q66 124 71 114 Q69 127 59 128', '#27142e');
+        }
         dot(39, 130, 8.7, 11, '#161324');
         dot(39 - side * 5, 125, 4.4, 4.6, '#fff');
         dot(39 + side * 6, 137, 2, 2, 'white');
@@ -597,28 +551,60 @@ function pearlSiren(i, root, group, sculpt, star) {
     tex.anisotropy = 4;
     return tex;
   }
-  if (!child) {
-    queenPortrait(head, texture(pearlFace), blink, sculpt);
-    royalHair(head, atlas, fabric, surface);
-  } else {
-    const face = fabric({ specular: 0x27141a, shininess: 19 });
-    if (typeof document !== 'undefined') {
-      face.map = portrait(false);
-      const closed = portrait(true);
-      face.onBeforeCompile = (shader) => {
-        shader.uniforms.shut = { value: closed };
-        shader.uniforms.blink = blink;
-        shader.fragmentShader =
-          'uniform sampler2D shut;uniform float blink;\n' +
-          shader.fragmentShader.replace(
-            '#include <map_fragment>',
-            `
+  const face = fabric({ specular: 0x27141a, shininess: 19 });
+  if (typeof document !== 'undefined') {
+    face.map = portrait(false);
+    const closed = portrait(true);
+    face.onBeforeCompile = (shader) => {
+      shader.uniforms.shut = { value: closed };
+      shader.uniforms.blink = blink;
+      shader.fragmentShader =
+        'uniform sampler2D shut;uniform float blink;\n' +
+        shader.fragmentShader.replace('#include <map_fragment>', '').replace(
+          '#include <color_fragment>',
+          `
+       #include <color_fragment>
        vec4 makeup=mix(texture2D(map,vMapUv),texture2D(shut,vMapUv),blink);
        diffuseColor.rgb=mix(diffuseColor.rgb,makeup.rgb,makeup.a);
      `,
-          );
-      };
-    }
+        );
+    };
+  }
+  if (!child) {
+    queenJewels(head, sculpt);
+    royalHair(head, atlas, fabric, surface);
+    // Round cheeks, a petite nose and a tapered chin under the circlet.
+    surface(head, face, (grid) =>
+      grid(88, 64, (u, v) => {
+        const a = (u - 0.5) * tau,
+          lat = PI * (v - 0.5),
+          y = 0.259 * sin(lat) + 0.008;
+        const jaw = 1 - 0.18 * THREE.MathUtils.smoothstep(-y, 0.045, 0.245);
+        const x = 0.205 * sin(a) * cos(lat) * jaw;
+        const relief = (cx, cy, w, h) =>
+          Math.exp(-(((Math.abs(x) - cx) / w) ** 2 + ((y - cy) / h) ** 2));
+        const z =
+          0.218 * cos(lat) * cos(a) +
+          0.014 +
+          Math.max(0, cos(a)) *
+            (0.034 * relief(0, -0.068, 0.024, 0.025) +
+              0.016 * relief(0, -0.034, 0.022, 0.063) +
+              0.044 * relief(0, -0.165, 0.106, 0.087) +
+              0.018 * relief(0.105, -0.057, 0.059, 0.045) +
+              0.008 * relief(0.081, -0.006, 0.048, 0.035));
+        const shade =
+          0.33 * (1 - Math.max(0, cos(a))) + 0.22 * THREE.MathUtils.smoothstep(-y, 0.15, 0.25);
+        return [
+          x,
+          y + 0.021 * THREE.MathUtils.smoothstep(-y, 0.13, 0.25),
+          z,
+          color(0xffc399, 0xb35350, shade),
+          0.5 + x / 0.525,
+          0.5 + y / 0.524,
+        ];
+      }),
+    );
+  } else {
     surface(head, face, (grid) => {
       grid(48, 36, (u, v) => {
         const a = (u - 0.5) * tau,
