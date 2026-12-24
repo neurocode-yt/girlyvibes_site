@@ -261,15 +261,13 @@ function stopMotion() {
   else repaint();
 }
 document.addEventListener("visibilitychange", () => {
+  if (document.hidden) savePendingOutfit();
   if (document.hidden && stage.dataset.emote) stopMotion();
 });
 window.addEventListener("pagehide", stopMotion);
-window.addEventListener("pagehide", () => {
-  // A player can leave immediately after choosing a piece, before its image decodes.
-  if (worn && !document.querySelector("main").inert && stage.getAttribute("aria-busy") === "true") {
-    saveOutfit(tone, look, groups);
-  }
-});
+function savePendingOutfit() {
+  if (worn && stage.getAttribute("aria-busy") === "true") saveOutfit(tone, look, groups);
+}
 function sparkle(key) {
   effects.replaceChildren();
   if (reduced.matches) return;
@@ -514,6 +512,8 @@ async function update(onLayer, control) {
   const requested = { tone, look: { ...look } };
   status.hidden = true;
   stage.setAttribute("aria-busy", "true");
+  // Navigation can cancel image requests and roll back the selection before pagehide.
+  if (!onLayer) window.addEventListener("beforeunload", savePendingOutfit);
   try {
     const outfitLook = comparing ? { ...look, makeup: null } : requested.look;
     let parts;
@@ -577,7 +577,10 @@ async function update(onLayer, control) {
       update(undefined, control);
     });
   } finally {
-    if (current === version) download.disabled = !worn || comparing || exporting;
+    if (current === version) {
+      window.removeEventListener("beforeunload", savePendingOutfit);
+      download.disabled = !worn || comparing || exporting;
+    }
   }
 }
 let exporting = false;

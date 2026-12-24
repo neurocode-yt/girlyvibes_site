@@ -1,4 +1,5 @@
 """Run against a local public/ server or pass the deployed site's origin."""
+import re
 import sys
 from io import BytesIO
 
@@ -94,6 +95,21 @@ def check_outfit(context):
     open_room(page)
     expect(page.locator("#model")).to_have_attribute("aria-label", starter)
     print("Dress, language change, reset, ownership and malformed save checks passed", flush=True)
+    page.locator('nav [data-key="dresses"]').click()
+    # Hold the garment request so navigation cancels it before the character updates.
+    asset = "**/tops-dresses/navy-sailor-pleated-dress.webp"
+
+    def leave_during_load(route):
+        expect(page.locator("#download")).to_be_disabled()
+        page.locator("#exit").click()
+        route.abort()
+
+    page.route(asset, leave_during_load, times=1)
+    page.locator('[data-sku="navy-sailor-pleated-dress"]').click()
+    page.wait_for_url(re.compile(r"/games/?(?:\?.*)?$"), wait_until="domcontentloaded")
+    open_room(page)
+    expect(page.locator("#model")).to_have_attribute("aria-label", re.compile("Navy Sailor"))
+    print("Leaving while a dress loads preserves the selection", flush=True)
     page.close()
 
 
