@@ -1,5 +1,6 @@
 function createCamera() {
   const view = new THREE.PerspectiveCamera(50, 1, 0.055, 190);
+  view.rotation.order = 'YXZ';
   const { damp, smoothstep, clamp, lerp } = THREE.MathUtils;
   let lastX,
     lastZ,
@@ -85,7 +86,7 @@ function createCamera() {
 
   // Sweep the horizontal arm in each obstacle's own coordinates. A soft outer
   // margin starts the approach before the lens reaches the solid inner margin.
-  function placeArm(s, yaw, distance, tilt, reset, dt) {
+  function placeArm(s, yaw, distance, tilt, up, reset, dt) {
     const sx = Math.sin(yaw),
       sz = Math.cos(yaw);
     const flat = distance * Math.cos(tilt);
@@ -155,7 +156,9 @@ function createCamera() {
     const target = 1.22 + jump;
     // When backing up to a wall, pivot upward to keep her full body in shot.
     const close = 1 - smoothstep(reach, 0, 3.8);
-    const height = Math.max(distance * Math.sin(angle), 2.4 * close + 1.45);
+    // Lower the camera towards shoulder height in clear space. Keep
+    // the collision lift at walls instead of orbiting below the ground.
+    const height = Math.max(distance * Math.sin(angle), 2.4 * close + 1.45 - 1.16 * up * (1 - close));
     let top = 9;
     for (const o of nearby) {
       if (o.canopy) {
@@ -310,7 +313,10 @@ function createCamera() {
         aim.addScaledVector(nose, 1.87);
         view.lookAt(aim);
       }
-      projection(56 + portrait + Math.min(10, s.speed * 0.56));
+      // Keep the raft in frame as the player tilts away from the channel.
+      const look = r.lookPitch;
+      view.rotateX(-0.28 * look);
+      projection(56 + portrait + Math.min(10, s.speed * 0.56) + 16 * Math.abs(look));
       return;
     }
     if (s.firstPerson) {
@@ -352,15 +358,20 @@ function createCamera() {
     const followY = s.ground + (s.y - s.ground) * (s.stunt.launch ? 0.83 : 0.62);
     jump = reset ? followY : damp(jump, followY, 13, dt);
     const gallery = smoothstep(Valley.bounds.north - s.z, 53, 78);
-    const distance = 5.65 + 0.33 * ride + 0.96 * pace + gallery * 0.88;
-    const tilt = s.pitch + 0.17 + 0.045 * ride + 0.054 * pace - gallery * 0.096;
+    const up = clamp(0.06 - s.pitch, 0, 1);
+    const distance = 5.65 + 0.33 * ride + 0.96 * pace + gallery * 0.88 + up * 0.6;
+    const tilt = Math.max(0, s.pitch + 0.17 + 0.045 * ride + 0.054 * pace - gallery * 0.096);
     const yaw = orbit(s, s.yaw, distance, reset, dt);
-    const angle = placeArm(s, yaw, distance, tilt, reset, dt);
+    const angle = placeArm(s, yaw, distance, tilt, up, reset, dt);
     // Leave room for the rear tire above the controls near walls and gates.
     const framing =
       0.098 - 0.065 * ride * (1 - smoothstep(reach, 3.8, 5.8)) + 0.08 * (1 - smoothstep(reach, 0, 2.7));
-    view.rotation.set(framing + 0.086 * gallery - angle, yaw, 0, 'YXZ');
-    projection(50 + 3 * ride + 3 * pace + portrait + 7 * gallery + 9 * (1 - smoothstep(reach, 1, 4.8)));
+    const look = up * smoothstep(reach, 1.5, 5.6);
+    view.rotation.set(framing + lerp(0.086 * gallery, 0.17, look) - angle, yaw, 0, 'YXZ');
+    const widen = 16 * up * smoothstep(reach, 0.9, 3.8);
+    projection(
+      50 + 3 * ride + 3 * pace + portrait + 7 * gallery + widen + 9 * (1 - smoothstep(reach, 1, 4.8)),
+    );
   }
   return { view, resize, follow };
 }

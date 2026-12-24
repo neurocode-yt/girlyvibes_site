@@ -99,7 +99,7 @@ const Swimming = (() => {
       : Math.atan2(s.x - b.x, s.z - b.z) + (b.inner ? -0.5 * Math.PI : 0);
     Object.assign(s, {
       yaw,
-      pitch: s.firstPerson ? s.pitch : 0.14,
+      pitch: s.firstPerson || s.pitch < 0 ? s.pitch : 0.14,
       facing: yaw + Math.PI,
       riding: false,
       vx: 0,
@@ -223,7 +223,10 @@ const Swimming = (() => {
       view.rotation.set(-pitch, s.yaw, 0, 'YXZ');
       return 72 + portrait;
     }
-    const tilt = clamp(s.pitch - 0.14, -0.47, 0.57);
+    // Keep the lens on its collision-tested arm and tilt the view
+    // independently, so looking up cannot take it through the pool bed.
+    const tilt = clamp(s.pitch - 0.14, -0.18, 0.57);
+    const up = clamp((-s.pitch - 0.04) / 0.9, 0, 1);
     const eye = view.position.set(
       s.x + sx * back,
       b.y + 2.33 - depth - under * (1.5 - 1.16 * smoothstep(depth, 1.64, 4.3)) + tilt * 2.02,
@@ -255,7 +258,9 @@ const Swimming = (() => {
     );
     const verticalSpace = eye.y - b.y + depth + 0.46;
     const tight = close * (1 - smoothstep(verticalSpace, 1.5, 2.68));
-    return 58 + portrait + 2.2 * s.swim.pace + 7 * close + 23 * tight;
+    const look = up * (1 - close);
+    view.rotateX(look * (0.435 - 0.105 * under));
+    return 58 + portrait + 2.2 * s.swim.pace + 7 * close + 23 * tight + 17 * look;
   }
   return { basins, river, enter, exit, cancel, wade, step, nearby, confine, clearance, camera };
 })();

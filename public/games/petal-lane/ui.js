@@ -7,6 +7,19 @@ function createUI(canvas, view) {
   const menu = el('menu');
   const atlas = el('atlas');
   const chart = createMap(view);
+  // A swipe or a held joystick can suppress the next touch-generated click.
+  // Handle touch on release and leave mouse and keyboard activation to click.
+  function bindTap(id, action) {
+    const button = el(id);
+    let touchRelease = false;
+    button.onpointerup = (e) => {
+      touchRelease = e.pointerType === 'touch';
+      if (touchRelease && button.contains(document.elementFromPoint(e.clientX, e.clientY))) action();
+    };
+    button.onclick = (e) => {
+      if (!touchRelease || e.detail === 0) action();
+    };
+  }
   function bikeIcon() {
     const action = s.riding ? 'Get off bicycle' : 'Ride bicycle';
     el('bike').setAttribute('aria-pressed', String(s.riding));
@@ -24,20 +37,33 @@ function createUI(canvas, view) {
     bikeIcon();
     el('bike').blur();
   }
-  el('bike').onclick = toggleBike;
+  bindTap('bike', toggleBike);
   function viewIcon() {
     el('view').setAttribute('aria-pressed', String(s.firstPerson));
     el('view').setAttribute('aria-label', s.firstPerson ? 'Third-person view' : 'First-person view');
+  }
+  function tiltView(delta) {
+    if (s.swim?.climb) return;
+    if (s.ride) {
+      // The ride steers its own camera. Looking around cannot steer the raft.
+      s.ride.lookPitch = THREE.MathUtils.clamp(s.ride.lookPitch + delta, -0.94, 0.86);
+      return;
+    }
+    s.pitch = THREE.MathUtils.clamp(
+      s.pitch + delta,
+      s.firstPerson ? -1.25 : -0.94,
+      s.firstPerson ? 1.34 : 0.86,
+    );
   }
   function toggleView() {
     if (!s.running || s.ride || s.swim?.climb) return;
     s.firstPerson = !s.firstPerson;
     if (!s.swim) s.yaw = view.rotation.y;
-    s.pitch = THREE.MathUtils.clamp(s.pitch, -0.035, 0.86);
+    tiltView(0);
     viewIcon();
     el('view').blur();
   }
-  el('view').onclick = toggleView;
+  bindTap('view', toggleView);
   const rides = el('rides');
   function closeRides(spec) {
     rides.close();
@@ -59,7 +85,7 @@ function createUI(canvas, view) {
     syncSound();
     rides.showModal();
   }
-  el('ride-button').onclick = toggleRides;
+  bindTap('ride-button', toggleRides);
   let divePointer = null,
     risePointer = null;
   function toggleSwim() {
@@ -69,7 +95,7 @@ function createUI(canvas, view) {
     else Swimming.enter(s);
     el('swim-button').blur();
   }
-  el('swim-button').onclick = toggleSwim;
+  bindTap('swim-button', toggleSwim);
   el('lagoon-swim').onclick = () => {
     closeRides();
     Swimming.enter(s, Swimming.river);
@@ -121,7 +147,8 @@ function createUI(canvas, view) {
     if (s.running) readySound();
     else syncSound();
   }
-  el('open-map').onclick = el('close-map').onclick = toggleMap;
+  bindTap('open-map', toggleMap);
+  el('close-map').onclick = toggleMap;
   function visit(place) {
     clear();
     Town.travel(place);
@@ -226,14 +253,7 @@ function createUI(canvas, view) {
     s.running = true;
     readySound();
   }
-  const pauseButton = el('pause');
-  pauseButton.onclick = pause;
-  // Some touch browsers suppress the first synthetic click after a look gesture.
-  // Accept a release on the button itself. pause() also guards against a second click.
-  pauseButton.onpointerup = (event) => {
-    if (event.pointerType !== 'touch') return;
-    if (pauseButton.contains(document.elementFromPoint(event.clientX, event.clientY))) pause();
-  };
+  bindTap('pause', pause);
   el('resume').onclick = resume;
   menu.oncancel = (e) => {
     e.preventDefault();
@@ -262,7 +282,7 @@ function createUI(canvas, view) {
     soundIcon();
     Town.save();
   };
-  el('sound').onclick = () => {
+  bindTap('sound', () => {
     s.sound = !s.sound;
     if (s.sound) readySound();
     else syncSound();
@@ -270,7 +290,7 @@ function createUI(canvas, view) {
     chime([784, 988]);
     Town.save();
     el('sound').blur();
-  };
+  });
   window.addEventListener('pointerdown', readySound);
   window.addEventListener('keydown', (event) => {
     if (rides.open) {
@@ -292,7 +312,13 @@ function createUI(canvas, view) {
       return;
     }
     if (event.code === 'Space' && event.target.tagName === 'BUTTON' && !s.swim) return;
-    if (event.code.startsWith('Arrow') || event.code === 'Space') event.preventDefault();
+    if (
+      event.code.startsWith('Arrow') ||
+      event.code === 'Space' ||
+      event.code === 'PageUp' ||
+      event.code === 'PageDown'
+    )
+      event.preventDefault();
     if (event.repeat) return;
     readySound();
     if (event.code === 'KeyE') return toggleRides();
@@ -310,24 +336,31 @@ function createUI(canvas, view) {
     syncSound();
   });
   canvas.addEventListener('pointerdown', (e) => {
-    if (drag || !s.running || s.ride || s.swim?.climb || e.button !== 0) return;
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    if (drag || !s.running || s.swim?.climb || e.button !== 0) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, turning: false };
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove', (e) => {
     if (drag?.id !== e.pointerId) return;
-    s.looking = true;
-    s.lastLook = s.time;
-    const scale = e.pointerType === 'touch' ? 0.008 : 0.0055;
-    const turn = (e.clientX - drag.x) * scale;
-    s.yaw -= turn;
-    if (s.moveYaw !== null) s.moveYaw -= turn;
-    s.pitch = THREE.MathUtils.clamp(
-      s.pitch + (e.clientY - drag.y) * scale * 0.72,
-      s.firstPerson ? -1.25 : -0.035,
-      s.firstPerson ? 1.34 : 0.86,
-    );
-    drag.x = e.clientX;
+    const touch = e.pointerType === 'touch';
+    const scale = touch ? 0.008 : 0.0055;
+    // Ignore sideways finger drift at the start of a vertical swipe.
+    // Deliberate horizontal movement takes over from automatic follow.
+    let dx = e.clientX - drag.x;
+    if (!drag.turning) {
+      const slop = touch ? 10 : 3;
+      dx = Math.sign(dx) * Math.max(0, Math.abs(dx) - slop);
+    }
+    if (dx && !s.ride) {
+      const turn = dx * scale;
+      drag.turning = true;
+      drag.x = e.clientX;
+      s.looking = true;
+      s.lastLook = s.time;
+      s.yaw -= turn;
+      if (s.moveYaw !== null) s.moveYaw -= turn;
+    }
+    tiltView((e.clientY - drag.y) * scale * 0.72);
     drag.y = e.clientY;
   });
   canvas.onlostpointercapture = (e) => {
@@ -361,6 +394,10 @@ function createUI(canvas, view) {
     input.jump = true;
   };
   const down = (key, alt) => Number(keys.has(key) || keys.has(alt));
+  function updateLook(dt) {
+    const vertical = Number(keys.has('PageDown')) - Number(keys.has('PageUp'));
+    if (vertical) tiltView(1.35 * vertical * dt);
+  }
   const input = {
     jump: false,
     motion() {
@@ -456,7 +493,7 @@ function createUI(canvas, view) {
       if (el('trick').textContent !== text) el('trick').textContent = text;
     }
   }
-  return { input, collected, updatePlace };
+  return { input, collected, updatePlace, updateLook };
 }
 if (new URLSearchParams(location.search).get("lang") === "ar") {
   const arcade = document.getElementById("arcade");

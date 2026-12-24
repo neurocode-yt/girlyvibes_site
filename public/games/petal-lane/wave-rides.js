@@ -235,6 +235,7 @@ const WavePark = (() => {
       kick: 0,
       roll: 0,
       pitch: 0,
+      lookPitch: 0,
       splash: 0,
     };
     Object.assign(s, {

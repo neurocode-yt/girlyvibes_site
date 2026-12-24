@@ -183,6 +183,7 @@ async function startGame() {
       sizeChanged = false;
     }
     if (s.running) {
+      ui.updateLook(dt);
       const steps = Math.ceil(dt * 90);
       for (let i = 0; i < steps; i++) Town.update(dt / steps, ui.input, onCoin);
       pose(dt);
