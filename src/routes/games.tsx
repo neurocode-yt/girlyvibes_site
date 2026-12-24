@@ -16,6 +16,7 @@ import { renderGreetingCard } from "@/lib/greetingCard";
 import { motion, AnimatePresence } from "framer-motion";
 import { Camera, Heart, Sparkles } from "lucide-react";
 import { PookieCoin } from "@/components/site/Pookies";
+import { ArcadePassword } from "@/components/site/ArcadePassword";
 import { earnPookies } from "@/lib/pookies";
 import { captureDressUp, LayeredDressUp } from "@/components/site/LayeredDressUp";
 import {
@@ -334,6 +335,7 @@ function GamesPage() {
           className="w-full pt-28 pb-12 px-4 flex-grow flex flex-col items-center"
         >
           <div className="games-masthead story-arcade">
+            <ArcadePassword />
             <div className="ribbon-divider">
               <Ribbon />
             </div>

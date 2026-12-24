@@ -479,6 +479,36 @@
   max-width: 72rem;
   margin-block-end: 1rem;
 }
+.story-arcade .ribbon-divider,
+.story-arcade .arcade-password {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+.story-arcade .arcade-password {
+  justify-self: left;
+  min-height: 42px;
+  padding: 8px 15px;
+  font-size: 14px;
+  gap: 7px;
+}
+.arcade-reward {
+  display: grid;
+  gap: 14px;
+  margin-block: 10px 5px;
+}
+.arcade-reward input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 16px;
+  background: var(--paper);
+  border: 1px solid var(--thread);
+  border-radius: 14px;
+  font-size: 16px;
+}
+.arcade-reward [role="alert"] {
+  color: var(--cherry);
+  font-weight: 700;
+}
 [dir] .games-masthead.story-arcade h1 {
   font-family: var(--title);
   margin-block: 0 1.5rem;
@@ -588,6 +618,9 @@ body:has(.mk-full) .ambient-player {
   }
   .story-arcade .ribbon-divider {
     display: none;
+  }
+  .story-arcade .arcade-password {
+    margin-bottom: 14px;
   }
   main:has(> .story-arcade) {
     padding-top: calc(var(--bar) + 1.2rem);
