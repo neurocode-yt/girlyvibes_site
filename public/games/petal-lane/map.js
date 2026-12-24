@@ -80,17 +80,34 @@ function createMap(view) {
     ctx.strokeStyle = '#ffe6b9';
     ctx.stroke();
   }
+  const river = Swimming.pearl;
+  const pointOnRiver = (z, r, tint) => dot(river.x + Swimming.bend(z), river.z + z, r, tint);
   for (const [radius, color] of [
-    [15, '#ffedcc'],
-    [14, '#30b4ae'],
-    [10, '#4de0da'],
-    [6, '#2c98c1'],
+    [river.w + 1, '#ffedcc'],
+    [river.w, '#30b4ae'],
+    [river.w - 4, '#4de0da'],
+    [river.w - 8, '#2c98c1'],
   ]) {
-    for (let z = -75; z <= 75; z++)
-      dot(Swimming.pearl.x + Swimming.bend(z), Swimming.pearl.z + z, radius, color);
+    for (let z = -river.span; z <= river.span; z++) pointOnRiver(z, radius, color);
   }
-  dot(-301, -24, 5, '#fff2bc');
-  dot(-301, -24, 3, '#f47596');
+  for (const c of Swimming.tunnels) {
+    for (const radius of [c.radius + 1, 3.6])
+      for (let d = c.from; d <= c.to; d++) {
+        const z = d * c.side;
+        dot(
+          river.x + Swimming.axis(c, z),
+          river.z + z,
+          radius,
+          radius > 4 ? ['#336795', '#384279', '#3c2a67'][c.tier] : '#63dded',
+        );
+      }
+    for (const d of [c.from, c.to]) {
+      pointOnRiver(d * c.side, 3.1, '#603967');
+      pointOnRiver(d * c.side, 1.98, '#fff1ad');
+    }
+  }
+  pointOnRiver(0, 5, '#fff2bc');
+  pointOnRiver(0, 3, '#f47596');
   patch(-11, -4, 22, 43, 2, '#fff0d0');
   patch(-7.8, -4, 15.6, 43, 1, '#ffa5b5');
   dot(0, 0, 10, '#ffd4bb');
@@ -329,10 +346,13 @@ function createMap(view) {
         ? caveNames
         : [
             ...names,
+            ...Swimming.tunnels.map((c) => [c.name, river.x, river.z + (c.side * (c.to + c.from)) / 2]),
             ...Object.entries(positions)
               .filter(([key]) => key !== 'home')
               .map(([key, [x, z]]) =>
-                key === 'pearl' ? ['Mermaid River', -301, -34] : [Valley.destinations[key].name, x, z],
+                key === 'pearl'
+                  ? ['Mermaid River', river.x, river.z - 10]
+                  : [Valley.destinations[key].name, x, z],
               ),
           ]) {
         c.lineWidth = 1.98;

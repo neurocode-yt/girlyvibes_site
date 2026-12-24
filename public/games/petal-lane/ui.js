@@ -471,7 +471,8 @@ function createUI(canvas, view) {
   function updatePlace() {
     chart.update();
     rideControls();
-    const next = s.ride?.spec.title || Valley.district(s.x, s.z);
+    const next =
+      s.ride?.spec.title || (s.swim?.b.channel ? Swimming.area(s) : Valley.district(s.x, s.z));
     if (district.textContent !== next) district.textContent = next;
     const park = StarPark.inside(s.x, s.z);
     const hud = el('stunts');

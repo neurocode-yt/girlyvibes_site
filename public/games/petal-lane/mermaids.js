@@ -234,6 +234,7 @@ function riverFamily(root) {
         dx = p.x + Swimming.pearl.x - eye.x,
         dz = p.z + Swimming.pearl.z - eye.z;
       const distance = Math.hypot(dx, dz);
+      m.visible = distance < 50;
       if (distance < 2.1 && Math.abs(p.y - eye.y) < 2.25) {
         const step = (2.1 - distance) / Math.max(0.001, distance);
         p.x += dx * step;

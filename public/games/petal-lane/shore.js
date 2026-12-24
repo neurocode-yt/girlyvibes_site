@@ -94,7 +94,7 @@ const Shoreline = (() => {
         best = { ...edge, ...hands, score: score + hands.penalty };
     }
     if (b.channel) {
-      for (let z = -75; z <= 75; z += 0.25) {
+      for (let z = -b.span; z <= b.span; z += 0.25) {
         for (const side of [-1, 1]) {
           const x = b.x + Swimming.bend(z) + side * b.w;
           const { nx, nz } = Swimming.bank(x, b.z + z);
@@ -106,7 +106,12 @@ const Shoreline = (() => {
         for (const sign of [-1, 1]) {
           const nx = Math.cos(a),
             nz = sign * Math.sin(a);
-          consider(b.x + Swimming.bend(sign * 75) + nx * b.w, b.z + 75 * sign + nz * b.w, nx, nz);
+          consider(
+            b.x + Swimming.bend(sign * b.span) + nx * b.w,
+            b.z + b.span * sign + nz * b.w,
+            nx,
+            nz,
+          );
         }
       }
     } else if (b.rect) {
@@ -149,16 +154,34 @@ const Shoreline = (() => {
   }
 
   function plan(s) {
-    const edge = landing(s);
+    // Leave a covered passage through its nearer mouth before rising.
+    const { b } = s.swim;
+    const z0 = s.z - b.z;
+    const cave = b.channel && Swimming.tunnelAt(z0, 1.38);
+    const inside = cave && Swimming.section(cave, s.x - b.x, z0, s.swim.depth).inner > 0;
+    const exitZ = inside
+      ? cave.side * (cave.side * z0 < (cave.from + cave.to) / 2 ? cave.from - 2.4 : cave.to + 2.4)
+      : z0;
+    const origin = inside ? { ...s, x: b.x + Swimming.axis(cave, exitZ), z: b.z + exitZ } : s;
+    const edge = landing(origin);
     if (!edge) return null;
     const { depth } = s.swim;
     const { nx, nz, inset } = edge;
     const x = edge.x - nx * inset,
       z = edge.z - nz * inset;
-    const distance = Math.hypot(x - nx * 0.63 - s.x, z - nz * 0.63 - s.z);
-    const turn = Math.atan2(nx, nz) - Math.PI - s.yaw;
+    const distance = Math.hypot(x - nx * 0.63 - origin.x, z - nz * 0.63 - origin.z);
+    // Aim down the open passage before turning towards the handholds.
+    const bearing = inside ? Math.atan2(s.x - origin.x, s.z - origin.z) : s.yaw;
+    const exitYaw = s.yaw + Math.atan2(Math.sin(bearing - s.yaw), Math.cos(bearing - s.yaw));
+    const turn = Math.atan2(nx, nz) - Math.PI - exitYaw;
     const angle = Math.atan2(Math.sin(turn), Math.cos(turn));
-    const approach = Math.max(0.48, Math.abs(angle) / 3.8, distance / 4.4, depth / 3.45);
+    const approach = Math.max(
+      0.48,
+      Math.abs(angle) / 3.8,
+      distance / 4.4,
+      depth / (b.channel ? 6.1 : 3.45),
+    );
+    const passage = inside ? Math.max(1.6, Math.hypot(origin.x - s.x, exitZ - z0) / 4.3) : 0;
     return {
       ...edge,
       x,
@@ -167,7 +190,12 @@ const Shoreline = (() => {
       start: { x: s.x, y: s.y, z: s.z, depth, yaw: s.yaw, pitch: s.pitch },
       angle,
       approach,
-      time: -approach,
+      passage,
+      exitYaw,
+      cave,
+      originX: origin.x,
+      exitZ,
+      time: -approach - passage,
     };
   }
 
@@ -176,21 +204,45 @@ const Shoreline = (() => {
       c = f.climb;
     const t = (c.time = Math.min(duration, c.time + dt));
     const { start, nx, nz } = c;
+    if (t < -c.approach) {
+      const b = f.b,
+        q = smoothstep(t, -c.approach - c.passage, -c.approach);
+      const z0 = start.z - b.z,
+        z = lerp(z0, c.exitZ, q);
+      const a = Swimming.axis(c.cave, z0);
+      const elapsed = t + c.approach + c.passage;
+      s.yaw = lerp(start.yaw, c.exitYaw, smoothstep(elapsed, 0, 0.88));
+      s.facing = s.yaw + Math.PI;
+      const dx = s.x,
+        dz = s.z;
+      s.x = b.x + Swimming.axis(c.cave, z) + (start.x - b.x - a) * (1 - q);
+      s.z = b.z + z;
+      f.depth = Swimming.floorDepth(z) - lerp(Swimming.floorDepth(z0) - start.depth, 5, q);
+      s.y = s.ground = b.y - 0.46 - f.depth;
+      s.speed = Math.hypot(s.x - dx, s.z - dz) / dt;
+      f.pace = THREE.MathUtils.damp(f.pace, 1, 6, dt);
+      f.stroke += dt * 5;
+      return;
+    }
     const turn = smoothstep(t + c.approach, 0, Math.min(0.86, c.approach));
-    s.yaw = start.yaw + c.angle * turn;
+    s.yaw = c.exitYaw + c.angle * turn;
     if (!s.firstPerson) s.pitch = lerp(start.pitch, 0.14, turn);
     s.facing = s.yaw + Math.PI;
     s.turn = THREE.MathUtils.damp(s.turn, 0, 9, dt);
     const progress = smoothstep(t, -c.approach, 0);
-    f.depth = start.depth * (1 - progress);
+    // Rise clear of the vault before crossing toward the bank.
+    const depth = c.passage ? Swimming.floorDepth(c.exitZ) - 5 : start.depth;
+    const rising = f.b.channel && c.cave && depth > 1;
+    f.depth = depth * (1 - (rising ? smoothstep(progress, 0, 0.64) : progress));
     const prevX = s.x,
       prevZ = s.z;
     if (t < 0) {
       // Swim to the handholds and surface from the actual depth, even when
       // the exit was requested in the middle of a dive.
-      s.x = lerp(start.x, c.x - nx * 0.63, progress);
-      s.z = lerp(start.z, c.z - nz * 0.63, progress);
-      s.y = lerp(start.y, f.b.y - 0.46, progress);
+      const drift = rising ? smoothstep(progress, 0.58, 1) : progress;
+      s.x = lerp(c.originX, c.x - nx * 0.63, drift);
+      s.z = lerp(f.b.z + c.exitZ, c.z - nz * 0.63, drift);
+      s.y = rising ? f.b.y - 0.46 - f.depth : lerp(start.y, f.b.y - 0.46, progress);
       s.speed = Math.hypot(s.x - prevX, s.z - prevZ) / dt;
       f.rate = THREE.MathUtils.damp(f.rate, 0, 8, dt);
       f.pace = THREE.MathUtils.damp(f.pace, smoothstep(s.speed, 0, 3.5), 8, dt);

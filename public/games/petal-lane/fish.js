@@ -10,6 +10,22 @@ function reefFish(root, clock) {
     [0xffde34, 0xffffde, 0x3d3261, 0xff9435],
   ];
   const schools = [];
+  // Schools at each open shelf, in the vaults and in the water above.
+  const shoals = [{ mid: 0, reach: 7 }];
+  for (const side of [-1, 1])
+    for (const [mid, reach] of [
+      [20, 11],
+      [81, 11],
+      [147, 12],
+      [205, 6],
+    ])
+      shoals.push({ mid: side * mid, reach });
+  for (const cave of Swimming.tunnels) {
+    const mid = cave.side * (cave.from + cave.to) * 0.5;
+    shoals.push({ mid, reach: 10, cave }, { mid, reach: 10, high: true });
+  }
+  const schoolSize = 3;
+
   for (const [kind, [body, stripe, rim, fin]] of palettes.entries()) {
     const xyz = [],
       colors = [],
@@ -159,7 +175,7 @@ function reefFish(root, clock) {
       `,
         );
     };
-    const count = kind === 0 ? 10 : 8;
+    const count = shoals.length * schoolSize;
     const fish = new THREE.InstancedMesh(g, m, count + 2);
     fish.frustumCulled = false;
     root.add(fish);
@@ -169,7 +185,7 @@ function reefFish(root, clock) {
       curious: [0, 1].map(() => ({ position: new THREE.Vector3(), heading: new THREE.Vector3() })),
       swimmers: Array.from({ length: count }, (_, i) => ({
         size: 0.71 + rand() * 0.49,
-        phase: (tau * i) / count + rand() * 0.39,
+        phase: (tau * i) / (kind === 0 ? 10 : 8) + rand() * 0.39,
         offset: rand() - 0.5,
         radius: 0.31 + 0.61 * rand(),
         avoid: new THREE.Vector3(),
@@ -193,29 +209,63 @@ function reefFish(root, clock) {
     const push = 1 - THREE.MathUtils.smoothstep(distance, 0, 2.65);
     obj.position.addScaledVector(away.normalize(), 1.76 * push);
   }
+  function clearBed(b) {
+    const p = obj.position;
+    const depth = b.channel ? Swimming.floorDepth(p.z) : b.deep;
+    p.y = THREE.MathUtils.clamp(p.y, 1.34 - depth, -0.36);
+    if (!b.channel) return;
+    const c = Swimming.tunnelAt(p.z, 0.65);
+    if (!c) return;
+    const h = Swimming.section(c, p.x, p.z, -p.y);
+    if (Math.max(h.inner, h.outer) >= 0.65) return;
+    const correction = (h.inner > h.outer ? h.inner - 0.65 : 0.65 - h.outer) / h.radius;
+    p.x += correction * h.dx;
+    p.y += correction * h.up;
+  }
   return (s, b, eye) => {
     lens.set(eye.x - b.x, eye.y - b.y, eye.z - b.z);
     const dt = Math.min(0.1, Math.max(0, s.time - last));
     last = s.time;
     for (const { fish, swimmers, kind, curious } of schools) {
-      fish.count = Math.min(swimmers.length, Math.max(4, Math.round(b.w * 0.67)));
-      for (let i = 0; i < fish.count; i++) {
+      const count = b.channel
+        ? swimmers.length
+        : Math.min(kind === 0 ? 10 : 8, Math.max(4, Math.round(b.w * 0.67)));
+      fish.count = 0;
+      for (let i = 0; i < count; i++) {
+        const zone = shoals[Math.floor(i / schoolSize)];
+        if (b.channel && Math.abs(zone.mid - lens.z) > zone.reach + 44) continue;
         const f = swimmers[i],
           dir = kind % 2 === 0 ? 1 : -1;
         function at(t, target) {
           const a = (dir * t * (1.38 + 0.14 * kind)) / Math.max(3, b.w * 0.61) + f.phase + kind * 1.71;
           const drift = Math.sin(a * 3 + f.phase + t * 0.286);
-          const h =
-            b.deep * (0.16 + 0.187 * kind + 0.14 * f.offset) + 0.32 * Math.sin(t * 0.74 + f.phase);
+          const level = 0.16 + 0.187 * kind + 0.14 * f.offset;
+          const bob = 0.32 * Math.sin(t * 0.74 + f.phase);
+          if (b.channel) {
+            const z = zone.mid + zone.reach * Math.cos(a);
+            const c = zone.cave;
+            const bed = Swimming.floorDepth(z);
+            const h = c
+              ? bed - 2.8 - level * (c.radius - 2)
+              : zone.high
+                ? Math.max(0.82, bed - 15) * level
+                : bed * level;
+            const rx = c ? c.radius * 0.58 : zone.reach === 6 ? 11 : 14;
+            const axis = c ? Swimming.axis(c, z) : Swimming.bend(z);
+            target.set(axis + rx * f.radius * Math.sin(a), -Math.max(0.85, h + bob), z);
+            return;
+          }
+          const h = b.deep * level + bob;
           const u = b.inner
             ? b.inner + 1.04 + (b.w - b.inner - 2.08) * f.radius + drift * 0.36
             : (b.w - 1.09) * f.radius + drift * 0.36;
           const rx = Math.max(0.56, u),
-            rz = b.channel ? rx * 1.97 : (rx * b.h) / b.w;
-          const z = b.channel ? ((i % 3) - 1) * 46 + rz * Math.cos(a) : rz * Math.cos(a);
-          target.set(rx * Math.sin(a) + (b.channel ? Swimming.bend(z) : 0), -Math.max(0.64, h), z);
+            rz = (rx * b.h) / b.w;
+          const z = rz * Math.cos(a);
+          target.set(rx * Math.sin(a), -Math.max(0.64, h), z);
         }
         at(s.time, sample);
+        if (b.channel && sample.distanceToSquared(lens) > 32 * 32) continue;
         at(s.time + 0.054, ahead);
         ahead.sub(sample);
         sep.set(b.x + sample.x - s.x, b.y + sample.y - s.y, b.z + sample.z - s.z);
@@ -225,7 +275,7 @@ function reefFish(root, clock) {
         obj.position.copy(sample).add(f.avoid);
         if (b.channel && Math.abs(obj.position.z) < 5) obj.position.x = Math.max(-3.6, obj.position.x);
         clearLens();
-        obj.position.y = THREE.MathUtils.clamp(obj.position.y, -b.deep + 1.34, -0.36);
+        clearBed(b);
         const speed = Math.hypot(ahead.x, ahead.z);
         obj.rotation.set(
           -Math.atan2(ahead.y, speed),
@@ -235,7 +285,7 @@ function reefFish(root, clock) {
         );
         obj.scale.setScalar(f.size * (b.w < 7 ? 0.68 : 1));
         obj.updateMatrix();
-        fish.setMatrixAt(i, obj.matrix);
+        fish.setMatrixAt(fish.count++, obj.matrix);
       }
       // A small pair investigates the swimmer, crossing her path and
       // turning away. Limit pursuit speed so she can swim past them.
@@ -253,7 +303,8 @@ function reefFish(root, clock) {
             s.z - Math.sin(yaw) * radius - Math.cos(yaw) * lead,
           );
           Swimming.confine(b, sample, 0.46);
-          sample.y = THREE.MathUtils.clamp(sample.y, b.y - b.deep + 1.35, b.y - 0.59);
+          const depth = b.channel ? Swimming.floorDepth(sample.z - b.z) : b.deep;
+          sample.y = THREE.MathUtils.clamp(sample.y, b.y - depth + 1.35, b.y - 0.59);
           if (previous !== s.swim) {
             f.position.copy(sample);
             f.heading.set(side * Math.cos(yaw), 0, -side * Math.sin(yaw));
@@ -268,7 +319,7 @@ function reefFish(root, clock) {
           }
           obj.position.set(f.position.x - b.x, f.position.y - b.y, f.position.z - b.z);
           clearLens();
-          obj.position.y = THREE.MathUtils.clamp(obj.position.y, -b.deep + 1.34, -0.36);
+          clearBed(b);
           obj.rotation.set(
             -0.41 * f.heading.y,
             Math.atan2(f.heading.x, f.heading.z),

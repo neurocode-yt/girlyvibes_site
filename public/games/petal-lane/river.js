@@ -22,24 +22,28 @@ function riverBanks(art, meadow) {
     }
   }
   for (const side of [-1, 1]) {
-    for (let j = 0; j <= 150; j++) {
-      const z = j - 75;
+    for (let j = 0; j <= b.span * 2; j++) {
+      const z = j - b.span;
       rock(b.x + Swimming.bend(z) + b.w * side, b.z + z, j);
     }
-    for (let j = 1; j < 45; j++) {
-      const a = (Math.PI * j) / 45;
-      rock(b.x + Swimming.bend(side * 75) + b.w * Math.cos(a), b.z + side * (75 + b.w * Math.sin(a)), j);
+    for (let j = 1; j < 56; j++) {
+      const a = (Math.PI * j) / 56;
+      rock(
+        b.x + Swimming.bend(side * b.span) + b.w * Math.cos(a),
+        b.z + side * (b.span + b.w * Math.sin(a)),
+        j,
+      );
     }
-    for (let j = -6; j <= 6; j++) {
+    for (let j = -16; j <= 16; j++) {
       const z = 11.9 * j;
       if (Math.abs(j) < 1) continue;
-      const x = b.x + Swimming.bend(z) + side * (19 + rand() * 2);
+      const x = b.x + Swimming.bend(z) + side * (b.w + 4.8 + rand() * 2);
       meadow.tree(x, b.z + z, 1.13 + 0.37 * rand(), j % 3 === 0);
       for (let k = 0; k < 6; k++) meadow.plant(k % 3, x - side * 2, 0, b.z + z + k - 3, 1.29, 0.85);
     }
   }
   // A pearl shrine marks the family's home from the opposite bank.
-  const x = b.x - 16;
+  const x = b.x - b.w - 1.3;
   for (const k of [-1, 1]) {
     post(x, 1.64, b.z + 3 * k, 0.27, 3.3, 0xffdbbc);
     ball(x, 3.28, b.z + 3 * k, 0.43, 0.43, 0.43, 0xfff7cd);
@@ -64,20 +68,15 @@ function riverBed(root, clock) {
     art = Art.scenery(root);
   const { ball, clump, post, beam, put } = art;
   const b = Swimming.pearl;
-  const geo = new THREE.PlaneGeometry(52, 202, 64, 202);
+  riverStone(root, clock);
+  const geo = new THREE.PlaneGeometry(54, 2 * b.h + 10, 68, 2 * b.h + 10);
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i),
       z = pos.getZ(i);
-    const edge = Swimming.bank(x + b.x, z + b.z);
-    pos.setY(
-      i,
-      -9.3 +
-        0.13 * Math.sin(x * 2 + z) +
-        0.23 * Math.cos(z * 0.43) +
-        10 * THREE.MathUtils.smoothstep(edge.gap, 0, 1.65),
-    );
+    const depth = Swimming.floorDepth(z);
+    pos.setY(i, -depth - 0.27 + 0.13 * Math.sin(x * 2 + z) + 0.19 * Math.cos(z * 0.43));
   }
   geo.computeVertexNormals();
   const sand = new THREE.MeshLambertMaterial({ color: 0xffe0a4, side: THREE.DoubleSide });
@@ -99,21 +98,37 @@ function riverBed(root, clock) {
    float a=sin(p.x*2.+sin(p.y*2.4+clock))+cos(p.y*2.8+.8*sin(p.x*1.7-clock*.83));
    float c=sin(p.x*4.2-clock*.68)+cos(p.y*4.7+clock*.78);
    float light=pow(max(0.,1.-abs(a+.38*c)),6.);
-   diffuseColor.rgb*=vec3(.37,.84,.88)*(.78+.12*sin(p.x*14.+sin(p.y*4.)))+light*vec3(.52,1.1,1.);
+   float shadow=0.;
+   ${Swimming.tunnels
+     .map(
+       (c) => `{
+     float d=sandPos.z*${c.side}.;
+     float edge=min(d-${c.from}.,${c.to}.-d);
+     float x=abs(sandPos.x-${Swimming.riverShape.z}.*sin(sandPos.z*${Swimming.riverShape.w}));
+     shadow+=smoothstep(-1.8,2.7,edge)*(1.-smoothstep(${c.radius},${c.radius + 4},x));
+   }`,
+     )
+     .join('\n')}
+   float dark=smoothstep(8.,64.,-sandPos.y);
+   vec3 hue=mix(vec3(.37,.84,.88),vec3(.034,.079,.24),dark);
+   diffuseColor.rgb*=hue*(.78+.12*sin(p.x*14.+sin(p.y*4.)))+light*vec3(.52,1.1,1.)*(1.-.93*dark);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.005,.038,.10)+diffuseColor.rgb*vec3(.095,.13,.39),shadow);
+   diffuseColor.rgb*=.94+.12*fract(sin(dot(floor(sandPos.xz*74.),vec2(12.753,7.94)))*1923.7);
    `,
       );
   };
   root.add(new THREE.Mesh(geo, sand));
-  for (let j = 0; j < 250; j++) {
-    const z = rand() * 151 - 75,
+  for (let j = 0; j < 610; j++) {
+    const z = (2 * rand() - 1) * b.span,
+      floor = -Swimming.floorDepth(z),
       side = j % 2 ? 1 : -1;
-    const x = Swimming.bend(z) + side * (4 + rand() * 9);
-    clump(x, -9, z, 0.46 + rand(), 0.62 + rand(), 0.97, j % 2 ? 0x6a6699 : 0x547fa3);
+    const x = Swimming.bend(z) + side * (Swimming.tunnelAt(z, 1) ? 14 + rand() * 2 : 4.8 + rand() * 11);
+    clump(x, floor, z, 0.46 + rand(), 0.62 + rand(), 0.97, j % 2 ? 0x6a6699 : 0x547fa3);
     for (let i = -2; i <= 2; i++) {
       const h = 0.46 + rand() * 1.4;
       ball(
         x + 0.196 * i,
-        -8.85 + h * 0.54,
+        floor + 0.15 + h * 0.54,
         z + 0.49,
         0.101,
         h * 0.71,
@@ -126,20 +141,21 @@ function riverBed(root, clock) {
     }
     if (j % 3 === 0)
       for (let i = -2; i <= 2; i++) {
-        const y = -7.6 + rand();
-        beam(x, -8.9, z, x + i * 0.43, y, z + 0.28, 0.083, 0xff718c);
+        const y = floor + 1.4 + rand();
+        beam(x, floor + 0.1, z, x + i * 0.43, y, z + 0.28, 0.083, 0xff718c);
         ball(x + i * 0.43, y, z + 0.28, 0.102, 0.135, 0.107, 0xffc8a2);
       }
   }
   // Vary the submerged banks with outcrops, sea fans and pearl oysters.
-  for (let i = 0; i < 160; i++) {
-    const z = i - 80,
+  for (let i = 0; i < 2 * b.span; i++) {
+    const z = i - b.span,
+      floor = -Swimming.floorDepth(z),
       side = i % 2 ? 1 : -1;
-    const x = Swimming.bend(z) + side * 15.65;
-    for (let k = 0; k < 3; k++) {
+    const x = Swimming.bend(z) + side * (b.w + 1.45);
+    for (let k = 0; k < -floor / 3; k++) {
       clump(
         x,
-        -8.2 + k * 2.91,
+        Math.min(-1.9, floor + 0.65 + k * 3),
         z,
         1.52 + rand() * 0.21,
         1.9 + rand() * 0.52,
@@ -151,7 +167,7 @@ function riverBed(root, clock) {
       );
     }
     if (i % 3 === 0) {
-      const y = -7 + rand() * 3.7;
+      const y = floor + 2 + rand() * (-floor - 4);
       for (let j = -3; j <= 3; j++) {
         const tip = z + j * 0.315;
         beam(x - side * 1.53, y, z, x - side * 1.98, y + 1.38 - 0.084 * j * j, tip, 0.055, 0xd0467d);
@@ -169,14 +185,14 @@ function riverBed(root, clock) {
       }
     }
     if (i % 5 === 1) {
-      const u = x - side * (7 + rand() * 4);
-      ball(u, -8.91, z, 0.52, 0.18, 0.57, 0xc187de);
-      ball(u, -8.71, z, 0.37, 0.093, 0.438, 0xffc2d8);
-      ball(u, -8.54, z, 0.185, 0.185, 0.185, 0xfffce8);
+      const u = x - side * (Swimming.tunnelAt(z, 1) ? 4.7 : 7 + rand() * 4);
+      ball(u, floor + 0.09, z, 0.52, 0.18, 0.57, 0xc187de);
+      ball(u, floor + 0.29, z, 0.37, 0.093, 0.438, 0xffc2d8);
+      ball(u, floor + 0.46, z, 0.185, 0.185, 0.185, 0xfffce8);
       for (let j = -3; j <= 3; j++)
         ball(
           u + j * 0.12,
-          -8.46 - 0.031 * j * j,
+          floor + 0.54 - 0.031 * j * j,
           z - 0.367,
           0.12,
           0.48,
@@ -263,10 +279,18 @@ function riverBed(root, clock) {
         i % 2 ? cream : 0xf1b6ac,
       );
   });
+  riverLights(root, art, clock);
   art.finish();
   const points = [];
-  for (let i = 0; i < 2800; i++) points.push(rand() * 26 - 13, -rand() * 9, rand() * 166 - 83);
+  const heights = [];
+  for (let i = 0; i < 18000; i++) {
+    const z = (rand() * 2 - 1) * (b.h - 3),
+      h = Swimming.floorDepth(z);
+    points.push(Swimming.bend(z) + rand() * 32 - 16, -rand() * h, z);
+    heights.push(h);
+  }
   const g = new THREE.BufferGeometry();
+  g.setAttribute('height', new THREE.Float32BufferAttribute(heights, 1));
   g.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
   root.add(
     new THREE.Points(
@@ -275,8 +299,8 @@ function riverBed(root, clock) {
         uniforms: { clock },
         transparent: true,
         depthWrite: false,
-        vertexShader: `uniform float clock;varying float glow;void main(){
-     vec3 p=position;p.y=mod(p.y+clock*(.26+.13*sin(p.x)),9.)-9.;
+        vertexShader: `attribute float height;uniform float clock;varying float glow;void main(){
+     vec3 p=position;p.y=mod(p.y+clock*(.26+.13*sin(p.x)),height)-height;
      p.x+=.24*sin(p.z+clock);vec4 e=modelViewMatrix*vec4(p,1.);
      gl_Position=projectionMatrix*e;gl_PointSize=clamp(56./max(.1,-e.z),1.,18.);
      glow=smoothstep(1.,3.,-e.z)*(1.-smoothstep(10.,26.,-e.z));
@@ -285,5 +309,33 @@ function riverBed(root, clock) {
       }),
     ),
   );
-  return riverFamily(root);
+  // Only submit submerged batches within the underwater fog range.
+  const statics = root.children.filter((m) => m.isMesh);
+  for (const m of statics) {
+    if (m.isInstancedMesh) {
+      m.computeBoundingSphere();
+      m.userData.near = m.geometry;
+    } else m.geometry.computeBoundingSphere();
+  }
+  const family = new THREE.Group(),
+    viewer = new THREE.Vector3();
+  root.add(family);
+  const swim = riverFamily(family),
+    pods = riverPods(root, clock),
+    nettles = seaNettles(root, clock);
+  return (s, eye) => {
+    viewer.copy(eye).sub(root.parent.position);
+    for (const m of statics) {
+      const sphere = m.isInstancedMesh ? m.boundingSphere : m.geometry.boundingSphere;
+      const d = viewer.distanceToSquared(sphere.center);
+      m.visible = d < (54 + sphere.radius) ** 2;
+      if (m.visible && m.userData.distant) {
+        m.geometry = d < (sphere.radius + 8) ** 2 ? m.userData.near : m.userData.distant;
+      }
+    }
+    family.visible = Math.abs(viewer.z) < 119 && viewer.y > -48;
+    if (family.visible) swim(s, eye);
+    pods(s, eye);
+    nettles(s, eye);
+  };
 }

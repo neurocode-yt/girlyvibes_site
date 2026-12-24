@@ -233,6 +233,17 @@ dialog {
   color: white;
   font-variant-numeric: tabular-nums;
 }
+@media (max-aspect-ratio: 1/1) {
+  /* Keep the river name and the depth readout on separate lines even
+     when a narrow screen shows the first-person hands. */
+  #hud:has(#swim-controls:not([hidden])) #location {
+    right: 50%;
+    transform: translateX(50%);
+    bottom: calc(var(--bottom) + 230px);
+    font-size: 15px;
+    white-space: nowrap;
+  }
+}
 #swim-controls button {
   min-height: 51px;
   touch-action: none;

@@ -19,15 +19,109 @@ const Swimming = (() => {
   lake(0, Cavern.zAt(304), 20, 20, surface, { park: true, boats: true });
   // The same curved centreline and rounded ends drive rendering, the map,
   // land collisions, swimmer bounds, camera clearance and hand placement.
-  const pearl = lake(-301, -24, 14, 89, 0.12, { deep: 9, channel: true });
+  const span = 200,
+    halfWidth = 18;
+  const pearl = lake(-304, -24, halfWidth, span + halfWidth, 0.12, { deep: 74, channel: true, span });
+  const meander = 4,
+    frequency = Math.PI / 80;
+  // Share the same dimensions with both water shaders.
+  const riverShape = new THREE.Vector4(span, halfWidth, meander, frequency);
   function bend(z) {
-    return 5 * Math.sin((clamp(z, -75, 75) * Math.PI) / 50);
+    return meander * Math.sin(clamp(z, -span, span) * frequency);
+  }
+  // A flat nursery, a long descending shelf, then an abyssal plain.
+  // All river coordinates here are relative to the cottage's reach.
+  function floorDepth(z) {
+    const d = clamp(Math.abs(z) - 10, 0, 190);
+    const slope = d < 16 ? (d * d) / 32 : d > 174 ? 174 - (190 - d) ** 2 / 32 : d - 8;
+    return 9 + ((pearl.deep - 9) * slope) / 174;
+  }
+  const tunnels = [];
+  for (const side of [-1, 1]) {
+    for (const [tier, from, to, radius, names] of [
+      [0, 38, 64, 6.6, ['Pearl Passage', 'Coral Arcade']],
+      [1, 99, 129, 7.7, ['Sapphire Grotto', 'Sunset Caverns']],
+      [2, 165, 194, 8.8, ['Starlight Vault', 'Moon Jelly Hall']],
+    ])
+      tunnels.push({ side, tier, from, to, radius, wall: 3.3, name: names[side === 1 ? 1 : 0] });
+  }
+  function tunnelAt(z, pad = 0) {
+    for (const c of tunnels) {
+      const d = z * c.side;
+      if (d >= c.from - pad && d <= c.to + pad) return c;
+    }
+    return null;
+  }
+  function axis(c, z) {
+    return bend(z) + 1.45 * Math.sin((Math.PI * (z * c.side - c.from)) / (c.to - c.from)) * c.side;
+  }
+  function section(c, x, z, depth) {
+    const d = c.side * z;
+    const dx = x - axis(c, z),
+      up = Math.max(0, floorDepth(z) - depth - 2);
+    const radius = Math.hypot(dx, up);
+    return {
+      dx,
+      up,
+      radius,
+      inner: c.radius - radius,
+      outer: radius - c.radius - c.wall,
+      end: Math.max(c.from - d, d - c.to),
+    };
+  }
+  // Positive in the water, negative inside stone. The same arched section
+  // is used by the mesher, swimmer, wildlife, shore routing and camera.
+  function waterRoom(x, z, depth) {
+    const floor = floorDepth(z) - depth;
+    const c = tunnelAt(z, 3);
+    if (!c) return floor;
+    const h = section(c, x, z, depth);
+    return Math.min(floor, Math.max(h.end, h.inner, h.outer));
+  }
+  function reefStep(s, oldZ) {
+    const f = s.swim,
+      z = s.z - pearl.z,
+      c = tunnelAt(z, 1.4);
+    if (c) {
+      const pad = 1.37;
+      const h = section(c, s.x - pearl.x, z, f.depth);
+      // Follow the slope through the passage without taking away Dive/Up.
+      if (h.inner > 0 && h.end <= 0) f.depth += floorDepth(z) - floorDepth(oldZ);
+      const q = section(c, s.x - pearl.x, z, f.depth);
+      if (Math.max(q.inner, q.outer, q.end) < pad) {
+        if (q.end >= Math.max(q.inner, q.outer)) {
+          s.z = pearl.z + c.side * (z * c.side < c.from ? c.from - pad : c.to + pad);
+        } else {
+          const delta = (q.inner > q.outer ? q.inner - pad : pad - q.outer) / q.radius;
+          s.x += delta * q.dx;
+          f.depth -= delta * q.up;
+        }
+      }
+    }
+    const maxDepth = floorDepth(s.z - pearl.z) - 1.78;
+    f.depth = clamp(f.depth, 0, maxDepth);
+    if (f.depth === maxDepth && f.rate > 0) f.rate = 0;
+  }
+  function area(s) {
+    const z = s.z - pearl.z,
+      c = tunnelAt(z, 10);
+    if (c) {
+      const h = section(c, s.x - pearl.x, z, s.swim.depth);
+      if (h.end <= 0) return h.inner > 0 ? c.name : 'Above ' + c.name;
+      const lip = THREE.MathUtils.clamp(Math.abs(z), c.from, c.to);
+      const target = Math.round(floorDepth(lip) - 5);
+      return s.swim.depth < target - 1 ? c.name + ' ↓ ' + target + ' m' : c.name;
+    }
+    if (Math.abs(z) < 15) return 'Mermaid River';
+    if (Math.abs(z) < 38) return 'Dolphin Shoals';
+    if (Math.abs(z) < 99) return 'Manta Gardens';
+    return Math.abs(z) < 165 ? 'Lantern Reef' : 'Midnight Deep';
   }
   function bank(x, z) {
     const dz = z - pearl.z,
-      end = dz - clamp(dz, -75, 75);
+      end = dz - clamp(dz, -span, span);
     const dx = x - pearl.x - bend(dz);
-    const slope = Math.abs(dz) < 75 ? (Math.PI / 10) * Math.cos((dz * Math.PI) / 50) : 0;
+    const slope = Math.abs(dz) < span ? meander * frequency * Math.cos(dz * frequency) : 0;
     const length = Math.hypot(dx, end);
     const nx = length ? dx / length : 1,
       nz = length ? end / length - slope * nx : 0;
@@ -55,7 +149,10 @@ const Swimming = (() => {
     if (s.ride || s.swim) return null;
     let chosen = null;
     for (const b of basins) {
-      if (Math.abs(s.x - b.x) > b.w + (b.channel ? 5 : 0) + reach || Math.abs(s.z - b.z) > b.h + reach)
+      if (
+        Math.abs(s.x - b.x) > b.w + (b.channel ? meander : 0) + reach ||
+        Math.abs(s.z - b.z) > b.h + reach
+      )
         continue;
       const dist = gap(b, s.x, s.z);
       if (dist < reach) {
@@ -207,9 +304,10 @@ const Swimming = (() => {
     s.yaw -= s.turn * dt * 2.18;
     s.facing = s.yaw + Math.PI;
     const forward = clamp(m.forward, -1, 1);
-    const v = forward * (m.sprint ? 5.4 : 3.45);
+    const boost = b.channel ? smoothstep(Math.abs(s.z - b.z), 12, 34) : 0;
+    const v = forward * (m.sprint ? 5.4 + 2.55 * boost : 3.45 + 1.69 * boost);
     const vertical = clamp(m.vertical || 0, -1, 1);
-    f.rate = damp(f.rate, vertical * 3.45, 7.4, dt);
+    f.rate = damp(f.rate, vertical * (3.45 + 2.61 * boost), 7.4, dt);
     f.depth = clamp(f.depth + f.rate * dt, 0, b.deep - 1.78);
     if (f.depth === 0 || f.depth === b.deep - 1.78) f.rate = 0;
     const x = s.x,
@@ -232,6 +330,7 @@ const Swimming = (() => {
       }
     }
     confine(b, s);
+    if (b.channel) reefStep(s, z - b.z);
     // Predict camera contacts from actual movement along the bank.
     // Held input into a solid wall should not keep pulling the lens in.
     f.travelX = damp(f.travelX, (s.x - x) / dt, 12, dt);
@@ -240,6 +339,29 @@ const Swimming = (() => {
     f.pace = damp(f.pace, smoothstep(Math.hypot(s.speed, f.rate), 0, 3.5), 5.5, dt);
     f.stroke += dt * (2.68 + f.pace * 3.46);
     s.y = s.ground = b.y - 0.46 - f.depth + 0.048 * Math.sin(f.stroke * 1.4);
+  }
+  // Shorten the complete sight line at a rock vault, including its vertical
+  // component. Release more slowly when the swimmer clears the lip.
+  function clipReef(s, eye, dt) {
+    const f = s.swim,
+      b = f.b;
+    if (f.depth < 1 && !f.reefReach) return;
+    const dx = eye.x - s.x,
+      dz = eye.z - s.z,
+      dy = eye.y - b.y + f.depth;
+    const length = Math.hypot(dx, dy, dz),
+      steps = Math.max(1, Math.ceil(length / 0.105));
+    let reach = 1;
+    for (let j = 1; j <= steps; j++) {
+      const a = j / steps;
+      const room = waterRoom(s.x - b.x + a * dx, s.z - b.z + a * dz, f.depth - a * dy);
+      if (room < 0.62) {
+        reach = (j - 1) / steps;
+        break;
+      }
+    }
+    f.reefReach = Math.min(reach, damp(f.reefReach ?? 1, reach, 6, dt));
+    eye.set(s.x + dx * f.reefReach, b.y - f.depth + dy * f.reefReach, s.z + dz * f.reefReach);
   }
   function camera(s, view, portrait, waterArm, dt) {
     const { b, depth, climb } = s.swim;
@@ -275,6 +397,7 @@ const Swimming = (() => {
     );
     eye.y = clamp(eye.y, b.y - b.deep + 0.78, b.y + 3.8);
     const close = waterArm(s, eye, back, dt);
+    if (b.channel) clipReef(s, eye, dt);
     // Ease around her shoulder for the press-up, keeping the camera on
     // the water side. Leave room for her head as she straightens up.
     const side = climb
@@ -305,6 +428,14 @@ const Swimming = (() => {
   }
   return {
     pearl,
+    riverShape,
+    floorDepth,
+    tunnels,
+    tunnelAt,
+    section,
+    axis,
+    waterRoom,
+    area,
     bend,
     bank,
     basins,

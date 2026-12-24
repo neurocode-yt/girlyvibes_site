@@ -477,7 +477,7 @@ const Valley = (() => {
   ];
   const reward = 15;
   function district(x, z) {
-    if (x < -278 && Math.abs(z + 24) < 100) return destinations.pearl.name;
+    if (x < -278 && Math.abs(z + 24) < Swimming.pearl.h + 5) return destinations.pearl.name;
     if (z < bounds.north || (z < -254 && Math.abs(x) < 20)) return Cavern.district(x, z);
     if (Math.abs(x) < 28 && z > 65 && z < 130) return destinations.park.name;
     if (z < -109 && Math.abs(x) < 110) return destinations.garden.name;
