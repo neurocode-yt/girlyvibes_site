@@ -5048,6 +5048,3034 @@ window.GIRLY_VIBES_CATALOG = {
       "width": 941,
       "height": 1672,
       "bodyOcclusion": "M 431 1564 L 427 1575 426 1583 425 1584 425 1594 428 1601 436 1608 444 1612 460 1617 471 1623 479 1632 480 1635 486 1644 495 1653 501 1656 507 1657 510 1659 515 1660 523 1664 526 1664 527 1665 537 1665 543 1662 556 1660 564 1656 571 1648 572 1641 571 1640 570 1635 563 1628 553 1622 543 1613 542 1613 532 1603 532 1602 524 1593 517 1594 513 1589 508 1589 507 1588 507 1586 502 1584 498 1578 495 1578 494 1577 494 1573 491 1569 488 1569 486 1567 486 1564 Z M 265 1564 L 266 1565 266 1569 267 1570 267 1574 268 1575 268 1586 269 1587 269 1621 274 1632 289 1649 296 1654 302 1655 305 1657 308 1657 309 1658 354 1659 355 1658 358 1658 362 1655 362 1653 363 1652 362 1645 359 1639 357 1637 353 1628 351 1626 344 1610 344 1607 342 1602 342 1597 341 1596 340 1580 340 1583 336 1587 321 1587 318 1585 311 1585 305 1579 301 1579 300 1578 299 1573 293 1566 293 1564 Z"
+    },
+    {
+      "id": "terracotta-button-mini",
+      "name": "Terracotta Button Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/terracotta-button-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "bordeaux-tennis-mini",
+      "name": "Bordeaux Tennis Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/bordeaux-tennis-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "washed-denim-mini",
+      "name": "Washed Denim Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/washed-denim-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "ice-blue-buckle-mini",
+      "name": "Ice Blue Buckle Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/ice-blue-buckle-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "black-cargo-mini",
+      "name": "Black Cargo Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/black-cargo-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "indigo-button-mini",
+      "name": "Indigo Button Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/indigo-button-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "wine-drawstring-mini",
+      "name": "Wine Drawstring Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/wine-drawstring-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "vanilla-pleated-mini",
+      "name": "Vanilla Pleated Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/vanilla-pleated-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "denim-lace-up-mini",
+      "name": "Denim Lace Up Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/denim-lace-up-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "cream-ribbon-mini",
+      "name": "Cream Ribbon Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/cream-ribbon-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "onyx-lace-up-mini",
+      "name": "Onyx Lace Up Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/onyx-lace-up-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "sky-bow-mini",
+      "name": "Sky Bow Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/sky-bow-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "slate-ribbon-mini",
+      "name": "Slate Ribbon Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/slate-ribbon-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "honey-lace-mini",
+      "name": "Honey Lace Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/honey-lace-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "licorice-tiered-mini",
+      "name": "Licorice Tiered Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/licorice-tiered-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "porcelain-pleats",
+      "name": "Porcelain Pleats",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/porcelain-pleats.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "blues-pleated-mini",
+      "name": "Blues Pleated Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/blues-pleated-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "strawberry-plaid-mini",
+      "name": "Strawberry Plaid Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/strawberry-plaid-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "snow-wrap-mini",
+      "name": "Snow Wrap Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/snow-wrap-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "peony-ruffle-mini",
+      "name": "Peony Ruffle Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/peony-ruffle-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "espresso-ribbon-mini",
+      "name": "Espresso Ribbon Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/espresso-ribbon-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "ivory-bow-layers",
+      "name": "Ivory Bow Layers",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/ivory-bow-layers.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "white-buckle-pleats",
+      "name": "White Buckle Pleats",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/white-buckle-pleats.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "glossy-black-pleats",
+      "name": "Glossy Black Pleats",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/glossy-black-pleats.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "charcoal-strap-mini",
+      "name": "Charcoal Strap Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/charcoal-strap-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "graphite-belt-mini",
+      "name": "Graphite Belt Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/graphite-belt-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "silver-satin-mini",
+      "name": "Silver Satin Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/silver-satin-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "mocha-sparkle-wrap",
+      "name": "Mocha Sparkle Wrap",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/mocha-sparkle-wrap.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "garnet-bow-mini",
+      "name": "Garnet Bow Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/garnet-bow-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "dusty-rose-knot-mini",
+      "name": "Dusty Rose Knot Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/dusty-rose-knot-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "plum-lace-wrap",
+      "name": "Plum Lace Wrap",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/plum-lace-wrap.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "wine-heart-buckles",
+      "name": "Wine Heart Buckles",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/wine-heart-buckles.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "pink-contrast-ruffles",
+      "name": "Pink Contrast Ruffles",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/pink-contrast-ruffles.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "black-ballet-mini",
+      "name": "Black Ballet Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/black-ballet-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "pistachio-bloom-mini",
+      "name": "Pistachio Bloom Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/pistachio-bloom-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "petal-ribbon-mini",
+      "name": "Petal Ribbon Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/petal-ribbon-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "mocha-dot-skirt",
+      "name": "Mocha Dot Skirt",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/mocha-dot-skirt.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "lilac-heart-plaid",
+      "name": "Lilac Heart Plaid",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/lilac-heart-plaid.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "sky-lace-up-denim",
+      "name": "Sky Lace Up Denim",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/sky-lace-up-denim.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "black-tartan-ruffles",
+      "name": "Black Tartan Ruffles",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/black-tartan-ruffles.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "taupe-button-plaid",
+      "name": "Taupe Button Plaid",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/taupe-button-plaid.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "candy-hearts-mini",
+      "name": "Candy Hearts Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/candy-hearts-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "cream-side-bow-mini",
+      "name": "Cream Side Bow Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/cream-side-bow-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "sage-garden-wrap",
+      "name": "Sage Garden Wrap",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/sage-garden-wrap.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "champagne-slit-midi",
+      "name": "Champagne Slit Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/champagne-slit-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "plum-blossom-mini",
+      "name": "Plum Blossom Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/plum-blossom-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "buttercup-floral-midi",
+      "name": "Buttercup Floral Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/buttercup-floral-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "pink-meadow-midi",
+      "name": "Pink Meadow Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/pink-meadow-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "ivory-ribbon-wrap",
+      "name": "Ivory Ribbon Wrap",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/ivory-ribbon-wrap.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "olive-satin-midi",
+      "name": "Olive Satin Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/olive-satin-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "ballet-satin-midi",
+      "name": "Ballet Satin Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/ballet-satin-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "bluebell-garden-wrap",
+      "name": "Bluebell Garden Wrap",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/bluebell-garden-wrap.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "ash-tiered-midi",
+      "name": "Ash Tiered Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/ash-tiered-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "ivy-floral-midi",
+      "name": "Ivy Floral Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/ivy-floral-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "rose-border-midi",
+      "name": "Rose Border Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/rose-border-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "ocean-lace-up-mini",
+      "name": "Ocean Lace Up Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/ocean-lace-up-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "cloud-gingham-midi",
+      "name": "Cloud Gingham Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/cloud-gingham-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "lemon-gingham-midi",
+      "name": "Lemon Gingham Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/lemon-gingham-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "sage-gingham-midi",
+      "name": "Sage Gingham Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/sage-gingham-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "sepia-blossom-flare",
+      "name": "Sepia Blossom Flare",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/sepia-blossom-flare.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "chocolate-mermaid-midi",
+      "name": "Chocolate Mermaid Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/chocolate-mermaid-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "charcoal-lace-midi",
+      "name": "Charcoal Lace Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/charcoal-lace-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "garnet-rose-lace",
+      "name": "Garnet Rose Lace",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/garnet-rose-lace.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "petrol-lace-midi",
+      "name": "Petrol Lace Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/petrol-lace-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "vanilla-tiered-lace",
+      "name": "Vanilla Tiered Lace",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/vanilla-tiered-lace.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "rose-plaid-pleats",
+      "name": "Rose Plaid Pleats",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/rose-plaid-pleats.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "crimson-marble-wrap",
+      "name": "Crimson Marble Wrap",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/crimson-marble-wrap.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "navy-magnolia-midi",
+      "name": "Navy Magnolia Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/navy-magnolia-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "peach-blossom-tiers",
+      "name": "Peach Blossom Tiers",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/peach-blossom-tiers.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "royal-embroidered-midi",
+      "name": "Royal Embroidered Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/royal-embroidered-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "smoky-mesh-midi",
+      "name": "Smoky Mesh Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/smoky-mesh-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "bronze-satin-wrap",
+      "name": "Bronze Satin Wrap",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/bronze-satin-wrap.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "wine-mesh-flare",
+      "name": "Wine Mesh Flare",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/wine-mesh-flare.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "noir-tiered-maxi",
+      "name": "Noir Tiered Maxi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/noir-tiered-maxi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "dusty-rose-tennis-mini",
+      "name": "Dusty Rose Tennis Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/dusty-rose-tennis-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "pearl-satin-midi",
+      "name": "Pearl Satin Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/pearl-satin-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "noir-chain-midi",
+      "name": "Noir Chain Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/noir-chain-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "sage-satin-midi",
+      "name": "Sage Satin Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/sage-satin-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "navy-tartan-midi",
+      "name": "Navy Tartan Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/navy-tartan-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "latte-pleated-midi",
+      "name": "Latte Pleated Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/latte-pleated-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "espresso-tiered-maxi",
+      "name": "Espresso Tiered Maxi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/espresso-tiered-maxi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "mocha-check-midi",
+      "name": "Mocha Check Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/mocha-check-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "navy-button-midi",
+      "name": "Navy Button Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/navy-button-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "olive-high-low-skirt",
+      "name": "Olive High Low Skirt",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/olive-high-low-skirt.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "chessboard-wrap",
+      "name": "Chessboard Wrap",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/chessboard-wrap.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "cinnamon-tartan-midi",
+      "name": "Cinnamon Tartan Midi",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/cinnamon-tartan-midi.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "midnight-high-low-skirt",
+      "name": "Midnight High Low Skirt",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/midnight-high-low-skirt.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "white-polka-ruffles",
+      "name": "White Polka Ruffles",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/white-polka-ruffles.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "black-polka-ruffles",
+      "name": "Black Polka Ruffles",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/black-polka-ruffles.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "ruby-buckle-pleats",
+      "name": "Ruby Buckle Pleats",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/ruby-buckle-pleats.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "cocoa-plaid-pleats",
+      "name": "Cocoa Plaid Pleats",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/cocoa-plaid-pleats.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "sorbet-ruffle-mini",
+      "name": "Sorbet Ruffle Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/sorbet-ruffle-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "pink-rosette-mini",
+      "name": "Pink Rosette Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/pink-rosette-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "blue-heart-ruffles",
+      "name": "Blue Heart Ruffles",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/blue-heart-ruffles.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "leopard-heart-mini",
+      "name": "Leopard Heart Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/leopard-heart-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "mauve-mesh-wrap",
+      "name": "Mauve Mesh Wrap",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/mauve-mesh-wrap.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "snow-fur-mini",
+      "name": "Snow Fur Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/snow-fur-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "camo-star-mini",
+      "name": "Camo Star Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/camo-star-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "fuchsia-leopard-mini",
+      "name": "Fuchsia Leopard Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/fuchsia-leopard-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "cobalt-chain-plaid",
+      "name": "Cobalt Chain Plaid",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/cobalt-chain-plaid.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "chocolate-cargo-mini",
+      "name": "Chocolate Cargo Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/chocolate-cargo-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "black-heart-chains",
+      "name": "Black Heart Chains",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/black-heart-chains.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "silver-buckle-lace",
+      "name": "Silver Buckle Lace",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/silver-buckle-lace.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "pink-vinyl-pleats",
+      "name": "Pink Vinyl Pleats",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/pink-vinyl-pleats.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "blush-sash-mini",
+      "name": "Blush Sash Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/blush-sash-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "pink-sequin-wrap",
+      "name": "Pink Sequin Wrap",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/pink-sequin-wrap.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "black-vinyl-ruffles",
+      "name": "Black Vinyl Ruffles",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/black-vinyl-ruffles.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "denim-star-wrap",
+      "name": "Denim Star Wrap",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/denim-star-wrap.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "onyx-dot-mini",
+      "name": "Onyx Dot Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/onyx-dot-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "bluebell-lace-mini",
+      "name": "Bluebell Lace Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/bluebell-lace-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "leopard-belt-mini",
+      "name": "Leopard Belt Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/leopard-belt-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "vanilla-cherry-mini",
+      "name": "Vanilla Cherry Mini",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/vanilla-cherry-mini.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "onyx-bow-flares",
+      "name": "Onyx Bow Flares",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/onyx-bow-flares.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1479H170Z"
+    },
+    {
+      "id": "midnight-chain-jeans",
+      "name": "Midnight Chain Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/midnight-chain-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "powder-bow-jeans",
+      "name": "Powder Bow Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/powder-bow-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "cocoa-cargos",
+      "name": "Cocoa Cargos",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/cocoa-cargos.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "blush-lace-up-flares",
+      "name": "Blush Lace Up Flares",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/blush-lace-up-flares.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "paw-print-jeans",
+      "name": "Paw Print Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/paw-print-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "dark-wash-jeans",
+      "name": "Dark Wash Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/dark-wash-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "noir-bootcut-trousers",
+      "name": "Noir Bootcut Trousers",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/noir-bootcut-trousers.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "graphite-jogger-jeans",
+      "name": "Graphite Jogger Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/graphite-jogger-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1474H170Z"
+    },
+    {
+      "id": "indigo-flares",
+      "name": "Indigo Flares",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/indigo-flares.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "chalk-heart-jeans",
+      "name": "Chalk Heart Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/chalk-heart-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "marine-bootcut-jeans",
+      "name": "Marine Bootcut Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/marine-bootcut-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "black-strap-cargos",
+      "name": "Black Strap Cargos",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/black-strap-cargos.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "starlight-jeans",
+      "name": "Starlight Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/starlight-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "vanilla-wide-trousers",
+      "name": "Vanilla Wide Trousers",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/vanilla-wide-trousers.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "espresso-wide-trousers",
+      "name": "Espresso Wide Trousers",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/espresso-wide-trousers.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "rose-sash-trousers",
+      "name": "Rose Sash Trousers",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/rose-sash-trousers.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "black-ballet-jeans",
+      "name": "Black Ballet Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/black-ballet-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "lilac-planet-flares",
+      "name": "Lilac Planet Flares",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/lilac-planet-flares.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "onyx-bell-flares",
+      "name": "Onyx Bell Flares",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/onyx-bell-flares.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "plum-moon-jeans",
+      "name": "Plum Moon Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/plum-moon-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "vintage-bow-flares",
+      "name": "Vintage Bow Flares",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/vintage-bow-flares.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "pink-leopard-flares",
+      "name": "Pink Leopard Flares",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/pink-leopard-flares.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "mocha-leopard-flares",
+      "name": "Mocha Leopard Flares",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/mocha-leopard-flares.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "denim-lace-flares",
+      "name": "Denim Lace Flares",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/denim-lace-flares.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "black-cutout-jeans",
+      "name": "Black Cutout Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/black-cutout-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "blue-strap-jeans",
+      "name": "Blue Strap Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/blue-strap-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "indigo-charm-flares",
+      "name": "Indigo Charm Flares",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/indigo-charm-flares.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1478H170Z"
+    },
+    {
+      "id": "stargazer-jeans",
+      "name": "Stargazer Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/stargazer-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "noir-sequin-flares",
+      "name": "Noir Sequin Flares",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/noir-sequin-flares.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "misty-bow-jeans",
+      "name": "Misty Bow Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/misty-bow-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "pink-fur-flares",
+      "name": "Pink Fur Flares",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/pink-fur-flares.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "blush-drape-flares",
+      "name": "Blush Drape Flares",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/blush-drape-flares.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "snow-ruffle-flares",
+      "name": "Snow Ruffle Flares",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/snow-ruffle-flares.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "bordeaux-lace-flares",
+      "name": "Bordeaux Lace Flares",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/bordeaux-lace-flares.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "cherry-spot-flares",
+      "name": "Cherry Spot Flares",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/cherry-spot-flares.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "fuchsia-flares",
+      "name": "Fuchsia Flares",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/fuchsia-flares.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "denim-ribbon-print-jeans",
+      "name": "Denim Ribbon Print Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/denim-ribbon-print-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "silver-star-trousers",
+      "name": "Silver Star Trousers",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/silver-star-trousers.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "pink-dot-trousers",
+      "name": "Pink Dot Trousers",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/pink-dot-trousers.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "tulip-trousers",
+      "name": "Tulip Trousers",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/tulip-trousers.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "latte-teddy-trousers",
+      "name": "Latte Teddy Trousers",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/latte-teddy-trousers.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "pink-check-jeans",
+      "name": "Pink Check Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/pink-check-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "teddy-patch-jeans",
+      "name": "Teddy Patch Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/teddy-patch-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "jewel-plaid-cargos",
+      "name": "Jewel Plaid Cargos",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/jewel-plaid-cargos.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "ash-check-cargos",
+      "name": "Ash Check Cargos",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/ash-check-cargos.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "leopard-flares",
+      "name": "Leopard Flares",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/leopard-flares.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "charcoal-chain-jeans",
+      "name": "Charcoal Chain Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/charcoal-chain-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "cocoa-wrap-flares",
+      "name": "Cocoa Wrap Flares",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/cocoa-wrap-flares.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "black-leather-flares",
+      "name": "Black Leather Flares",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/black-leather-flares.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "gunmetal-vine-jeans",
+      "name": "Gunmetal Vine Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/gunmetal-vine-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "blush-gingham-trousers",
+      "name": "Blush Gingham Trousers",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/blush-gingham-trousers.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "onyx-lace-up-flares",
+      "name": "Onyx Lace Up Flares",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/onyx-lace-up-flares.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "crimson-check-jeans",
+      "name": "Crimson Check Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/crimson-check-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "blue-gingham-jeans",
+      "name": "Blue Gingham Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/blue-gingham-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1450H170Z"
+    },
+    {
+      "id": "wildcat-cargos",
+      "name": "Wildcat Cargos",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/wildcat-cargos.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "caramel-bunny-trousers",
+      "name": "Caramel Bunny Trousers",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/caramel-bunny-trousers.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "cosmic-cargos",
+      "name": "Cosmic Cargos",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/cosmic-cargos.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "butterfly-jeans",
+      "name": "Butterfly Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/butterfly-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "fairy-print-jeans",
+      "name": "Fairy Print Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/fairy-print-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "love-letter-jeans",
+      "name": "Love Letter Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/love-letter-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "monochrome-comic-jeans",
+      "name": "Monochrome Comic Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/monochrome-comic-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "cloud-swirl-trousers",
+      "name": "Cloud Swirl Trousers",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/cloud-swirl-trousers.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "aqua-patch-trousers",
+      "name": "Aqua Patch Trousers",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/aqua-patch-trousers.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "lagoon-garden-trousers",
+      "name": "Lagoon Garden Trousers",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/lagoon-garden-trousers.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "kitten-story-trousers",
+      "name": "Kitten Story Trousers",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/kitten-story-trousers.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "cocoa-kitten-trousers",
+      "name": "Cocoa Kitten Trousers",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/cocoa-kitten-trousers.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "cream-lace-trousers",
+      "name": "Cream Lace Trousers",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/cream-lace-trousers.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "blue-frill-trousers",
+      "name": "Blue Frill Trousers",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/blue-frill-trousers.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "blush-bow-cargos",
+      "name": "Blush Bow Cargos",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/blush-bow-cargos.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "orchid-flares",
+      "name": "Orchid Flares",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/orchid-flares.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "wine-pinstripe-trousers",
+      "name": "Wine Pinstripe Trousers",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/wine-pinstripe-trousers.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "chestnut-plaid-trousers",
+      "name": "Chestnut Plaid Trousers",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/chestnut-plaid-trousers.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "cow-print-trousers",
+      "name": "Cow Print Trousers",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/cow-print-trousers.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "merlot-leather-flares",
+      "name": "Merlot Leather Flares",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/merlot-leather-flares.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1470H170Z"
+    },
+    {
+      "id": "sky-plaid-cargos",
+      "name": "Sky Plaid Cargos",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/sky-plaid-cargos.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "daisy-cargos",
+      "name": "Daisy Cargos",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/daisy-cargos.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1451H170Z"
+    },
+    {
+      "id": "pink-cherry-jeans",
+      "name": "Pink Cherry Jeans",
+      "group": "bottoms",
+      "file": "assets/original-wardrobe/bottoms/pink-cherry-jeans.webp",
+      "width": 941,
+      "height": 1672,
+      "shoeOcclusion": "M170 906H720V1480H170Z"
+    },
+    {
+      "id": "golden-rose-gown",
+      "name": "Golden Rose Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/golden-rose-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M302 666L173 949V985H311L374 666Z",
+          "x": -127,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "plum-tiered-gown",
+      "name": "Plum Tiered Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/plum-tiered-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M326 650L152 932L172 1002H320L372 664Z",
+          "x": -151,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "ruby-velvet-dress",
+      "name": "Ruby Velvet Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/ruby-velvet-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "sapphire-court-gown",
+      "name": "Sapphire Court Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/sapphire-court-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M321 638L154 955L194 1006H338L379 650Z",
+          "x": -157,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "mauve-tulle-gown",
+      "name": "Mauve Tulle Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/mauve-tulle-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M319 642Q282 820 142 999H349L383 642Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "emerald-court-gown",
+      "name": "Emerald Court Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/emerald-court-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M332 660Q295 829 160 999H349L383 660Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "onyx-fringe-dress",
+      "name": "Onyx Fringe Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/onyx-fringe-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "crimson-rose-dress",
+      "name": "Crimson Rose Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/crimson-rose-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "mint-tulle-dress",
+      "name": "Mint Tulle Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/mint-tulle-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "pink-rococo-dress",
+      "name": "Pink Rococo Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/pink-rococo-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M312 642L150 932L180 996H325L369 644Z",
+          "x": -147,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "caramel-high-low-dress",
+      "name": "Caramel High Low Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/caramel-high-low-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "buttercup-print-dress",
+      "name": "Buttercup Print Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/buttercup-print-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short"
+    },
+    {
+      "id": "cream-pearl-dress",
+      "name": "Cream Pearl Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/cream-pearl-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short"
+    },
+    {
+      "id": "blue-gingham-halter-dress",
+      "name": "Blue Gingham Halter Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/blue-gingham-halter-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "cocoa-bow-dress",
+      "name": "Cocoa Bow Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/cocoa-bow-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "ribbon-dot-dress",
+      "name": "Ribbon Dot Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/ribbon-dot-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short"
+    },
+    {
+      "id": "ballet-sash-dress",
+      "name": "Ballet Sash Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/ballet-sash-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short"
+    },
+    {
+      "id": "blush-chain-dress",
+      "name": "Blush Chain Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/blush-chain-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "navy-sparkle-dress",
+      "name": "Navy Sparkle Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/navy-sparkle-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "berry-fold-dress",
+      "name": "Berry Fold Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/berry-fold-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "long",
+      "cuffY": 885
+    },
+    {
+      "id": "plum-fur-dress",
+      "name": "Plum Fur Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/plum-fur-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "long"
+    },
+    {
+      "id": "garnet-one-shoulder-dress",
+      "name": "Garnet One Shoulder Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/garnet-one-shoulder-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "lilac-starfish-dress",
+      "name": "Lilac Starfish Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/lilac-starfish-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "cafe-corset-dress",
+      "name": "Cafe Corset Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/cafe-corset-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short"
+    },
+    {
+      "id": "ivory-drape-dress",
+      "name": "Ivory Drape Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/ivory-drape-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "pearl-cascade-dress",
+      "name": "Pearl Cascade Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/pearl-cascade-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "blue-scarf-dress",
+      "name": "Blue Scarf Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/blue-scarf-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "rose-satin-wrap-dress",
+      "name": "Rose Satin Wrap Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/rose-satin-wrap-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "tangerine-ruffle-dress",
+      "name": "Tangerine Ruffle Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/tangerine-ruffle-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "ruby-ballerina-dress",
+      "name": "Ruby Ballerina Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/ruby-ballerina-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "violet-jacquard-dress",
+      "name": "Violet Jacquard Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/violet-jacquard-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "orchid-lace-dress",
+      "name": "Orchid Lace Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/orchid-lace-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "bordeaux-bow-dress",
+      "name": "Bordeaux Bow Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/bordeaux-bow-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M290 788L195 949V985H311L374 788Z",
+          "x": -127,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "noir-peony-dress",
+      "name": "Noir Peony Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/noir-peony-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "rose-print-halter-dress",
+      "name": "Rose Print Halter Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/rose-print-halter-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "plum-asymmetric-gown",
+      "name": "Plum Asymmetric Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/plum-asymmetric-gown.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "teal-drape-gown",
+      "name": "Teal Drape Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/teal-drape-gown.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "black-satin-dress",
+      "name": "Black Satin Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/black-satin-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "champagne-ruffle-dress",
+      "name": "Champagne Ruffle Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/champagne-ruffle-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "golden-draped-dress",
+      "name": "Golden Draped Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/golden-draped-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "moonlight-cape-dress",
+      "name": "Moonlight Cape Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/moonlight-cape-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "puff",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M327 665Q290 837 182 1010H349L383 665Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "ivory-tiered-dress",
+      "name": "Ivory Tiered Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/ivory-tiered-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "pearl-blush-dress",
+      "name": "Pearl Blush Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/pearl-blush-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "rose-milk-dress",
+      "name": "Rose Milk Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/rose-milk-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short"
+    },
+    {
+      "id": "meadow-ribbon-dress",
+      "name": "Meadow Ribbon Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/meadow-ribbon-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short"
+    },
+    {
+      "id": "lemon-flounce-dress",
+      "name": "Lemon Flounce Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/lemon-flounce-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "pink-bow-dress",
+      "name": "Pink Bow Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/pink-bow-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M321 660L162 911L207 967H337L370 685Z",
+          "x": -150,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "sugarplum-gingham-dress",
+      "name": "Sugarplum Gingham Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/sugarplum-gingham-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "black-mesh-bow-dress",
+      "name": "Black Mesh Bow Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/black-mesh-bow-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short"
+    },
+    {
+      "id": "blue-sailor-bow-dress",
+      "name": "Blue Sailor Bow Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/blue-sailor-bow-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short"
+    },
+    {
+      "id": "ivory-high-low-gown",
+      "name": "Ivory High Low Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/ivory-high-low-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M290 788L195 949V985H311L374 788Z",
+          "x": -127,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "blue-cascade-gown",
+      "name": "Blue Cascade Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/blue-cascade-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short"
+    },
+    {
+      "id": "blush-check-dress",
+      "name": "Blush Check Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/blush-check-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short"
+    },
+    {
+      "id": "mocha-plaid-dress",
+      "name": "Mocha Plaid Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/mocha-plaid-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short"
+    },
+    {
+      "id": "sunset-feather-gown",
+      "name": "Sunset Feather Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/sunset-feather-gown.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "amethyst-court-gown",
+      "name": "Amethyst Court Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/amethyst-court-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M312 673Q275 838 151 1003H349L383 673Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "chess-queen-gown",
+      "name": "Chess Queen Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/chess-queen-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M303 654Q266 829 156 1005H349L383 654Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "burgundy-crown-gown",
+      "name": "Burgundy Crown Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/burgundy-crown-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M302 718Q265 852 204 987H349L383 718Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "pearl-cape-gown",
+      "name": "Pearl Cape Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/pearl-cape-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M309 547L174 961L183 1019H313L377 545Z",
+          "x": 43,
+          "y": -407
+        }
+      ]
+    },
+    {
+      "id": "sage-rose-gown",
+      "name": "Sage Rose Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/sage-rose-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M318 699Q281 851 183 1004H349L383 699Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "rose-ombre-gown",
+      "name": "Rose Ombre Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/rose-ombre-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M302 675Q265 837 148 1000H349L383 675Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "royal-velvet-gown",
+      "name": "Royal Velvet Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/royal-velvet-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "long",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M366 644Q280 755 187 1066H411V647Z",
+          "x": -222,
+          "y": 0
+        }
+      ],
+      "sleevePath": "M0 512H381L364 671C396 804 379 1046 216 1050H0Z",
+      "bodyOcclusion": "M326 669H422V974H332Z"
+    },
+    {
+      "id": "ivory-pearl-gown",
+      "name": "Ivory Pearl Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/ivory-pearl-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M331 667Q294 834 193 1002H349L383 667Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "cinnamon-court-gown",
+      "name": "Cinnamon Court Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/cinnamon-court-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M328 781L237 949V985H311L374 781Z",
+          "x": -127,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "blush-ruffle-gown",
+      "name": "Blush Ruffle Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/blush-ruffle-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M321 675Q284 837 179 1000H349L383 675Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "noir-winter-gown",
+      "name": "Noir Winter Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/noir-winter-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M309 695Q272 848 193 1002H349L383 695Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "rose-train-gown",
+      "name": "Rose Train Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/rose-train-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z M0 659H351L299 901L282 1020H0Z",
+      "underlaps": [
+        {
+          "path": "M346 685L296 896L263 1022H375V685Z",
+          "x": -118,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "glacier-cape-gown",
+      "name": "Glacier Cape Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/glacier-cape-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M290 572Q253 785 181 999H349L383 572Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "bluebell-snow-gown",
+      "name": "Bluebell Snow Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/bluebell-snow-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M322 687Q285 837 188 987H349L383 687Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "sage-crystal-gown",
+      "name": "Sage Crystal Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/sage-crystal-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M310 627Q273 815 169 1004H349L383 627Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "slate-ballroom-gown",
+      "name": "Slate Ballroom Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/slate-ballroom-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M354 683Q234 733 147 970L238 1020H331L394 685Z",
+          "x": -165,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "scarlet-rosette-dress",
+      "name": "Scarlet Rosette Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/scarlet-rosette-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M290 788L195 949V985H311L374 788Z",
+          "x": -127,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "pearl-puff-dress",
+      "name": "Pearl Puff Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/pearl-puff-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M328 781L237 949V985H311L374 781Z",
+          "x": -127,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "black-rose-hem-dress",
+      "name": "Black Rose Hem Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/black-rose-hem-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M306 730Q269 854 197 978H349L383 730Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "peach-ribbon-dress",
+      "name": "Peach Ribbon Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/peach-ribbon-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M308 811Q271 891 252 972H349L383 811Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "pink-satin-gown",
+      "name": "Pink Satin Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/pink-satin-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M328 781L237 949V985H311L374 781Z",
+          "x": -127,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "lilac-ombre-gown",
+      "name": "Lilac Ombre Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/lilac-ombre-gown.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "lagoon-sparkle-gown",
+      "name": "Lagoon Sparkle Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/lagoon-sparkle-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M328 781L237 949V985H311L374 781Z",
+          "x": -127,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "butterfly-night-gown",
+      "name": "Butterfly Night Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/butterfly-night-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M328 781L237 949V985H311L374 781Z",
+          "x": -127,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "midnight-iris-gown",
+      "name": "Midnight Iris Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/midnight-iris-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M311 717Q274 855 207 993H349L383 717Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "lunar-star-gown",
+      "name": "Lunar Star Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/lunar-star-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M336 511L149 904L171 1018H333L375 778Z",
+          "x": -212,
+          "y": -36
+        }
+      ]
+    },
+    {
+      "id": "antique-gold-gown",
+      "name": "Antique Gold Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/antique-gold-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M324 714L198 959L205 1007H349L376 733Z",
+          "x": -174,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "lavender-meadow-dress",
+      "name": "Lavender Meadow Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/lavender-meadow-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M326 720Q289 855 203 990H349L383 720Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "raspberry-tulle-gown",
+      "name": "Raspberry Tulle Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/raspberry-tulle-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M333 716Q296 859 194 1003H349L383 716Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "mint-tiered-gown",
+      "name": "Mint Tiered Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/mint-tiered-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M326 684Q289 845 184 1006H349L383 684Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "blackberry-chiffon-gown",
+      "name": "Blackberry Chiffon Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/blackberry-chiffon-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "long",
+      "cuffY": 830,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M301 696Q264 843 215 991H349L383 696Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "lilac-cape-gown",
+      "name": "Lilac Cape Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/lilac-cape-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "long",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M353 507L175 850L165 1016H361Z",
+          "x": -218,
+          "y": 0
+        }
+      ],
+      "sleevePath": "M262 512H388L363 666L305 818L321 877H199L202 844L302 631L343 564Z"
+    },
+    {
+      "id": "emerald-slit-gown",
+      "name": "Emerald Slit Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/emerald-slit-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M323 697Q286 854 183 1011H349L383 697Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "violet-royal-gown",
+      "name": "Violet Royal Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/violet-royal-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M366 664Q268 780 114 1125H378Z",
+          "x": -186,
+          "y": -96
+        }
+      ],
+      "sleeve": "long",
+      "sleevePath": "M0 512H373L351 718Q383 910 267 988L176 1026H0Z"
+    },
+    {
+      "id": "fuchsia-robe-gown",
+      "name": "Fuchsia Robe Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/fuchsia-robe-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "long",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M349 602Q239 738 162 1044H361Z",
+          "x": -145,
+          "y": -31
+        }
+      ],
+      "sleevePath": "M0 512H388Q379 689 341 826Q325 987 218 1013H0Z"
+    },
+    {
+      "id": "crimson-blossom-gown",
+      "name": "Crimson Blossom Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/crimson-blossom-gown.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "magenta-keyhole-gown",
+      "name": "Magenta Keyhole Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/magenta-keyhole-gown.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "deep-teal-gown",
+      "name": "Deep Teal Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/deep-teal-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "long",
+      "cuffY": 846,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M329 711Q292 857 231 1004H349L383 711Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "ruby-crystal-gown",
+      "name": "Ruby Crystal Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/ruby-crystal-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M304 658Q267 828 159 999H349L383 658Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "frost-fairy-dress",
+      "name": "Frost Fairy Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/frost-fairy-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M328 781L237 949V985H311L374 781Z",
+          "x": -127,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "emerald-bubble-dress",
+      "name": "Emerald Bubble Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/emerald-bubble-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "peach-frill-dress",
+      "name": "Peach Frill Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/peach-frill-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M307 673Q270 804 205 936H349L383 673Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "sky-lace-dress",
+      "name": "Sky Lace Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/sky-lace-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short"
+    },
+    {
+      "id": "peony-corset-dress",
+      "name": "Peony Corset Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/peony-corset-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short"
+    },
+    {
+      "id": "sunshine-puff-dress",
+      "name": "Sunshine Puff Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/sunshine-puff-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short"
+    },
+    {
+      "id": "lilac-gingham-dress",
+      "name": "Lilac Gingham Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/lilac-gingham-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "pink-gingham-dress",
+      "name": "Pink Gingham Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/pink-gingham-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "cherry-gingham-dress",
+      "name": "Cherry Gingham Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/cherry-gingham-dress.webp",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "id": "midnight-cuff-dress",
+      "name": "Midnight Cuff Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/midnight-cuff-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "long",
+      "cuffY": 909,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M355 691Q318 804 231 917H349L383 691Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "smoke-tulle-dress",
+      "name": "Smoke Tulle Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/smoke-tulle-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "long",
+      "cuffY": 909,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M363 687Q326 802 239 918H349L383 687Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "denim-corset-dress",
+      "name": "Denim Corset Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/denim-corset-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "long",
+      "cuffY": 848,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M354 669Q317 800 220 932H349L383 669Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "lilac-orchard-dress",
+      "name": "Lilac Orchard Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/lilac-orchard-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M345 734Q308 854 239 975H349L383 734Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "macaron-dress",
+      "name": "Macaron Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/macaron-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "long",
+      "cuffY": 865,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M323 711L222 949L232 1001H344L360 760Z",
+          "x": -151,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "mahogany-wrap-dress",
+      "name": "Mahogany Wrap Dress",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/mahogany-wrap-dress.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "long",
+      "cuffY": 885
+    },
+    {
+      "id": "violet-slit-gown",
+      "name": "Violet Slit Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/violet-slit-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M319 711L124 946L121 1013H353L374 683Z",
+          "x": -154,
+          "y": -211
+        },
+        {
+          "path": "M282 666L471 643V918H295Z",
+          "x": 0,
+          "y": -311
+        },
+        {
+          "path": "M508 635Q628 678 691 802L751 1034H559Z",
+          "x": 9,
+          "y": -331
+        }
+      ],
+      "retouches": [
+        {
+          "path": "M512 652L620 688L660 757L710 838L652 815L567 739Z",
+          "x": -16,
+          "y": -472
+        }
+      ]
+    },
+    {
+      "id": "amethyst-satin-gown",
+      "name": "Amethyst Satin Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/amethyst-satin-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "long",
+      "cuffY": 883,
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M328 679Q291 841 226 1004H349L383 679Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "crystal-blue-gown",
+      "name": "Crystal Blue Gown",
+      "group": "dresses",
+      "file": "assets/original-wardrobe/tops-dresses/crystal-blue-gown.webp",
+      "width": 941,
+      "height": 1672,
+      "sleeve": "short",
+      "clipPath": "M0 0H941V1672H0Z",
+      "underlaps": [
+        {
+          "path": "M306 668Q269 837 151 1006H349L383 668Z",
+          "x": -148,
+          "y": 0
+        }
+      ]
     }
   ]
 };

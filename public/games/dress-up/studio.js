@@ -778,7 +778,7 @@ function renderItems() {
       loadImage(skin.preview).then(image => {
         if (button.isConnected) button.prepend(lensCard(image, skin, piece));
       }).catch(() => {}); // The main portrait reports load errors.
-    } else if (piece && fittedCard(piece)) {
+    } else if (piece && (fittedCard(piece) || piece.group === "bottoms")) {
       const card = new Image();
       card.alt = "";
       card.className = "item-thumb";
@@ -786,7 +786,7 @@ function renderItems() {
       card.onerror = async () => {
         // New pieces can be tried before their small WebP has been built.
         try {
-          const { thumbnail } = await import("../room/wardrobe.js?v=blink1");
+          const { thumbnail } = await import("../room/wardrobe.js?v=wardrobe2");
           const canvas = await thumbnail(piece);
           canvas.className = "item-thumb";
           card.replaceWith(canvas);

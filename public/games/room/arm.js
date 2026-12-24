@@ -38,6 +38,7 @@ const cuts = {
 // and elbow instead. The featured pieces keep their tuned seams.
 export function sleeveFor(item, g) {
   if (item.group === "dresses") {
+    if (item.sleeve) return item.sleeve;
     if (item.id === "navy-sailor-pleated-dress") return "short";
     if (item.id === "opal-gown") return "puff";
     if (item.id === "midnight-sheer-gown") return "ribbon";
@@ -170,7 +171,9 @@ export function armMesh(part) {
   const field = new Float32Array(xs.length * ys.length * 3);
   const rows = [];
   const strip = part.map.getContext("2d").getImageData(208, 516, 132, 228).data;
-  for (let j = ys.indexOf(352); ys[j] < (short ? end : 1016); j++) {
+  // Bell cuffs can extend past the fingertips. Carry the entire separated piece.
+  const sleeveEnd = part.kind === "sleeve" ? 1112 : 1016;
+  for (let j = ys.indexOf(352); ys[j] < (short ? end : sleeveEnd); j++) {
     const y = ys[j],
       d = y - pit;
     const edge = mix(seam + Math.min(6, Math.max(0, d * 0.14)), cuff, smooth(626, 832, y));
@@ -200,7 +203,7 @@ export function armMesh(part) {
     const innerTaper = 12 * smooth(452, 545, y) * (1 - smooth(550, 655, y));
     if (part.split && y > 609) break;
     const points = [];
-    for (let i = ribbon ? 0 : xs.indexOf(96); xs[i] < 448; i++) {
+    for (let i = ribbon || part.kind === "sleeve" ? 0 : xs.indexOf(96); xs[i] < 448; i++) {
       const x = xs[i],
         k = 3 * (j * xs.length + i);
       let weight =

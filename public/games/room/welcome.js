@@ -42,8 +42,8 @@ async function openRoom() {
   const salon = new Image();
   salon.src = "./room/salon.png";
   const [game] = await Promise.all([
-    ready(import("./game.js?v=portrait1"), 10),
-    ready(import("../dress-up/catalog.js?v=43"), 18),
+    ready(import("./game.js?v=wardrobe2"), 10),
+    ready(import("../dress-up/catalog.js?v=44"), 18),
     ready(import("../dress-up/shoe-fit.js?v=1"), 4),
     ready(salon.decode(), 8),
   ]);

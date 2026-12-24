@@ -1,6 +1,6 @@
 import { hairLayers } from "./hair.js?v=3";
 import { carriedBag } from "./bag-light.js?v=1";
-import { sleeveFor } from "./arm.js?v=arm6";
+import { sleeveFor } from "./arm.js?v=arm7";
 import { lensX, lensY, lensLayer } from "../dress-up/lenses.js?v=1";
 import { makeupX, makeupY, makeupLayer, offsets } from "../dress-up/makeup.js?v=blink1";
 // All artwork shares the original studio's 941 x 1672 coordinate space.
@@ -320,15 +320,9 @@ function splitOpal(g) {
   return { id: "opal-gown", kind: "sleeve", map: lift.canvas, sleeve: "puff" };
 }
 
-// The sleeve and bodice share one drawing. Split the lower part at the
-// armhole so no triangles stretch from a rising elbow to a stationary waist.
-// Prefer the gap in the actual ink over the nominal seam on loose sleeves.
-function splitSleeve(g, item, sleeve) {
-  if (item.id === "opal-gown") return splitOpal(g);
-  if (!["long", "puff"].includes(sleeve) || ["blue-puff", "black-moto-jacket"].includes(item.id))
-    return null;
-  const lift = surface();
+function sleeveSeam(g, item, sleeve) {
   const end =
+    item.cuffY ??
     { "lavender-fur-gown": 857, "rose-fur-collar-coat-dress": 872 }[item.id] ??
     (sleeve === "puff" ? 650 : 1016);
   const seam = new Path2D("M0 512H380");
@@ -361,6 +355,18 @@ function splitSleeve(g, item, sleeve) {
   }
   seam.lineTo(0, end);
   seam.closePath();
+  return seam;
+}
+
+// The sleeve and bodice share one drawing. Split the lower part at the
+// armhole so no triangles stretch from a rising elbow to a stationary waist.
+// Prefer the gap in the actual ink over the nominal seam on loose sleeves.
+function splitSleeve(g, item, sleeve) {
+  if (item.id === "opal-gown") return splitOpal(g);
+  if (!["long", "puff"].includes(sleeve) || ["blue-puff", "black-moto-jacket"].includes(item.id))
+    return null;
+  const lift = surface();
+  const seam = item.sleevePath ? new Path2D(item.sleevePath) : sleeveSeam(g, item, sleeve);
   // Overlap the joined row through the texture filter footprint.
   const overlap = new Path2D(seam);
   overlap.rect(0, 506, 380, 6);

@@ -1,5 +1,5 @@
-import { armMesh, elbowFrame, softwareArm, xs, ys } from "./arm.js?v=arm6";
-import { W, H, leftGrip } from "./wardrobe.js?v=detail1";
+import { armMesh, elbowFrame, softwareArm, xs, ys } from "./arm.js?v=arm7";
+import { W, H, leftGrip } from "./wardrobe.js?v=wardrobe2";
 import { handTile, wrist } from "./hand.js?v=arm5";
 import { blinkPatch, eyeTile } from "./blink.js?v=1";
 import { hairMotion, hairShader } from "./hair-motion.js?v=2";

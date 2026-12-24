@@ -1,4 +1,4 @@
-import { W, H } from "./wardrobe.js?v=detail1";
+import { W, H } from "./wardrobe.js?v=wardrobe2";
 
 // Composite the fitted layers in their resting pose. The live camera may be
 // zoomed in on just the eyes or the bag, and the stage can be animating.
