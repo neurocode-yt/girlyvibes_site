@@ -4,6 +4,7 @@ import { wearable } from "../pookies/prices.js";
 import { birthdayScene } from "./birthday.js?v=party1";
 import { createSoundtrack } from "./sound.js?v=welcome1";
 import { collection } from "./collection.js?v=bags1";
+import { readOutfit, removable, resolveOutfit, saveOutfit } from "./outfit.js";
 import { shelves } from "./shelves.js?v=bags1";
 import { dress, headFor, portraitFor, thumbnail, hairCard, load, H, W } from "./wardrobe.js?v=detail1";
 import { hairColors } from "./hair.js?v=3";
@@ -256,6 +257,12 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden && stage.dataset.emote) stopMotion();
 });
 window.addEventListener("pagehide", stopMotion);
+window.addEventListener("pagehide", () => {
+  // A player can leave immediately after choosing a piece, before its image decodes.
+  if (worn && !document.querySelector("main").inert && stage.ariaBusy === "true") {
+    saveOutfit(tone, look, groups);
+  }
+});
 function sparkle(key) {
   effects.replaceChildren();
   if (reduced.matches) return;
@@ -468,7 +475,6 @@ window.addEventListener("keydown", (e) => {
   else if (e.key === "Escape" && $("aside").hidden) focusRoom();
   else if (e.key === "Escape" && bagDetail) bagZoom.click();
 });
-const removable = new Set(["socks", "shoes", "dresses", "bags", "hair"]);
 function refresh() {
   const selectedLook = worn?.look ?? look;
   if (tab === "makeup") vanity.update(worn?.tone ?? tone, selectedLook);
@@ -522,6 +528,7 @@ async function update(onLayer, control) {
       Boolean(worn?.look.hair) !== Boolean(look.hair);
     if (bagDetail && !look.bags) setBagDetail(false);
     worn = { ...requested, parts };
+    if (!onLayer && !comparing) saveOutfit(tone, look, groups);
     if (reframe) resize();
     else repaint();
     refresh();
@@ -823,12 +830,9 @@ function drawPage(number, control) {
   refresh();
   if (control) visibleCards().then(() => finish());
 }
-function reset(firstTab = "tops", onLayer) {
+function setOutfit(firstTab, onLayer, saved) {
   stopMotion();
-  tone = tones[0];
-  look = Object.fromEntries(
-    Object.entries(groups).map(([k, v]) => [k, ["dresses", "bags", "hair"].includes(k) ? null : v[0]]),
-  );
+  ({ tone, look } = resolveOutfit(groups, tones, saved));
   browsing.clear();
   show(firstTab);
   return update(onLayer, onLayer ? undefined : $("#reset"));
@@ -899,11 +903,22 @@ export async function startRoom(progress) {
     show(look.dresses ? "dresses" : "tops");
     update(undefined, $("#shuffle"));
   };
-  $("#reset").onclick = () => reset();
+  $("#reset").onclick = () => setOutfit("tops");
   const tabParam = new URLSearchParams(location.search).get("tab");
   const firstTab = closeTab(tabParam) || tabParam === "bags" ? tabParam : "tops";
+  async function openOutfit() {
+    const saved = readOutfit();
+    if (!saved) return setOutfit(firstTab, progress.layer);
+    try {
+      return await setOutfit(firstTab, progress.layer, saved);
+    } catch (error) {
+      // A missing saved asset must not lock the player out or overwrite their save.
+      console.warn("Could not load saved outfit", error);
+      return setOutfit(firstTab, () => {});
+    }
+  }
   const [parts] = await Promise.all([
-    reset(firstTab, progress.layer).then((layers) => {
+    openOutfit().then((layers) => {
       progress.dressed();
       return layers;
     }),

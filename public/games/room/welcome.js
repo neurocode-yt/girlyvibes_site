@@ -42,12 +42,12 @@ async function openRoom() {
   const salon = new Image();
   salon.src = "./room/salon.png";
   const [game] = await Promise.all([
-    ready(import("./game.js?v=detail1"), 10),
+    ready(import("./game.js?v=outfit1"), 10),
     ready(import("../dress-up/catalog.js?v=43"), 18),
     ready(import("../dress-up/shoe-fit.js?v=1"), 4),
     ready(salon.decode(), 8),
   ]);
-  step.textContent = tr("Putting on the first look…", "نجهّز الإطلالة الأولى…");
+  step.textContent = tr("Putting on your outfit…", "نجهّز إطلالتك…");
   const room = await game.startRoom({
     layer: (count) => advance(35 / count),
     cards: () => advance(8),
