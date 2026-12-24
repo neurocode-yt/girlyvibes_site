@@ -18,7 +18,9 @@ function buildCountryside(scene, art, meadow) {
   }
   for (const { x, z } of [...Valley.secrets, ...Object.values(Valley.destinations)]) reserve(x, z, 5);
   const clear = (x, z, d = 0) =>
-    !meadow.isPath(x, z) && !noPlant.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < (p.r + d) ** 2);
+    (x > -278 || Swimming.bank(x, z).gap > d + 3) &&
+    !meadow.isPath(x, z) &&
+    !noPlant.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < (p.r + d) ** 2);
   const mat = (color) => new THREE.MeshLambertMaterial({ color });
   const petals = Art.random(18042);
   function border(x, z, r, n, kind = 0) {

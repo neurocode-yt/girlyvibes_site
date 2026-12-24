@@ -1,7 +1,7 @@
 // The map, path texture and coin trails share world coordinates.
 const Valley = (() => {
   // Keep the old town at its original scale. 575 × 512 is ten times 184 × 160.
-  const bounds = { west: -287.5, east: 287.5, north: -280, south: 232 };
+  const bounds = { west: -329, east: 287.5, north: -280, south: 232 };
   const centerZ = (bounds.north + bounds.south) / 2;
   const destinations = {
     home: { name: 'Rose Garden', x: 0, z: -5.4 },
@@ -11,6 +11,7 @@ const Valley = (() => {
     park: { name: 'Star Jump Park', x: 0, z: 125 },
     pines: { name: 'Pine Hollow', x: -194, z: -175 },
     orchard: { name: 'Peach Orchard', x: 194, z: -175 },
+    pearl: { name: 'Mermaid River', x: -284, z: -24, yaw: Math.PI / 2 },
     lavender: { name: 'Lavender Fields', x: -179, z: -22 },
     lakes: { name: 'Lotus Lakes', x: 179, z: -22 },
     sun: { name: 'Sunflower Farm', x: -174, z: 149 },
@@ -451,6 +452,12 @@ const Valley = (() => {
     [0, -267],
     [0, bounds.north - 2],
   ]);
+  road(4.8, [
+    [-264, 0],
+    [-272, -8],
+    [-275, -21],
+    [-285, -24],
+  ]);
   const secrets = [
     { x: -81, z: -47, turn: 1.1, hint: 'Follow the wheat beyond the windmill.' },
     { x: 81, z: -54, turn: -0.8, hint: 'Look behind the rocks northeast of the lighthouse.' },
@@ -470,6 +477,7 @@ const Valley = (() => {
   ];
   const reward = 15;
   function district(x, z) {
+    if (x < -278 && Math.abs(z + 24) < 100) return destinations.pearl.name;
     if (z < bounds.north || (z < -254 && Math.abs(x) < 20)) return Cavern.district(x, z);
     if (Math.abs(x) < 28 && z > 65 && z < 130) return destinations.park.name;
     if (z < -109 && Math.abs(x) < 110) return destinations.garden.name;

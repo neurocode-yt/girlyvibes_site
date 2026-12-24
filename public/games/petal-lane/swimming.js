@@ -17,7 +17,25 @@ const Swimming = (() => {
     lake(x, Cavern.zAt(d), w, h, surface, { rect: true, park: true });
   const river = lake(0, Cavern.zAt(252), 23, 23, surface, { inner: 15, park: true, deep: 6.4 });
   lake(0, Cavern.zAt(304), 20, 20, surface, { park: true, boats: true });
+  // The same curved centreline and rounded ends drive rendering, the map,
+  // land collisions, swimmer bounds, camera clearance and hand placement.
+  const pearl = lake(-301, -24, 14, 89, 0.12, { deep: 9, channel: true });
+  function bend(z) {
+    return 5 * Math.sin((clamp(z, -75, 75) * Math.PI) / 50);
+  }
+  function bank(x, z) {
+    const dz = z - pearl.z,
+      end = dz - clamp(dz, -75, 75);
+    const dx = x - pearl.x - bend(dz);
+    const slope = Math.abs(dz) < 75 ? (Math.PI / 10) * Math.cos((dz * Math.PI) / 50) : 0;
+    const length = Math.hypot(dx, end);
+    const nx = length ? dx / length : 1,
+      nz = length ? end / length - slope * nx : 0;
+    const scale = Math.hypot(nx, nz);
+    return { gap: length - pearl.w, nx: nx / scale, nz: nz / scale };
+  }
   function gap(b, x, z) {
+    if (b.channel) return bank(x, z).gap;
     const a = Math.abs(x - b.x),
       c = Math.abs(z - b.z);
     if (b.rect) return Math.max(a - b.w, c - b.h);
@@ -27,6 +45,7 @@ const Swimming = (() => {
   // occupied by falling water and slide mouths, even on a grazing ray.
   function clearance(b, x, z) {
     let room = -gap(b, x, z);
+    if (b.channel) room = Math.min(room, Math.hypot(x - b.x + 8, z - b.z) - 3.95);
     if (b.inner) room = Math.min(room, Math.hypot(x - b.x, z - b.z) - b.inner);
     if (b.rect) room = Math.min(room, z - b.z + b.h - 4.65);
     if (b.falls) room = Math.min(room, z - b.z + b.h * 0.27 + 0.95);
@@ -36,7 +55,8 @@ const Swimming = (() => {
     if (s.ride || s.swim) return null;
     let chosen = null;
     for (const b of basins) {
-      if (Math.abs(s.x - b.x) > b.w + reach || Math.abs(s.z - b.z) > b.h + reach) continue;
+      if (Math.abs(s.x - b.x) > b.w + (b.channel ? 5 : 0) + reach || Math.abs(s.z - b.z) > b.h + reach)
+        continue;
       const dist = gap(b, s.x, s.z);
       if (dist < reach) {
         chosen = b;
@@ -46,6 +66,21 @@ const Swimming = (() => {
     return chosen;
   }
   function confine(b, p, pad = 0.91) {
+    if (b.channel) {
+      const edge = bank(p.x, p.z);
+      const push = Math.max(0, edge.gap + pad);
+      p.x -= edge.nx * push;
+      p.z -= edge.nz * push;
+      const x = p.x - b.x + 8,
+        z = p.z - b.z;
+      const radius = 3.95 + Math.min(pad, 0.91);
+      const distance = Math.hypot(x, z);
+      if (distance < radius) {
+        p.x = b.x - 8 + (distance ? (radius * x) / distance : radius);
+        p.z = b.z + (distance ? (radius * z) / distance : 0);
+      }
+      return p;
+    }
     let dx = p.x - b.x,
       dz = p.z - b.z;
     if (b.rect) {
@@ -93,13 +128,19 @@ const Swimming = (() => {
       travelX: 0,
       travelZ: 0,
     });
+    const atPier = b.channel && Math.abs(s.z - b.z) < 1.3 && s.x > b.x;
+    if (atPier) s.x = b.x + b.w - 2.6;
     confine(b, s, Math.min(2.6, b.w * 0.39, b.inner ? 1.8 : 3));
     const yaw = s.firstPerson
       ? s.yaw
-      : Math.atan2(s.x - b.x, s.z - b.z) + (b.inner ? -0.5 * Math.PI : 0);
+      : atPier
+        ? Math.PI / 2
+        : b.channel
+          ? Math.atan2(bank(s.x, s.z).nx, bank(s.x, s.z).nz)
+          : Math.atan2(s.x - b.x, s.z - b.z) + (b.inner ? -0.5 * Math.PI : 0);
     Object.assign(s, {
       yaw,
-      pitch: s.firstPerson || s.pitch < 0 ? s.pitch : 0.14,
+      pitch: s.firstPerson || s.pitch < 0 ? s.pitch : b.channel ? 0.035 : 0.14,
       facing: yaw + Math.PI,
       riding: false,
       vx: 0,
@@ -262,5 +303,20 @@ const Swimming = (() => {
     view.rotateX(look * (0.435 - 0.105 * under));
     return 58 + portrait + 2.2 * s.swim.pace + 7 * close + 23 * tight + 17 * look;
   }
-  return { basins, river, enter, exit, cancel, wade, step, nearby, confine, clearance, camera };
+  return {
+    pearl,
+    bend,
+    bank,
+    basins,
+    river,
+    enter,
+    exit,
+    cancel,
+    wade,
+    step,
+    nearby,
+    confine,
+    clearance,
+    camera,
+  };
 })();

@@ -10,7 +10,7 @@ const Shoreline = (() => {
   function stone(geometry, transform) {
     const { 12: x, 13: y, 14: z } = transform.elements;
     for (const b of Swimming.basins) {
-      if (b.park || b.inner || Math.abs(y - b.y) > 0.3) continue;
+      if (b.channel || b.park || b.inner || Math.abs(y - b.y) > 0.3) continue;
       if (Math.abs(Math.hypot((x - b.x) / b.w, (z - b.z) / b.h) - 1) > 0.001) continue;
       if (!rocks.has(b)) rocks.set(b, []);
       rocks.get(b).push({ x, z, geometry, transform });
@@ -22,6 +22,7 @@ const Shoreline = (() => {
   function grip(b, edge) {
     const { x, z, nx, nz, ground } = edge;
     if (!rocks.has(b)) {
+      if (b.channel) return { inset: 0.17, left: 0.24, right: 0.24, top: 0.28, penalty: 0 };
       const inset = b.park ? 0.145 : b.inner ? 0.24 : 0.4;
       const rim = ground + (b.park ? (b.rect ? 0.253 : 0.257) : b.inner ? 0.685 : 0.48);
       return { inset, left: rim, right: rim, top: rim, penalty: 0 };
@@ -70,6 +71,15 @@ const Shoreline = (() => {
       // Facing breaks ties at the middle of a round pond.
       const score = distance - 0.001 * (nx * Math.sin(s.facing) + nz * Math.cos(s.facing));
       if (best && best.score <= score) return;
+      if (b.channel) {
+        // Reject shortcuts through the shell cottage on the way to a bank.
+        const dx = x - s.x,
+          dz = z - s.z;
+        const ax = s.x - b.x + 8,
+          az = s.z - b.z;
+        const t = clamp(-(ax * dx + az * dz) / Math.max(0.001, dx * dx + dz * dz), 0, 1);
+        if (Math.hypot(ax + dx * t, az + dz * t) < 4.52) return;
+      }
       const endX = x + step * nx,
         endZ = z + step * nz;
       if (
@@ -83,7 +93,23 @@ const Shoreline = (() => {
       if (!best || score + hands.penalty < best.score)
         best = { ...edge, ...hands, score: score + hands.penalty };
     }
-    if (b.rect) {
+    if (b.channel) {
+      for (let z = -75; z <= 75; z += 0.25) {
+        for (const side of [-1, 1]) {
+          const x = b.x + Swimming.bend(z) + side * b.w;
+          const { nx, nz } = Swimming.bank(x, b.z + z);
+          consider(x, b.z + z, nx, nz);
+        }
+      }
+      for (let j = 0; j <= 180; j++) {
+        const a = (j * Math.PI) / 180;
+        for (const sign of [-1, 1]) {
+          const nx = Math.cos(a),
+            nz = sign * Math.sin(a);
+          consider(b.x + Swimming.bend(sign * 75) + nx * b.w, b.z + 75 * sign + nz * b.w, nx, nz);
+        }
+      }
+    } else if (b.rect) {
       // Project onto each open wall and check along it if a ladder or sign
       // blocks the nearest point. The far end contains the slide outlets.
       const side = (z) => {

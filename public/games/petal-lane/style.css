@@ -440,6 +440,13 @@ dialog {
     0 2px 0 #ae315f,
     0 4px 8px #6b304845;
 }
+#trips button[data-place='pearl'] {
+  background: #0c7886;
+  color: white;
+  box-shadow:
+    0 2px 0 #095465,
+    0 4px 9px #16465466;
+}
 #trips button[data-place='garden'] {
   background: #18866e;
   box-shadow:

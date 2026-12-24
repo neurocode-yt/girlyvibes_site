@@ -9,6 +9,16 @@ function createDive(renderer, scene, exterior, view) {
   const fish = reefFish(water, clock),
     resizeBed = buildReef(bed, clock);
   const refraction = new THREE.WebGLRenderTarget(2, 2);
+  const reach = new THREE.Group();
+  water.add(reach);
+  let residents;
+  const reflected = new THREE.WebGLRenderTarget(2, 2);
+  const mirror = new THREE.PerspectiveCamera();
+  // Exclude the underside of the terrain and its backing slab from reflections.
+  const floor = [];
+  exterior.traverse((m) => {
+    if (m.isMesh && m.geometry.parameters?.width >= 600) floor.push(m);
+  });
   const resolution = new THREE.Vector2();
   const noise = Art.texture(256, 256, (ctx, w, h) => {
     const pixels = ctx.createImageData(w, h),
@@ -20,6 +30,8 @@ function createDive(renderer, scene, exterior, view) {
   noise.wrapS = noise.wrapT = THREE.RepeatWrapping;
   noise.colorSpace = THREE.NoColorSpace;
   const uniforms = {
+    channel: { value: 0 },
+    reflectionMap: { value: reflected.texture },
     noise: { value: noise },
     clock,
     frame: { value: refraction.texture },
@@ -29,7 +41,29 @@ function createDive(renderer, scene, exterior, view) {
     dusk: { value: 0 },
     opacity: { value: 1 },
   };
-  const plane = new THREE.PlaneGeometry(2, 2);
+  const plane = new THREE.PlaneGeometry(2, 2, 4, 16);
+  const b = Swimming.pearl;
+  const underlay = new THREE.Mesh(
+    plane,
+    new THREE.ShaderMaterial({
+      uniforms: { clock },
+      vertexShader: `varying vec2 p;void main(){p=position.xy*vec2(20.,-89.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: `varying vec2 p;uniform float clock;
+      void main(){
+        float z=clamp(p.y,-75.,75.);
+        float d=length(vec2(p.x-5.*sin(z*.062831853),p.y-z));
+        if(d>14.)discard;
+        vec3 water=mix(vec3(.017,.34,.44),vec3(.15,.81,.67),smoothstep(7.,14.,d));
+        water+=.057*sin(p.x*6.+sin(p.y*4.-clock)+clock);
+        gl_FragColor=vec4(water,1.);
+        #include <colorspace_fragment>
+      }`,
+    }),
+  );
+  underlay.position.set(b.x, b.y - 0.026, b.z);
+  underlay.rotation.x = -Math.PI / 2;
+  underlay.scale.set(20, b.h, 1);
+  exterior.add(underlay);
   const vertexShader = `
     varying vec3 world;varying vec2 coords;
     void main(){
@@ -56,12 +90,22 @@ function createDive(renderer, scene, exterior, view) {
       fragmentShader:
         waves +
         `
-      uniform sampler2D frame;uniform vec2 size;
+      uniform sampler2D frame,reflectionMap;uniform vec2 size;uniform float channel;
       void main(){
         float r=length(coords);
-        if(shape.w<.5&&(r>1.||r<shape.z))discard;
+        float bank=14.;
+        if(channel>.5){
+          vec2 river=coords*vec2(20.,-89.);
+          float z=clamp(river.y,-75.,75.);
+          bank=14.-length(vec2(river.x-5.*sin(z*.062831853),river.y-z));
+          if(bank<0.)discard;
+        }else if(shape.w<.5&&(r>1.||r<shape.z))discard;
         vec2 p=world.xz;
-        vec3 ripple=swell(p);
+        vec3 ripple=swell(p-vec2(.12,.72)*clock*channel);
+        if(channel>.5){
+          ripple.x+=.42*sin(p.y*3.8-clock*2.3+sin(p.x*2.));
+          ripple.y+=.39*sin(p.x*5.7+p.y*2.2-clock*1.83);
+        }
         vec2 v=p-swimmer.xy;
         float d=length(v);
         float crest=sin(d*13.-clock*6.+.42*ripple.x);
@@ -77,6 +121,16 @@ function createDive(renderer, scene, exterior, view) {
         vec3 color=mix(through*vec3(.72,.97,.97)+vec3(.006,.093,.111),reflection,.14+.62*fresnel);
         color+=vec3(.31,.87,.92)*(.45*light+.33*wake*smoothstep(.5,1.,crest));
         color+=vec3(.77,.96,1.)*(smoothstep(.97,1.68,ripple.z+ripple.x*.29)*.4+smoothstep(.51,1.14,ripple.y)*wake*.42);
+        if(channel>.5){
+          vec3 reflected=texture2D(reflectionMap,clamp(vec2(uv.x,1.-uv.y)+ripple.xy*vec2(.013,.034),vec2(.003),vec2(.997))).rgb;
+          float shallows=1.-smoothstep(.1,5.,bank);
+          vec3 tint=mix(vec3(.013,.24,.29),vec3(.21,.73,.59),shallows);
+          vec3 clearWater=mix(through*vec3(.76,.98,.94),tint,.33+.17*shallows);
+          color=mix(clearWater,reflected,.105+.69*fresnel);
+          float spark=pow(max(0.,dot(n,normalize(ray+vec3(-.84,.35,-.1)))),240.);
+          float foam=(1.-smoothstep(.04,.66,bank+.15*ripple.y))*smoothstep(-.6,.42,ripple.x);
+          color+=vec3(.89,.99,1.)*(spark*.97+light*.32+foam*.66+.31*wake*max(0.,crest));
+        }
         gl_FragColor=vec4(color,opacity);
         #include <colorspace_fragment>
       }`,
@@ -140,7 +194,9 @@ function createDive(renderer, scene, exterior, view) {
   let active = null,
     underwater = false;
   function update(s) {
-    const nearby = s.swim ? null : Swimming.nearby(s, 6);
+    const nearby = s.swim ? null : Swimming.nearby(s, s.x < -265 ? 22 : 6);
+    clock.value = s.time;
+    underlay.visible = s.x < -185 && Math.abs(s.z - Swimming.pearl.z) < 195;
     if (!s.swim || active !== s.swim.b) underwater = false;
     active = s.swim?.b || nearby;
     surface.visible = water.visible = false;
@@ -148,11 +204,17 @@ function createDive(renderer, scene, exterior, view) {
     if (!active) return;
     const b = active;
     water.position.set(b.x, b.y, b.z);
-    resizeBed(b);
-    clock.value = s.time;
+    reach.visible = !!b.channel;
+    bed.visible = !b.channel;
+    if (b.channel) {
+      residents ??= riverBed(reach, clock);
+      residents(s, view.position);
+    } else resizeBed(b);
+    uniforms.channel.value = b.channel ? 1 : 0;
+    roof.scale.y = b.channel ? 120 : 42;
     fish(s, b, view.position);
     surface.position.copy(water.position);
-    surface.scale.set(b.w, b.h, 1);
+    surface.scale.set(b.channel ? 20 : b.w, b.h, 1);
     uniforms.shape.value.set(b.w, b.h, b.inner / b.w, Number(!!b.rect));
     uniforms.swimmer.value.set(
       s.x,
@@ -168,8 +230,9 @@ function createDive(renderer, scene, exterior, view) {
     const margin = b.rect
       ? Math.max(Math.abs(s.x - b.x) - b.w, Math.abs(s.z - b.z) - b.h)
       : (Math.hypot((s.x - b.x) / b.w, (s.z - b.z) / b.h) - 1) * Math.min(b.w, b.h);
-    uniforms.opacity.value =
-      (b.park ? 0.81 : 1) * (s.swim ? 1 : 1 - THREE.MathUtils.smoothstep(margin, 1.4, 6));
+    uniforms.opacity.value = b.channel
+      ? 1 - THREE.MathUtils.smoothstep(Swimming.bank(s.x, s.z).gap, 10, 22)
+      : (b.park ? 0.81 : 1) * (s.swim ? 1 : 1 - THREE.MathUtils.smoothstep(margin, 1.4, 6));
   }
   function render(s) {
     if (!active) return renderer.render(scene, view);
@@ -183,7 +246,7 @@ function createDive(renderer, scene, exterior, view) {
     surface.visible = false;
     const depth = Math.max(0, b.y - view.position.y) / b.deep;
     fog.color.copy(teal).lerp(deep, 0.37 + depth * 0.63);
-    fog.density = 0.051 + depth * 0.022;
+    fog.density = b.channel ? 0.036 + depth * 0.015 : 0.051 + depth * 0.022;
     scene.fog = fog;
     scene.background = fog.color;
     rays.visible = roof.visible = under;
@@ -201,6 +264,22 @@ function createDive(renderer, scene, exterior, view) {
     water.visible = false;
     exterior.visible = true;
     if (!under) {
+      if (b.channel) {
+        const scale = Math.min(0.42, Math.sqrt(165000 / (resolution.x * resolution.y)));
+        reflected.setSize(Math.ceil(resolution.x * scale), Math.ceil(resolution.y * scale));
+        mirror.position.copy(view.position);
+        mirror.position.y = 2 * b.y - view.position.y;
+        mirror.rotation.set(-view.rotation.x, view.rotation.y, -view.rotation.z, 'YXZ');
+        mirror.projectionMatrix.copy(view.projectionMatrix);
+        underlay.visible = false;
+        const visible = floor.map((m) => m.visible);
+        floor.forEach((m) => (m.visible = false));
+        renderer.setRenderTarget(reflected);
+        renderer.render(scene, mirror);
+        renderer.setRenderTarget(null);
+        floor.forEach((m, i) => (m.visible = visible[i]));
+        underlay.visible = true;
+      }
       surface.visible = true;
       renderer.render(scene, view);
     }

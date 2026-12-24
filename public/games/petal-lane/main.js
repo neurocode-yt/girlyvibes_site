@@ -53,6 +53,7 @@ async function startGame() {
   buildStarPark(gardenArt, meadow);
   const countryside = buildCountryside(street, gardenArt, meadow);
   const treasures = createTreasures(street, gardenArt, meadow);
+  riverBanks(gardenArt, meadow);
   gardenArt.finish();
   const world = buildWorld(street, meadow);
   meadow.finish();

@@ -6,8 +6,8 @@ function createMap(view) {
   const full = document.getElementById('chart');
   const map = document.createElement('canvas');
   const units = 4;
-  const width = 600,
-    height = 536,
+  const width = 680,
+    height = (536 * width) / 600,
     top = Valley.centerZ - height / 2;
   map.width = width * units;
   const extra = 405;
@@ -80,6 +80,17 @@ function createMap(view) {
     ctx.strokeStyle = '#ffe6b9';
     ctx.stroke();
   }
+  for (const [radius, color] of [
+    [15, '#ffedcc'],
+    [14, '#30b4ae'],
+    [10, '#4de0da'],
+    [6, '#2c98c1'],
+  ]) {
+    for (let z = -75; z <= 75; z++)
+      dot(Swimming.pearl.x + Swimming.bend(z), Swimming.pearl.z + z, radius, color);
+  }
+  dot(-301, -24, 5, '#fff2bc');
+  dot(-301, -24, 3, '#f47596');
   patch(-11, -4, 22, 43, 2, '#fff0d0');
   patch(-7.8, -4, 15.6, 43, 1, '#ffa5b5');
   dot(0, 0, 10, '#ffd4bb');
@@ -233,6 +244,7 @@ function createMap(view) {
     cavern: [-89, -254, 'Cavern'],
     waterpark: [80, -254, 'Waterpark'],
     garden: [0, -165, 'Garden'],
+    pearl: [-225, -83, 'River'],
     lavender: [-193, 12, 'Lavender'],
     lakes: [195, 12, 'Lakes'],
     sun: [-192, 184, 'Farm'],
@@ -319,7 +331,9 @@ function createMap(view) {
             ...names,
             ...Object.entries(positions)
               .filter(([key]) => key !== 'home')
-              .map(([key, [x, z]]) => [Valley.destinations[key].name, x, z]),
+              .map(([key, [x, z]]) =>
+                key === 'pearl' ? ['Mermaid River', -301, -34] : [Valley.destinations[key].name, x, z],
+              ),
           ]) {
         c.lineWidth = 1.98;
         c.strokeStyle = caveChart ? '#332044' : '#fffbec';

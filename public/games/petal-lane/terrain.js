@@ -1,6 +1,6 @@
 function buildTerrain(scene, surfaces, wind) {
   const rng = Art.random(53415);
-  const width = 640,
+  const width = 704,
     resolution = 3072;
   const originX = width / 2,
     originZ = width / 2 - Valley.centerZ;
@@ -149,6 +149,7 @@ function buildTerrain(scene, surfaces, wind) {
   turf.position.set(0, 0, Valley.centerZ);
   turf.receiveShadow = true;
   scene.add(turf);
+  for (let z = -106; z <= 58; z += 6) mow(-301, z, 20, 8);
   mow(0, 17, 12.82, 22.36);
   mow(0, Valley.bounds.north - 40, 15, 40.25);
   mow(0, 0, 10.4, 10.4, true);

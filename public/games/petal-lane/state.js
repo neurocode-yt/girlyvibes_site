@@ -162,11 +162,11 @@ const Town = (() => {
     if (lane === 'park') state.riding = true;
     Object.assign(state, {
       ...(target
-        ? { x: target.x, z: target.z, yaw: 0, pitch: 0.13 }
+        ? { x: target.x, z: target.z, yaw: target.yaw || 0, pitch: 0.13 }
         : lane
           ? { x: 0, z: 28, yaw: 0, pitch: 0.148 }
           : entrance),
-      facing: Math.PI,
+      facing: Math.PI + (target?.yaw || 0),
       lastLook: -Infinity,
       looking: false,
       moveYaw: null,
@@ -245,6 +245,7 @@ const Town = (() => {
   function canStand(x, z, radius, water = null) {
     const { west, east, south } = Valley.bounds;
     if (x < west || x > east || z > south || Cavern.clearance(x, z) < radius) return false;
+    if (x < -277 && water !== Swimming.pearl && Swimming.bank(x, z).gap < radius) return false;
     const nearby = obstacles.get(cell(x) * 1024 + cell(z));
     if (!nearby) return true;
     for (const o of nearby) {
@@ -269,6 +270,16 @@ const Town = (() => {
       if (s.z > south && s.vz > 0) s.vz = 0;
       s.x = clamp(s.x, west, east);
       s.z = Math.min(s.z, south);
+      if (s.x < -277) {
+        const { gap, nx, nz } = Swimming.bank(s.x, s.z);
+        if (gap < radius) {
+          s.x += nx * (radius - gap);
+          s.z += nz * (radius - gap);
+          const inward = Math.min(0, s.vx * nx + s.vz * nz);
+          s.vx -= inward * nx;
+          s.vz -= inward * nz;
+        }
+      }
       const nearby = obstacles.get(cell(s.x) * 1024 + cell(s.z));
       if (!nearby) return true;
       let moved = false;

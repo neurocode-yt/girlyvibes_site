@@ -145,7 +145,7 @@ function buildLandscape(scene, art) {
           14 + rng() * 8,
           [0x83ae9c, 0x6198c1, 0x76acbf][Math.abs(i) % 3],
         );
-      hill(sign * (east + 27 + rng() * 18), Valley.centerZ + i * 13);
+      hill(sign * ((sign < 0 ? -Valley.bounds.west : east) + 27 + rng() * 18), Valley.centerZ + i * 13);
       if (sign > 0 || Math.abs(i) > 2)
         hill(i * 14, Valley.centerZ + sign * ((south - north) / 2 + 26 + rng() * 16));
     }

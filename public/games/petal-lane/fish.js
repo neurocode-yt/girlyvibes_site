@@ -211,8 +211,9 @@ function reefFish(root, clock) {
             ? b.inner + 1.04 + (b.w - b.inner - 2.08) * f.radius + drift * 0.36
             : (b.w - 1.09) * f.radius + drift * 0.36;
           const rx = Math.max(0.56, u),
-            rz = (rx * b.h) / b.w;
-          target.set(rx * Math.sin(a), -Math.max(0.64, h), rz * Math.cos(a));
+            rz = b.channel ? rx * 1.97 : (rx * b.h) / b.w;
+          const z = b.channel ? ((i % 3) - 1) * 46 + rz * Math.cos(a) : rz * Math.cos(a);
+          target.set(rx * Math.sin(a) + (b.channel ? Swimming.bend(z) : 0), -Math.max(0.64, h), z);
         }
         at(s.time, sample);
         at(s.time + 0.054, ahead);
@@ -222,6 +223,7 @@ function reefFish(root, clock) {
         sep.normalize().multiplyScalar(proximity * 1.49);
         f.avoid.lerp(sep, 1 - Math.exp(-dt * 4));
         obj.position.copy(sample).add(f.avoid);
+        if (b.channel && Math.abs(obj.position.z) < 5) obj.position.x = Math.max(-3.6, obj.position.x);
         clearLens();
         obj.position.y = THREE.MathUtils.clamp(obj.position.y, -b.deep + 1.34, -0.36);
         const speed = Math.hypot(ahead.x, ahead.z);
@@ -237,12 +239,12 @@ function reefFish(root, clock) {
       }
       // A small pair investigates the swimmer, crossing her path and
       // turning away. Limit pursuit speed so she can swim past them.
-      if (s.swim && b.w > 6) {
+      if (s.swim && b.w > 6 && (!b.channel || kind === 0)) {
         for (let j = 0; j < 2; j++) {
           const f = curious[j],
             side = kind % 2 ? 1 : -1;
           const phase = kind * 2.37 + s.time * 0.78 + j * 0.51;
-          const radius = side * (1.27 + j * 0.74 + 0.94 * Math.sin(phase));
+          const radius = side * ((b.channel ? 2.75 : 1.27) + j * 0.74 + 0.94 * Math.sin(phase));
           const lead = 2.91 + Math.cos(phase) * 1.75 + 0.93 * j;
           const yaw = s.yaw;
           sample.set(
