@@ -37,8 +37,8 @@
       crossorigin
     />
     <link rel="modulepreload" href="./dress-up/catalog.js?v=44" />
-    <link rel="modulepreload" href="./room/game.js?v=wardrobe2" />
-    <link rel="stylesheet" href="./room/room.css?v=portrait1" />
+    <link rel="modulepreload" href="./room/game.js?v=tiles1" />
+    <link rel="stylesheet" href="./room/room.css?v=tiles1" />
     <link rel="stylesheet" href="./room/welcome.css?v=arrival1" />
     <link rel="stylesheet" href="./dress-up/feedback.css?v=1" />
     <link rel="stylesheet" href="./dress-up/vanity.css?v=1" />
@@ -175,7 +175,7 @@
       </aside>
     </main>
     <script type="module">
-      import("./room/welcome.js?v=wardrobe2").catch(() => {
+      import("./room/welcome.js?v=tiles1").catch(() => {
         const ar = new URLSearchParams(location.search).get("lang") === "ar";
         document.querySelector("#step").textContent = ar
           ? "تعذّر فتح الغرفة"

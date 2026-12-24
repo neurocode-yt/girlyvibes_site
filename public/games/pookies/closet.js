@@ -107,7 +107,7 @@ function checkout(item, name, tr, wear) {
   dialog.showModal();
 }
 
-export function createCloset(tr, redraw) {
+export function createCloset(tr, redraw, { itemTooltips = true } = {}) {
   const balance = node("output", "pw-balance");
   balance.dir = tr("ltr", "rtl");
   const unit = tr("Pookies", "بوكيز");
@@ -135,8 +135,9 @@ export function createCloset(tr, redraw) {
     tag.textContent =
       state === "free" ? tr("Free", "مجاني") : state === "owned" ? tr("Owned", "مملوك") : price;
     const description = state === "price" ? price + " " + unit : tag.textContent;
-    button.title = button.dataset.label + " · " + description;
-    button.setAttribute("aria-label", button.title);
+    const accessibleName = button.dataset.label + " · " + description;
+    button.setAttribute("aria-label", accessibleName);
+    if (itemTooltips) button.title = accessibleName;
     if (state === "price") button.setAttribute("aria-haspopup", "dialog");
     else button.removeAttribute("aria-haspopup");
   }

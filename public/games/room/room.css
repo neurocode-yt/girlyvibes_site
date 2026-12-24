@@ -713,13 +713,6 @@ nav button[aria-pressed="true"],
   object-fit: contain;
   filter: drop-shadow(0 3px 2px #83465425);
 }
-.piece span {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-}
 .piece canvas.hair-card {
   mask-image: linear-gradient(black 88%, transparent 100%);
   filter: none;
@@ -839,9 +832,6 @@ nav button[aria-pressed="true"],
     width: 100%;
     flex: 1;
     height: 0;
-  }
-  .piece span {
-    flex: none;
   }
   .piece i {
     top: 4px;

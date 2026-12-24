@@ -1,5 +1,5 @@
 import { cardURL, pickerFeedback } from "../dress-up/feedback.js?v=1";
-import { createCloset } from "../pookies/closet.js";
+import { createCloset } from "../pookies/closet.js?v=tiles1";
 import { wearable } from "../pookies/prices.js";
 import { birthdayScene } from "./birthday.js?v=party1";
 import { createSoundtrack } from "./sound.js?v=welcome1";
@@ -613,7 +613,7 @@ const browsing = new Map();
 const closet = createCloset(tr, () => {
   browsing.clear();
   show(tab);
-});
+}, { itemTooltips: false });
 $(".logo").after(closet.balance);
 filters.before(closet.filter);
 function placeClear() {
@@ -831,9 +831,8 @@ function drawPage(number, control) {
       btn.dataset.piece = item.id;
       if (key === "lenses") btn.style.setProperty("--tile", item.tile);
       const name = (arabic ? ar : en)[index] || item.name;
-      label(btn, name);
-      btn.innerHTML = '<span dir="auto"></span><i>' + icon("check") + "</i>";
-      btn.querySelector("span").textContent = item.label || name;
+      btn.setAttribute("aria-label", name);
+      btn.innerHTML = "<i>" + icon("check") + "</i>";
       const cacheKey = previewKey(key, item.id);
       if (!preview.has(cacheKey)) {
         if (preview.size >= 48) preview.delete(preview.keys().next().value);
@@ -847,7 +846,7 @@ function drawPage(number, control) {
         .catch(() => {
           preview.delete(cacheKey);
           // A failed card can still be selected and loaded on the doll.
-          if (btn.isConnected) btn.title = tr("Select to load ", "اختاري لتحميل ") + name;
+          if (btn.isConnected) btn.title = tr("Select to load preview", "اختاري لتحميل المعاينة");
         })
         .finally(() => btn.classList.remove("preview-loading"));
       closet.bind(btn, item, name, () => choose(key, item, btn));
