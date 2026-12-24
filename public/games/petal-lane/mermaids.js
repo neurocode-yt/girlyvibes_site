@@ -111,6 +111,7 @@ function riverFamily(root) {
       body.rotation.z = 0.057 * cos(phase * 0.71);
       head.rotation.x = -body.rotation.x * 0.71;
       head.rotation.z = 0.086 * sin(phase * 0.49);
+      if (!i) head.rotation.y = 0.16 * sin(phase * 0.41) + move * 0.19 * cos(phase * 0.28);
       pose(phase, move);
     });
   }
@@ -215,6 +216,202 @@ function riverFamily(root) {
   };
 }
 
+function queenPortrait(head, map, blink, sculpt) {
+  const { vertices, indices } = pearlScan,
+    xyz = [],
+    uv = [],
+    triangles = [...indices],
+    edge = new Map();
+  // Connect the scan perimeter to the back of the skull under the hair.
+  for (let i = 0; i < indices.length; i += 3)
+    for (let j = 0; j < 3; j++) {
+      const a = indices[i + j],
+        b = indices[i + ((j + 1) % 3)];
+      if (!edge.delete(b + ',' + a)) edge.set(a + ',' + b, [a, b]);
+    }
+  for (let j = 0; j < vertices.length; j += 3) {
+    const u = vertices[j] / 10000,
+      v = vertices[j + 1] / 10000,
+      z = vertices[j + 2] / 10000;
+    xyz.push((u - 0.508) * 0.54, (0.545 - v) * 0.54, 0.158 - z * 0.5);
+    uv.push(u, 1 - v);
+  }
+  const count = xyz.length / 3;
+  for (let i = 0; i < count; i++) {
+    const y = xyz[3 * i + 1];
+    xyz.push(xyz[3 * i] * 0.93, y * 0.86 + 0.082, -0.112);
+    uv.push(uv[2 * i], uv[2 * i + 1]);
+  }
+  for (const [a, b] of edge.values()) triangles.push(b, a, a + count, b, a + count, b + count);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(xyz, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(triangles);
+  g.computeVertexNormals();
+  const m = new THREE.MeshPhongMaterial({
+    map,
+    side: THREE.DoubleSide,
+    specular: 0x140f0a,
+    shininess: 28,
+    emissiveMap: map,
+    emissive: 0x68605b,
+  });
+  // Close the eye aperture over the iris, drawing lid colour from above the lash line.
+  if (map)
+    m.onBeforeCompile = (shader) => {
+      shader.uniforms.blink = blink;
+      shader.fragmentShader =
+        'uniform float blink;\n' +
+        shader.fragmentShader.replace(
+          '#include <map_fragment>',
+          `
+   vec2 st=vMapUv;
+   float x=(st.x-(st.x<.5?.346:.662))/.083;
+   float lid=1.-smoothstep(.65,1.16,abs(x));
+   float upper=.577-.027*x*x;
+   float lower=.527+.011*x*x;
+   float close=blink*lid;
+   if(st.y<upper+.025 && st.y>lower-.008 && close>.001){
+     float seam=mix(upper,lower,close);
+     st.y+=close*.058*(1.-smoothstep(-.005,.005,seam-st.y))*(1.-smoothstep(upper-.02,upper+.025,st.y));
+   }
+   diffuseColor*=texture2D(map,st);`,
+        );
+    };
+  head.add(new THREE.Mesh(g, m));
+  sculpt(head, (d) => {
+    for (const k of [-1, 1]) {
+      d(0.183 * k, -0.025, 0.009, 0.03, 0.061, 0.028, 0xe69f79);
+      d(0.193 * k, -0.077, 0.034, 0.018, 0.018, 0.013, 0xeaae43);
+      d(0.194 * k, -0.108, 0.034, 0.012, 0.022, 0.013, 0xffefd4);
+      for (let i = 0; i < 20; i++) {
+        const a = i * 0.071;
+        d(
+          k * 0.216 * Math.sin(a),
+          0.139 + 0.047 * Math.sin(a * 1.74),
+          0.236 * Math.cos(a) + 0.006,
+          0.009,
+          0.009,
+          0.009,
+          i % 3 ? 0xffca66 : 0xfffcea,
+        );
+      }
+    }
+    d(0, 0.136, 0.248, 0.022, 0.033, 0.009, 0xffcb68);
+    d(0, 0.136, 0.255, 0.016, 0.026, 0.009, 0x08bab2);
+  });
+}
+
+function royalHair(head, atlas, fabric, surface) {
+  const { sin, cos, PI } = Math;
+  const hair = fabric(
+    { map: atlas, shininess: 42, specular: 0x372427, emissive: 0x090202 },
+    `
+ float drift=1.-smoothstep(-1.45,-.03,position.y);
+ float lag=phase*.57+position.y*4.+position.x*1.75;
+ transformed.x+=drift*(.26*sin(lag)+.065*sin(lag*2.4)-.27);
+ transformed.z+=drift*(.16*cos(lag)-.69*stroke);
+ transformed.y+=drift*(.21*sin(lag*.84)+.44*stroke);
+ `,
+  );
+  surface(head, hair, (grid) => {
+    const white = new THREE.Color(0xffffff);
+    grid(
+      72,
+      28,
+      (u, v) => {
+        const a = 2 * PI * u,
+          lat = PI / 2 - v * (2.18 - 1.16 * cos(a));
+        return [
+          0.222 * sin(a) * cos(lat),
+          0.307 * sin(lat) + 0.014,
+          0.264 * cos(a) * cos(lat) - 0.046,
+          white,
+          0.008 + 0.484 * u,
+          0.993 - 0.482 * v,
+        ];
+      },
+      true,
+    );
+    for (const sign of [-1, 1]) {
+      for (let j = 0; j < 9; j++) {
+        const f = j / 8;
+        const lock = new THREE.CatmullRomCurve3(
+          [
+            [0.036 - sign * 0.021, 0.185 + 0.069 * f, 0.224 - 0.056 * f],
+            [sign * 0.105, 0.204 + 0.046 * f, 0.194 - 0.049 * f],
+            [sign * (0.173 + f * 0.026), 0.126 + 0.062 * f, 0.127],
+            [sign * (0.207 + f * 0.026), 0.044, 0.059],
+            [sign * (0.215 + 0.05 * f), -0.117, 0.052 - 0.037 * f],
+            [sign * (0.261 + 0.08 * f), -0.28, 0.108 - 0.19 * f],
+            [sign * (0.219 + 0.19 * f), -0.46, 0.204 - 0.53 * f],
+            [sign * (0.25 + 0.25 * f), -0.64, 0.29 - 0.83 * f],
+            [sign * (0.337 + 0.22 * f), -0.78 + 0.14 * f, 0.228 - 1.04 * f],
+          ].map((p) => new THREE.Vector3(...p)),
+        );
+        grid(6, 40, (u, v) => {
+          const p = lock.getPoint(v),
+            a = (u - 0.5) * PI,
+            w = (0.035 + 0.012 * sin(j)) * (1 - v ** 1.45);
+          const tilt = sign * 1.49 * (1 - THREE.MathUtils.smoothstep(v, 0.05, 0.33));
+          return [
+            p.x + w * sin(a) * cos(tilt),
+            p.y + w * sin(a) * sin(tilt),
+            p.z + w * cos(a) * 0.62,
+            white,
+            0.013 + 0.029 * j + 0.174 * u,
+            0.992 - 0.48 * v,
+          ];
+        });
+      }
+    }
+    // Flattened locks carry fine longitudinal fibres. The fine outer wisps
+    // trail the denser layers with slightly different lengths and curl.
+    for (let j = 0; j < 96; j++) {
+      const side = j % 2 ? 1 : -1,
+        k = (Math.floor(j / 2) % 16) / 15,
+        layer = Math.floor(j / 32),
+        thin = layer === 2,
+        spread = 0.22 + 0.83 * k,
+        drop = 1.54 - 0.47 * k + 0.18 * sin(j * 18),
+        seed = j * 2.4,
+        start = 0.006 + 0.29 * (0.5 + 0.5 * sin(seed)),
+        shade = new THREE.Color().setScalar(0.73 + 0.25 * cos(j * 7));
+      const curve = new THREE.CatmullRomCurve3(
+        [
+          [side * 0.035, 0.26, 0.073],
+          [side * (0.115 + 0.046 * k), 0.245 + 0.029 * cos(seed), 0.054 + 0.059 * k],
+          [side * (0.166 + 0.058 * k), 0.106, -0.125 + 0.224 * k],
+          [side * (0.115 + 0.16 * k), -0.12, -0.29 + 0.213 * k - 0.036 * layer],
+          [side * (0.085 + 0.34 * k + 0.06 * sin(seed)), -0.37, -0.39 + 0.17 * k + 0.09 * cos(seed)],
+          [side * (0.64 * spread + 0.093 * cos(seed)), -0.67 * drop, -0.56 + 0.18 * sin(seed)],
+          [side * (0.91 * spread + 0.117 * sin(seed)), -0.92 * drop, -0.74 + 0.18 * sin(seed)],
+          [side * (1.08 * spread + 0.107 * cos(seed)), -drop, -1.05 + 0.26 * cos(seed)],
+          [
+            side * (1.19 * spread + 0.115 * cos(seed)),
+            -drop + 0.105 + 0.13 * sin(seed),
+            -1.24 + 0.21 * sin(seed),
+          ],
+        ].map((p) => new THREE.Vector3(...p)),
+      );
+      grid(thin ? 2 : 6, 34, (u, v) => {
+        const p = curve.getPoint(v),
+          w = (thin ? 0.011 : 0.076 + 0.014 * sin(seed)) * (1 - v ** 2.4),
+          q = u * 2 - 1,
+          angle = 0.65 * sin(v * 9 + seed) + side * (1 - v) * 0.83;
+        return [
+          p.x + w * q * cos(angle),
+          p.y + 0.38 * w * q * sin(10 * v),
+          p.z + w * (q * sin(angle) + 0.31 * (1 - q * q)),
+          shade,
+          start + (thin ? 0.022 : 0.189) * u,
+          0.994 - 0.488 * v,
+        ];
+      });
+    }
+  });
+}
+
 // Pearl River family. Build the meshes once, then animate the current and
 // swimming stroke on the GPU. Model coordinates face +Z with the waist at Y=0.
 function pearlSiren(i, root, group, sculpt, star) {
@@ -222,11 +419,11 @@ function pearlSiren(i, root, group, sculpt, star) {
     tau = PI * 2,
     child = i !== 0;
   const body = group(root),
-    head = group(body, 0, child ? 1.16 : 1.23, 0.035);
+    head = group(body, 0, child ? 1.16 : 1.169, 0.035);
   body.rotation.order = 'YXZ';
   body.scale.setScalar([1.16, 0.79, 0.69][i]);
   head.scale.setScalar(child ? 1.21 : 1);
-  const skin = [0xffbd96, 0xd78e6d, 0xffc49b][i],
+  const skin = [0xe4a182, 0xd78e6d, 0xffc49b][i],
     dark = [0x531330, 0x24133c, 0x802441][i],
     copper = [0xe34835, 0x89469c, 0xfa783c][i],
     shine = [0xff9660, 0xe59bff, 0xffc852][i],
@@ -239,6 +436,14 @@ function pearlSiren(i, root, group, sculpt, star) {
     stroke = { value: 0 },
     blink = { value: 0 };
   const color = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), THREE.MathUtils.clamp(t, 0, 1));
+  function texture(src) {
+    if (typeof document === 'undefined') return null;
+    const map = new THREE.TextureLoader().load(src);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 4;
+    return map;
+  }
+  const atlas = child ? null : texture(pearlAtlas);
   function fabric(options = {}, warp = '') {
     const m = new THREE.MeshPhongMaterial({
       vertexColors: true,
@@ -304,6 +509,15 @@ function pearlSiren(i, root, group, sculpt, star) {
     grid(n, rows.length - 1, (u, v) => {
       const [y, w, d, z = 0, tint = c] = rows[Math.round(v * (rows.length - 1))],
         a = tau * u;
+      if (!child && c === silk)
+        return [
+          w * sin(a),
+          y,
+          z + d * cos(a),
+          color(0xbfc8ed, 0xffffff, v),
+          0.25 + (0.49 * Math.asin(sin(a))) / PI,
+          0.008 + 0.483 * v,
+        ];
       return [w * sin(a), y, z + d * cos(a), color(tint, pearl, 0.08 * Math.max(0, cos(a)))];
     });
   }
@@ -383,183 +597,188 @@ function pearlSiren(i, root, group, sculpt, star) {
     tex.anisotropy = 4;
     return tex;
   }
-  const face = fabric({ specular: 0x27141a, shininess: 19 });
-  if (typeof document !== 'undefined') {
-    face.map = portrait(false);
-    const closed = portrait(true);
-    face.onBeforeCompile = (shader) => {
-      shader.uniforms.shut = { value: closed };
-      shader.uniforms.blink = blink;
-      shader.fragmentShader =
-        'uniform sampler2D shut;uniform float blink;\n' +
-        shader.fragmentShader.replace(
-          '#include <map_fragment>',
-          `
+  if (!child) {
+    queenPortrait(head, texture(pearlFace), blink, sculpt);
+    royalHair(head, atlas, fabric, surface);
+  } else {
+    const face = fabric({ specular: 0x27141a, shininess: 19 });
+    if (typeof document !== 'undefined') {
+      face.map = portrait(false);
+      const closed = portrait(true);
+      face.onBeforeCompile = (shader) => {
+        shader.uniforms.shut = { value: closed };
+        shader.uniforms.blink = blink;
+        shader.fragmentShader =
+          'uniform sampler2D shut;uniform float blink;\n' +
+          shader.fragmentShader.replace(
+            '#include <map_fragment>',
+            `
        vec4 makeup=mix(texture2D(map,vMapUv),texture2D(shut,vMapUv),blink);
        diffuseColor.rgb=mix(diffuseColor.rgb,makeup.rgb,makeup.a);
      `,
-        );
-    };
-  }
-  surface(head, face, (grid) => {
-    grid(48, 36, (u, v) => {
-      const a = (u - 0.5) * tau,
-        lat = PI * (v - 0.5),
-        y = 0.351 * sin(lat);
-      const jaw = 1 - (child ? 0.194 : 0.27) * THREE.MathUtils.smoothstep(-y, 0.05, 0.334);
-      const x = 0.283 * sin(a) * cos(lat) * jaw;
-      const bump = (w, h, cy) => Math.exp(-((x * x) / (w * w) + (y - cy) ** 2 / (h * h)));
-      const z =
-        0.266 * cos(lat) * cos(a) +
-        Math.max(0, cos(a)) *
-          (0.044 * bump(0.035, 0.045, -0.085) +
-            0.024 * bump(0.031, 0.096, -0.036) +
-            0.051 * bump(0.14, 0.133, -0.219));
-      const shade = THREE.MathUtils.smoothstep(Math.abs(x), 0.22, 0.28) * 0.21;
-      return [x, y, z, color(skin, 0xce5b50, shade), 0.5 + x / 0.81, 0.5 + y / 0.77];
-    });
-  });
-  sculpt(head, (d) => {
-    for (const k of [-1, 1]) {
-      d(k * 0.267, -0.055, 0.015, 0.051, 0.076, 0.043, skin);
-      d(k * 0.287, -0.126, 0.053, 0.027, 0.027, 0.024, gold);
-      d(k * 0.29, -0.173, 0.056, 0.025, 0.045, 0.026, pearl);
+          );
+      };
     }
-    star(d, 0.254, 0.155, 0.19, 0.089, gold);
-    for (let j = 0; j < 7; j++)
-      d(0.28 - 0.01 * j, 0.098 - 0.019 * j, 0.142 + 0.016 * j, 0.016, 0.016, 0.016, pearl);
-  });
-  const hairFlow = `
+    surface(head, face, (grid) => {
+      grid(48, 36, (u, v) => {
+        const a = (u - 0.5) * tau,
+          lat = PI * (v - 0.5),
+          y = 0.351 * sin(lat);
+        const jaw = 1 - (child ? 0.194 : 0.27) * THREE.MathUtils.smoothstep(-y, 0.05, 0.334);
+        const x = 0.283 * sin(a) * cos(lat) * jaw;
+        const bump = (w, h, cy) => Math.exp(-((x * x) / (w * w) + (y - cy) ** 2 / (h * h)));
+        const z =
+          0.266 * cos(lat) * cos(a) +
+          Math.max(0, cos(a)) *
+            (0.044 * bump(0.035, 0.045, -0.085) +
+              0.024 * bump(0.031, 0.096, -0.036) +
+              0.051 * bump(0.14, 0.133, -0.219));
+        const shade = THREE.MathUtils.smoothstep(Math.abs(x), 0.22, 0.28) * 0.21;
+        return [x, y, z, color(skin, 0xce5b50, shade), 0.5 + x / 0.81, 0.5 + y / 0.77];
+      });
+    });
+    sculpt(head, (d) => {
+      for (const k of [-1, 1]) {
+        d(k * 0.267, -0.055, 0.015, 0.051, 0.076, 0.043, skin);
+        d(k * 0.287, -0.126, 0.053, 0.027, 0.027, 0.024, gold);
+        d(k * 0.29, -0.173, 0.056, 0.025, 0.045, 0.026, pearl);
+      }
+      star(d, 0.254, 0.155, 0.19, 0.089, gold);
+      for (let j = 0; j < 7; j++)
+        d(0.28 - 0.01 * j, 0.098 - 0.019 * j, 0.142 + 0.016 * j, 0.016, 0.016, 0.016, pearl);
+    });
+    const hairFlow = `
    float f=uv.y;
    float a=phase*.53+uv.x-4.1*f;
    transformed.x+=f*(.333*sin(a)+.086*sin(1.9*a+f)-.581*f);
    transformed.y+=f*(.195*cos(a*.93)+.29*stroke+.07*sin(a*1.7));
    transformed.z-=f*(.44*stroke+.18*cos(a+1.4*f));
  `;
-  surface(head, fabric({ specular: 0x663342, shininess: 41 }, hairFlow), (grid) => {
-    grid(
-      40,
-      18,
-      (u, v) => {
-        const a = (u - 0.5) * tau,
-          lat = 1.57 - (2.08 - 0.77 * cos(a) + 0.18 * sin(2 * a)) * v;
-        return [
-          0.318 * sin(a) * cos(lat),
-          0.393 * sin(lat) + 0.016,
-          0.31 * cos(a) * cos(lat) - 0.046,
-          color(dark, copper, 0.59 + 0.25 * cos(a * 13 + v * 2) + 0.12 * cos(a * 47)),
-          0,
-          0,
-        ];
-      },
-      true,
-    );
-    // Swept fringe and floating locks. Each strand is anchored at the scalp
-    // and picks up more phase lag and lift towards its tapered end.
-    function lock(path, r, seed, drift) {
-      const curve = new THREE.CatmullRomCurve3(path.map((p) => new THREE.Vector3(...p)));
-      const x = new THREE.Vector3(),
-        y = new THREE.Vector3(),
-        z = new THREE.Vector3(0, 0, 1);
-      let p;
-      grid(12, 26, (u, t) => {
-        if (!u) {
-          p = curve.getPoint(t);
-          const tangent = curve.getTangent(t);
-          if (!t) x.crossVectors(tangent, z).normalize();
-          else x.addScaledVector(tangent, -tangent.dot(x)).normalize();
-          y.crossVectors(tangent, x).normalize();
-        }
-        const a = u * tau,
-          w = r * (0.49 + 0.55 * sin(PI * pow(t, 0.88))) * (1 - pow(t, 5));
-        const q = p
-          .clone()
-          .addScaledVector(x, w * cos(a))
-          .addScaledVector(y, w * 0.64 * sin(a));
-        const shineBand = pow(Math.max(0, cos(a * 3 + seed + t * 3)), 9);
-        const c = color(dark, copper, 0.53 + 0.24 * sin(seed * 4) + 0.25 * sin(a) + 0.21 * t);
-        c.lerp(new THREE.Color(shine), 0.38 * shineBand + 0.094 * pow(sin(a * 5 + t * 4), 2));
-        return [q.x, q.y, q.z, c, seed * 0.29, drift * t * t];
-      });
-    }
-    lock(
-      [
-        [0.14, 0.297, 0.102],
-        [-0.028, 0.302, 0.202],
-        [-0.252, 0.189, 0.183],
-        [-0.315, 0.042, 0.097],
-        [-0.242, -0.18, 0.122],
-        [-0.324, -0.34, 0.197],
-      ],
-      0.123,
-      2,
-      0.16,
-    );
-    lock(
-      [
-        [0.081, 0.313, 0.129],
-        [0.23, 0.233, 0.18],
-        [0.305, 0.132, 0.087],
-        [0.335, -0.119, 0.012],
-        [0.267, -0.267, 0.164],
-        [0.344, -0.42, 0.192],
-      ],
-      0.084,
-      5,
-      0.17,
-    );
-    if (!child) {
+    surface(head, fabric({ specular: 0x663342, shininess: 41 }, hairFlow), (grid) => {
+      grid(
+        40,
+        18,
+        (u, v) => {
+          const a = (u - 0.5) * tau,
+            lat = 1.57 - (2.08 - 0.77 * cos(a) + 0.18 * sin(2 * a)) * v;
+          return [
+            0.318 * sin(a) * cos(lat),
+            0.393 * sin(lat) + 0.016,
+            0.31 * cos(a) * cos(lat) - 0.046,
+            color(dark, copper, 0.59 + 0.25 * cos(a * 13 + v * 2) + 0.12 * cos(a * 47)),
+            0,
+            0,
+          ];
+        },
+        true,
+      );
+      // Swept fringe and floating locks. Each strand is anchored at the scalp
+      // and picks up more phase lag and lift towards its tapered end.
+      function lock(path, r, seed, drift) {
+        const curve = new THREE.CatmullRomCurve3(path.map((p) => new THREE.Vector3(...p)));
+        const x = new THREE.Vector3(),
+          y = new THREE.Vector3(),
+          z = new THREE.Vector3(0, 0, 1);
+        let p;
+        grid(12, 26, (u, t) => {
+          if (!u) {
+            p = curve.getPoint(t);
+            const tangent = curve.getTangent(t);
+            if (!t) x.crossVectors(tangent, z).normalize();
+            else x.addScaledVector(tangent, -tangent.dot(x)).normalize();
+            y.crossVectors(tangent, x).normalize();
+          }
+          const a = u * tau,
+            w = r * (0.49 + 0.55 * sin(PI * pow(t, 0.88))) * (1 - pow(t, 5));
+          const q = p
+            .clone()
+            .addScaledVector(x, w * cos(a))
+            .addScaledVector(y, w * 0.64 * sin(a));
+          const shineBand = pow(Math.max(0, cos(a * 3 + seed + t * 3)), 9);
+          const c = color(dark, copper, 0.53 + 0.24 * sin(seed * 4) + 0.25 * sin(a) + 0.21 * t);
+          c.lerp(new THREE.Color(shine), 0.38 * shineBand + 0.094 * pow(sin(a * 5 + t * 4), 2));
+          return [q.x, q.y, q.z, c, seed * 0.29, drift * t * t];
+        });
+      }
       lock(
         [
-          [-0.19, 0.13, -0.12],
-          [-0.307, -0.094, -0.05],
-          [-0.38, -0.279, 0.061],
-          [-0.32, -0.54, 0.202],
-          [-0.44, -0.732, 0.209],
-          [-0.64, -0.762, 0.126],
-          [-0.728, -0.59, 0.126],
+          [0.14, 0.297, 0.102],
+          [-0.028, 0.302, 0.202],
+          [-0.252, 0.189, 0.183],
+          [-0.315, 0.042, 0.097],
+          [-0.242, -0.18, 0.122],
+          [-0.324, -0.34, 0.197],
         ],
-        0.068,
-        14,
-        0.23,
+        0.123,
+        2,
+        0.16,
       );
       lock(
         [
-          [-0.23, 0.122, -0.089],
-          [-0.349, -0.144, -0.097],
-          [-0.474, -0.342, 0.074],
-          [-0.457, -0.513, 0.168],
-          [-0.535, -0.664, 0.216],
-          [-0.63, -0.56, 0.22],
+          [0.081, 0.313, 0.129],
+          [0.23, 0.233, 0.18],
+          [0.305, 0.132, 0.087],
+          [0.335, -0.119, 0.012],
+          [0.267, -0.267, 0.164],
+          [0.344, -0.42, 0.192],
         ],
-        0.035,
-        7,
-        0.27,
+        0.084,
+        5,
+        0.17,
       );
-    }
-    for (let j = -9; j <= 9; j++) {
-      const k = j / 9,
-        side = Math.sign(k) || 1,
-        h = child ? 0.83 : 1;
-      const drop = h * (1.44 + 0.247 * sin(j * 3.9) - 0.43 * Math.abs(k));
-      lock(
-        [
-          [k * 0.19, 0.312, -0.08],
-          [k * 0.309, 0.06, -0.247 + 0.14 * k * k],
-          [k * 0.369, -0.24, -0.306],
-          [k * 0.685 + 0.098 * cos(j), -0.546 * h, -0.421 + 0.172 * cos(j * 3)],
-          [k * 0.99 + 0.109 * sin(j), -drop * 0.79, -0.613],
-          [k * 1.04 - side * 0.047, -drop, -0.82 + 0.29 * sin(j * 2)],
-          [k * 1.15 + 0.18 * cos(j), -drop + 0.287, -0.96 + 0.32 * sin(j)],
-        ],
-        j % 3 ? 0.18 : 0.126,
-        j + 9,
-        h,
-      );
-    }
-  });
-
-  const satin = fabric();
+      if (!child) {
+        lock(
+          [
+            [-0.19, 0.13, -0.12],
+            [-0.307, -0.094, -0.05],
+            [-0.38, -0.279, 0.061],
+            [-0.32, -0.54, 0.202],
+            [-0.44, -0.732, 0.209],
+            [-0.64, -0.762, 0.126],
+            [-0.728, -0.59, 0.126],
+          ],
+          0.068,
+          14,
+          0.23,
+        );
+        lock(
+          [
+            [-0.23, 0.122, -0.089],
+            [-0.349, -0.144, -0.097],
+            [-0.474, -0.342, 0.074],
+            [-0.457, -0.513, 0.168],
+            [-0.535, -0.664, 0.216],
+            [-0.63, -0.56, 0.22],
+          ],
+          0.035,
+          7,
+          0.27,
+        );
+      }
+      for (let j = -9; j <= 9; j++) {
+        const k = j / 9,
+          side = Math.sign(k) || 1,
+          h = child ? 0.83 : 1;
+        const drop = h * (1.44 + 0.247 * sin(j * 3.9) - 0.43 * Math.abs(k));
+        lock(
+          [
+            [k * 0.19, 0.312, -0.08],
+            [k * 0.309, 0.06, -0.247 + 0.14 * k * k],
+            [k * 0.369, -0.24, -0.306],
+            [k * 0.685 + 0.098 * cos(j), -0.546 * h, -0.421 + 0.172 * cos(j * 3)],
+            [k * 0.99 + 0.109 * sin(j), -drop * 0.79, -0.613],
+            [k * 1.04 - side * 0.047, -drop, -0.82 + 0.29 * sin(j * 2)],
+            [k * 1.15 + 0.18 * cos(j), -drop + 0.287, -0.96 + 0.32 * sin(j)],
+          ],
+          j % 3 ? 0.18 : 0.126,
+          j + 9,
+          h,
+        );
+      }
+    });
+  }
+  const satin = fabric(),
+    brocade = child ? satin : fabric({ map: atlas, specular: 0x514032, shininess: 52 });
   surface(body, satin, (grid) => {
     lathe(
       grid,
@@ -567,11 +786,14 @@ function pearlSiren(i, root, group, sculpt, star) {
         [0.71, 0.164, 0.112],
         [0.813, 0.181, 0.111],
         [0.865, 0.109, 0.101],
-        [1.05, 0.099, 0.093],
+        [0.917, 0.098, 0.098, 0, child ? skin : 0xca835e],
+        [1.05, 0.099, 0.093, 0, child ? skin : 0x925043],
         [1.11, 0.137, 0.109],
       ],
       skin,
     );
+  });
+  surface(body, brocade, (grid) => {
     lathe(
       grid,
       [
@@ -588,17 +810,18 @@ function pearlSiren(i, root, group, sculpt, star) {
       ],
       silk,
     );
-    for (const k of [-1, 1])
-      grid(9, 20, (u, v) => {
-        const a = v * 1.43,
-          r = 0.249 + 0.104 * v;
-        return [
-          k * r * sin(a),
-          0.404 + 0.265 * v + u * 0.109,
-          (0.267 - 0.039 * v) * cos(a) + 0.022 * sin(u * PI),
-          color(silk, mint, 0.25 + 0.31 * sin(PI * u) + 0.19 * sin(u * 19)),
-        ];
-      });
+    if (child)
+      for (const k of [-1, 1])
+        grid(9, 20, (u, v) => {
+          const a = v * 1.43,
+            r = 0.249 + 0.104 * v;
+          return [
+            k * r * sin(a),
+            0.404 + 0.265 * v + u * 0.109,
+            (0.267 - 0.039 * v) * cos(a) + 0.022 * sin(u * PI),
+            color(silk, mint, 0.25 + 0.31 * sin(PI * u) + 0.19 * sin(u * 19)),
+          ];
+        });
   });
   sculpt(body, (d) => {
     for (let j = -9; j <= 9; j++) {
@@ -615,14 +838,19 @@ function pearlSiren(i, root, group, sculpt, star) {
       );
       d(0.262 * sin(a), 0.015 + 0.094 * (1 - cos(a)), 0.188 * cos(a) + 0.013, 0.022, 0.022, 0.022, gold);
     }
-    star(d, 0, 0.591, 0.289, 0.082, gold);
+    if (child) star(d, 0, 0.591, 0.289, 0.082, gold);
+    else {
+      d(0, 0.587, 0.29, 0.041, 0.059, 0.014, gold);
+      d(0, 0.587, 0.301, 0.034, 0.05, 0.016, 0x07888d);
+      d(-0.01, 0.604, 0.314, 0.007, 0.011, 0.004, pearl);
+    }
     d(0, 0.017, 0.21, 0.045, 0.074, 0.033, mint);
   });
   const arms = [-1, 1].map((k) => {
     const arm = group(body, k * 0.331, 0.733, 0),
       elbow = group(arm, 0, -0.419, 0),
       hand = group(elbow, 0, -0.36, 0);
-    surface(arm, satin, (grid) => {
+    surface(arm, child ? satin : brocade, (grid) => {
       lathe(
         grid,
         [
@@ -633,9 +861,11 @@ function pearlSiren(i, root, group, sculpt, star) {
           [-0.065, 0.108, 0.11],
           [0.022, 0.088, 0.096],
         ],
-        skin,
+        child ? skin : silk,
         18,
       );
+    });
+    surface(arm, brocade, (grid) => {
       lathe(
         grid,
         [
@@ -650,7 +880,7 @@ function pearlSiren(i, root, group, sculpt, star) {
         20,
       );
     });
-    surface(elbow, satin, (grid) =>
+    surface(elbow, child ? satin : brocade, (grid) =>
       lathe(
         grid,
         [
@@ -661,12 +891,42 @@ function pearlSiren(i, root, group, sculpt, star) {
           [0.013, 0.067, 0.066],
           [0.061, 0.02, 0.021],
         ],
-        skin,
+        child ? skin : silk,
         16,
       ),
     );
     sculpt(elbow, (d) => d(0, -0.313, 0, 0.066, 0.024, 0.061, gold));
+    if (!child)
+      surface(hand, satin, (grid) => {
+        for (let j = 0; j < 4; j++) {
+          const x = k * (j - 1.5),
+            length = [0.119, 0.131, 0.12, 0.099][j];
+          grid(
+            10,
+            12,
+            (u, v) => {
+              const a = u * tau,
+                r = (0.0164 - 0.00075 * j) * (1 - 0.19 * v) * Math.sqrt(1 - v ** 10);
+              return [
+                0.03 * x + x * 0.013 * v + r * sin(a),
+                -0.105 - length * v,
+                0.003 + 0.026 * v * v + r * cos(a),
+                color(skin, 0xd57862, 0.3 * v),
+              ];
+            },
+            true,
+          );
+        }
+      });
     sculpt(hand, (d) => {
+      if (!child) {
+        d(0, -0.022, 0, 0.044, 0.057, 0.036, skin);
+        d(0, -0.075, 0, 0.063, 0.071, 0.032, skin);
+        d(-k * 0.036, -0.063, 0.016, 0.033, 0.053, 0.019, skin, -k * 0.35);
+        d(-k * 0.067, -0.087, 0.023, 0.017, 0.046, 0.016, skin, -k * 0.61);
+        d(-k * 0.091, -0.124, 0.03, 0.014, 0.03, 0.014, skin, -k * 0.39);
+        return;
+      }
       d(0, -0.068, 0, 0.066, 0.094, 0.041, skin);
       d(-k * 0.064, -0.087, 0.016, 0.021, 0.063, 0.021, skin, -k * 0.56);
       for (let j = 0; j < 4; j++)
@@ -692,13 +952,14 @@ function pearlSiren(i, root, group, sculpt, star) {
    transformed.z+=bend*(.124+.154*stroke)*sin(phase-arc*2.14)-.19*bend;
    transformed.y+=.046*bend*cos(phase*.79-arc*1.4);
  `;
-  const tailMat = fabric({ shininess: 52, specular: 0x8ac3aa }, undulate);
+  const tailMat = fabric({ map: atlas, shininess: 52, specular: 0x668995 }, undulate);
   const compile = tailMat.onBeforeCompile;
-  tailMat.onBeforeCompile = (shader) => {
-    compile(shader);
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <color_fragment>',
-      `
+  if (child)
+    tailMat.onBeforeCompile = (shader) => {
+      compile(shader);
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `
      #include <color_fragment>
      vec2 uvScale=vUv*vec2(26.,34.);
      float row=floor(uvScale.y);
@@ -707,61 +968,87 @@ function pearlSiren(i, root, group, sculpt, star) {
      float shine=(1.-smoothstep(.0,.098,abs(edge)))*.27;
      diffuseColor.rgb+=vec3(.29,.87,.79)*(shine+.074*tile.y);
    `,
-    );
-  };
+      );
+    };
   tailMat.defines = { USE_UV: 1 };
   surface(body, tailMat, (grid) => {
-    grid(
-      44,
-      44,
-      (u, v) => {
-        const a = tau * u,
-          w =
-            0.265 +
-            0.088 * sin(v * PI * 2.2) * Math.exp(-v * 2.5) -
-            0.192 * v +
-            0.027 * sin(PI * v * 3.9);
-        const tint = color(jade, mint, 0.11 + 0.24 * cos(a) + 0.4 * v + 0.085 * sin(v * 9));
-        return [sin(a) * w, 0.037 - 1.893 * v, 0.84 * cos(a) * w, tint];
-      },
-      true,
-    );
+    for (let tile = 0; tile < (child ? 1 : 4); tile++)
+      grid(
+        child ? 44 : 64,
+        child ? 44 : 16,
+        (u, local) => {
+          const v = child ? local : (tile + local) / 4;
+          const a = tau * u,
+            w =
+              0.265 +
+              0.088 * sin(v * PI * 2.2) * Math.exp(-v * 2.5) -
+              0.192 * v +
+              0.027 * sin(PI * v * 3.9);
+          const tint = color(jade, mint, 0.11 + 0.24 * cos(a) + 0.4 * v + 0.085 * sin(v * 9));
+          if (!child)
+            return [
+              sin(a) * w,
+              0.037 - 1.893 * v,
+              0.84 * cos(a) * w,
+              color(0xffffff, 0x71dafb, v * v),
+              0.507 + 0.486 * (1 - Math.abs(2 * ((u * 2) % 1) - 1)),
+              0.994 - 0.488 * local,
+            ];
+          return [sin(a) * w, 0.037 - 1.893 * v, 0.84 * cos(a) * w, tint];
+        },
+        true,
+      );
   });
-  surface(body, fabric({ specular: 0x84e9eb, shininess: 39 }, undulate), (grid) => {
-    for (const k of [-1, 1]) {
-      grid(24, 26, (u, t) => {
-        const span = sin(t * PI) ** 0.72;
-        const x = 0.034 + 0.735 * pow(t, 1.28) + (0.486 * u - 0.147) * span;
-        const y = -1.76 - 1.03 * t + (0.372 * u - 0.127) * span + 0.057 * pow(t, 6);
-        const vein = pow(0.5 + 0.5 * cos(tau * 8 * u), 7);
-        return [
-          k * x,
-          y,
-          0.094 * sin(t * 5) + 0.017 * span * sin(tau * 8 * u) + 0.155 * (u - 0.5) * span,
-          color(jade, mint, 0.455 + 0.42 * t + 0.44 * vein + 0.32 * u),
-        ];
-      });
-      grid(12, 14, (u, v) => {
-        const a = v * 1.64;
-        return [
-          k * (0.203 + 0.15 * u) * sin(a),
-          -0.072 + 0.166 * v + 0.057 * u + 0.015 * sin(v * PI * 6) * u,
-          (0.154 + 0.106 * u) * cos(a),
-          color(jade, mint, 0.34 + u * 0.62),
-        ];
-      });
-    }
-  });
+  surface(
+    body,
+    fabric(
+      { map: atlas, transparent: !child, opacity: child ? 1 : 0.85, specular: 0x84e9eb, shininess: 39 },
+      undulate,
+    ),
+    (grid) => {
+      for (const k of [-1, 1]) {
+        grid(24, 26, (u, t) => {
+          const span = sin(t * PI) ** 0.72;
+          const x = 0.034 + 0.735 * pow(t, 1.28) + (0.486 * u - 0.147) * span;
+          const y = -1.76 - 1.03 * t + (0.372 * u - 0.127) * span + 0.057 * pow(t, 6);
+          const vein = pow(0.5 + 0.5 * cos(tau * 8 * u), 7);
+          return [
+            k * x,
+            y,
+            0.094 * sin(t * 5) + 0.017 * span * sin(tau * 8 * u) + 0.155 * (u - 0.5) * span,
+            child
+              ? color(jade, mint, 0.455 + 0.42 * t + 0.44 * vein + 0.32 * u)
+              : color(0x44c6c9, 0xffffff, 0.3 + t * 0.7 + 0.4 * vein),
+            0.506 + 0.487 * u,
+            0.493 - 0.484 * t,
+          ];
+        });
+        grid(12, 14, (u, v) => {
+          const a = v * 1.64;
+          return [
+            k * (0.203 + 0.15 * u) * sin(a),
+            -0.072 + 0.166 * v + 0.057 * u + 0.015 * sin(v * PI * 6) * u,
+            (0.154 + 0.106 * u) * cos(a),
+            color(jade, mint, 0.34 + u * 0.62),
+            0.506 + 0.486 * v,
+            0.49 - 0.48 * u,
+          ];
+        });
+      }
+    },
+  );
   function pose(t, speed) {
     phase.value = t;
     stroke.value = speed;
     blink.value = 1 - THREE.MathUtils.smoothstep(Math.abs(((t / 3.45) % 3.87) - 1.32), 0.062, 0.12);
     for (const { arm, elbow, hand, k } of arms) {
-      const wave = !child && k === 1 ? 1 - speed : 0;
+      const wave =
+        !child && k === 1 ? (1 - speed) * THREE.MathUtils.smoothstep(cos(t * 0.38), -0.67, 0.27) : 0;
       arm.rotation.z = k * (0.322 + 0.184 * sin(0.72 * t + k) + wave * 0.61);
       arm.rotation.x = 0.72 * speed - 0.17 * cos(0.65 * t + k);
       elbow.rotation.z = k * (0.12 + wave * (1.76 + 0.16 * sin(t * 1.37)));
       elbow.rotation.x = -0.47 + 0.24 * cos(t * 0.68 + k);
+      if (!child) hand.rotation.y = k * (0.72 * (1 - wave) + 0.14 * sin(0.77 * t));
       hand.rotation.z = k * (0.082 + 0.19 * sin(t * 0.86) + wave * 0.29 * sin(t * 1.37));
     }
   }
