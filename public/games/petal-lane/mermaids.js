@@ -403,21 +403,30 @@ function royalHair(head, atlas, fabric, surface, sculpt, i) {
   const hair = fabric(
     { map: atlas, shininess: 32, specular: 0x61273b, emissive: 0x140108 },
     `
-    float f=smoothstep(.07,1.34,-position.y);
-    float lag=phase*.55+position.y*3.35+position.x*1.96;
-    float back=1.-smoothstep(-.19,.11,position.z);
-    transformed.x+=f*(.18*sin(lag)+.07*sin(1.57*lag)-.13)*(.35+.65*back);
-    transformed.z+=f*(.15*cos(lag)-.67*stroke)*back;
-    float curl=(1.-back)*smoothstep(.15,.64,-position.y);
+    // Each ring bends as a unit, even when a tip curls up above its root.
+    float back=sweep.x;
+    float f=sweep.y;
+    float lag=phase*.55+sweep.z;
+    float angle=stroke*back*(.64+.056*sin(lag));
+    float c=cos(angle),s=sin(angle);
+    vec2 pivot=vec2(.0,-.14);
+    transformed.yz=pivot+mat2(c,s,-s,c)*(position.yz-pivot);
+    transformed.x+=f*(.14*sin(lag)+.05*sin(1.57*lag)-.088);
+    transformed.z+=f*(.106*cos(lag)-.16*stroke);
+    float tip=stroke*back*(1.-smoothstep(.511,.757,uv.y));
+    transformed.z-=tip*(.46+.128*sin(lag));
+    transformed.y-=tip*(.306+.123*cos(lag));
+    transformed.y+=f*.115*sin(lag*.82);
+    float curl=(1.-smoothstep(.0,.1,back))*smoothstep(.15,.64,-position.y);
     transformed.x+=curl*.041*sin(phase*.63+position.x*3.);
     transformed.y+=curl*.039*cos(phase*.57-position.x);
     transformed.z+=curl*(.034+.022*cos(phase*.55));
-    transformed.y+=f*(.143*sin(lag*.82)+.54*stroke)*(.4+.6*back);
   `,
   );
   const flow = hair.onBeforeCompile;
   hair.onBeforeCompile = (shader) => {
     flow(shader);
+    shader.vertexShader = 'attribute vec3 sweep;\n' + shader.vertexShader;
     shader.uniforms.strandColor = { value: new THREE.Color([0xffffff, 0x8d46d7, 0xff872f][i]) };
     shader.uniforms.tintAmount = { value: child ? 1 : 0 };
     shader.fragmentShader =
@@ -443,12 +452,14 @@ function royalHair(head, atlas, fabric, surface, sculpt, i) {
     `,
         );
   };
+  const sweep = [];
   const mesh = surface(head, hair, (grid) => {
     // A continuous cap under the curls protects the hairline in profile.
     grid(
       64,
       28,
       (u, v) => {
+        sweep.push(0, 0, 0);
         const a = u * tau,
           lat = PI / 2 - v * (2.095 - 1.02 * cos(a));
         return [
@@ -465,7 +476,7 @@ function royalHair(head, atlas, fabric, surface, sculpt, i) {
     // Parallel-transport a rounded cross section along each designed curl.
     // Vary the width at each control point to sculpt waves, parting and tips.
     const V = THREE.Vector3;
-    function curl(rows, seed, depth = 0.75, light = 1, fine = false) {
+    function curl(rows, seed, depth = 0.75, light = 1, fine = false, trail = 0) {
       const path = new THREE.CatmullRomCurve3(rows.map(([x, y, z]) => new V(x, y, z)));
       const across = new V(),
         normal = new V(),
@@ -482,6 +493,8 @@ function royalHair(head, atlas, fabric, surface, sculpt, i) {
             j = Math.min(rows.length - 2, Math.floor(t));
           r = THREE.MathUtils.lerp(rows[j][3], rows[j + 1][3], t - j);
         }
+        const weight = trail * THREE.MathUtils.smoothstep(v, 0.21, 0.81);
+        sweep.push(weight, weight * weight, seed * 0.74 - 4.1 * v);
         const a = tau * u,
           angle = a + 0.23 * sin(seed + 5 * v);
         const p = center
@@ -517,12 +530,15 @@ function royalHair(head, atlas, fabric, surface, sculpt, i) {
             [k * 0.82 + 0.06 * sin(j), -d * 0.76, z, w * 1.08],
             [k * 0.99 + 0.09 * cos(j), -d, z - 0.116, w * 0.86],
             [k * 1.12 + 0.082 * cos(j * 2), -d - 0.052, z - 0.305, w * 0.57],
-            [k * 1.15 + sign * 0.101, -d + 0.079, z - 0.476, w * 0.29],
-            [k * 1.08 + sign * 0.063, -d + 0.195, z - 0.491, 0.001],
+            [k * 1.15 + sign * 0.101, -d - 0.031, z - 0.4, w * 0.35],
+            [k * 1.08 + sign * 0.063, -d + 0.058, z - 0.432, 0.026],
+            [k * 0.99 + sign * 0.045, -d + 0.09, z - 0.407, 0.001],
           ],
           j + 23,
           0.77,
           0.43 + 0.2 * m,
+          false,
+          1,
         );
       }
     if (child) {
@@ -544,11 +560,14 @@ function royalHair(head, atlas, fabric, surface, sculpt, i) {
           14 + j,
           0.91,
           0.83,
+          false,
+          0.79,
         );
       }
       if (i === 1)
         for (const k of [-1, 1]) {
           grid(32, 16, (u, v) => {
+            sweep.push(0, 0, 0);
             const a = u * tau,
               b = (v - 0.5) * PI;
             const r = 0.177 * (1 + 0.061 * cos(8 * a + 3 * b)) * cos(b);
@@ -587,6 +606,8 @@ function royalHair(head, atlas, fabric, surface, sculpt, i) {
             8 + j + side,
             0.76,
             0.71 + 0.109 * j,
+            false,
+            0.87,
           );
         }
       // Shorter glossy ringlets tuck behind the ears and lift near the shoulders.
@@ -706,6 +727,7 @@ function royalHair(head, atlas, fabric, surface, sculpt, i) {
       );
     }
   });
+  mesh.geometry.setAttribute('sweep', new THREE.Float32BufferAttribute(sweep, 3));
   if (child) mesh.scale.set(i === 1 ? -0.91 : 0.92, 0.979, 0.9);
   else reefComb(head, sculpt);
   mesh.name = ['Pearl', 'Violet', 'Coral'][i] + ' • curls';
