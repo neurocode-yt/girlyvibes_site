@@ -37,8 +37,8 @@
       crossorigin
     />
     <link rel="modulepreload" href="./dress-up/catalog.js?v=43" />
-    <link rel="modulepreload" href="./room/game.js?v=outfit1" />
-    <link rel="stylesheet" href="./room/room.css?v=hair2" />
+    <link rel="modulepreload" href="./room/game.js?v=portrait1" />
+    <link rel="stylesheet" href="./room/room.css?v=portrait1" />
     <link rel="stylesheet" href="./room/welcome.css?v=arrival1" />
     <link rel="stylesheet" href="./dress-up/feedback.css?v=1" />
     <link rel="stylesheet" href="./dress-up/vanity.css?v=1" />
@@ -132,6 +132,7 @@
           <a class="round" id="exit" href="/games" data-icon="back"></a>
           <div class="logo">Girly Vibes<span>Dressing Room</span></div>
           <div class="tools">
+            <button class="round" id="download" data-icon="download" disabled></button>
             <button class="round" id="reset" data-icon="reset"></button>
             <button class="round" id="focus" data-icon="focus"></button>
             <button class="round" id="full" data-icon="full"></button>
@@ -174,7 +175,7 @@
       </aside>
     </main>
     <script type="module">
-      import("./room/welcome.js?v=outfit1").catch(() => {
+      import("./room/welcome.js?v=portrait1").catch(() => {
         const ar = new URLSearchParams(location.search).get("lang") === "ar";
         document.querySelector("#step").textContent = ar
           ? "تعذّر فتح الغرفة"

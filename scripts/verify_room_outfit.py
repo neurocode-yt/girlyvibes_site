@@ -1,6 +1,8 @@
 """Run against a local public/ server or pass the deployed site's origin."""
 import sys
+from io import BytesIO
 
+from PIL import Image, ImageChops, ImageStat
 from playwright.sync_api import expect, sync_playwright
 
 
@@ -23,6 +25,21 @@ def read(page, key=KEY):
     return page.evaluate("key => JSON.parse(localStorage.getItem(key))", key)
 
 
+def download(page):
+    with page.expect_download() as event:
+        page.locator("#download").click()
+    file = event.value
+    assert file.suggested_filename == "girly-vibes-dressing-room.png"
+    png = Image.open(BytesIO(file.path().read_bytes()))
+    assert png.format == "PNG" and png.size == (1536, 1920)
+    return png.convert("RGB")
+
+
+def difference(first, second):
+    # GPU compositing and font/image caches can introduce small rounding differences.
+    return max(ImageStat.Stat(ImageChops.difference(first, second)).mean)
+
+
 def check_outfit(context):
     page = context.new_page()
     open_room(page)
@@ -42,6 +59,8 @@ def check_outfit(context):
     assert saved["pieces"]["tops"] == "wine-wrap" and saved["makeup"]
     assert all(saved["pieces"][k] for k in ["bags", "hair", "lenses"])
     description = page.locator("#model").get_attribute("aria-label")
+    expect(page.locator("#stage.closeup")).to_be_visible()
+    portrait = download(page)
     page.close()
 
     page = context.new_page()
@@ -49,10 +68,16 @@ def check_outfit(context):
     expect(page.locator("#model")).to_have_attribute("aria-label", description)
     expect(page.locator('[data-sku="wine-wrap"]')).to_have_attribute("aria-pressed", "true")
     assert read(page, "gv-pookies-v1") == wallet and read(page) == saved
+    assert difference(download(page), portrait) < 0.5
+    print("Full-size PNG matches the makeup close-up export after reopening", flush=True)
     print("Full look restored in a new tab without a second purchase", flush=True)
     page.locator('nav [data-key="dresses"]').click()
     wear(page, '[data-sku="navy-sailor-pleated-dress"]')
     open_room(page, "ar")
+    page.set_viewport_size({"width": 390, "height": 844})
+    expect(page.locator("#download")).to_have_accessible_name("تحميل صورة الشخصية")
+    assert difference(download(page), portrait) > 1
+    page.set_viewport_size({"width": 1280, "height": 720})
     page.locator('nav [data-key="dresses"]').click()
     expect(page.locator('[data-sku="navy-sailor-pleated-dress"]')).to_have_attribute("aria-pressed", "true")
     wear(page, "#reset")

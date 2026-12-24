@@ -5,6 +5,7 @@ import { birthdayScene } from "./birthday.js?v=party1";
 import { createSoundtrack } from "./sound.js?v=welcome1";
 import { collection } from "./collection.js?v=bags1";
 import { readOutfit, removable, resolveOutfit, saveOutfit } from "./outfit.js";
+import { downloadPortrait } from "./portrait.js";
 import { shelves } from "./shelves.js?v=bags1";
 import { dress, headFor, portraitFor, thumbnail, hairCard, load, H, W } from "./wardrobe.js?v=detail1";
 import { hairColors } from "./hair.js?v=3";
@@ -18,6 +19,7 @@ const $ = (s) => document.querySelector(s);
 const arabic = new URLSearchParams(location.search).get("lang") === "ar";
 const tr = (a, b) => (arabic ? b : a);
 const icons = {
+  download: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
   bagIn: "M20 20l-4.6-4.6M10 17a7 7 0 1 1 0-14 7 7 0 1 1 0 14M7 10h6M10 7v6",
   bagOut: "M20 20l-4.6-4.6M10 17a7 7 0 1 1 0-14 7 7 0 1 1 0 14M7 10h6",
   makeup:
@@ -66,6 +68,7 @@ function label(node, text) {
   node.setAttribute("aria-label", text);
 }
 const labels = {
+  download: tr("Download character image", "تحميل صورة الشخصية"),
   exit: tr("Back to games", "الألعاب"),
   reset: tr("Reset look", "إعادة الضبط"),
   full: tr("Full screen", "ملء الشاشة"),
@@ -121,7 +124,11 @@ const categories = {
 };
 const stage = $("#stage"),
   canvas = $("#model"),
+  download = $("#download"),
   status = $("#status");
+const downloadText = document.createElement("span");
+downloadText.textContent = tr("Download", "تحميل");
+download.append(downloadText);
 let model,
   groups,
   tones,
@@ -259,7 +266,7 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("pagehide", stopMotion);
 window.addEventListener("pagehide", () => {
   // A player can leave immediately after choosing a piece, before its image decodes.
-  if (worn && !document.querySelector("main").inert && stage.ariaBusy === "true") {
+  if (worn && !document.querySelector("main").inert && stage.getAttribute("aria-busy") === "true") {
     saveOutfit(tone, look, groups);
   }
 });
@@ -491,17 +498,18 @@ function refresh() {
   $("#clear").textContent =
     tab === "dresses" && !compact.matches ? tr("Wear separates", "قطعتان") : tr("Remove", "إزالة");
 }
-function failure(e, retry) {
+function failure(e, retry, message = tr("Couldn’t load. Try again", "تعذر التحميل، حاولي مجددًا")) {
   console.error(e);
   status.hidden = false;
   status.replaceChildren();
   const btn = document.createElement("button");
-  btn.textContent = tr("Couldn’t load. Try again", "تعذر التحميل، حاولي مجددًا");
+  btn.textContent = message;
   btn.onclick = retry;
   status.append(btn);
 }
 async function update(onLayer, control) {
   const current = ++version;
+  download.disabled = true;
   const finish = fitting(control);
   const requested = { tone, look: { ...look } };
   status.hidden = true;
@@ -568,6 +576,22 @@ async function update(onLayer, control) {
       restore(requested);
       update(undefined, control);
     });
+  } finally {
+    if (current === version) download.disabled = !worn || comparing || exporting;
+  }
+}
+let exporting = false;
+async function downloadLook(salon) {
+  if (download.disabled) return;
+  exporting = download.disabled = true;
+  status.hidden = true;
+  try {
+    await downloadPortrait(worn.parts, salon);
+  } catch (error) {
+    failure(error, () => download.click(), tr("Download failed. Try again", "تعذّر التنزيل. حاولي مجددًا"));
+  } finally {
+    exporting = false;
+    download.disabled = comparing || stage.getAttribute("aria-busy") === "true";
   }
 }
 function choose(key, item, button) {
@@ -863,7 +887,8 @@ async function musicReady() {
   ]);
   clearTimeout(timeout);
 }
-export async function startRoom(progress) {
+export async function startRoom(progress, salon) {
+  download.onclick = () => downloadLook(salon);
   model = createModel(canvas);
   new ResizeObserver(resize).observe(stage);
   resize();

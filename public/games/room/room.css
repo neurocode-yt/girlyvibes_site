@@ -453,6 +453,37 @@ header > * {
   width: 46px;
   height: 46px;
 }
+#download {
+  color: #9e2453;
+  background: #ffe0eb;
+  gap: 6px;
+}
+#download:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+#download span {
+  display: none;
+}
+@media (orientation: landscape) and (min-height: 621px) {
+  @container (min-width: 820px) {
+    #download {
+      width: auto;
+      padding: 0 15px;
+    }
+    #download span {
+      display: inline;
+    }
+  }
+}
+@container (max-width: 410px) {
+  header .tools {
+    flex-direction: column;
+  }
+  header {
+    align-items: flex-start;
+  }
+}
 .logo {
   color: #9d305b;
   font: 700 clamp(21px, 2.3vw, 34px)/1 Fredoka;

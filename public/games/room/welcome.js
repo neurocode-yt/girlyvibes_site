@@ -42,7 +42,7 @@ async function openRoom() {
   const salon = new Image();
   salon.src = "./room/salon.png";
   const [game] = await Promise.all([
-    ready(import("./game.js?v=outfit1"), 10),
+    ready(import("./game.js?v=portrait1"), 10),
     ready(import("../dress-up/catalog.js?v=43"), 18),
     ready(import("../dress-up/shoe-fit.js?v=1"), 4),
     ready(salon.decode(), 8),
@@ -55,7 +55,7 @@ async function openRoom() {
     dressed: () => {
       if (!failed) step.textContent = tr("Adding the finishing touches…", "نضيف اللمسات الأخيرة…");
     },
-  });
+  }, salon);
   await document.fonts.ready;
   // Give the first dressed frame a chance to paint under the curtain.
   await frame();
