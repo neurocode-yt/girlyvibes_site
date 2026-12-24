@@ -1,6 +1,29 @@
 // The map, path texture and coin trails share world coordinates.
 const Valley = (() => {
-  const bounds = { west: -92, east: 92, north: -104, south: 56 };
+  // Keep the old town at its original scale. 575 × 512 is ten times 184 × 160.
+  const bounds = { west: -287.5, east: 287.5, north: -280, south: 232 };
+  const centerZ = (bounds.north + bounds.south) / 2;
+  const destinations = {
+    home: { name: 'Rose Garden', x: 0, z: -5.4 },
+    garden: { name: 'Grand Rose Garden', x: 0, z: -128 },
+    cavern: { name: 'Moonfall Cavern', x: 0, z: -257 },
+    waterpark: { name: 'Moonwave Waterpark', x: 0, z: -483 },
+    park: { name: 'Star Jump Park', x: 0, z: 125 },
+    pines: { name: 'Pine Hollow', x: -194, z: -175 },
+    orchard: { name: 'Peach Orchard', x: 194, z: -175 },
+    lavender: { name: 'Lavender Fields', x: -179, z: -22 },
+    lakes: { name: 'Lotus Lakes', x: 179, z: -22 },
+    sun: { name: 'Sunflower Farm', x: -174, z: 149 },
+    meadow: { name: 'Butterfly Meadow', x: 0, z: 200 },
+    race: { name: 'Ribbon Run', x: 174, z: 149 },
+  };
+  const ponds = [
+    [179, -54, 21],
+    [221, 7, 18],
+    [145, 15, 12],
+    [0, -187, 10],
+    [-205, -212, 13],
+  ];
   const roads = [];
   const trail = [];
   function road(width, points, count = 0) {
@@ -154,6 +177,280 @@ const Valley = (() => {
       [76 * s, -30],
     ]);
   }
+  // Append trails to preserve the original coin indices in saved games.
+  const townRoads = roads.length;
+  const path = (width, points, spacing = 13) => {
+    let length = 0;
+    for (let i = 1; i < points.length; i++)
+      length += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+    road(width, points, Math.round(length / spacing));
+  };
+  // South of Picnic Way, leave the centre of the loop clear for the bike park.
+  path(
+    7,
+    [
+      [0, 49],
+      [0, 58],
+      [0, 66],
+    ],
+    9,
+  );
+  path(
+    7,
+    [
+      [0, 130],
+      [0, 145],
+      [0, 165],
+      [0, 186],
+      [0, 200],
+    ],
+    10,
+  );
+  for (const side of [-1, 1]) {
+    const route = (width, points, spacing) =>
+      path(
+        width,
+        points.map(([x, z]) => [side * x, z]),
+        spacing,
+      );
+    route(
+      6,
+      [
+        [0, 66],
+        [18, 68],
+        [28, 81],
+        [29, 105],
+        [20, 123],
+        [0, 130],
+      ],
+      10,
+    );
+    route(6, [
+      [29, 105],
+      [50, 98],
+      [77, 76],
+      [102, 59],
+      [123, 42],
+      [127, 10],
+      [111, -18],
+      [84, -11],
+    ]);
+    route(6, [
+      [60, 32],
+      ...(side < 0
+        ? [
+            [74, 41],
+            [77, 60],
+          ]
+        : [[70, 60]]),
+      [77, 76],
+      [79, 109],
+      [102, 131],
+      [137, 132],
+      [174, 149],
+    ]);
+    route(6, [
+      [0, 200],
+      [40, 203],
+      [72, 189],
+      [102, 157],
+      [102, 131],
+    ]);
+    route(5, [
+      [0, 145],
+      [27, 145],
+      [49, 167],
+      [40, 203],
+    ]);
+    route(7, [
+      [174, 149],
+      [148, 170],
+      [158, 201],
+      [197, 206],
+      [237, 184],
+      [261, 142],
+      [248, 103],
+      [222, 84],
+      [177, 92],
+      [146, 79],
+      [123, 42],
+    ]);
+    route(6, [
+      [174, 149],
+      [201, 139],
+      [201, 115],
+      [177, 92],
+    ]);
+    route(5, [
+      [137, 132],
+      [146, 104],
+      [177, 92],
+    ]);
+    route(5, [
+      [201, 115],
+      [226, 122],
+      [240, 145],
+      [226, 163],
+      [197, 165],
+      [174, 149],
+    ]);
+    route(6, [
+      [123, 42],
+      [152, 37],
+      [177, 49],
+      [210, 53],
+      [247, 36],
+      [264, 0],
+      [252, -47],
+      [223, -80],
+      [196, -96],
+      [157, -101],
+      [125, -76],
+      [111, -18],
+    ]);
+    route(6, [
+      [111, -18],
+      [142, -11],
+      [179, -22],
+      [196, 1],
+      [177, 49],
+    ]);
+    route(5, [
+      [196, 1],
+      [215, -23],
+      [216, -54],
+      [223, -80],
+    ]);
+    route(6, [
+      [142, -11],
+      [140, -49],
+      [125, -76],
+      [92, -84],
+      [68, -71],
+      [47, -71],
+    ]);
+    route(6, [
+      [196, -96],
+      [194, -132],
+      [194, -175],
+      [176, -212],
+      [148, -235],
+      [111, -232],
+      [92, -187],
+    ]);
+    route(6, [
+      [247, 36],
+      [263, 63],
+      [248, 103],
+    ]);
+    route(6, [
+      [223, -80],
+      [247, -106],
+      [266, -158],
+      [251, -215],
+      [214, -249],
+      [180, -254],
+      [148, -235],
+    ]);
+    route(5, [
+      [194, -175],
+      [219, -158],
+      [245, -159],
+      [266, -158],
+    ]);
+    route(5, [
+      [125, -76],
+      [116, -121],
+      [136, -157],
+      [165, -169],
+      [194, -175],
+    ]);
+    route(5, [
+      [136, -157],
+      [128, -190],
+      [148, -235],
+    ]);
+
+    // Two entrances beyond the palace open onto a twelve-petal rose walk.
+    route(6, [
+      [37, -91],
+      [35, -105],
+      [21, -117],
+      [0, -120],
+    ]);
+    route(6, [
+      [0, -120],
+      [53, -124],
+      [86, -152],
+      [92, -187],
+      [84, -223],
+      [55, -248],
+      [0, -256],
+    ]);
+    route(5, [
+      [116, -121],
+      [90, -128],
+      [86, -152],
+    ]);
+    route(
+      5,
+      [
+        [0, -205],
+        [14, -200],
+        [18, -187],
+        [12, -173],
+        [0, -169],
+      ],
+      9,
+    );
+    route(
+      5,
+      [
+        [18, -187],
+        [43, -187],
+        [70, -187],
+        [92, -187],
+      ],
+      10,
+    );
+    for (const end of [-1, 1]) {
+      route(
+        4.5,
+        [
+          [12, 14],
+          [33, 37],
+          [60, 42],
+          [76, 30],
+          [70, 12],
+          [43, 0],
+        ].map(([x, z]) => [x, -187 + end * z]),
+        10,
+      );
+    }
+  }
+  path(
+    7,
+    [
+      [0, -120],
+      [0, -144],
+      [0, -169],
+    ],
+    9,
+  );
+  path(
+    6,
+    [
+      [0, -205],
+      [0, -230],
+      [0, -256],
+    ],
+    9,
+  );
+  road(7, [
+    [0, -256],
+    [0, -267],
+    [0, bounds.north - 2],
+  ]);
   const secrets = [
     { x: -81, z: -47, turn: 1.1, hint: 'Follow the wheat beyond the windmill.' },
     { x: 81, z: -54, turn: -0.8, hint: 'Look behind the rocks northeast of the lighthouse.' },
@@ -161,14 +458,30 @@ const Valley = (() => {
     { x: -63, z: 42, turn: Math.PI, hint: 'Search the blossom trees south of the tea pavilion.' },
     { x: 81, z: 34, turn: -2.35, hint: 'Slip behind the striped tents at the fair.' },
     { x: 23, z: -57, turn: 2.35, hint: 'Follow the butterflies east of the palace road.' },
+    { x: -51, z: -207, turn: 0, hint: 'Check the roses northwest of the garden fountain.' },
+    { x: 21, z: 94, turn: -1.57, hint: 'Look beside the flags on the east side of Star Jump Park.' },
+    { x: -221, z: -190, turn: 0.8, hint: 'Find the campsite south of the pond in Pine Hollow.' },
+    { x: 225, z: -207, turn: -0.5, hint: 'Follow the butterflies among the northern peach trees.' },
+    { x: 244, z: 8, turn: 1.6, hint: 'Visit the far eastern shore of Lotus Lakes.' },
+    { x: -164, z: -63, turn: 0, hint: 'Check the north end of the lavender rows.' },
+    { x: -193, z: 182, turn: Math.PI, hint: 'Look beyond the farmhouse in the sunflower fields.' },
+    { x: -27, z: 171, turn: 1.55, hint: 'Explore the west side of Butterfly Meadow.' },
+    { x: 220, z: 143, turn: Math.PI, hint: 'Follow the flags inside the tight bend at Ribbon Run.' },
   ];
   const reward = 15;
   function district(x, z) {
+    if (z < bounds.north || (z < -254 && Math.abs(x) < 20)) return Cavern.district(x, z);
+    if (Math.abs(x) < 28 && z > 65 && z < 130) return destinations.park.name;
+    if (z < -109 && Math.abs(x) < 110) return destinations.garden.name;
+    if (z < -110) return x < 0 ? destinations.pines.name : destinations.orchard.name;
+    if (z > 66 && Math.abs(x) < 90) return destinations.meadow.name;
+    if (z > 60) return x < 0 ? destinations.sun.name : destinations.race.name;
+    if (Math.abs(x) > 94) return x < 0 ? destinations.lavender.name : destinations.lakes.name;
     if (z < -61 || (z < -47 && Math.abs(x) < 30)) return 'Clock Gardens';
     if (x < -24) return z < -3 ? 'Honeywind Mill' : 'Cherry Grove';
     if (x > 24) return z < -3 ? 'Pearl Lake' : 'Starfall Fair';
     if (z > 38) return 'Picnic Way';
     return z > -0.5 ? 'Petal Lane' : z > -21 ? 'Rose Garden' : 'Lily Market';
   }
-  return { bounds, roads, trail, secrets, reward, district };
+  return { bounds, centerZ, roads, townRoads, trail, secrets, reward, district, destinations, ponds };
 })();

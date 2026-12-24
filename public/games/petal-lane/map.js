@@ -5,14 +5,20 @@ function createMap(view) {
   const mini = document.getElementById('mini');
   const full = document.getElementById('chart');
   const map = document.createElement('canvas');
-  const units = 8;
-  map.width = 200 * units;
-  map.height = 176 * units;
+  const units = 4;
+  const width = 600,
+    height = 536,
+    top = Valley.centerZ - height / 2;
+  map.width = width * units;
+  const extra = 405;
+  map.height = (height + extra) * units;
   const ctx = map.getContext('2d');
   ctx.scale(units, units);
-  ctx.translate(100, 112);
+  ctx.translate(width / 2, extra - top);
+  ctx.fillStyle = '#27214a';
+  ctx.fillRect(-width / 2, top - extra, width, extra + 18);
   ctx.fillStyle = '#96d5d3';
-  ctx.fillRect(-100, -112, 200, 176);
+  ctx.fillRect(-width / 2, top, width, height);
   ctx.lineJoin = ctx.lineCap = 'round';
   const rng = Art.random(123);
   function dot(x, z, r, fill) {
@@ -27,12 +33,39 @@ function createMap(view) {
     ctx.roundRect(x, z, w, h, r);
     ctx.fill();
   }
-  patch(-96, -108, 192, 168, 9, '#f7edbc');
-  patch(-93, -105, 186, 162, 7, '#badd91');
-  for (let i = 0; i < 500; i++) {
-    const x = rng() * 180 - 90,
-      z = rng() * 156 - 102;
+  const { west, east, north, south } = Valley.bounds;
+  patch(west - 5, north - 5, east - west + 10, south - north + 10, 18, '#f7edbc');
+  patch(west - 1, north - 1, east - west + 2, south - north + 2, 14, '#badd91');
+  for (let i = 0; i < 4600; i++) {
+    const x = rng() * (east - west - 9) + west + 4.5,
+      z = rng() * (south - north - 9) + north + 4.5;
     dot(x, z, rng() * 3.4 + 0.5, i % 3 ? '#b1d988' : '#c7e697');
+  }
+  for (const side of [-1, 1])
+    for (const x of [20, 52]) {
+      for (const sign of [-1, 1]) {
+        const cx = x * side,
+          cz = -187 + sign * (x === 20 ? 39 : 21);
+        for (let i = 0; i < 6; i++)
+          dot(
+            cx + 6 * Math.cos((i * Math.PI) / 3),
+            cz + 6 * Math.sin((i * Math.PI) / 3),
+            4.1,
+            sign === 1 ? '#ff989e' : '#ffbfda',
+          );
+        dot(cx, cz, 3.1, '#ffeb7d');
+      }
+    }
+  for (let i = -8; i <= 8; i++) {
+    if (Math.abs(i) < 2) continue;
+    patch(-180 + i * 2.6, -64, 2, 33, 1, '#aa87da');
+    patch(-175 + i * 2.6, 115, 2, 31, 1, '#ffbd39');
+  }
+  patch(-17.5, 71, 35, 52, 5, '#78d7d0');
+  for (const lane of StarPark.lanes) {
+    patch(lane.x - 4.5, 74, 9, 48, 1, '#fff4cb');
+    patch(lane.x - 3.8, 74, 7.6, 48, 1, '#' + lane.color.toString(16));
+    for (const [, z] of lane.humps) patch(lane.x - 3.8, z, 7.6, 1.3, 0, '#fff4cb');
   }
   for (const o of Town.cameraObstacles) {
     if (!o.canopy) continue;
@@ -50,17 +83,13 @@ function createMap(view) {
   patch(-11, -4, 22, 43, 2, '#fff0d0');
   patch(-7.8, -4, 15.6, 43, 1, '#ffa5b5');
   dot(0, 0, 10, '#ffd4bb');
-  for (const [x, z, r] of [
-    [58, -30, 13.4],
-    [0, -29.8, 4.6],
-    [0, 0, 3.6],
-  ]) {
+  for (const [x, z, r] of [...Valley.ponds, [58, -30, 13.4], [0, -29.8, 4.6], [0, 0, 3.6]]) {
     dot(x, z, r + 0.8, '#fff3c6');
     dot(x, z, r, '#58c6cd');
     dot(x, z, r * 0.81, '#7edbe2');
   }
   for (const o of Town.cameraObstacles) {
-    if (o.w < 1.6 || o.d < 1.5 || o.bottom || o.canopy) continue;
+    if (o.z < north + 4 || o.w < 1.6 || o.d < 1.5 || o.bottom || o.canopy) continue;
     ctx.save();
     ctx.translate(o.x, o.z);
     ctx.rotate(-Math.atan2(o.s, o.c));
@@ -126,6 +155,66 @@ function createMap(view) {
   landmark(58, -30, 'lake');
   landmark(-56, 16, 'bloom');
   landmark(56, 16, 'wheel');
+  // The north edge opens into a second chart. Join both charts in world
+  // coordinates so the same minimap works in both directions at the mouth.
+  ctx.fillStyle = '#27214a';
+  ctx.fillRect(-120, north - 200, 240, 200);
+  for (let i = 0; i < 340; i++)
+    dot(rng() * 215 - 107, north - rng() * 199, 0.25 + rng() * 0.46, i % 2 ? '#7166aa' : '#453e79');
+  ctx.beginPath();
+  for (let d = 0; d <= Cavern.end; d++) ctx.lineTo(-Cavern.width(d), north - d);
+  for (let d = Cavern.end; d >= 0; d--) ctx.lineTo(Cavern.width(d), north - d);
+  ctx.closePath();
+  ctx.strokeStyle = '#665292';
+  ctx.lineWidth = 6;
+  ctx.stroke();
+  ctx.strokeStyle = '#9180bf';
+  ctx.lineWidth = 2.6;
+  ctx.stroke();
+  ctx.fillStyle = '#615486';
+  ctx.fill();
+  ctx.strokeStyle = '#b8a6d5';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(0, north + 1);
+  ctx.lineTo(0, north - 97);
+  ctx.stroke();
+  for (const [x, r] of [
+    [0, 28],
+    [-40, 19],
+    [40, 19],
+  ]) {
+    ctx.beginPath();
+    ctx.arc(x, north - 124, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  for (const [x, d, r] of Cavern.columns) dot(x, north - d, r, '#322554');
+  for (const { x, d, r } of Cavern.pools) {
+    dot(x, north - d, r + 0.88, '#9cffff');
+    dot(x, north - d, r, '#32bfcf');
+    dot(x, north - d, r * 0.71, '#428cc6');
+    for (let i = -1; i <= 1; i++)
+      patch(x + i * r * 0.26 - r * 0.1, north - d - r * 0.45, r * 0.2, r * 0.72, 0.9, '#c1ffff');
+  }
+  for (const [x, d, w, h] of WavePark.pools) {
+    ctx.fillStyle = '#2edbea';
+    ctx.fillRect(x - w, north - d - h, 2 * w, 2 * h);
+  }
+  dot(0, north - 252, 23, '#5ae5ee');
+  dot(0, north - 252, 15, '#349f98');
+  dot(0, north - 304, 20, '#49bef9');
+  for (const spec of WavePark.rides) {
+    if (!spec.curve) continue;
+    ctx.strokeStyle = '#' + new THREE.Color(spec.color).getHexString();
+    ctx.lineWidth = 3.45;
+    ctx.beginPath();
+    for (const pt of spec.curve.getSpacedPoints(112)) ctx.lineTo(pt.x, pt.z);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 105; i++) {
+    const d = i * 3.24;
+    dot((Cavern.width(d) - 1.24) * (i % 2 ? 1 : -1), north - d, 1.25, i % 3 ? '#5bf0ff' : '#ff93f3');
+  }
   const names = [
     ['Clock Gardens', 3, -98],
     ['Honeywind Mill', -59, -16],
@@ -137,16 +226,49 @@ function createMap(view) {
     ['Rose Garden', 0, -15],
     ['Picnic Way', 0, 51],
   ];
+  let zoomed = false;
+  const positions = {
+    home: [0, 24, 'Town'],
+    park: [0, 91, 'Bike park'],
+    cavern: [-89, -254, 'Cavern'],
+    waterpark: [80, -254, 'Waterpark'],
+    garden: [0, -165, 'Garden'],
+    lavender: [-193, 12, 'Lavender'],
+    lakes: [195, 12, 'Lakes'],
+    sun: [-192, 184, 'Farm'],
+    orchard: [192, -184, 'Orchard'],
+    pines: [-192, -184, 'Pines'],
+    race: [195, 184, 'Circuit'],
+    meadow: [0, 165, 'Meadow'],
+  };
+  const buttons = {};
+  for (const [key, [x, z, short]] of Object.entries(positions)) {
+    const button = document.createElement('button');
+    const name = Valley.destinations[key].name;
+    button.innerHTML = '<span>' + name + '</span><small>' + short + '</small>';
+    button.setAttribute('aria-label', 'Visit ' + name);
+    button.style.left = 50 + (x / width) * 100 + '%';
+    button.style.top = ((z - top) / height) * 100 + '%';
+    button.dataset.place = key;
+    document.getElementById('trips').append(button);
+    buttons[key] = button;
+  }
   function draw(canvas, wide) {
     const c = canvas.getContext('2d');
-    const scale = canvas.width / (wide ? 200 : 57);
+    const overview = wide && !zoomed;
+    const underground = s.z < north;
+    const caveChart = wide && zoomed && underground;
+    const size = caveChart ? 226 : wide ? (zoomed ? 200 : width) : 57;
+    const scale = canvas.width / size;
+    const cx = overview || caveChart ? 0 : s.x,
+      cz = caveChart ? north - (WavePark.inside(s.z) ? 260 : 84) : overview ? Valley.centerZ : s.z;
     c.setTransform(1, 0, 0, 1, 0, 0);
-    c.fillStyle = '#96d5d3';
+    c.fillStyle = underground ? '#27214a' : '#96d5d3';
     c.fillRect(0, 0, canvas.width, canvas.height);
     c.translate(canvas.width / 2, canvas.height / 2);
     c.scale(scale, scale);
-    c.translate(wide ? 0 : -s.x, wide ? 24 : -s.z);
-    c.drawImage(map, -100, -112, 200, 176);
+    c.translate(-cx, -cz);
+    c.drawImage(map, -width / 2, top - extra, width, height + extra);
     function marker(x, z, r, fill, border) {
       c.fillStyle = fill;
       c.strokeStyle = border;
@@ -156,31 +278,59 @@ function createMap(view) {
       c.fill();
       c.stroke();
     }
-    Town.coins.forEach(({ x, z }, id) => {
-      if (!s.collected.has(id)) marker(x, z, wide ? 0.76 : 0.88, '#ffce38', '#d68420');
-    });
+    function coin(id) {
+      const { x, z } = Town.coins[id];
+      if (Math.abs(x - cx) > size / 2 + 2 || Math.abs(z - cz) > size / 2 + 2) return;
+      if (!s.collected.has(id)) marker(x, z, overview ? 1.48 : 0.88, '#ffce38', '#d68420');
+    }
+    if (wide) Town.coins.forEach((_, id) => coin(id));
+    else for (const id of Town.nearbyCoins()) coin(id);
     for (const id of s.opened) {
       const { x, z } = Valley.secrets[id];
       marker(x, z, 2.1, '#a75a3c', '#fff6bf');
       c.fillStyle = '#ffe9a5';
       c.fillRect(x - 1.9, z - 0.5, 3.8, 1);
     }
-    if (wide) {
+    if (wide && zoomed) {
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.lineJoin = 'round';
       c.font = '1000 5.4px Nunito, sans-serif';
-      for (const [name, x, z] of names) {
+      const caveNames = WavePark.inside(s.z)
+        ? [
+            ['Moonfall Cavern', 0, north - 173],
+            ['Lagoon Drift', 0, north - 252],
+            ['Bumper Boats', 0, north - 304],
+            ['Coral Spiral', -50, north - 278],
+            ['Azure Drop', 34, north - 320],
+            ['Sunburst Run', 70, north - 273],
+          ]
+        : [
+            ['Waterpark', 0, north - 177],
+            ['Moonfall', 0, north - 129],
+            ['Glowcap Grove', -75, north - 92],
+            ['Amethyst Springs', 73, north - 112],
+            ['Crystal Descent', 32, north - 43],
+            ['Garden exit', 0, north + 9],
+          ];
+      for (const [name, x, z] of caveChart
+        ? caveNames
+        : [
+            ...names,
+            ...Object.entries(positions)
+              .filter(([key]) => key !== 'home')
+              .map(([key, [x, z]]) => [Valley.destinations[key].name, x, z]),
+          ]) {
         c.lineWidth = 1.98;
-        c.strokeStyle = '#fffbec';
+        c.strokeStyle = caveChart ? '#332044' : '#fffbec';
         c.strokeText(name, x, z);
-        c.fillStyle = '#68394c';
+        c.fillStyle = caveChart ? '#fff8ed' : '#68394c';
         c.fillText(name, x, z);
       }
     }
-    c.translate(s.x, s.z);
+    c.translate(overview && underground ? 0 : s.x, overview && underground ? north + 1 : s.z);
     c.rotate(-view.rotation.y);
-    const r = wide ? 4.1 : 3.68;
+    const r = overview ? 9.6 : wide ? 4.1 : 3.68;
     c.lineJoin = 'round';
     c.beginPath();
     c.moveTo(0, -r * 1.4);
@@ -188,24 +338,43 @@ function createMap(view) {
     c.lineTo(0, r * 0.57);
     c.lineTo(-r, r);
     c.closePath();
-    c.lineWidth = 1.31;
+    c.lineWidth = overview ? 3.5 : 1.31;
     c.strokeStyle = '#fff';
     c.stroke();
     c.fillStyle = '#e53470';
     c.fill();
   }
-  let last = -1;
+  let last = -1,
+    lastX = Infinity,
+    lastZ = Infinity;
   function update() {
-    if (s.time - last < 0.075) return;
+    if (s.time - last < 0.075 && Math.hypot(s.x - lastX, s.z - lastZ) < 2) return;
     last = s.time;
+    lastX = s.x;
+    lastZ = s.z;
     draw(mini, false);
   }
-  function show() {
+  function changeZoom(on) {
+    zoomed = on;
+    document.getElementById('trips').hidden = on;
+    const button = document.getElementById('zoom');
+    const cave = s.z < north;
+    button.textContent = on ? 'Full map' : cave ? 'Cave map' : 'Zoom in';
+    document.getElementById('map-heading').textContent =
+      cave && on ? (WavePark.inside(s.z) ? 'Moonwave Waterpark' : 'Moonfall Cavern') : 'Treasure Valley';
+    button.setAttribute('aria-pressed', String(on));
+    document.getElementById('travel-hint').textContent = on
+      ? Valley.district(s.x, s.z)
+      : 'Tap a name to travel';
     draw(full, true);
+  }
+  document.getElementById('zoom').onclick = () => changeZoom(!zoomed);
+  function show() {
+    changeZoom(s.z < north);
     document.getElementById('found').textContent =
       s.opened.size + ' / ' + Valley.secrets.length + ' chests';
     const clue = Valley.secrets.find((p, i) => !s.opened.has(i));
     document.getElementById('clue').textContent = clue ? clue.hint : 'You found every hidden chest!';
   }
-  return { update, show };
+  return { update, show, buttons };
 }

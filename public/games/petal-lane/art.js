@@ -61,6 +61,11 @@ const Art = (() => {
     return material;
   }
 
+  const distant = {
+    ball: new THREE.SphereGeometry(1, 6, 4),
+    ring: new THREE.TorusGeometry(1, 0.06, 4, 16),
+    post: new THREE.CylinderGeometry(1, 1, 1, 6),
+  };
   // One draw per shape and material per neighborhood, with individual transforms and tints.
   function scenery(scene) {
     const geometries = {
@@ -112,10 +117,13 @@ const Art = (() => {
       const key = type + '_' + Math.floor((m[12] + 10) / 21) + '_' + Math.floor((m[14] + 10) / 21);
       if (!batches.has(key)) batches.set(key, { type, items: [] });
       batches.get(key).items.push({ transform, color });
+      if (type === 'clump') Shoreline.stone(clump, transform);
     }
     function finish() {
       for (const { type, items } of batches.values()) {
         const mesh = new THREE.InstancedMesh(geometries[type], materials[type] || matte, items.length);
+        if (distant[type]) mesh.userData.distant = distant[type];
+        if (type === 'shade' || type === 'heart') mesh.userData.range = 50;
         items.forEach(({ transform, color }, i) => {
           mesh.setMatrixAt(i, transform);
           mesh.setColorAt(i, new THREE.Color(color));

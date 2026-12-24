@@ -1,9 +1,11 @@
 function buildMeadow(scene, atlas, surfaces, shoots) {
   const rng = Art.random(4351),
     pi = Math.PI;
-  const isPath = buildTerrain(scene, surfaces);
   const wind = { value: 0 };
-  const vegetation = buildVegetation(scene, surfaces, atlas, shoots, wind);
+  const ground = buildTerrain(scene, surfaces, wind);
+  const { isPath } = ground;
+  const botany = buildBotany(scene, wind);
+  const vegetation = buildVegetation(scene, surfaces, atlas, shoots, wind, ground);
   const transform = new THREE.Object3D();
   // Pixel bounds, measured from the top left of each local texture sheet.
   const flowers = [
@@ -38,7 +40,10 @@ function buildMeadow(scene, atlas, surfaces, shoots) {
       shader.vertexShader =
         'attribute vec4 atlasRect; uniform float wind;\n' +
         shader.vertexShader
-          .replace('#include <uv_vertex>', '#include <uv_vertex>\n vMapUv=atlasRect.xy+uv*atlasRect.zw;')
+          .replace(
+            '#include <uv_vertex>',
+            '#include <uv_vertex>\n vMapUv=atlasRect.xy+uv*abs(atlasRect.zw);',
+          )
           .replace(
             '#include <begin_vertex>',
             `
@@ -46,18 +51,23 @@ function buildMeadow(scene, atlas, surfaces, shoots) {
           vec3 base=instanceMatrix[3].xyz;
           float breeze=sin(wind*1.65+dot(base.xz,vec2(.68,.43)))+.38*sin(wind*2.9+base.x);
           transformed.x+=.032*uv.y*uv.y*breeze;
+          // Negative tile width marks flowers that have a sculpted near model.
+          if(atlasRect.z<0.) {
+            vec3 origin=vec3(0.,-.44,0.);
+            transformed=mix(origin,transformed,smoothstep(10.,14.,distance(base,cameraPosition)));
+          }
         `,
           );
     };
     material.customProgramCacheKey = () => (map.premultiplyAlpha ? 'shoots' : 'flowers');
-    function add(rect, x, y, z, w, h, yaw, roll = 0, tilt = 0, tint = 0xffffff) {
+    function add(rect, x, y, z, w, h, yaw, roll = 0, tilt = 0, tint = 0xffffff, modeled = false) {
       transform.position.set(x, y, z);
       transform.scale.set(w, h, w * 0.65);
       transform.rotation.set(tilt, yaw, roll, 'YXZ');
       transform.updateMatrix();
       const key = Math.floor((x + 10) / 20) + ':' + Math.floor((z + 10) / 20);
       if (!patches.has(key)) patches.set(key, []);
-      patches.get(key).push({ rect, matrix: transform.matrix.clone(), tint });
+      patches.get(key).push({ rect, matrix: transform.matrix.clone(), tint, modeled });
     }
     function finish() {
       for (const items of patches.values()) {
@@ -75,13 +85,13 @@ function buildMeadow(scene, atlas, surfaces, shoots) {
         g.setAttribute('color', new THREE.Float32BufferAttribute(shades, 3));
         const uv = new Float32Array(items.length * 4);
         const mesh = new THREE.InstancedMesh(g, material, items.length);
-        items.forEach(({ rect, matrix, tint }, i) => {
+        items.forEach(({ rect, matrix, tint, modeled }, i) => {
           const [x, y, w, h] = rect;
           uv.set(
             [
               x / map.image.width,
               1 - (y + h) / map.image.height,
-              w / map.image.width,
+              (modeled ? -w : w) / map.image.width,
               h / map.image.height,
             ],
             i * 4,
@@ -90,6 +100,7 @@ function buildMeadow(scene, atlas, surfaces, shoots) {
           mesh.setColorAt(i, new THREE.Color(tint));
         });
         g.setAttribute('atlasRect', new THREE.InstancedBufferAttribute(uv, 4));
+        mesh.userData.range = 51;
         scene.add(mesh);
       }
       patches.clear();
@@ -102,8 +113,44 @@ function buildMeadow(scene, atlas, surfaces, shoots) {
     blooms.add(flowers[kind], ...args);
   }
   function plant(kind, x, y, z, w, h = w, angle = rng() * pi) {
-    sprig(kind, x, y + h * 0.44, z, w, h, angle, 0, -0.14);
-    sprig(kind, x, y + h * 0.44, z, w, h, angle + pi / 2, 0, 0.16);
+    if (y < 0.15) ground.shade(x + 0.06 * h, z - 0.05 * h, 0.69 * w, 0.66);
+    const modeled = kind < 4;
+    if (modeled) botany.add(kind, x, y, z, w, h, angle);
+    sprig(kind, x, y + h * 0.44, z, w, h, angle, 0, -0.14, 0xffffff, modeled);
+    sprig(kind, x, y + h * 0.44, z, w, h, angle + pi / 2, 0, 0.16, 0xffffff, modeled);
+  }
+  function crop(kind, x, z, w, h, angle) {
+    ground.shade(x, z, w * 0.82, 0.78);
+    botany.add(kind, x, 0, z, w, h, angle);
+  }
+  const understory = Art.random(25132);
+  function tree(x, z, size, cherry, street, species, fruit) {
+    vegetation.tree(x, z, size, cherry, street, species, fruit);
+    if (street) return;
+    const count = species === 'spruce' ? 7 : 3;
+    const start = understory() * 2 * pi;
+    for (let j = 0; j < count; j++) {
+      const a = start + j * 2.4,
+        r = (0.81 + understory() * 1.2) * size;
+      const px = x + r * Math.sin(a),
+        pz = z + r * Math.cos(a);
+      if (!ground.canGrow(px, pz, 0.48)) continue;
+      const scale = 0.49 + understory() * 0.56;
+      botany.add(6, px, 0, pz, scale, scale * 0.87, a);
+      ground.shade(px, pz, 0.72 * scale, 0.54);
+    }
+  }
+  function wildflowers(x, z) {
+    if (!ground.canGrow(x, z, 0.94)) return;
+    botany.add(
+      7,
+      x,
+      0,
+      z,
+      0.83 + 0.64 * understory(),
+      0.74 + 0.48 * understory(),
+      understory() * pi * 2,
+    );
   }
   function windowBox(art, x, y, z, width) {
     const count = Math.ceil(width / 0.49);
@@ -127,8 +174,7 @@ function buildMeadow(scene, atlas, surfaces, shoots) {
         0.04,
       );
   }
-  const tufts = new Map(),
-    grassPatches = [];
+  const tufts = new Map();
   function grassTuft(x, z, height, angle) {
     const cell = Math.floor(x / 10) + ':' + Math.floor(z / 10);
     if (!tufts.has(cell)) tufts.set(cell, { blades: [], colors: [] });
@@ -190,8 +236,8 @@ function buildMeadow(scene, atlas, surfaces, shoots) {
       g.setIndex(index);
       g.computeBoundingSphere();
       const mesh = new THREE.Mesh(g, material);
+      mesh.userData.range = 24;
       scene.add(mesh);
-      grassPatches.push(mesh);
     }
     tufts.clear();
   }
@@ -213,7 +259,7 @@ function buildMeadow(scene, atlas, surfaces, shoots) {
   }
   function finish() {
     // Distribute fine grass along the new tracks in small, independently culled patches.
-    for (const { points, width } of Valley.roads) {
+    for (const { points, width } of Valley.roads.slice(0, Valley.townRoads)) {
       for (let i = 1; i < points.length; i++) {
         const p = points[i];
         if (Math.abs(p.x) < 24 && p.z < 37 && p.z > -47) continue;
@@ -226,23 +272,33 @@ function buildMeadow(scene, atlas, surfaces, shoots) {
         }
       }
     }
+    ground.finish();
     vegetation.finish();
     blooms.finish();
     lawn.finish();
     finishGrass();
   }
+  const frustum = new THREE.Frustum(),
+    projection = new THREE.Matrix4();
   function update(time, camera) {
     wind.value = time;
-    for (const mesh of grassPatches)
-      mesh.visible = mesh.geometry.boundingSphere.distanceToPoint(camera.position) < 24;
+    camera.updateMatrixWorld();
+    frustum.setFromProjectionMatrix(
+      projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+    );
+    ground.update(camera.position, frustum);
+    botany.update(camera.position, frustum);
   }
   return {
     plant,
+    crop,
+    wildflowers,
     sprig,
     reeds,
     windowBox,
     isPath,
-    tree: vegetation.tree,
+    mow: ground.mow,
+    tree,
     hedge: vegetation.hedge,
     finish,
     update,

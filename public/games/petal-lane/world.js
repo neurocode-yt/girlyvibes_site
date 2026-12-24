@@ -133,7 +133,7 @@ function buildWorld(scene, meadow) {
 
   // Porcelain basins, an enamel heart and parabolic jets.
   // The broad lower basin is below the camera. Keep the boom clear of the jets.
-  Town.barrier(0, 0, 0, 0, 2.72, 4, 0, { radius: 2.26 });
+  Town.barrier(0, 0, 0, 0, 2.72, 4, 0, { radius: 1.86 });
   shade(0, 0, 7.7, 7.7);
   const water = 0x5addf2;
   const splashes = [];
@@ -142,6 +142,7 @@ function buildWorld(scene, meadow) {
     new THREE.MeshBasicMaterial({ color: 0xe3ffff }),
     10 * 6,
   );
+  drops.userData.dynamic = true;
   scene.add(drops);
   for (const [r, h] of [
     [2.7, 0.58],

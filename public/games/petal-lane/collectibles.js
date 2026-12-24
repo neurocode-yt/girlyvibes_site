@@ -101,7 +101,7 @@ function createCollectibles(scene) {
       const p = particles[cursor++ % particles.length];
       p.age = 0;
       p.node.visible = true;
-      p.node.position.set(x, 0.85, z);
+      p.node.position.set(x, !treasure && Town.coins[i].hoop ? 4.58 : StarPark.height(x, z) + 0.85, z);
       p.v.set((random() - 0.5) * 3.5, random() * (treasure ? 6 : 3.8), (random() - 0.5) * 3.5);
     }
   }
@@ -122,18 +122,19 @@ function createCollectibles(scene) {
   function update(s, dt, camera) {
     const t = s.time;
     for (const mesh of parts) mesh.count = 0;
-    for (let id = 0; id < count; id++) {
+    for (const id of Town.nearbyCoins()) {
       if (s.collected.has(id)) continue;
-      const { x, z } = Town.coins[id];
+      const { x, z, hoop } = Town.coins[id];
       const range = Math.hypot(s.x - x, s.z - z);
       if (range >= 21) continue;
       const fade = 1 - THREE.MathUtils.smoothstep(range, 15, 21);
-      piece.position.set(x, 0.058, z);
+      const surface = StarPark.height(x, z);
+      piece.position.set(x, surface + 0.058, z);
       piece.rotation.set(-Math.PI / 2, 0, 0);
       piece.scale.setScalar(fade);
       piece.updateMatrix();
-      bases.setMatrixAt(bases.count++, piece.matrix);
-      const height = 0.73 + 0.113 * Math.sin(t * 2.26 + id);
+      if (!hoop) bases.setMatrixAt(bases.count++, piece.matrix);
+      const height = (hoop ? 4.58 : surface + 0.73) + 0.113 * Math.sin(t * 2.26 + id);
       coin.position.set(x, height, z);
       coin.scale.setScalar(fade * (id < 12 ? 0.85 : 0.68));
       coin.rotation.set(-0.12, camera.rotation.y + 0.48 * Math.sin(t * 1.9 + id * 0.93), 0);
@@ -155,7 +156,12 @@ function createCollectibles(scene) {
         highlights.setMatrixAt(highlights.count++, piece.matrix);
       }
     }
-    for (const mesh of parts) mesh.instanceMatrix.needsUpdate = true;
+    for (const mesh of parts) {
+      if (!mesh.count) continue;
+      mesh.instanceMatrix.clearUpdateRanges();
+      mesh.instanceMatrix.addUpdateRange(0, mesh.count * 16);
+      mesh.instanceMatrix.needsUpdate = true;
+    }
     for (const p of particles) {
       if (!p.node.visible) continue;
       p.age += dt * 1.43;

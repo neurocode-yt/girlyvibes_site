@@ -167,7 +167,7 @@ function buildGarden(scene, art, meadow) {
       box(-2.5, 5.49, -1, 0.86, 2.94, 0.82, 0xd69571);
       box(-2.5, 7, -1, 1.02, 0.24, 1, 0xffdcad);
     });
-    Town.barrier(x, z, 7.6, 5.91, 0.21, 7, turn);
+    Town.barrier(x, z, 8.28, 5.91, 0.21, 7, turn, { w: 4.22, d: 3.03 });
     for (let i = -4; i <= 4; i++) {
       const dx = i * 0.92;
       if (!i) continue;
@@ -198,7 +198,10 @@ function buildGarden(scene, art, meadow) {
       [20.1, -46.2, 1.03, false],
     ])
       tree(x * side, z, r, pink);
-    for (const [center, length] of [[-18, 16], [-41, 14]]) {
+    for (const [center, length] of [
+      [-18, 16],
+      [-41, 14],
+    ]) {
       Town.barrier(side * 24.9, center, 0.7, length, 0.16, 1.8);
     }
     for (let j = 0; j < 34; j++) {

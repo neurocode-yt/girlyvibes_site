@@ -363,7 +363,7 @@ function buildValley(scene, art, meadow) {
   }
 
   // Flower borders and woods leave the centre of every trail walkable.
-  for (const { points, width } of Valley.roads) {
+  for (const { points, width } of Valley.roads.slice(0, Valley.townRoads)) {
     for (let i = 2; i < points.length; i++) {
       const p = points[i];
       if (Math.abs(p.x) < 25 && p.z > -48 && p.z < 39) continue;
@@ -412,20 +412,20 @@ function buildValley(scene, art, meadow) {
     for (let i = 0; i <= count; i++) {
       const px = x + dx * i,
         pz = z + dz * i;
+      if (pz < Valley.bounds.north && Math.abs(px) < 18) continue;
       post(px, 0.75, pz, 0.122, 1.5, oak);
       ball(px, 1.49, pz, 0.15, 0.16, 0.15, cream);
       if (i < count)
         for (const y of [0.52, 1.09])
           box(px + dx / 2, y, pz + dz / 2, Math.abs(dx) + 0.09, 0.15, Math.abs(dz) + 0.09, 0xecad6e);
       if (i % 2 === 0)
-        meadow.hedge(px + Math.sign(px) * 1.6, 0.82, pz + Math.sign(pz) * 1.6, 2.1, 1.2 + rng(), 2.1);
+        clump(px + Math.sign(px) * 2.4, 0.82, pz + Math.sign(pz) * 2.4, 3.2, 1.2 + rng(), 3.2, 0x78b357);
       if (i % 3 === 0) meadow.plant(i % 4, px, 0, pz, 1.51, 1.19);
     }
   }
-  for (const side of [-1, 1]) {
-    rail(side * 92.6, -104.6, 0, 3.1, 52);
-    rail(-92.6, -24 + side * 80.6, 3.087, 0, 60);
-  }
+  const { east, west, north, south } = Valley.bounds;
+  for (const x of [west - 1.1, east + 1.1]) rail(x, north - 1.1, 0, (south - north + 2.2) / 162, 162);
+  for (const z of [north - 1.1, south + 1.1]) rail(west - 1.1, z, (east - west + 2.2) / 182, 0, 182);
   return (t) => {
     for (const animate of animations) animate(t);
   };

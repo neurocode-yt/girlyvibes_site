@@ -155,7 +155,7 @@ dialog {
 #pause {
   color: var(--pink);
 }
-#view[aria-pressed='true'] {
+#actions [aria-pressed='true'] {
   color: white;
   background: var(--pink);
   box-shadow: 0 3px #b63c64;
@@ -197,6 +197,183 @@ dialog {
   font-weight: 1000;
   text-shadow: 0 1px 3px #401832;
 }
+#swim-button,
+#swim-controls button,
+#lagoon-swim {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: linear-gradient(#159ecf, #2d54b6);
+  color: white;
+  padding: 9px 14px;
+  border-radius: 28px;
+  border: 3px solid white;
+  box-shadow: 0 3px #254484;
+}
+#swim-button {
+  right: var(--right);
+  top: calc(var(--top) + 66px);
+}
+#hud:has(#ride-tools:not([hidden])) #swim-button {
+  top: calc(var(--top) + 120px);
+}
+#swim-controls {
+  right: var(--right);
+  bottom: calc(var(--bottom) + 48px);
+  display: grid;
+  gap: 13px;
+  justify-items: stretch;
+}
+#depth {
+  justify-self: center;
+  padding: 5px 12px;
+  border-radius: 32px;
+  background: #173663aa;
+  color: white;
+  font-variant-numeric: tabular-nums;
+}
+#swim-controls button {
+  min-height: 51px;
+  touch-action: none;
+}
+#swim-controls kbd,
+#swim-button kbd {
+  color: #324275;
+  text-shadow: none;
+}
+#swim-controls #rise {
+  background: linear-gradient(#31c8cb, #097b99);
+}
+#lagoon-swim {
+  margin-top: 15px;
+}
+@media (max-height: 480px) {
+  #swim-controls {
+    bottom: var(--bottom);
+    grid-template-columns: auto auto;
+    gap: 7px;
+  }
+  #depth {
+    grid-column: 1 / -1;
+  }
+  #hud:has(#ride-tools:not([hidden])) #swim-button {
+    top: calc(var(--top) + 65px);
+    right: calc(var(--right) + 120px);
+  }
+  #lagoon-swim {
+    margin: 9px auto 0;
+    padding: 6px;
+  }
+}
+#ride-tools {
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+  right: var(--right);
+  top: calc(var(--top) + 65px);
+}
+#ride-button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: white;
+  padding: 7px 13px;
+  background: linear-gradient(#1ebfc3, #0078a7);
+  box-shadow:
+    0 3px #38458b,
+    0 5px 11px #19114759;
+  font-weight: 1000;
+}
+#ride-button kbd {
+  color: #1c6c80;
+  text-shadow: none;
+}
+#ride-tip {
+  color: white;
+  font-size: 14px;
+  padding: 5px 12px;
+  border-radius: 18px;
+  background: #141943ba;
+}
+#rides {
+  width: min(94vw, 414px);
+  max-height: 95dvh;
+  padding: 18px;
+  touch-action: pan-y;
+  background: linear-gradient(#eeffff, #f1edff);
+}
+#rides header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+#ride-heading {
+  font-size: clamp(17px, 5.2vw, 24px);
+  color: #254575;
+}
+#close-rides {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  margin: 0;
+  padding: 0;
+  background: #ffdbe6;
+  color: #9c3c5f;
+}
+#ride-choices button {
+  border-radius: 19px;
+  background: white;
+  color: #273258;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 13px;
+  box-shadow: 0 3px 0 #d8d4eb;
+  padding: 12px;
+  font-weight: 1000;
+}
+#ride-choices small {
+  display: block;
+  font-size: 13px;
+  font-weight: 750;
+  color: #5c6184;
+}
+#ride-choices svg {
+  margin-left: auto;
+  width: 20px;
+  color: #8e7499;
+}
+#ride-choices b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 6px solid var(--accent);
+  outline: 2px solid white;
+  background: #f8f8ff;
+}
+@media (max-height: 470px) and (min-width: 575px) {
+  #rides {
+    width: min(97vw, 775px);
+    padding: 10px 16px 14px;
+  }
+  #rides header {
+    margin-bottom: 0;
+  }
+  #ride-choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 12px;
+  }
+  #ride-choices button {
+    padding: 6px 12px;
+  }
+}
 #atlas {
   width: min(94vw, 81vh, 810px);
   max-height: 96dvh;
@@ -229,17 +406,154 @@ dialog {
 #chart {
   border-radius: 14px;
 }
+#map-wrap {
+  position: relative;
+  container-type: inline-size;
+}
+#trips {
+  position: absolute;
+  inset: 0;
+}
+#trips button {
+  position: absolute;
+  translate: -50% -50%;
+  background: #fff9ec;
+  color: #743852;
+  width: max-content;
+  max-width: 31%;
+  padding: 0.46em 0.76em;
+  white-space: nowrap;
+  font-size: clamp(11px, 2.26cqw, 16px);
+  line-height: 1.2;
+  font-weight: 1000;
+  margin: 0;
+  border: 2px solid white;
+  box-shadow:
+    0 2px 0 #bd7482,
+    0 4px 8px #6b304845;
+}
+#trips button[data-place='park'],
+#trips button[data-place='garden'] {
+  color: white;
+  background: #e33e79;
+  box-shadow:
+    0 2px 0 #ae315f,
+    0 4px 8px #6b304845;
+}
+#trips button[data-place='garden'] {
+  background: #18866e;
+  box-shadow:
+    0 2px 0 #13604a,
+    0 4px 8px #24584955;
+}
+#trips small {
+  display: none;
+}
+#trips button[data-place='cavern'] {
+  background: linear-gradient(135deg, #4738a0, #8f4ac0);
+  color: #fff;
+  border-color: #b1ffff;
+  box-shadow:
+    0 2px 0 #362968,
+    0 4px 8px #31246966;
+}
+#trips button[data-place='waterpark'] {
+  color: white;
+  border-color: #e9fff8;
+  background: linear-gradient(135deg, #1271b3, #068b95);
+  box-shadow:
+    0 2px #10446e,
+    0 4px 8px #322b6666;
+}
+#trips button:is([data-place='waterpark'], [data-place='cavern']) {
+  font-size: clamp(10px, 2.16cqw, 15px);
+  padding: 0.52em 0.61em;
+}
+@container (max-width:480px) {
+  #trips span {
+    display: none;
+  }
+  #trips small {
+    display: inline;
+    font-size: 1em;
+  }
+  #trips button {
+    padding: 0.5em 0.6em;
+  }
+}
+#map-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 1000;
+  margin-top: 7px;
+  padding-left: 5px;
+  font-size: clamp(12px, 2vmin, 16px);
+}
+#zoom {
+  width: auto;
+  margin: 0;
+  background: #ffe0df;
+  padding: 6px 15px;
+}
+#hud #stunts {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  left: 50%;
+  translate: -50% 0;
+  bottom: calc(var(--bottom) + 42px);
+  white-space: nowrap;
+  color: white;
+  background: #532942d9;
+  padding: 4px 5px 4px 14px;
+  border: 2px solid white;
+  border-radius: 32px;
+  box-shadow: 0 3px 8px #602c4838;
+  font-size: clamp(12px, 1.8vmin, 16px);
+}
+#retry {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--pink);
+  color: white;
+}
+@media (max-width: 600px) and (orientation: portrait), (max-height: 480px) {
+  #hud #stunts {
+    bottom: var(--bottom);
+    font-size: 12px;
+    gap: 5px;
+    padding-left: 10px;
+  }
+  #hud:has(#stunts:not([hidden])) :is(#location, #keys) {
+    display: none;
+  }
+}
+@media (max-width: 480px) and (orientation: portrait) {
+  #hud:has(#stunts:not([hidden])) #stick {
+    bottom: calc(var(--bottom) + 53px);
+  }
+  #hud:has(#stunts:not([hidden])) #jump {
+    bottom: calc(var(--bottom) + 57px);
+  }
+  #hud:has(#stunts:not([hidden])) #open-map {
+    width: 68px;
+  }
+}
 #clue {
   margin: 10px 0 0;
   font-weight: 900;
   font-size: clamp(13px, 2vmin, 16px);
 }
-@media (max-width: 860px), (max-height: 520px) {
+@media (max-width: 900px), (max-height: 520px) {
   #open-map {
     width: 88px;
     top: calc(var(--top) + 53px);
   }
-  #keys {
+  #hud #keys {
     gap: 10px;
     font-size: 13px;
   }
@@ -256,8 +570,26 @@ dialog {
   }
 }
 @media (max-height: 480px) {
-  #atlas {
-    width: min(95vw, calc((96dvh - 90px) / 0.88));
+  #atlas[open] {
+    display: grid;
+    width: min(96vw, calc(100dvh + 205px));
+    grid-template-columns: min(97dvh, 57vw) 1fr;
+    grid-template-rows: 1fr auto 1fr;
+    gap: 6px 12px;
+    align-items: center;
+  }
+  #map-wrap {
+    grid-row: 1/4;
+    grid-column: 1;
+  }
+  #atlas header {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  #atlas #found {
+    margin: 0;
+    flex-basis: 100%;
+    order: 3;
   }
   #map-heading {
     font-size: 15px;
@@ -269,17 +601,46 @@ dialog {
   #open-map {
     width: 70px;
   }
+  #atlas #map-tools {
+    margin: 0;
+    padding: 0;
+    flex-direction: column;
+    gap: 7px;
+  }
+  #atlas #zoom {
+    padding: 7px 18px;
+  }
+  #atlas #clue {
+    margin: 0;
+  }
+  #trips button {
+    font-size: 11px;
+    padding: 0.46em 0.54em;
+  }
 }
-@media (max-width: 365px) {
+@media (max-width: 435px) {
   #hud #actions {
     gap: 5px;
   }
   #hud #actions button {
-    width: 38px;
-    height: 38px;
+    width: clamp(38px, 11vw, 44px);
+    height: clamp(38px, 11vw, 44px);
   }
   #hud #counter {
     transform: scale(0.78);
+    font-size: 16px;
+    gap: 3px;
+    padding-left: 49px;
+  }
+  #hud #counter b {
+    font-size: 22px;
+  }
+}
+@media (max-width: 339px) {
+  #hud #bike {
+    position: absolute;
+    right: 0;
+    top: 50px;
   }
 }
 #keys,
@@ -381,7 +742,7 @@ dialog button {
 .touch {
   display: none;
 }
-@media (pointer: coarse), (any-pointer: coarse), (max-width: 680px) {
+@media (pointer: coarse), (any-pointer: coarse), (max-width: 780px) {
   #keys,
   .desktop {
     display: none;

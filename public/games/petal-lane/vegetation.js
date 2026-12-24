@@ -9,8 +9,9 @@ function foliageTexture(sheet) {
 }
 
 // A tree is a tapered, branching frame with layered crowns at the ends of its limbs.
-function buildVegetation(scene, surfaces, flowers, shoots, wind) {
+function buildVegetation(scene, surfaces, flowers, shoots, wind, ground) {
   const rng = Art.random(7377);
+  const spruce = createSpruce(scene, wind);
   const tau = Math.PI * 2;
   const wood = new Map(),
     crowns = new Map();
@@ -57,8 +58,8 @@ function buildVegetation(scene, surfaces, flowers, shoots, wind) {
 
   // A dense textured interior catches the sun and casts shadows. Leaf sprays around
   // its surface curve away in different directions and have individually flexible tips.
-  function crownGeometry(pink) {
-    const geom = new THREE.IcosahedronGeometry(1, 1);
+  function crownGeometry(pink, detail = 1) {
+    const geom = new THREE.IcosahedronGeometry(1, detail);
     const { position, uv } = geom.attributes;
     const color = [];
     for (let i = 0; i < position.count; i++) {
@@ -66,7 +67,7 @@ function buildVegetation(scene, surfaces, flowers, shoots, wind) {
         y = position.getY(i),
         z = position.getZ(i);
       const r =
-        0.74 +
+        (detail ? 0.74 : 0.87) +
         0.09 * Math.sin(5 * x + z * 3) * Math.cos(3 * y - 6 * z) +
         0.064 * Math.cos(6 * y + x * 3);
       position.setXYZ(i, x * r, y * r, z * r);
@@ -161,13 +162,23 @@ function buildVegetation(scene, surfaces, flowers, shoots, wind) {
         `
       #include <begin_vertex>
       vec3 center=instanceMatrix[3].xyz;
+      transformed *= 1. - smoothstep(48., 76., distance(center, cameraPosition));
       float wave=wind*1.46+dot(center.xz,vec2(.62,.29));
       transformed.xz+=flex*vec2(.038*sin(wave+position.y),.019*cos(wave*1.45+position.x));
     `,
       );
   };
   const leaves = [leafGeometry(false), leafGeometry(true)];
+  // Carry the leafy silhouette past the detail switch, using every other
+  // spray instead of leaving the inner crown exposed in the middle distance.
+  const farLeaves = leaves.map((source) => {
+    const g = source.clone(),
+      index = [];
+    for (let i = 0; i < source.index.count; i += 24) index.push(...source.index.array.slice(i, i + 12));
+    return g.setIndex(index);
+  });
   const cores = [crownGeometry(false), crownGeometry(true)];
+  const distantCores = [crownGeometry(false, 0), crownGeometry(true, 0)];
   const leafMap = Art.texture(512, 512, (ctx) =>
     ctx.drawImage(surfaces.image, 632, 632, 614, 614, 0, 0, 512, 512),
   );
@@ -185,12 +196,16 @@ function buildVegetation(scene, surfaces, flowers, shoots, wind) {
     crowns.get(key).items.push({ matrix: transform.matrix.clone(), tint });
   }
   function hedge(x, y, z, w, h, d) {
+    if (y < h * 1.45) ground.shade(x, z, w * 1.43, 0.77, d * 1.43);
     const tint = new THREE.Color().setRGB(0.51 + rng() * 0.44, 0.68 + rng() * 0.32, 0.84 + rng() * 0.47);
     if (z < -54) tint.multiply(new THREE.Color(0.48, 0.71, 1.18));
     crown(x, y, z, w, h, d, tint);
   }
-  function tree(x, z, size, cherry = false, street = false) {
+  function tree(x, z, size, cherry = false, street = false, species = 'garden', fruit) {
+    const pine = species === 'spruce';
+    const woodland = species !== 'garden';
     const spread = street ? 0.81 : 1;
+    ground.canopy(x, z, size * spread, pine);
     // Leave headroom beneath even the smaller flowering trees.
     const lift = Math.max(street ? 0.66 : 0, 3.65 - 2.65 * size);
     const lean = (rng() - 0.5) * 0.55,
@@ -217,7 +232,12 @@ function buildVegetation(scene, surfaces, flowers, shoots, wind) {
       point(lean, 4.12, 0.13),
       point(lean + 0.12, 5.48, 0.08),
     ];
-    limb(trunk, [0.61, 0.46, 0.363, 0.325, 0.326, 0.257, 0.183, 0.073], 12);
+    if (pine) {
+      trunk[5] = point(lean * 0.37, 4.3, 0);
+      trunk[6] = point(0, 7, 0);
+      trunk[7] = point(0, 10.65, 0);
+    }
+    limb(trunk, [0.61, 0.46, 0.363, 0.325, 0.326, 0.257, 0.183, 0.059], 12);
     const tint = cherry
       ? new THREE.Color().setRGB(1.14, 0.83 + rng() * 0.24, 0.96 + rng() * 0.13)
       : new THREE.Color().setRGB(0.56 + rng() * 0.46, 0.84 + rng() * 0.23, 0.81 + rng() * 0.5);
@@ -236,6 +256,13 @@ function buildVegetation(scene, surfaces, flowers, shoots, wind) {
         [0.2, 0.19, 0.108, 0.025],
         6,
       );
+    }
+    Town.barrier(x, z, 0, 0, (street ? 0.31 : woodland ? 0.38 : 0.46) * size, street ? 4.5 : 6, 0, {
+      canopy: (pine ? 3.35 : 4.2) * spread * size,
+    });
+    if (pine) {
+      spruce.add(x, z, size);
+      return;
     }
     for (let i = 0; i < 11; i++) {
       const a = rotation + i * 2.4 + rng() * 0.43,
@@ -264,6 +291,7 @@ function buildVegetation(scene, surfaces, flowers, shoots, wind) {
       const fork = tip(reach * 0.92, y + 0.51, a + 0.48);
       limb([elbow, tip(reach * 0.71, y - 0.39, a + 0.59), fork], [0.102, 0.062, 0.019], 5);
       const r = size * spread * (1.04 + rng() * 0.48);
+      if (fruit && i < 7) fruit(end, r, a, i);
       const light = 0.77 + layer * 0.44 - 0.096 * Math.cos(a);
       crown(end.x, end.y, end.z, r, r * 0.9, r * 0.95, tint.clone().multiplyScalar(light), cherry);
       crown(
@@ -288,11 +316,9 @@ function buildVegetation(scene, surfaces, flowers, shoots, wind) {
       tint,
       cherry,
     );
-    Town.barrier(x, z, 0, 0, (street ? 0.31 : 0.46) * size, street ? 4.5 : 6, 0, {
-      canopy: 4.2 * spread * size,
-    });
   }
   function finish() {
+    spruce.finish();
     for (const { pos, uv, index } of wood.values()) {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -300,6 +326,7 @@ function buildVegetation(scene, surfaces, flowers, shoots, wind) {
       g.setIndex(index);
       g.computeVertexNormals();
       const mesh = new THREE.Mesh(g, bark);
+      mesh.userData.range = 78;
       mesh.castShadow = mesh.receiveShadow = true;
       scene.add(mesh);
     }
@@ -313,6 +340,9 @@ function buildVegetation(scene, surfaces, flowers, shoots, wind) {
       outer.instanceMatrix = inner.instanceMatrix;
       outer.instanceColor = inner.instanceColor;
       inner.castShadow = inner.receiveShadow = true;
+      inner.userData.distant = distantCores[species];
+      outer.userData.range = 76;
+      outer.userData.distant = farLeaves[species];
       scene.add(inner, outer);
     }
     crowns.clear();

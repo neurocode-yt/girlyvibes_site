@@ -110,7 +110,8 @@ function buildMarket(art, meadow) {
         );
       }
     });
-    Town.barrier(x, z, 5.47, 4.09, 0.22, 4.5, turn);
+    // The striped eaves project beyond the base of the stall.
+    Town.barrier(x, z, 5.47, 4.09, 0.22, 4.5, turn, { w: 2.87, d: 2.29, height: 4.95 });
     for (let i = 0; i < 7; i++)
       plant(i % 3 ? 0 : 3, x + side * (rng() * 4 - 1), 0, z + 3.68 + rng(), 1.04, 0.91);
     const endX = side * 6.75;

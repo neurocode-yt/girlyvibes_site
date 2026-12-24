@@ -80,7 +80,7 @@ function buildLandscape(scene, art) {
     }
     detail(g, mat, x, y, z, -pi / 2);
   }
-  box(0, -0.25, -24, 360, 0.45, 360, 0xa2d974);
+  box(0, -0.25, Valley.bounds.north + 336, 800, 0.45, 672, 0xa2d974);
   tile(0, 17, 25, 44, 0.002, peach);
   tile(0, 19.5, 15.5, 39, 0.01, rose);
   for (const side of [-1, 1]) {
@@ -124,21 +124,35 @@ function buildLandscape(scene, art) {
     );
   }
   // Hills and distant cloud clusters surround the walking area.
-  for (let i = 0; i < 58; i++) {
-    const a = (i * 2 * pi) / 58,
-      r = 127 + rng() * 16;
-    ball(
-      Math.sin(a) * r,
-      -1,
-      Math.cos(a) * r - 24,
-      14 + rng() * 10,
-      11 + rng() * 15,
-      12,
-      [0x83ae9c, 0x6198c1, 0x76acbf][i % 3],
-    );
+  const { east, north, south } = Valley.bounds;
+  for (const sign of [-1, 1]) {
+    for (let i = -23; i <= 23; i++) {
+      const hill = (x, z) =>
+        ball(
+          x,
+          -1,
+          z,
+          13 + rng() * 11,
+          13 + rng() * 20,
+          14 + rng() * 8,
+          [0x83ae9c, 0x6198c1, 0x76acbf][Math.abs(i) % 3],
+        );
+      hill(sign * (east + 27 + rng() * 18), Valley.centerZ + i * 13);
+      if (sign > 0 || Math.abs(i) > 2)
+        hill(i * 14, Valley.centerZ + sign * ((south - north) / 2 + 26 + rng() * 16));
+    }
   }
-  const cloud = new THREE.MeshBasicMaterial({ color: 0xfffdf8, fog: false });
-  const puff = new THREE.SphereGeometry(1, 9, 6);
+  const cloud = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
+  const puff = new THREE.SphereGeometry(1, 22, 13);
+  const shades = [];
+  const white = new THREE.Color(0xfffdf7),
+    haze = new THREE.Color(0xc5d6f5);
+  for (let i = 0; i < puff.attributes.position.count; i++) {
+    const altitude = puff.attributes.position.getY(i);
+    const light = THREE.MathUtils.smoothstep(altitude, -1, 0.22);
+    shades.push(...haze.clone().lerp(white, light).toArray());
+  }
+  puff.setAttribute('color', new THREE.Float32BufferAttribute(shades, 3));
   const clouds = new THREE.InstancedMesh(puff, cloud, 26 * 5);
   const transform = new THREE.Object3D();
   for (let i = 0; i < 26; i++) {
@@ -158,7 +172,7 @@ function buildLandscape(scene, art) {
     }
   }
 
-  scene.add(clouds);
+  sky.add(clouds);
 
   function balloon(x, y, z, c) {
     local(x, y, z, 0, () => {
