@@ -54,17 +54,23 @@ function createCamera() {
       if (o.w || o.d || o.radius > 0.8) {
         // Ease around an exposed corner when there is a clearly better view
         // on one side. A flat wall gives the two samples the same clearance.
-        const px = (x + 2.5 * sx) * o.c - (z + 2.5 * sz) * o.s;
-        const pz = (x + 2.5 * sx) * o.s + (z + 2.5 * sz) * o.c;
-        const clearance = (offset) => {
-          const u = Math.abs(px + offset * (sz * o.c + sx * o.s)) - o.w;
-          const v = Math.abs(pz + offset * (sz * o.s - sx * o.c)) - o.d;
+        const px = x * o.c - z * o.s,
+          pz = x * o.s + z * o.c;
+        const dx = sx * o.c - sz * o.s,
+          dz = sx * o.s + sz * o.c;
+        const clearance = (back, side) => {
+          const u = Math.abs(px + back * dx + side * dz) - o.w;
+          const v = Math.abs(pz + back * dz - side * dx) - o.d;
           return Math.sqrt(Math.max(0, u) ** 2 + Math.max(0, v) ** 2) - o.radius;
         };
-        const a = clearance(-1.45),
-          b = clearance(1.45);
-        const bias = 0.52 * (smoothstep(b, 0, 1.5) - smoothstep(a, 0, 1.5));
-        const shift = bias * (1 - smoothstep(clearance(0), 0, 1.2));
+        // Start following the open side before the end of the arm
+        // reaches a corner. The inner probe takes over near the player.
+        const bias = (back) =>
+          smoothstep(clearance(back, 1.45), 0, 1.5) - smoothstep(clearance(back, -1.45), 0, 1.5);
+        const inner = 1 - smoothstep(clearance(2.5, 0), 0, 1.45);
+        const outer = distance * 0.82;
+        const lead = 1 - smoothstep(clearance(outer, 0), 0, 1.6);
+        const shift = lerp(0.32 * lead * bias(outer), 0.52 * bias(2.5), inner);
         if (Math.abs(shift) > Math.abs(offset)) offset = shift;
         continue;
       }
@@ -140,7 +146,7 @@ function createCamera() {
           const ax = Math.max(0, Math.abs(px + dx * t + aheadX) - o.w);
           const az = Math.max(0, Math.abs(pz + dz * t + aheadZ) - o.d);
           const predicted = Math.sqrt(ax * ax + az * az) - o.radius;
-          const buffer = Math.min(1.9, 0.65 + t * 0.32);
+          const buffer = Math.min(1.4, 0.58 + t * 0.24);
           const space = Math.min(gap, predicted + 0.07) + relief;
           desired = Math.min(desired, lerp(start, flat, smoothstep(space, 0.16, buffer)));
         }
@@ -369,9 +375,10 @@ function createCamera() {
     const look = up * smoothstep(reach, 1.5, 5.6);
     view.rotation.set(framing + lerp(0.086 * gallery, 0.17, look) - angle, yaw, 0, 'YXZ');
     const widen = 16 * up * smoothstep(reach, 0.9, 3.8);
-    projection(
-      50 + 3 * ride + 3 * pace + portrait + 7 * gallery + widen + 9 * (1 - smoothstep(reach, 1, 4.8)),
-    );
+    // Compensate for wall retraction without changing deliberate overhead views.
+    const compression = 1 - smoothstep(reach / (distance * Math.cos(tilt)), 0.25, 0.96);
+    const relief = Math.max(9 * (1 - smoothstep(reach, 1, 4.8)), 17 * compression);
+    projection(50 + 3 * ride + 3 * pace + portrait + 7 * gallery + widen + relief);
   }
   return { view, resize, follow };
 }

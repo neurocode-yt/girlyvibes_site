@@ -73,14 +73,22 @@ function buildLandscape(scene, art) {
   const rose = pavement(true),
     peach = pavement(false);
   function tile(x, z, w, d, y, mat) {
-    const g = new THREE.PlaneGeometry(w, d);
+    const g = new THREE.PlaneGeometry(w, d, Math.ceil(w / 16), Math.ceil(d / 16));
     const uv = g.attributes.uv;
     for (let i = 0; i < uv.count; i++) {
       uv.setXY(i, (uv.getX(i) * w) / 8, (uv.getY(i) * d) / 8);
     }
     detail(g, mat, x, y, z, -pi / 2);
   }
-  box(0, -0.25, Valley.bounds.north + 336, 800, 0.45, 672, 0xa2d974);
+  // Map-wide triangles crossing the eye plane can rasterize as bright
+  // horizontal streaks on integrated GPUs. Keep faces local in one draw.
+  detail(
+    new THREE.BoxGeometry(800, 0.45, 672, 50, 1, 42),
+    new THREE.MeshLambertMaterial({ color: 0xa2d974 }),
+    0,
+    -0.25,
+    Valley.bounds.north + 336,
+  );
   tile(0, 17, 25, 44, 0.002, peach);
   tile(0, 19.5, 15.5, 39, 0.01, rose);
   for (const side of [-1, 1]) {
@@ -143,7 +151,8 @@ function buildLandscape(scene, art) {
     }
   }
   const cloud = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
-  const puff = new THREE.SphereGeometry(1, 22, 13);
+  // These distant puffs cover only a small area, but all 130 draw together.
+  const puff = new THREE.SphereGeometry(1, 16, 10);
   const shades = [];
   const white = new THREE.Color(0xfffdf7),
     haze = new THREE.Color(0xc5d6f5);

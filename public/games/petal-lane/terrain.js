@@ -142,7 +142,9 @@ function buildTerrain(scene, surfaces, wind) {
       `,
       );
   };
-  const turf = new THREE.Mesh(new THREE.PlaneGeometry(width, width), material);
+  // Match the short faces of the ground underneath while preserving the UVs.
+  const segments = Math.ceil(width / 16);
+  const turf = new THREE.Mesh(new THREE.PlaneGeometry(width, width, segments, segments), material);
   turf.rotation.x = -Math.PI / 2;
   turf.position.set(0, 0, Valley.centerZ);
   turf.receiveShadow = true;
