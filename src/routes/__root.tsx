@@ -114,6 +114,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <head>
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7532770988604958" crossOrigin="anonymous"></script>
         <HeadContent />
         <script
           dangerouslySetInnerHTML={{
