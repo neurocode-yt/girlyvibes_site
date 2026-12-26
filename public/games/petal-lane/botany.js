@@ -1,6 +1,6 @@
 // Each species shares a single mesh. Build the leaves and petals along curved
 // profiles, with a raised central fold and different colours at the edges.
-function flowerGeometry(kind, far = false) {
+function flowerGeometry(kind) {
   const pos = [],
     colors = [],
     indices = [];
@@ -26,7 +26,7 @@ function flowerGeometry(kind, far = false) {
   function shoot(x, y, z, a, length, width, height, arch, light) {
     const dx = Math.sin(a),
       dz = Math.cos(a);
-    const rows = lavender || far ? 2 : 4;
+    const rows = lavender ? 2 : 4;
     for (let j = 0; j <= rows; j++) {
       const t = j / rows;
       const w = width * (0.025 + Math.pow(Math.sin(pi * t), 0.72));
@@ -156,7 +156,7 @@ function flowerGeometry(kind, far = false) {
       heart(rose ? 0.2 : 0.32, rose ? 1.36 : 0.72, base, rose ? 0xff95a2 : 0xffbc43, 7);
       return;
     }
-    const n = sunflower ? (far ? 15 : 27) : kind === 0 ? 11 : 6;
+    const n = sunflower ? 27 : kind === 0 ? 11 : 6;
     const white = kind === 0;
     for (let i = 0; i < n; i++) {
       const angle = (i * tau) / n,
@@ -186,7 +186,7 @@ function flowerGeometry(kind, far = false) {
     }
     if (sunflower) {
       heart(0.46, 0.27, 0x642c28, 0xb96a1f, 16);
-      for (let i = 1; !far && i < 83; i++) {
+      for (let i = 1; i < 83; i++) {
         const t = Math.sqrt(i / 83),
           r = t * 0.415;
         const a = i * 2.4,
@@ -204,7 +204,7 @@ function flowerGeometry(kind, far = false) {
   }
   function spike(x, y, z, a) {
     const tint = [0x8453bf, 0x7b58c5, 0x9e6ddb][Math.floor(rng() * 3)];
-    for (let i = 0; i < 8; i += far ? 2 : 1) {
+    for (let i = 0; i < 8; i++) {
       const t = i / 8,
         r = 0.091 * (1 - 0.68 * t);
       for (let row = 0; row < 3; row++) {
@@ -213,7 +213,7 @@ function flowerGeometry(kind, far = false) {
           const w = r * (row === 1 ? 1 : 0.41);
           vertex(
             x * (1 + 0.21 * t) + w * Math.sin(b),
-            y + 0.33 * t + row * (far ? 0.057 : 0.034),
+            y + 0.33 * t + row * 0.034,
             z * (1 + 0.21 * t) + w * Math.cos(b),
             row ? tint : 0x51358a,
             0.74 + 0.36 * rng(),
@@ -296,7 +296,7 @@ function flowerGeometry(kind, far = false) {
         if (k) indices.push(n, n + k, n + k + 1);
       }
     }
-  const count = [5, 5, 6, 4, far ? 5 : 8, 1, 0, 0][kind];
+  const count = [5, 5, 6, 4, 8, 1, 0, 0][kind];
   for (let n = 0; n < count; n++) {
     const a = n * 2.4 + 0.34 * rng(),
       r = n === 0 ? 0 : 0.24 + rng() * 0.085;
@@ -308,7 +308,7 @@ function flowerGeometry(kind, far = false) {
         ? 0.38 + 0.29 * rng()
         : (tulip ? 0.68 : rose ? 0.64 : 0.8) - (n ? 0.06 + 0.27 * rng() : 0);
     stem(x, h, z, sunflower ? 0.025 : 0.012);
-    const leaves = far ? 3 : sunflower ? 7 : tulip ? 4 : 5;
+    const leaves = sunflower ? 7 : tulip ? 4 : 5;
     for (let j = 0; j < leaves; j++) {
       const f = j / leaves;
       const level = f * h * (sunflower ? 0.85 : tulip ? 0.37 : 0.69);
@@ -363,51 +363,52 @@ function buildBotany(scene, wind) {
   };
   const beds = new Map(),
     obj = new THREE.Object3D();
-  const cropArea = new THREE.Box3();
-  const batches = Array.from({ length: 10 }, (_, i) => {
-    const kind = i < 8 ? i : i - 4;
-    const mesh = new THREE.InstancedMesh(flowerGeometry(kind, i >= 8), material, 1024);
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    mesh.frustumCulled = false;
-    mesh.count = 0;
-    scene.add(mesh);
-    return mesh;
-  });
+  // Size each shared buffer from the map itself. Dense views can contain
+  // more than 1,024 instances of the same species.
+  const counts = new Uint32Array(8);
+  const batches = [];
+  function finish() {
+    for (let kind = 0; kind < counts.length; kind++) {
+      const mesh = new THREE.InstancedMesh(flowerGeometry(kind), material, counts[kind]);
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.frustumCulled = false;
+      mesh.count = 0;
+      scene.add(mesh);
+      batches.push(mesh);
+    }
+  }
   function add(kind, x, y, z, w, h, yaw) {
     const key = Math.floor(x / 10) * 1024 + Math.floor(z / 10);
     if (!beds.has(key)) beds.set(key, []);
     const cell = beds.get(key);
     obj.position.set(x, y, z);
-    if (kind === 4 || kind === 5) cropArea.expandByPoint(obj.position);
+    counts[kind]++;
     obj.rotation.y = yaw;
     obj.scale.set(w, h, w);
     obj.updateMatrix();
     cell.push({ kind, x, y: y + h * 0.44, z, r: Math.max(w, h), matrix: obj.matrix.clone() });
   }
-  const bounds = new THREE.Sphere(),
-    matrix = new THREE.Matrix4();
+  const bounds = new THREE.Sphere(), fern = new THREE.Matrix4();
   function update(eye, frustum) {
     for (const mesh of batches) mesh.count = 0;
-    const range = cropArea.distanceToPoint(eye) < 70 ? 69 : 29;
+    const range = 68;
     for (let i = Math.floor((eye.x - range) / 10); i <= Math.floor((eye.x + range) / 10); i++) {
       for (let j = Math.floor((eye.z - range) / 10); j <= Math.floor((eye.z + range) / 10); j++) {
         const bed = beds.get(i * 1024 + j);
         if (!bed) continue;
-        for (const { kind, x, y, z, r, matrix: base } of bed) {
+        for (const { kind, x, y, z, r, matrix } of bed) {
           const d2 = (x - eye.x) ** 2 + (y - eye.y) ** 2 + (z - eye.z) ** 2;
-          const limit = kind < 4 ? 16 : kind >= 6 ? 28 : 68;
+          const limit = kind === 6 ? 28 : range;
           if (d2 >= limit * limit) continue;
           bounds.center.set(x, y, z);
           bounds.radius = r;
           if (!frustum.intersectsSphere(bounds)) continue;
-          const mesh = batches[(kind === 4 || kind === 5) && d2 > 22 * 22 ? kind + 4 : kind];
-          matrix.copy(base);
-          const start = kind < 4 ? 12 : limit - 8;
-          if (d2 > start * start) {
-            const size = 1 - THREE.MathUtils.smoothstep(Math.sqrt(d2), start, limit);
-            matrix.scale(obj.scale.setScalar(size));
-          }
-          mesh.setMatrixAt(mesh.count++, matrix);
+          const mesh = batches[kind];
+          // Retain the existing fade for non-flowering ground ferns only.
+          if (kind === 6 && d2 > 20 * 20) {
+            const size = 1 - THREE.MathUtils.smoothstep(Math.sqrt(d2), 20, 28);
+            mesh.setMatrixAt(mesh.count++, fern.copy(matrix).scale(obj.scale.setScalar(size)));
+          } else mesh.setMatrixAt(mesh.count++, matrix);
         }
       }
     }
@@ -419,5 +420,5 @@ function buildBotany(scene, wind) {
       attr.needsUpdate = true;
     }
   }
-  return { add, update };
+  return { add, finish, update };
 }

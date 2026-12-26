@@ -42,7 +42,7 @@ function buildMeadow(scene, atlas, surfaces, shoots) {
         shader.vertexShader
           .replace(
             '#include <uv_vertex>',
-            '#include <uv_vertex>\n vMapUv=atlasRect.xy+uv*abs(atlasRect.zw);',
+            '#include <uv_vertex>\n vMapUv=atlasRect.xy+uv*atlasRect.zw;',
           )
           .replace(
             '#include <begin_vertex>',
@@ -51,23 +51,18 @@ function buildMeadow(scene, atlas, surfaces, shoots) {
           vec3 base=instanceMatrix[3].xyz;
           float breeze=sin(wind*1.65+dot(base.xz,vec2(.68,.43)))+.38*sin(wind*2.9+base.x);
           transformed.x+=.032*uv.y*uv.y*breeze;
-          // Negative tile width marks flowers that have a sculpted near model.
-          if(atlasRect.z<0.) {
-            vec3 origin=vec3(0.,-.44,0.);
-            transformed=mix(origin,transformed,smoothstep(10.,14.,distance(base,cameraPosition)));
-          }
         `,
           );
     };
     material.customProgramCacheKey = () => (map.premultiplyAlpha ? 'shoots' : 'flowers');
-    function add(rect, x, y, z, w, h, yaw, roll = 0, tilt = 0, tint = 0xffffff, modeled = false) {
+    function add(rect, x, y, z, w, h, yaw, roll = 0, tilt = 0, tint = 0xffffff) {
       transform.position.set(x, y, z);
       transform.scale.set(w, h, w * 0.65);
       transform.rotation.set(tilt, yaw, roll, 'YXZ');
       transform.updateMatrix();
       const key = Math.floor((x + 10) / 20) + ':' + Math.floor((z + 10) / 20);
       if (!patches.has(key)) patches.set(key, []);
-      patches.get(key).push({ rect, matrix: transform.matrix.clone(), tint, modeled });
+      patches.get(key).push({ rect, matrix: transform.matrix.clone(), tint });
     }
     function finish() {
       for (const items of patches.values()) {
@@ -85,13 +80,13 @@ function buildMeadow(scene, atlas, surfaces, shoots) {
         g.setAttribute('color', new THREE.Float32BufferAttribute(shades, 3));
         const uv = new Float32Array(items.length * 4);
         const mesh = new THREE.InstancedMesh(g, material, items.length);
-        items.forEach(({ rect, matrix, tint, modeled }, i) => {
+        items.forEach(({ rect, matrix, tint }, i) => {
           const [x, y, w, h] = rect;
           uv.set(
             [
               x / map.image.width,
               1 - (y + h) / map.image.height,
-              (modeled ? -w : w) / map.image.width,
+              w / map.image.width,
               h / map.image.height,
             ],
             i * 4,
@@ -114,10 +109,11 @@ function buildMeadow(scene, atlas, surfaces, shoots) {
   }
   function plant(kind, x, y, z, w, h = w, angle = rng() * pi) {
     if (y < 0.15) ground.shade(x + 0.06 * h, z - 0.05 * h, 0.69 * w, 0.66);
-    const modeled = kind < 4;
-    if (modeled) botany.add(kind, x, y, z, w, h, angle);
-    sprig(kind, x, y + h * 0.44, z, w, h, angle, 0, -0.14, 0xffffff, modeled);
-    sprig(kind, x, y + h * 0.44, z, w, h, angle + pi / 2, 0, 0.16, 0xffffff, modeled);
+    // Garden beds always use their sculpted models. Decorative atlas-only
+    // plants are distinct from the lavender and sunflower field crops.
+    if (kind < 4) return botany.add(kind, x, y, z, w, h, angle);
+    sprig(kind, x, y + h * 0.44, z, w, h, angle, 0, -0.14);
+    sprig(kind, x, y + h * 0.44, z, w, h, angle + pi / 2, 0, 0.16);
   }
   function crop(kind, x, z, w, h, angle) {
     ground.shade(x, z, w * 0.82, 0.78);
@@ -274,6 +270,7 @@ function buildMeadow(scene, atlas, surfaces, shoots) {
     }
     ground.finish();
     vegetation.finish();
+    botany.finish();
     blooms.finish();
     lawn.finish();
     finishGrass();
