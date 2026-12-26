@@ -9,11 +9,21 @@ function createCatPanel(care,kitten,pause,resume) {
   launch.className='shell';
   launch.setAttribute('aria-haspopup','dialog');
   launch.innerHTML=`<svg viewBox="0 0 48 48" aria-hidden="true">
-    <path d="M6 21 5 5Q6 2 18 12Q24 10 30 12Q42 2 43 5L42 21C53 50 -5 50 6 21Z" fill="#fff4d9" stroke="#804456" stroke-width="2.6"/>
-    <path d="M8 18 8 8 17 14M40 18 40 8 31 14" fill="#ff9b98" stroke="none"/>
-    <ellipse cx="15" cy="25" rx="3" ry="4" fill="#53405e" stroke="none"/>
-    <ellipse cx="33" cy="25" rx="3" ry="4" fill="#53405e" stroke="none"/>
-    <path d="M19 32Q22 35 24 31Q26 35 29 32M20 28H28L24 31Z" stroke="#a94c64" stroke-width="2" fill="#f7849f"/></svg><span></span>`;
+    <path d="M5 21Q3 3 8 4L18 11Q24 9 30 11Q45-4 43 21C55 50-7 50 5 21Z" fill="#fff5e1" stroke="#794456" stroke-width="3"/>
+    <g stroke="none">
+      <path d="M5 21Q3 3 8 4L18 11L22 10Q19 25 4 27Z" fill="#ffaf63"/>
+      <path d="M43 21Q45 3 40 4L30 11L26 10Q28 25 44 27Z" fill="#935558"/>
+      <path d="M8 18 8 8 15 14M40 18 40 8 33 14" fill="#ff9b98"/>
+      <g id="kitten-eye"><ellipse cx="15" cy="25" rx="5.1" ry="5.7" fill="#37213f"/>
+        <path d="M11 26Q15 30 19 26Q16 33 11 26" fill="#64e9d6"/>
+        <circle cx="13.5" cy="23" r="1.8" fill="white"/>
+        <ellipse cx="9" cy="31" rx="3.6" ry="2" fill="#ffa49c"/></g>
+      <use href="#kitten-eye" transform="translate(48) scale(-1 1)"/>
+      <path d="M34 13Q25 3 25 13T34 13Q45 12 42 19T34 13" fill="#fa3766"/>
+      <circle cx="34" cy="14" r="2.6" fill="#ffcf50"/>
+    </g>
+    <path d="M19 32Q22 35 24 31Q26 35 29 32" stroke="#673041" stroke-width="2" fill="none"/>
+    <path d="M21 28H27L24 31Z" stroke="#ef7080" fill="#ef7080"/></svg><span></span>`;
   document.getElementById('hud').append(launch);
   const box=document.createElement('dialog');
   box.id='kitten-room';
@@ -50,24 +60,51 @@ function createCatPanel(care,kitten,pause,resume) {
   ];
   const labels=[['Food','الشبع'],['Water','الماء'],['Fun','المرح'],['Coat','النظافة'],['Rest','الراحة']];
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(30,1,.02,12);
-  const key=new T.DirectionalLight(0xffeddc,1.83);
+  const key=new T.DirectionalLight(0xfff5e9,1.74);
   key.position.set(-2,4,3);
-  scene.add(key,new T.HemisphereLight(0xfff9ee,0xffc7c5,1.91));
-  const rim=new T.DirectionalLight(0xffd5aa,1.4);
+  scene.add(key,new T.HemisphereLight(0xfff9ff,0xffc3d0,1.76));
+  const rim=new T.DirectionalLight(0xffdeba,1.78);
   rim.position.set(2,1,-2);
   scene.add(rim);
-  const cushion=new T.Mesh(new T.SphereGeometry(1,40,16),new T.MeshStandardMaterial({color:0xf79db4}));
-  cushion.scale.set(.68,.104,.56);
-  cushion.position.y=-.095;
-  scene.add(cushion);
+  // Piped velvet cushion with a flat centre and a scalloped, stitched edge.
+  const pillow=Art.scenery(scene);
+  pillow.ball(0,-.115,0,.694,.112,.6,0xc85080);
+  pillow.ball(0,-.076,0,.692,.084,.599,0xff91ae);
+  const pipe=new T.Mesh(new T.TorusGeometry(.688,.014,8,80),new T.MeshStandardMaterial({color:0xffdc9f}));
+  pipe.rotation.x=Math.PI/2;
+  pipe.scale.y=.87;
+  pipe.position.y=-.09;
+  scene.add(pipe);
+  for(let j=0;j<40;j++){
+    const a=j*Math.PI/20, x=Math.sin(a),z=Math.cos(a);
+    pillow.ball(.633*x,-.058,.547*z,.056,.034,.052,0xffadc1);
+    pillow.put('ball',.577*x,-.028,.498*z,.023,.006,.006,0xfff3d9,0,a);
+  }
+  pillow.finish();
+  const shades=new T.Group();
+  scene.add(shades);
+  function shadow(parent,x,z,w,d){
+    const mesh=new T.Mesh(new T.PlaneGeometry(w,d),
+      new T.MeshBasicMaterial({map:Art.shadeMap,transparent:true,depthWrite:false}));
+    mesh.rotation.x=-Math.PI/2;
+    mesh.position.set(x,.009,z);
+    parent.add(mesh);
+    return mesh;
+  }
+  shadow(shades,0,.012,1.14,.86);
+  const feet=[-1,1].map(k=>shadow(shades,k*.11,.183,.345,.33));
   const dish=new T.Group();
   scene.add(dish);
+  const dishShadow=shadow(dish,0,0,.49,.49);
+  dishShadow.position.y=-.062;
   const china=new T.Mesh(new T.CylinderGeometry(.168,.117,.102,36),new T.MeshStandardMaterial({color:0x4eb7be}));
   const meal=new T.Mesh(new T.CylinderGeometry(.152,.15,.012,36),new T.MeshStandardMaterial());
   dish.add(china,meal);
   meal.position.y=.053;
   dish.position.set(0,.047,.502);
-  const kibble=Art.scenery(dish);
+  const food=new T.Group();
+  dish.add(food);
+  const kibble=Art.scenery(food);
   for(let j=0;j<22;j++){
     const r=.025*Math.sqrt(j);
     kibble.ball(r*Math.sin(j*2.4),.063,r*Math.cos(j*2.4),.024,.017,.024,j%2?0xc37838:0x944429);
@@ -102,8 +139,12 @@ function createCatPanel(care,kitten,pause,resume) {
     action=what; until=performance.now()+duration;
     message.textContent=text;
     reaction.textContent=icon;
-    prop.textContent=what==='brush'?'🪮':what==='hug'?'🫶':'';
-    if(icon)reaction.animate([{opacity:1,transform:'translateY(8px) scale(.6)'},{opacity:0,transform:'translateY(-41px) scale(1.35)'}],{duration:1300,fill:'forwards'});
+    prop.textContent=what==='brush'?'🪮':'';
+    if(icon){
+      const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      reaction.animate([{opacity:1,transform:still?'none':'translateY(8px) scale(.6)'},
+        {opacity:0,transform:still?'none':'translateY(-39px) scale(1.2)'}],{duration:1300,fill:'forwards'});
+    }
     voice(what!=='play');
   }
   function pet() {
@@ -177,8 +218,8 @@ function createCatPanel(care,kitten,pause,resume) {
   }
   function placeYarn(){
     yarn.hidden=false;
-    yarn.style.left=[21,78,42][catchCount]+'%';
-    yarn.style.top=[49,29,61][catchCount]+'%';
+    yarn.style.left=[15,85,36][catchCount]+'%';
+    yarn.style.top=[68,61,77][catchCount]+'%';
     cue('play',t('Tap the yarn','اضغطي على بكرة الصوف')+' · '+catchCount+'/3','',600000);
   }
   yarn.onclick=()=>{
@@ -186,7 +227,7 @@ function createCatPanel(care,kitten,pause,resume) {
     else placeYarn();
   };
   function openTab(name){
-    tab=name; selected=data.worn; angle=-.19;
+    tab=name; selected=data.worn; angle=-.07;
     kitten.dress(selected);
     action='';prop.textContent='';yarn.hidden=true;
     reaction.textContent='';
@@ -310,25 +351,28 @@ function createCatPanel(care,kitten,pause,resume) {
     const eating=action==='feed'||action==='water';
     dish.visible=eating;
     meal.material.color.set(action==='water'?0x80dbff:0xb66c37);
-    for(let i=2;i<dish.children.length;i++)dish.children[i].visible=action==='feed';
+    food.visible=action==='feed';
     const playing=action==='play';
     const side=playing&&!yarn.hidden?[-1,1,-.3][catchCount]:0;
     chase=T.MathUtils.damp(chase,side,10,dt);
     const leap=playing?Math.min(1,Math.abs(chase-side)*1.35):0;
-    actor.rotation.y=angle+(eating?-.48:chase*.58);
-    actor.position.x=chase*.205;
-    actor.position.y=playing?.032*Math.abs(Math.sin(6*time))+.081*leap:0;
-    dish.position.set(Math.sin(actor.rotation.y)*.50,.047,Math.cos(actor.rotation.y)*.50);
-    kitten.pose(time,0,0,action,tab==='outfits'||eating||playing?0:1,side*.26);
-    camera.position.set(0,.73,2.24*Math.max(1,1.23/camera.aspect));
-    camera.lookAt(0,.36,0);
+    actor.rotation.y=angle+(eating?-.68:chase*.37);
+    actor.position.x=chase*.13;
+    actor.position.y=playing?.025*Math.abs(Math.sin(6*time))+.047*leap:0;
+    shades.rotation.y=actor.rotation.y;
+    shades.position.x=actor.position.x;
+    for(const foot of feet)foot.visible=action!=='hug'&&!playing;
+    dish.position.set(Math.sin(actor.rotation.y)*.48,.035,Math.cos(actor.rotation.y)*.48);
+    kitten.pose(time,0,0,action,tab==='outfits'||eating||playing?0:1,side*.17,dt);
+    camera.position.set(0,.845,2.35*Math.max(1,1.12/camera.aspect));
+    camera.lookAt(0,.365,0);
     renderer.render(scene,camera);
   }
   function open(fromTap=false){
     if(!Town.state.running || box.open || Town.state.tower?.phase==='air'||Town.state.tower?.phase==='glide')return;
     if(!renderer){
       renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
-      renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));
+      renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
     }
     care.earn(Town.state.amount);
     pause();

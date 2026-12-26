@@ -45,22 +45,49 @@ reload.earn(100);assert.equal(reload.balance(),5);
 reload.earn(125);assert.equal(reload.balance(),30);
 assert(reload.rename('Lulu'));assert.equal(CatCare.start(0).data.name,'Lulu');
 const rig=createKitten();
-for(let i=0;i<CatCare.outfits.length;i++){
+// Try the crown first to exercise non-sequential wardrobe previews.
+const choices=CatCare.outfits.map((_,i)=>i).reverse();
+const seen=new Set();
+for(const i of choices){
   rig.dress(i);
   for(const action of [...CatCare.needs,'hug','pet','']){
     rig.pose(2.5,1,.5,action,1);
     rig.root.updateMatrixWorld();
-    let draws=0;
+    let draws=0,triangles=0;
     rig.root.traverseVisible(o=>{
       if(!o.isMesh)return;
       draws++;
-      o.geometry.computeBoundingSphere();
-      assert(Number.isFinite(o.geometry.boundingSphere.radius));
+      const geo=o.geometry;
+      triangles+=geo.index.count/3;
+      if(!seen.has(geo)){
+        seen.add(geo);
+        for(const attr of Object.values(geo.attributes))assert(attr.array.every(Number.isFinite));
+        geo.computeBoundingSphere();
+        assert(Number.isFinite(geo.boundingSphere.radius));
+      }
       assert(o.matrixWorld.elements.every(Number.isFinite));
     });
     assert(draws>5&&draws<24);
+    assert(triangles<75000,'Only one outfit should render at a time');
   }
 }
+for(const i of choices){
+  rig.dress(i);
+  rig.root.traverseVisible(o=>{if(o.isMesh)assert(seen.has(o.geometry),'Reuse cached outfits');});
+}
+// Measure the actual face surface through the transition, ignoring hidden hats.
+let face;
+rig.root.traverseVisible(o=>{if(o.isMesh&&o.material.map&&o.material.isMeshStandardMaterial)face=o;});
+function faceHeight(action,dt){
+  rig.pose(1,0,0,action,1,0,dt);
+  rig.root.updateMatrixWorld();
+  return face.matrixWorld.elements[13];
+}
+const sitting=faceHeight('');
+const lowering=faceHeight('nap',.04);
+const napping=faceHeight('nap');
+assert(sitting>lowering && lowering>napping && napping>.24 && napping<.34);
+assert.equal(faceHeight(''),sitting);
 console.log('Kitten ownership, calendar, wardrobe, restart and pose checks passed.');
 
 // Trial credit is independent of the hunt and permanent purchases.

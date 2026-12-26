@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 320" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#aa9ddd"/><stop offset=".48" stop-color="#ffcee3"/><stop offset="1" stop-color="#fff0b8"/>
+    </linearGradient>
+    <linearGradient id="floor" x2="0" y2="1">
+      <stop stop-color="#e3939e"/><stop offset=".38" stop-color="#ffc4ae"/><stop offset="1" stop-color="#ffe4c8"/>
+    </linearGradient>
+    <linearGradient id="velvet">
+      <stop stop-color="#b968a3"/><stop offset=".32" stop-color="#f8a8bf"/><stop offset=".63" stop-color="#ffc4d0"/>
+      <stop offset="1" stop-color="#e387af"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#fff4ba" stop-opacity=".95"/><stop offset="1" stop-color="#fff3c0" stop-opacity="0"/>
+    </radialGradient>
+    <g id="twinkle">
+      <circle r="17" fill="url(#glow)"/>
+      <path fill="#fffde1" d="M0-9Q1-1 7 0Q1 1 0 9Q-1 1-7 0Q-1-1 0-9"/>
+    </g>
+    <g id="star">
+      <circle r="24" fill="url(#glow)"/>
+      <path d="M0-10 3-4 10-3 5 2 6 9 0 6-6 9-5 2-10-3-3-4Z" fill="#ffe18a" stroke="#fff7d2" stroke-linejoin="round" stroke-width="3"/>
+    </g>
+    <g id="drape">
+      <path d="M0 0H112Q103 59 26 133Q54 181 43 221H0" fill="url(#velvet)"/>
+      <path d="M65 0Q65 54 18 130Q36 178 24 219H4L9 130Q37 52 29 0" fill="url(#velvet)"/>
+      <path d="M113 0Q91 72 25 133Q56 190 43 220" stroke="#ffeae5" stroke-width="8" fill="none"/>
+      <path d="M113 0Q91 72 25 133Q56 190 43 220" stroke="#fff6e9" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 10" fill="none"/>
+      <path d="M-2 126Q17 134 30 129" fill="none" stroke="#ffc760" stroke-width="8"/>
+      <use xlink:href="#star" x="24" y="132"/>
+      <path d="M55 0Q71 20 121 24T190 0" fill="none" stroke="#fff3de" stroke-width="1.8"/>
+      <use xlink:href="#star" x="92" y="20"/>
+      <use xlink:href="#twinkle" x="123" y="24"/>
+      <circle cx="70" cy="11" r="4" fill="#fff8df"/>
+      <circle cx="149" cy="20" r="4" fill="#fff8df"/>
+    </g>
+    <g id="bloom">
+      <path fill="#ff82a6" d="M-4-4a5 5 0 1 1 8 0a5 5 0 1 1 2 8a5 5 0 1 1-6 5a5 5 0 1 1-6-5a5 5 0 1 1 2-8"/>
+      <circle r="4" fill="#ffed9f"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H400V224H0Z"/>
+  <path d="M0 141Q21 103 55 119C61 88 103 91 107 131Q139 121 150 162H0M275 129Q276 107 299 104C305 65 349 75 351 99Q398 97 401 141L259 143" fill="#fff6f0" opacity=".56"/>
+  <path d="M0 208Q37 159 63 184C74 160 96 165 119 193L295 188Q314 152 352 171T405 155V226H0" fill="#fff3dc" opacity=".66"/>
+  <path d="M54 0V220M346 0V220M0 149H400" stroke="#fffbec" stroke-width="9" opacity=".91"/>
+  <use xlink:href="#twinkle" x="300" y="63"/>
+  <use xlink:href="#twinkle" x="73" y="99"/>
+  <use xlink:href="#twinkle" x="103" y="59"/>
+  <use xlink:href="#twinkle" x="329" y="127"/>
+  <use xlink:href="#drape"/>
+  <use xlink:href="#drape" transform="translate(400) scale(-1 1)"/>
+  <path d="M0 215H400V320H0" fill="url(#floor)"/>
+  <path d="M0 218H400" stroke="#ffe4cc" stroke-width="11"/>
+  <path d="M0 227H400M0 250H400M0 284H400M110 227 5 320M290 227 395 320" fill="none" stroke="#d67b8c" stroke-width="2" opacity=".33"/>
+  <g opacity=".88">
+    <ellipse cx="35" cy="214" rx="33" ry="5" fill="#db839b"/>
+    <path d="M36 194Q10 194 5 171Q28 173 36 194Q37 161 59 163Q55 184 36 194Q51 177 73 183Q68 201 36 194" fill="#6cbcaa"/>
+    <use xlink:href="#bloom" x="33" y="167"/>
+    <use xlink:href="#bloom" x="20" y="181"/>
+    <use xlink:href="#bloom" x="51" y="180"/>
+    <path d="M13 190H59Q59 217 36 216Q13 217 13 190" fill="#fff6df"/>
+    <path d="M36 207Q19 194 36 197Q52 194 36 207" fill="#f7949c"/>
+    <rect x="335" y="202" width="61" height="13" rx="5" fill="#ac88ce"/>
+    <rect x="346" y="190" width="48" height="12" rx="5" fill="#82cacc"/>
+    <path d="M345 205V212M350 205V212M387 192V199" stroke="#fff0c4" stroke-width="3"/>
+    <use xlink:href="#star" transform="translate(367 174) rotate(13) scale(1.65)"/>
+  </g>
+</svg>

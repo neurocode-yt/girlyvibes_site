@@ -15,7 +15,7 @@ function createCompanion(scene, exterior, view, canvas, input) {
   mat.heart(.52,.52,-.23,.25,0xff568a);
   mat.post(.52,.26,-.23,.02,.48,0xffbf56);
   mat.finish();
-  home.position.set(1.19,0,Valley.destinations.home.z-1.82);
+  home.position.set(1.19,0,Valley.destinations.home.z-1.45);
   let phase=0, idle=0, pace=0, waiting=false, placed=false, stuck=0;
   const target=new T.Vector3(), pointer=new T.Vector2(), ray=new T.Raycaster();
   const before=new T.Vector3();
@@ -57,9 +57,9 @@ function createCompanion(scene, exterior, view, canvas, input) {
   }
   function follow(dt) {
     const p=cat.position, sn=Math.sin(s.facing), cs=Math.cos(s.facing);
-    let x=s.x+.83*cs-.69*sn, z=s.z-.83*sn-.69*cs;
+    let x=s.x+.93*cs-.065*sn, z=s.z-.93*sn-.065*cs;
     if(!safe(x,z)) {
-      x=s.x-.85*cs-.64*sn; z=s.z+.85*sn-.64*cs;
+      x=s.x-.93*cs-.065*sn; z=s.z+.93*sn-.065*cs;
       if(!safe(x,z)){x=s.x;z=s.z;}
     }
     if(!placed || Math.hypot(p.x-s.x,p.z-s.z)>6 || stuck>.92){
@@ -81,7 +81,8 @@ function createCompanion(scene, exterior, view, canvas, input) {
     phase+=step*8.7;
     pace=T.MathUtils.damp(pace,Math.min(1,step/Math.max(.001,dt*2.7)),13,dt);
     idle=pace<.08?idle+dt:0;
-    const yaw=idle>1?Math.atan2(s.x-p.x,s.z-p.z):d>.12?Math.atan2(dx,dz):cat.rotation.y;
+    // When she catches up, turn to greet the player as she sits down.
+    const yaw=idle>1?Math.atan2(view.position.x-p.x,view.position.z-p.z):d>.12?Math.atan2(dx,dz):cat.rotation.y;
     const delta=yaw-cat.rotation.y;
     cat.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-9*dt));
     kitten.pose(s.time,phase,pace,'',T.MathUtils.smoothstep(idle,1.4,2.1));
@@ -95,13 +96,13 @@ function createCompanion(scene, exterior, view, canvas, input) {
     const parent=ride?basket:exterior;
     if(cat.parent!==parent){parent.add(cat);placed=false;}
     cat.visible=true;
-    cat.scale.setScalar(ride?.66:1);
+    cat.scale.setScalar(ride?.66:home.visible?1.18:1.08);
     if(home.visible){
       cat.position.copy(home.position); cat.position.y=.166;
-      cat.rotation.y=-.38;
+      cat.rotation.y=-.21;
       kitten.pose(s.time,0,0,'',1);
     } else if(ride){
-      cat.position.set(0,1.118,.728);
+      cat.position.set(0,1.176,.728);
       cat.rotation.y=.12*Math.sin(s.time*2);
       kitten.pose(s.time,0,0,'',1);
     } else if(away){

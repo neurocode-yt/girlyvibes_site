@@ -75,10 +75,10 @@
 #kitten-room .dismiss { font-size: 24px; width: 42px; border-radius: 50%; }
 #kitten-room .kitten-stage {
   position: relative;
-  height: clamp(170px, 32dvh, 278px);
+  height: clamp(170px, 38dvh, 332px);
   background:
-    radial-gradient(ellipse at 50% 85%, #dc97bc55 1%, transparent 43%),
-    radial-gradient(ellipse at 50% 20%, #fffbea, transparent 67%),
+    radial-gradient(ellipse 48% 11% at 50% 87%, #a5477180 50%, transparent),
+    url('cat-cottage.svg') center / 100% 100% no-repeat,
     linear-gradient(#eeddfa, #ffcfd9 71%, #ffdfcd 71%, #fff0db);
   overflow: hidden;
 }
@@ -93,12 +93,15 @@
   position: absolute;
   pointer-events: none;
   font-size: 32px;
-  left: 57%;
-  top: 23%;
+  left: 60%;
+  top: 11%;
 }
-.kitten-stage .reaction { top: 30%; left: 65%; }
+.kitten-stage .reaction { top: 26%; left: 78%; filter: drop-shadow(0 2px 2px #af4a6555); }
 .kitten-stage .prop:not(:empty) { animation: groom .65s ease-in-out alternate infinite; }
-@keyframes groom { to { transform: translate(-130%,24%) rotate(-34deg); } }
+@keyframes groom { to { transform: translate(-140%,10%) rotate(-34deg); } }
+@media (prefers-reduced-motion:reduce) {
+  .kitten-stage .prop:not(:empty) { animation: none; }
+}
 #kitten-room .yarn {
   position: absolute;
   translate: -50% -50%;
@@ -110,10 +113,15 @@
 }
 .kitten-says {
   position: absolute;
-  inset: auto 0 0;
-  padding: 4px 0;
+  inset: auto 0 2%;
+  padding: 3px 12px;
+  width: fit-content;
+  max-width: 96%;
+  margin: auto;
+  border-radius: 16px;
+  box-shadow: 0 2px 5px #b26f7e33;
   font-size: 13px;
-  background: #fff6efdb;
+  background: #fffaf3f2;
   pointer-events: none;
 }
 .kitten-tools { padding: 12px; align-self: center; min-width: 0; }
@@ -132,6 +140,7 @@
   user-select: text;
 }
 #kitten-room p { font-size:13px; margin:10px 0 0; }
+#kitten-room .trial-info { margin: 0 0 10px; font-size:12px; }
 #kitten-room nav, .cat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
 #kitten-room nav { margin-bottom: 9px; }
 #kitten-room form:not([hidden]) + p + nav { margin:10px 0 0; }

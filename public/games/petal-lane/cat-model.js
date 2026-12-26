@@ -1,195 +1,713 @@
-// A small articulated calico. Local +Z is her nose. Bake rigid pieces together
-// so the whiskers, toes and markings don't each cost a draw on mobile.
+// Articulated calico, local +Z forward. The head, eyes and ear shells have
+// continuous curved surfaces so the markings still fit when she turns.
 function createKitten() {
-  const T = THREE, pi = Math.PI;
-  const cream = 0xfff3df, white = 0xfffcf5, peach = 0xf2aa63, ginger = 0xb76037;
-  const ink = 0x372137, rose = 0xf08c91, cocoa = 0x65424b;
-  const fur = Art.satin(new T.MeshStandardMaterial({ vertexColors: true, roughness: .84 }), .16);
+  const T = THREE,
+    pi = Math.PI,
+    tau = pi * 2;
+  const { sin, cos, abs, exp, sqrt, pow } = Math;
+  const { smoothstep: smooth, lerp, clamp } = T.MathUtils;
+  const milk = 0xfff9ed,
+    ivory = 0xffefd6,
+    apricot = 0xf39b51,
+    toast = 0xce6831;
+  const cocoa = 0x784350,
+    truffle = 0x572f40,
+    ink = 0x381932,
+    coral = 0xf6848c;
+  const ribbon = 0xee396d,
+    gold = 0xffb633,
+    butter = 0xffe79b;
+  const fur = Art.satin(new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 }), 0.115);
+  const trim = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.48 });
   const pieces = new Map();
-  function joint(parent, x=0, y=0, z=0) {
+  const root = new T.Group();
+  function joint(parent, x = 0, y = 0, z = 0, material = fur) {
     const g = new T.Group();
-    g.position.set(x,y,z);
-    if (parent) parent.add(g);
-    pieces.set(g, { p:[], n:[], c:[], i:[] });
+    g.position.set(x, y, z);
+    parent.add(g);
+    pieces.set(g, { material, p: [], n: [], c: [], i: [] });
     return g;
   }
-  const transform = new T.Object3D(), normal = new T.Matrix3(), v = new T.Vector3();
-  function shape(g, geo, tint, x=0,y=0,z=0,w=1,h=1,d=1,rx=0,ry=0,rz=0) {
-    transform.position.set(x,y,z);
-    transform.scale.set(w,h,d);
-    transform.rotation.set(rx,ry,rz);
+
+  // Combine all the little parts on each bone into a single draw.
+  const transform = new T.Object3D(),
+    normal = new T.Matrix3(),
+    v = new T.Vector3(),
+    tint = new T.Color();
+  function shape(g, geo, color, x = 0, y = 0, z = 0, w = 1, h = 1, d = 1, rx = 0, ry = 0, rz = 0) {
+    transform.position.set(x, y, z);
+    transform.scale.set(w, h, d);
+    transform.rotation.set(rx, ry, rz);
     transform.updateMatrix();
     normal.getNormalMatrix(transform.matrix);
-    const batch = pieces.get(g), start = batch.p.length/3;
-    const color = new T.Color(tint), a = geo.attributes;
-    for (let j=0; j<a.position.count; j++) {
-      v.fromBufferAttribute(a.position,j).applyMatrix4(transform.matrix);
-      batch.p.push(v.x,v.y,v.z);
-      v.fromBufferAttribute(a.normal,j).applyNormalMatrix(normal);
-      batch.n.push(v.x,v.y,v.z);
-      batch.c.push(color.r,color.g,color.b);
+    const batch = pieces.get(g),
+      start = batch.p.length / 3,
+      a = geo.attributes;
+    const paint = typeof color === 'function';
+    if (!paint) tint.set(color);
+    for (let j = 0; j < a.position.count; j++) {
+      v.fromBufferAttribute(a.position, j);
+      if (paint) color(tint, v, j);
+      batch.c.push(tint.r, tint.g, tint.b);
+      v.applyMatrix4(transform.matrix);
+      batch.p.push(v.x, v.y, v.z);
+      v.fromBufferAttribute(a.normal, j).applyNormalMatrix(normal);
+      batch.n.push(v.x, v.y, v.z);
     }
-    for (let j=0; j<(geo.index?.count ?? a.position.count); j++)
-      batch.i.push(start+(geo.index ? geo.index.getX(j) : j));
+    for (let j = 0; j < (geo.index?.count ?? a.position.count); j++)
+      batch.i.push(start + (geo.index ? geo.index.getX(j) : j));
   }
-  const sphere = new T.SphereGeometry(1,16,12), bead = new T.SphereGeometry(1,9,7);
-  function ball(g,c,x,y,z,w,h=w,d=w,rz=0,rx=0) {
-    shape(g, w>.046 ? sphere : bead,c,x,y,z,w,h,d,rx,0,rz);
+  const orb = new T.SphereGeometry(1, 22, 15),
+    bead = new T.SphereGeometry(1, 10, 8);
+  function ball(g, color, x, y, z, w, h = w, d = w, rz = 0, rx = 0, ry = 0) {
+    shape(g, w > 0.052 ? orb : bead, color, x, y, z, w, h, d, rx, ry, rz);
   }
-  function line(g,c,r,...points) {
-    const path = new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
-    shape(g,new T.TubeGeometry(path,12,r,6,false),c);
-  }
-  const root=joint(), body=joint(root), head=joint(body,0,.51,.192);
-  ball(body,cream,0,.298,-.035,.169,.174,.292,0,-.16);
-  ball(body,peach,-.031,.353,-.16,.149,.137,.164);
-  ball(body,white,0,.333,.13,.163,.185,.147);
-  for (let i=-2;i<=2;i++)
-    ball(body,white,.055*i,.292+.012*Math.abs(i),.236-.013*i*i,.045,.086,.042,i*.23);
-  ball(head,cream,0,0,0,.236,.202,.205);
-  ball(head,white,0,-.052,.054,.228,.149,.158);
-  ball(head,peach,-.105,.068,.048,.136,.14,.15,-.17);
-  ball(head,cocoa,.126,.106,-.048,.111,.098,.125,.4);
-  for(let j=-1;j<=1;j++)
-    ball(head,ginger,-.109+.034*j,.142,.144-.014*Math.abs(j),.009,.041,.009,-.34);
-  const eyes=[], ears=[], paws=[], lids=joint(head);
-  for(const k of [-1,1]) {
-    const ear=joint(head,k*.145,.113,-.025);
-    ears.push(ear);
-    // Rounded triangular ears with a recessed pink lining.
-    const outline=new T.Shape();
-    outline.moveTo(-.102,0);
-    outline.quadraticCurveTo(-.109,.046,-.021,.172);
-    outline.quadraticCurveTo(0,.201,.021,.172);
-    outline.quadraticCurveTo(.109,.046,.102,0);
-    outline.lineTo(-.102,0);
-    const geo = new T.ExtrudeGeometry(outline,{depth:.028,bevelThickness:.012,bevelSize:.009,bevelSegments:3,curveSegments:7});
-    shape(ear,geo,k<0?peach:cocoa,0,0,-.015);
-    shape(ear,geo,0xff999c,0,.019,.023,.7,.76,.5);
-    for(let j=-1;j<=1;j++) ball(ear,cream,j*.029,.045,.045,.019,.042,.014,-j*.28);
-    for(let i=0;i<3;i++)
-      ball(head,white,k*(.208-.009*i),-.043-.033*i,.042,.052,.029,.051,-k*(.24+i*.19));
-    const eye=joint(head,k*.098,.006,.188);
-    eye.rotation.y=k*.34;
-    eyes.push(eye);
-    line(lids,ink,.005,[k*.049,-.013,.212],[k*.094,.006,.218],[k*.143,-.011,.192]);
-    ball(eye,ink,0,0,0,.059,.065,.024);
-    ball(eye,0x248886,0,-.004,.007,.054,.057,.024);
-    ball(eye,0x87e1be,0,-.018,.015,.048,.039,.019);
-    ball(eye,0x241c35,0,.006,.022,.037,.051,.021);
-    ball(eye,white,-.016,.027,.042,.015);
-    ball(eye,white,.019,-.016,.042,.006);
-    line(head,cocoa,.004,[k*.069,.087,.18],[k*.096,.097,.169],[k*.121,.094,.15]);
-    ball(head,0xffb5ac,k*.152,-.061,.177,.032,.014,.01);
-    ball(head,white,k*.034,-.072,.2,.051,.039,.026);
-    line(head,cocoa,.003,[0,-.063,.227],[k*.019,-.081,.226],[k*.041,-.074,.226]);
-    for(let j=0;j<3;j++) {
-      ball(head,0xc98f7a,k*(.052+j*.009),-.057-j*.009,.224-j*.002,.003);
-      line(head,0xe8ccae,.0017,[k*.079,-.069-j*.011,.215],
-        [k*.196,-.061-j*.024,.208],[k*.315,-.047-j*.046,.169]);
-    }
-    for(const front of [true,false]) {
-      const leg=joint(root,k*.102,.29,front?.135:-.19);
-      paws.push({leg,k,front});
-      ball(leg,front?white:cream,0,-.066,0,front?.054:.08,.12,front?.059:.094);
-      ball(leg,k<0&&front?peach:cream,0,-.173,0,.047,.09,.052);
-      ball(leg,white,0,-.243,.023,.058,.046,.077);
-      for(let j=-1;j<=1;j++) ball(leg,white,j*.031,-.251,.068,.024,.031,.032);
-      ball(leg,rose,0,-.285,.028,.026,.006,.025);
-    }
-  }
-  ball(head,0xc86577,0,-.048,.229,.022,.014,.013);
-  ball(head,rose,0,-.054,.23,.014,.014,.012);
-  ball(head,white,-.006,-.045,.242,.005);
-  const tail=joint(root,0,.315,-.259);
-  const curve=new T.CatmullRomCurve3([[0,0,0],[.066,.05,-.133],[.157,.23,-.188],
-    [.21,.391,-.163],[.279,.443,-.117],[.344,.398,-.06]].map(p=>new T.Vector3(...p)));
-  for(let j=0;j<22;j++){
-    const p=curve.getPoint(j/21),r=.049+.013*Math.sin(pi*j/21);
-    ball(tail,j>17?white:j%7<3?ginger:peach,p.x,p.y,p.z,r);
-  }
-  const looks=[];
-  const heart=Art.heartGeometry();
-  function bow(g,x,y,z,c) {
-    for(const k of [-1,1]) ball(g,c,x+.044*k,y,z,.048,.038,.025,k*.38);
-    ball(g,0xffcd55,x,y,z+.018,.024);
-  }
-  for (const [id,c] of [0xf75e87,0x13bba7,0x9071df,0xe64e69,0x4073c9,0xffb437].entries()){
-    const bib=joint(body), hat=joint(head);
-    looks.push({bib,hat});
-    shape(bib,new T.TorusGeometry(.147,.021,8,32),c,0,.374,.141,1,1,1,pi/2);
-    shape(bib,heart,0xffbf39,0,.262,.303,.055,.055,.058);
-    if(id===0) bow(bib,0,.297,.304,c);
-    if(id===1 || id===4) {
-      // Scalloped cape with a contrasting border and neck ribbon.
-      for(let j=-2;j<=2;j++){
-        const x=j*.071, y=.47-.024*j*j;
-        ball(bib,c,x,y,-.052,.066,.048,.223,-j*.52,-.18);
-        ball(bib,0xffdfa1,x,y-.033,-.238,.064,.034,.049);
-      }
-      bow(bib,0,.297,.304,c);
-      if(id===4) {
-        ball(hat,c,0,.206,0,.142,.061,.123);
-        ball(hat,0xffca62,0,.267,0,.025);
-        shape(hat,heart,white,0,.21,.122,.051,.051,.05);
-      }
-    }
-    if(id===2 || id===5) {
-      for(let j=-3;j<=3;j++){
-        const x=.046*j,y=.209-.005*j*j,z=.063+.014*(3-Math.abs(j));
-        if(id===2){
-          for(let k=0;k<5;k++)ball(hat,j%2?0xf4bdff:c,x+.021*Math.sin(1.257*k),y+.021*Math.cos(1.257*k),z,.016);
-          ball(hat,0xffcd45,x,y,z+.014,.012);
-        }else{
-          shape(hat,new T.ConeGeometry(.034,j%2?.073:.118,10),c,x,y,z);
-          ball(hat,0xff668e,x,y+(j%2?.036:.059),z,.014);
+  function surface(cols, rows, point, wrap = true) {
+    const geo = new T.BufferGeometry(),
+      p = [],
+      uv = [],
+      idx = [];
+    for (let j = 0; j <= rows; j++)
+      for (let i = 0; i <= cols; i++) {
+        const u = i / cols,
+          t = j / rows;
+        p.push(...point(u, t));
+        uv.push(u, t);
+        if (i && j) {
+          const c = j * (cols + 1) + i,
+            b = c - cols - 1;
+          idx.push(b - 1, b, c, c, c - 1, b - 1);
         }
       }
-      bow(bib,0,.297,.304,c);
+    geo.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+    geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    if (wrap) {
+      const n = geo.attributes.normal,
+        other = new T.Vector3();
+      for (let i = 0; i < n.count; i += cols + 1) {
+        v.fromBufferAttribute(n, i)
+          .add(other.fromBufferAttribute(n, i + cols))
+          .normalize();
+        n.setXYZ(i, v.x, v.y, v.z);
+        n.setXYZ(i + cols, v.x, v.y, v.z);
+      }
     }
-    if(id===3){
-      ball(hat,c,0,.204,0,.153,.084,.136,.18);
-      ball(hat,0x5baf65,.018,.286,0,.023,.038,.017,-.6);
-      for(let j=-3;j<=3;j++)ball(hat,white,j*.034,.231-.004*j*j,.133-.006*j*j,.006,.011,.006);
-      bow(bib,0,.297,.304,c);
+    return geo;
+  }
+  // Sweep elliptical cross-sections along a soft curve. Reuse a transported
+  // frame so neither the tail nor a lock of fur twists at a bend.
+  function sweep(g, color, points, radius, flat = 1, steps = 10, sides = 7) {
+    const path = new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p)));
+    const frames = path.computeFrenetFrames(steps, false);
+    const axis = new T.Vector3();
+    const geo = surface(sides, steps, (u, t) => {
+      const j = Math.round(t * steps),
+        r = radius(t);
+      axis
+        .copy(path.getPointAt(t))
+        .addScaledVector(frames.normals[j], cos(tau * u) * r)
+        .addScaledVector(frames.binormals[j], sin(tau * u) * r * flat);
+      return axis.toArray();
+    });
+    shape(g, geo, typeof color === 'function' ? (c, p, i) => color(c, geo.attributes.uv.getY(i), p) : color);
+  }
+  const lock = (g, c, r, a, b, end) =>
+    sweep(g, c, [a, b, end], (t) => r * pow(1 - t, 0.72) * (0.98 + 0.82 * sin(pi * t)), 0.86);
+  const stroke = (g, c, r, ...points) =>
+    sweep(g, c, points, (t) => r * (0.25 + 0.75 * pow(sin(pi * t), 0.32)), 1, 14, 6);
+
+  // Bake the calico mask and the iris once. No texture download or per-frame
+  // fur shader. Coordinates run from the back seam around the cheeks.
+  function painted(w, h, paint) {
+    const pixels = new Uint8Array(w * h * 4);
+    let i = 0;
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const rgb = paint((x + 0.5) / w, (y + 0.5) / h);
+        for (let k = 0; k < 3; k++) pixels[i++] = clamp(Math.round(rgb[k]), 0, 255);
+        pixels[i++] = 255;
+      }
+    const tex = new T.DataTexture(pixels, w, h);
+    tex.colorSpace = T.SRGBColorSpace;
+    tex.generateMipmaps = true;
+    tex.minFilter = T.LinearMipMapLinearFilter;
+    tex.magFilter = T.LinearFilter;
+    tex.wrapS = T.RepeatWrapping;
+    tex.needsUpdate = true;
+    return tex;
+  }
+  const mix = (c, a, t) => {
+    for (let i = 0; i < 3; i++) c[i] += t * (a[i] - c[i]);
+  };
+  const spot = (x, y, w, h) => exp(-((x / w) ** 2 + (y / h) ** 2));
+  const random = Art.random(610);
+  const coat = painted(512, 256, (u, t) => {
+    const a = (u - 0.5) * tau,
+      y = t * 2 - 1,
+      x = sin(a) * sqrt(1 - y * y);
+    const face = smooth(cos(a), -0.15, 0.47),
+      ax = abs(x);
+    const grain = sin(210 * a + 26 * sin(y * 5 + a * 3)) * 0.005 + (random() - 0.5) * 0.022;
+    const c = [255, 249, 239];
+    // A white blaze widens around the muzzle. Copper and mocha markings
+    // continue right around the ears to the nape.
+    const border = 0.26 + 0.065 * cos(8 * y) + 0.095 * sin(a * 5) - 0.27 * y + 0.085 * cos(a * 3);
+    const hood = 1 - smooth(y + grain, -0.77, -0.15);
+    const bib = face * (1 - smooth(ax + grain, border - 0.018, border + 0.018));
+    const cap = (1 - bib) * (1 - hood);
+    const chocolate = smooth(x + 0.1 + 0.17 * cos(y * 6 + a * 2) + grain, 0.18, 0.22);
+    const mask = smooth(y - 0.24 + 0.67 * ax - 0.13 * cos(a * 4) + grain, -0.09, -0.04);
+    const back = 1 - smooth(cos(a), -0.6, 0.65);
+    const patch = cap * lerp(mask, 1, back);
+    const base = [252, 167, 88];
+    mix(base, [129, 77, 81], chocolate);
+    // Tapered tabby stripes, irregular edges and warm ear shadows.
+    const wave = sin(15 * a + y * 2.6 + 0.3 * sin(20 * a - y * 6));
+    const stripe = smooth(wave, 0.38 + 0.59 * smooth(y, 0.55, 1), 0.99) * smooth(y, 0.22, 0.75);
+    mix(base, [151, 56, 32], stripe * 0.46);
+    const stripes =
+      (spot(ax - 0.94, y + 0.066 - 0.67 * (ax - 0.82), 0.18, 0.044) +
+        spot(ax - 0.94, y + 0.24 - 0.67 * (ax - 0.82), 0.15, 0.043)) *
+      0.44;
+    mix(base, [94, 34, 39], stripes);
+    mix(c, base, patch * (1 - smooth(y, 0.982, 1)));
+    mix(c, [232, 156, 131], 0.22 * spot(ax - 0.65, y - 0.65, 0.26, 0.17));
+    if (face > 0) {
+      mix(c, [172, 91, 97], face * 0.42 * spot(ax - 0.39, y + 0.14, 0.244, 0.33));
+      mix(c, [255, 119, 139], face * 0.81 * spot(ax - 0.626, y + 0.34, 0.175, 0.119));
+      mix(c, [255, 252, 239], face * 0.85 * spot(x, y + 0.374, 0.278, 0.198));
     }
+    const fluff = (random() - 0.5) * 4 + grain * 160 - 16 * smooth(-y, 0.46, 1);
+    c[0] += fluff;
+    c[1] += fluff;
+    c[2] += fluff;
+    return c;
+  });
+  const body = joint(root),
+    head = joint(body, 0, 0.565, 0.18);
+  const height = 0.242;
+  function profile(y) {
+    const n = y / height;
+    return pow(Math.max(0, 1 - n * n), 0.464);
   }
-  for(const [g,a] of pieces) {
-    if(!a.i.length) continue;
-    const geo=new T.BufferGeometry();
-    for(const [attr,data] of [['position',a.p],['normal',a.n],['color',a.c]])
-      geo.setAttribute(attr,new T.Float32BufferAttribute(data,3));
-    geo.setIndex(a.i);
-    g.add(new T.Mesh(geo,fur));
+  const width = (y) =>
+    0.303 * profile(y) * (1 - (0.103 * y) / height + 0.046 * exp(-(((y + 0.07) / 0.079) ** 2)));
+  const depth = (y) => 0.246 * profile(y) * (1 - (0.063 * y) / height);
+  function muzzle(x, y) {
+    return 0.033 * spot(abs(x) - 0.032, y + 0.088, 0.075, 0.055) + 0.009 * spot(x, y + 0.046, 0.072, 0.07);
   }
-  pieces.clear();
+  function faceZ(x, y) {
+    return depth(y) * sqrt(Math.max(0, 1 - (x / width(y)) ** 2)) + muzzle(x, y);
+  }
+  const face = surface(80, 52, (u, t) => {
+    const y = (2 * t - 1) * height,
+      a = (u - 0.5) * tau,
+      x = width(y) * sin(a);
+    return [x, y, depth(y) * cos(a) + muzzle(x, y) * smooth(cos(a), 0, 1)];
+  });
+  head.add(new T.Mesh(face, Art.satin(new T.MeshStandardMaterial({ map: coat, roughness: 0.94 }), 0.12)));
+  const iris = painted(192, 192, (u, v) => {
+    const x = u * 2 - 1,
+      y = v * 2 - 1,
+      r = Math.hypot(x, y),
+      a = Math.atan2(y, x);
+    const c = [40, 20, 44];
+    mix(c, [20, 66, 89], 1 - smooth(r, 0.86, 0.96));
+    const ring = (1 - smooth(r, 0.84, 0.9)) * smooth(-y, -0.35, 0.88);
+    mix(c, [61, 211, 194], ring);
+    mix(c, [185, 252, 211], ring * spot(x, y + 0.72, 0.63, 0.19) * 0.86);
+    mix(c, [255, 249, 162], ring * 0.22 * pow(abs(sin(a * 36 + 0.8 * cos(a * 20))), 7));
+    const pupil = Math.hypot(x / 0.747, (y - 0.091) / 0.758);
+    mix(c, [27, 15, 42], 1 - smooth(pupil, 0.965, 1));
+    mix(c, [97, 69, 134], 0.48 * spot(x + 0.1, y - 0.5, 0.81, 0.34));
+    mix(c, [150, 227, 255], 0.27 * spot(x - 0.6, y - 0.21, 0.14, 0.28));
+    mix(c, [139, 251, 255], 0.3 * spot(x + 0.3, y - 0.36, 0.32, 0.33));
+    const shine = Math.hypot(x + 0.286, y - 0.37);
+    mix(c, [255, 255, 255], 1 - smooth(shine, 0.207, 0.229));
+    mix(c, [243, 255, 255], 1 - smooth(Math.hypot(x - 0.235, y - 0.56), 0.064, 0.087));
+    const diamond = pow(abs((x - 0.367) / 0.148), 0.63) + pow(abs((y + 0.295) / 0.18), 0.63);
+    mix(c, [255, 255, 230], 1 - smooth(diamond, 0.87, 1.08));
+    mix(c, [235, 255, 255], 1 - smooth(Math.hypot(x + 0.3, y + 0.65), 0.037, 0.052));
+    return c;
+  });
+  const glass = new T.MeshBasicMaterial({ map: iris });
+  const eyes = [],
+    ears = [],
+    legs = [],
+    lids = joint(head),
+    mouth = joint(head);
+  for (const k of [-1, 1]) {
+    // Eyelids and lens meet on the cheek surface, even in profile.
+    const eye = joint(head, k * 0.121, -0.024, 0);
+    const lens = surface(48, 10, (u, t) => {
+      const r = 1 - t,
+        x = 0.081 * cos(u * tau) * r,
+        y = 0.084 * sin(u * tau) * r;
+      return [x, y, faceZ(x + k * 0.121, y - 0.024) + 0.0025 + 0.026 * (1 - r * r)];
+    });
+    const { position, uv } = lens.attributes;
+    for (let j = 0; j < position.count; j++)
+      uv.setXY(j, 0.5 + position.getX(j) / 0.162, 0.5 + position.getY(j) / 0.168);
+    eye.add(new T.Mesh(lens, glass));
+    eyes.push(eye);
+    const onFace = (x, y, z = 0.003) => [k * x, y, faceZ(x, y) + z];
+    const rim = (x, y) => [k * (x - 0.121), y + 0.024, faceZ(x, y) + 0.0035];
+    stroke(
+      eye,
+      ink,
+      0.006,
+      rim(0.048, 0.014),
+      rim(0.091, 0.056),
+      rim(0.144, 0.06),
+      rim(0.193, 0.019),
+      rim(0.217, 0.033),
+    );
+    stroke(eye, ink, 0.0046, rim(0.163, 0.044), rim(0.194, 0.037), rim(0.198, 0.054));
+    stroke(
+      lids,
+      truffle,
+      0.008,
+      onFace(0.054, -0.043),
+      onFace(0.083, -0.02),
+      onFace(0.125, -0.011),
+      onFace(0.163, -0.025),
+      onFace(0.188, -0.045),
+    );
+    stroke(lids, truffle, 0.005, onFace(0.156, -0.022), onFace(0.182, -0.024), onFace(0.199, -0.016));
+    stroke(
+      head,
+      k < 0 ? 0x824739 : truffle,
+      0.005,
+      onFace(0.086, 0.089),
+      onFace(0.111, 0.099),
+      onFace(0.139, 0.095),
+    );
+    // Freckled, rosy cheeks and tapered whiskers.
+    for (let i = 0; i < 3; i++) {
+      const x = 0.17 + i * 0.019,
+        y = -0.085 + 0.01 * (i % 2);
+      ball(head, milk, ...onFace(x, y, 0.001), 0.0046, 0.0038, 0.004);
+      const p = onFace(0.084 + 0.013 * i, -0.097 - i * 0.013, 0.003);
+      ball(head, 0xe39074, ...p, 0.0036);
+      const base = onFace(0.143, -0.101 - 0.014 * i, 0.002);
+      stroke(
+        head,
+        0xbe7763,
+        0.00225,
+        base,
+        [k * 0.226, -0.097 - 0.026 * i, 0.224],
+        [k * 0.31, -0.083 - 0.041 * i, 0.192],
+        [k * (0.4 - i * 0.016), -0.073 - 0.056 * i, 0.123],
+      );
+    }
+    stroke(
+      head,
+      truffle,
+      0.0048,
+      onFace(0, -0.082, 0.008),
+      onFace(0.014, -0.095, 0.008),
+      onFace(0.032, -0.099, 0.007),
+      onFace(0.051, -0.087, 0.005),
+    );
+    // Tapered wisps angled back from each cheek.
+    lock(head, ivory, 0.036, [k * 0.235, -0.069, 0.042], [k * 0.29, -0.087, 0.059], [k * 0.342, -0.061, 0.009]);
+    lock(head, milk, 0.04, [k * 0.222, -0.087, 0.057], [k * 0.27, -0.12, 0.06], [k * 0.326, -0.115, 0.016]);
+    lock(head, milk, 0.031, [k * 0.192, -0.122, 0.038], [k * 0.24, -0.151, 0.051], [k * 0.294, -0.158, 0.006]);
+
+    const ear = joint(head, k * 0.177, 0.127, -0.034);
+    ears.push(ear);
+    // Nested rings around a rounded triangular opening, with a rolled rim
+    // and a darker, concave pink interior.
+    const outline = new T.Shape();
+    outline.moveTo(0.01, 0.202);
+    outline.bezierCurveTo(-0.019, 0.226, -0.126, 0.05, -0.117, 0.004);
+    outline.bezierCurveTo(-0.109, -0.037, 0.084, -0.035, 0.113, 0.006);
+    outline.bezierCurveTo(0.135, 0.051, 0.056, 0.2, 0.01, 0.202);
+    const edge = outline.getSpacedPoints(40);
+    const coatColor = k < 0 ? apricot : cocoa;
+    const layers = [
+      [0.001, -0.055, coatColor],
+      [0.66, -0.048, coatColor],
+      [0.96, -0.023, coatColor],
+      [1, 0.009, coatColor],
+      [0.98, 0.036, coatColor],
+      [0.91, 0.053, coatColor],
+      [0.79, 0.056, k < 0 ? 0xffc286 : 0xb77972],
+      [0.73, 0.054, ivory],
+      [0.67, 0.045, 0xffb4a5],
+      [0.59, 0.024, coral],
+      [0.42, 0.012, 0xec6e7b],
+      [0.001, 0.006, 0xc24a67],
+    ];
+    const shell = surface(40, layers.length - 1, (u, t) => {
+      const p = edge[Math.round(u * 40)],
+        [scale, z] = layers[Math.round(t * (layers.length - 1))];
+      return [p.x * scale, 0.062 + (p.y - 0.062) * scale, z + 0.035 * scale * p.y];
+    });
+    shape(ear, shell, (color, p, j) => color.set(layers[Math.floor(j / 41)][2]));
+    for (let j = -1; j <= 1; j++)
+      lock(
+        ear,
+        milk,
+        0.022,
+        [j * 0.035, 0.014, 0.057],
+        [j * 0.033, 0.051, 0.069],
+        [j * 0.054 + 0.013, 0.083 + (j === 0 ? 0.022 : 0), 0.052],
+      );
+  }
+  // Heart-shaped nose and little pink tongue behind the smile.
+  const heart = Art.heartGeometry();
+  shape(head, heart, 0xb8495b, 0, -0.07, 0.282, 0.04, 0.031, 0.034);
+  shape(head, heart, coral, 0, -0.068, 0.287, 0.035, 0.024, 0.03);
+  ball(head, 0xffe0d7, -0.007, -0.065, 0.293, 0.005, 0.003, 0.002);
+  ball(mouth, 0x833048, 0, -0.107, 0.271, 0.023, 0.021, 0.006, 0, 0.27);
+  ball(mouth, 0xff829a, 0, -0.113, 0.276, 0.018, 0.014, 0.004, 0, 0.27);
+  lock(head, ivory, 0.026, [-0.052, 0.211, 0.005], [-0.034, 0.244, 0.017], [0.023, 0.266, 0.014]);
+  lock(head, milk, 0.025, [-0.015, 0.222, 0.026], [0.024, 0.245, 0.036], [0.061, 0.252, 0.043]);
+  // A short, round body with a milk bib and a saddle that wraps over the back.
+  const saddle = new T.Color(apricot),
+    patch = new T.Color(cocoa);
+  shape(
+    body,
+    new T.SphereGeometry(1, 36, 24),
+    (c, p) => {
+      const orange = smooth(p.y + 0.24 * cos(p.x * 5) + 0.19 * sin(3 * p.z) - p.z * 0.41, -0.13, 0.045);
+      c.set(ivory)
+        .lerp(saddle, orange)
+        .lerp(patch, smooth(-p.z + p.x * 0.55 + 0.32 * p.y, 0.77, 0.94));
+      c.multiplyScalar(1 - 0.26 * smooth(-p.y, 0.4, 1));
+    },
+    0,
+    0.268,
+    -0.031,
+    0.213,
+    0.214,
+    0.303,
+    -0.14,
+  );
+  const shadowTint = new T.Color(0xd5a196);
+  ball(
+    body,
+    (c, p) => c.set(milk).lerp(shadowTint, 0.7 * smooth(p.y, 0.1, 0.68)),
+    0,
+    0.257,
+    0.153,
+    0.172,
+    0.165,
+    0.15,
+  );
+  for (let i = -2; i <= 2; i++) {
+    lock(
+      body,
+      milk,
+      0.036,
+      [i * 0.042, 0.278, 0.261],
+      [i * 0.049, 0.223, 0.269 - 0.009 * i * i],
+      [i * 0.068, 0.153 + 0.012 * i * i, 0.236 - 0.01 * i * i],
+    );
+  }
+  for (const front of [true, false])
+    for (const k of [-1, 1]) {
+      const leg = joint(root, k * (front ? 0.098 : 0.146), 0.264, front ? 0.144 : -0.181);
+      legs.push({ leg, k, front });
+      const cuff = front ? (k < 0 ? apricot : ivory) : k > 0 ? cocoa : apricot;
+      if (!front) ball(leg, cuff, 0, -0.054, 0, 0.101, 0.132, 0.116);
+      ball(leg, cuff, 0, -0.07, 0, 0.073, 0.122, 0.076);
+      ball(leg, milk, 0, -0.142, 0.008, 0.07, 0.093, 0.072);
+      ball(leg, ivory, 0, -0.202, 0.035, 0.081, 0.058, 0.093);
+      ball(leg, coral, 0, -0.258, 0.021, 0.039, 0.009, 0.032);
+      for (let j = -1; j <= 1; j++) {
+        ball(leg, milk, j * 0.042, -0.213, 0.086 - 0.012 * j * j, 0.036, 0.044, 0.051);
+        ball(leg, 0xffa4a3, j * 0.036, -0.255, 0.084 - 0.01 * j * j, 0.014, 0.008, 0.017);
+      }
+    }
+
+  const tail = joint(root, 0, 0.29, -0.267);
+  const stripe = new T.Color(toast),
+    tip = new T.Color(milk);
+  sweep(
+    tail,
+    (c, t) => {
+      const band = smooth(cos(t * tau * 3.85), -0.34, 0.21);
+      c.set(apricot)
+        .lerp(stripe, band * 0.91)
+        .lerp(tip, smooth(t, 0.744, 0.775));
+    },
+    [
+      [0, 0, 0],
+      [0.052, 0.033, -0.119],
+      [0.195, 0.104, -0.145],
+      [0.332, 0.234, -0.151],
+      [0.428, 0.327, -0.103],
+      [0.522, 0.301, -0.036],
+      [0.525, 0.206, 0.037],
+      [0.446, 0.166, 0.055],
+    ],
+    (t) => 0.06 + 0.021 * sin(pi * t * 0.82) - 0.071 * pow(t, 17),
+    1,
+    58,
+    16,
+  );
+
+  const looks = [];
+  const palette = [ribbon, 0x12bc9e, 0x9363dc, 0xe62950, 0x376ace, 0xffbc31];
+  function bow(g, size, c) {
+    const pink = new T.Color(c),
+      glow = new T.Color(0xffdeac);
+    for (const k of [-1, 1]) {
+      const satin = (color, p) => color.copy(pink).lerp(glow, 0.28 * smooth(p.y, -0.42, 1));
+      ball(g, satin, 0.055 * k * size, 0, 0, 0.061 * size, 0.047 * size, 0.029 * size, k * 0.19);
+      ball(g, c, 0.05 * k * size, -0.023 * size, 0, 0.055 * size, 0.033 * size, 0.027 * size, -k * 0.5);
+      stroke(
+        g,
+        0xffdfbe,
+        0.0026 * size,
+        [k * 0.047 * size, 0.037 * size, 0.022 * size],
+        [k * 0.075 * size, 0.041 * size, 0.019 * size],
+        [k * 0.095 * size, 0.033 * size, 0.02 * size],
+      );
+      stroke(
+        g,
+        c,
+        0.004 * size,
+        [k * 0.021 * size, 0, 0.022 * size],
+        [k * 0.042 * size, -0.006 * size, 0.03 * size],
+        [k * 0.063 * size, -0.003 * size, 0.028 * size],
+      );
+    }
+    shape(g, heart, gold, 0, -0.005 * size, 0.032 * size, 0.068 * size, 0.064 * size, 0.042 * size);
+    shape(g, heart, 0xfff6c7, 0, 0, 0.04 * size, 0.048 * size, 0.044 * size, 0.032 * size);
+    ball(g, milk, -0.011 * size, 0.01 * size, 0.048 * size, 0.006 * size);
+  }
+  function daisy(g, x, y, z, r, c) {
+    for (let j = 0; j < 5; j++) {
+      const a = (tau * j) / 5;
+      ball(g, c, x + sin(a) * r * 0.63, y + cos(a) * r * 0.63, z, r * 0.41, r * 0.58, r * 0.28, -a);
+    }
+    ball(g, gold, x, y, z + r * 0.17, r * 0.4, r * 0.4, r * 0.33);
+    ball(g, butter, x - 0.09 * r, y + 0.08 * r, z + 0.445 * r, r * 0.14);
+  }
+  function buildLook(id) {
+    const c = palette[id];
+    const bib = joint(body, 0, 0, 0, trim),
+      hat = joint(head, 0, 0, 0, trim);
+    shape(bib, new T.TorusGeometry(0.17, 0.019, 10, 40), c, 0, 0.29, 0.143, 1, 1, 1, pi / 2);
+    // The little bell hangs below the bow, clear of her chin.
+    ball(bib, gold, 0, 0.184, 0.332, 0.038, 0.038, 0.036);
+    shape(bib, new T.TorusGeometry(0.036, 0.004, 5, 18), butter, 0, 0.184, 0.332, 1, 1, 1, pi / 2);
+    ball(bib, 0x9a542a, 0, 0.175, 0.367, 0.0075);
+    ball(bib, milk, -0.012, 0.2, 0.362, 0.007);
+    stroke(bib, 0x9a542a, 0.002, [0, 0.175, 0.367], [0, 0.159, 0.358], [0, 0.153, 0.349]);
+    const knot = joint(bib, 0, 0.237, 0.313, trim);
+    bow(knot, 0.88, c);
+    if (id === 0) {
+      const clip = joint(hat, 0.21, 0.143, 0.094, trim);
+      clip.rotation.set(-0.05, 0.32, -0.39);
+      bow(clip, 1.035, c);
+    }
+    if (id === 1 || id === 4) {
+      // Drape both sides of a lined cape over the shoulders.
+      const cloth = surface(
+        30,
+        14,
+        (u, t) => {
+          const a = (u - 0.5) * pi * 1.24;
+          return [
+            0.241 * sin(a),
+            0.263 + 0.231 * cos(a) + t * 0.042 - 0.068 * t * t,
+            0.135 - 0.436 * t + 0.022 * cos(12 * u * pi) * t * t,
+          ];
+        },
+        false,
+      );
+      shape(bib, cloth, (color, p, j) => color.set(j >= 31 * 13 || j % 31 === 0 || j % 31 === 30 ? butter : c));
+      for (let j = -5; j <= 5; j++) {
+        const a = j * 0.36;
+        ball(
+          bib,
+          id === 4 ? milk : butter,
+          0.239 * sin(a),
+          0.244 + 0.231 * cos(a),
+          -0.292,
+          0.025,
+          0.019,
+          0.022,
+        );
+      }
+      if (id === 1) {
+        daisy(hat, -0.207, 0.147, 0.12, 0.057, milk);
+        daisy(hat, -0.139, 0.157, 0.166, 0.034, 0xff91a3);
+        daisy(hat, -0.233, 0.081, 0.143, 0.026, butter);
+      }
+      if (id === 4) {
+        ball(hat, c, 0, 0.251, 0.021, 0.151, 0.053, 0.151);
+        shape(hat, new T.CylinderGeometry(0.155, 0.143, 0.043, 40), milk, 0, 0.232, 0.021);
+        shape(hat, new T.TorusGeometry(0.149, 0.007, 7, 40), gold, 0, 0.217, 0.021, 1, 1, 1, pi / 2);
+        ball(hat, ribbon, 0, 0.305, 0.022, 0.031);
+        shape(hat, heart, c, 0, 0.241, 0.179, 0.044, 0.047, 0.035);
+      }
+    }
+    if (id === 2) {
+      for (let i = 0; i < 14; i++) {
+        const a = (tau * i) / 14;
+        const flower = joint(hat, 0.221 * sin(a), 0.181 - 0.044 * abs(sin(a)), 0.186 * cos(a), trim);
+        flower.rotation.y = a;
+        flower.rotation.x = -0.38;
+        daisy(flower, 0, 0, 0, 0.048, [c, 0xffafe0, 0xfff4f5, 0xc697ff][i % 4]);
+        ball(flower, 0x60b68a, 0.046, 0.029, 0, 0.012, 0.029, 0.008, -0.65);
+      }
+    }
+    if (id === 3) {
+      const berry = joint(hat, -0.026, 0.222, 0.023, trim);
+      berry.rotation.z = 0.19;
+      ball(berry, c, 0, 0, 0, 0.177, 0.09, 0.153);
+      shape(berry, new T.TorusGeometry(0.142, 0.015, 8, 32), 0xae204a, 0, -0.039, 0, 1, 1, 1, pi / 2);
+      for (let j = 0; j < 5; j++) {
+        const a = (tau * j) / 5;
+        ball(berry, 0x419269, 0.039 * sin(a), 0.086, 0.039 * cos(a), 0.048, 0.011, 0.018, 0, 0, a - pi / 2);
+      }
+      ball(berry, 0x458557, 0.008, 0.105, 0, 0.012, 0.029, 0.014, -0.37);
+      for (let layer = 0; layer < 2; layer++)
+        for (let j = 0; j < 13; j++) {
+          const a = (tau * (j + layer * 0.5)) / 13;
+          ball(
+            berry,
+            butter,
+            (layer ? 0.15 : 0.176) * sin(a),
+            0.004 + layer * 0.042,
+            (layer ? 0.131 : 0.153) * cos(a),
+            0.005,
+            0.01,
+            0.005,
+          );
+        }
+    }
+    if (id === 5) {
+      const tiara = joint(hat, 0, 0.216, 0.015, trim);
+      shape(tiara, new T.CylinderGeometry(0.128, 0.112, 0.05, 40), gold, 0, 0.014, 0);
+      shape(tiara, new T.TorusGeometry(0.116, 0.009, 7, 36), butter, 0, 0, 0, 1, 1, 1, pi / 2);
+      for (let i = 0; i < 8; i++) {
+        const a = (tau * i) / 8,
+          h = i % 2 ? 0.059 : 0.092;
+        const spike = joint(tiara, 0.123 * sin(a), 0.037, 0.123 * cos(a), trim);
+        spike.rotation.y = a;
+        spike.rotation.x = 0.18;
+        shape(spike, new T.ConeGeometry(0.054, h, 4), i % 2 ? gold : 0xffd857, 0, 0.5 * h, 0, 1, 1, 0.44);
+        ball(spike, milk, 0, h, 0, 0.015);
+        ball(spike, i % 2 ? 0x56dfde : ribbon, 0, -0.015, 0.01, 0.011, 0.016, 0.01);
+      }
+      shape(tiara, heart, gold, 0, 0.046, 0.147, 0.077, 0.071, 0.047);
+      shape(tiara, heart, ribbon, 0, 0.045, 0.156, 0.059, 0.053, 0.034);
+      ball(tiara, 0xffebfe, -0.012, 0.053, 0.163, 0.008);
+    }
+    finish();
+    return { bib, hat };
+  }
+  // Fold non-moving ornaments into the parent hat or collar before upload.
+  function finish() {
+    for (const [g, a] of [...pieces].reverse()) {
+      if (!a.i.length) continue;
+      const geo = new T.BufferGeometry();
+      for (const [attr, data] of [
+        ['position', a.p],
+        ['normal', a.n],
+        ['color', a.c],
+      ])
+        geo.setAttribute(attr, new T.Float32BufferAttribute(data, 3));
+      geo.setIndex(a.i);
+      if (a.material === trim && pieces.get(g.parent)?.material === trim) {
+        shape(
+          g.parent,
+          geo,
+          (color, p, i) => color.fromBufferAttribute(geo.attributes.color, i),
+          ...g.position,
+          1,
+          1,
+          1,
+          g.rotation.x,
+          g.rotation.y,
+          g.rotation.z,
+        );
+        g.removeFromParent();
+      } else g.add(new T.Mesh(geo, a.material));
+    }
+    pieces.clear();
+  }
+  finish();
+  // Most visits use a single outfit. Build and cache others on first try-on.
   function dress(choice) {
-    looks.forEach(({bib,hat},i)=>{bib.visible=hat.visible=i===choice});
+    if (!Number.isInteger(choice) || choice < 0 || choice >= palette.length) choice = 0;
+    looks[choice] ??= buildLook(choice);
+    looks.forEach(({ bib, hat }, i) => {
+      bib.visible = hat.visible = i === choice;
+    });
   }
   dress(0);
-  function pose(t,phase,pace,action='',sit=0,focus=0) {
-    const sleep=action==='nap', eat=action==='feed'||action==='water';
-    const love=action==='pet'||action==='brush'||action==='hug', play=action==='play';
-    const blink=(t+.24)%3.29;
-    const closed=sleep||love ? .06 : .08+.92*Math.min(1,Math.abs(blink-.12)/.085);
-    const breathe=.006*Math.sin(t*3.5), bob=.018*pace*Math.abs(Math.sin(phase));
-    body.position.y=breathe+bob-.036*sit-(sleep?.115:0);
-    body.rotation.x=-.16*sit+(sleep?.21:0);
-    head.position.y=.51+(eat?-.161+.021*Math.sin(t*9):sleep?-.049:love?.023:0);
-    head.position.z=eat?.304:.192;
-    head.rotation.set(eat?.82:sleep?.11:love?-.26:.05*Math.cos(t*3)-.077*pace,
-      focus+.115*Math.sin(t*1.73),sleep?.35:love?.22*Math.cos(t*5):.058*Math.sin(t*2));
-    lids.visible=closed<.29;
-    eyes.forEach(e=>{e.visible=!lids.visible;e.scale.y=closed;});
-    ears.forEach((e,i)=>e.rotation.z=(i? -1:1)*(.39+.035*Math.sin(t*3)+.18*Math.pow(Math.max(0,Math.cos(5*t+i)),12)));
-    tail.rotation.set(-.83*sit-.13*pace+.08*Math.sin(t*3),.51*Math.sin(3*t),-.15-.34*sit);
-    for(const {leg,k,front} of paws){
-      const a=phase+(k<0?pi:0)+(front?0:pi);
-      leg.rotation.x=pace*.65*Math.sin(a)+(play&&front&&k===1?-1.01:0);
-      leg.position.y=.29+Math.max(0,Math.cos(a))*.052*pace;
-      leg.scale.y=sleep?.48:front?1:1-.31*sit;
-      if(!front||sleep)leg.position.y*=leg.scale.y;
+  // Blend into care poses in the cottage. World placements can snap directly
+  // to the walking or basket pose, including the first frame after closing.
+  let rest = 0,
+    dip = 0,
+    hug = 0,
+    joy = 0;
+  function pose(t, phase, pace, action = '', sit = 0, focus = 0, dt) {
+    const sleep = action === 'nap',
+      eat = action === 'feed' || action === 'water';
+    const love = action === 'pet' || action === 'brush' || action === 'hug',
+      play = action === 'play';
+    const weight = dt === undefined ? 1 : 1 - exp(-12 * dt);
+    rest = lerp(rest, +sleep, weight);
+    dip = lerp(dip, +eat, weight);
+    hug = lerp(hug, +(action === 'hug'), weight);
+    joy = lerp(joy, +love, weight);
+    const blink = (t + 1.48) % 4.19;
+    const closed =
+      sleep || love || dip > 0.57 ? 0 : smooth(Math.min(abs(blink - 0.48), abs(blink - 3.22)), 0.024, 0.116);
+    const breathe = 0.006 * sin(t * (sleep ? 2.5 : 3.45)),
+      bob = 0.019 * pace * abs(sin(phase));
+    const curious = pow(Math.max(0, cos(t * 1.18)), 5);
+    body.position.y = breathe + bob - 0.024 * sit - 0.086 * rest;
+    head.position.y = 0.561 - 0.175 * rest + (0.021 * sin(t * 10) - 0.202) * dip + 0.017 * joy;
+    head.position.z = 0.18 - 0.061 * sit + 0.077 * rest + 0.12 * dip;
+    const tilt = 0.042 * sin(t * 1.7) - 0.15 * curious;
+    head.rotation.set(
+      -0.086 + 0.041 * cos(t * 2.4) - 0.048 * pace + 0.186 * rest + 0.79 * dip - 0.124 * joy,
+      focus + 0.088 * sin(t * 1.53),
+      lerp(lerp(tilt, 0.173 * cos(t * 4), joy), 0.244, rest),
+    );
+    lids.visible = closed < 0.42;
+    eyes.forEach((e) => {
+      e.visible = !lids.visible;
+      e.scale.y = Math.max(0.4, closed);
+    });
+    mouth.visible = play || love || eat || (!sleep && curious > 0.64);
+    ears.forEach((e, i) => {
+      const flick = pow(Math.max(0, cos(3 * t + i * 2)), 22);
+      e.rotation.z = (i ? -1 : 1) * (0.32 + 0.025 * sin(t * 2.4) + 0.117 * flick + 0.31 * rest);
+      e.rotation.x = lerp(0.045 * sin(t * 3 + i), -0.22, rest);
+    });
+    tail.position.y = lerp(0.294 - 0.09 * sit, 0.103, rest);
+    tail.rotation.set(
+      lerp(-0.5 * sit + 0.15 * pace + 0.083 * sin(t * 2.2), -0.3, rest),
+      lerp(-0.28 * sit + 0.31 * sin(t * 2.72), -0.93, rest),
+      lerp(0.15 - 0.24 * sit + 0.13 * sin(t * 2.84), -0.36, rest),
+    );
+    for (const { leg, k, front } of legs) {
+      const step = phase + (k < 0 ? pi : 0) + (front ? 0 : pi);
+      const wave = front && k === (focus < 0 ? -1 : 1) && play;
+      const curl = front ? hug : 0;
+      const swing = 0.68 * pace * sin(step);
+      leg.rotation.set(
+        wave ? -1.66 + 0.33 * sin(t * 7) : swing - 1.25 * curl,
+        0,
+        wave ? 0.55 * k : k * (0.06 * sit - 0.28 * curl),
+      );
+      leg.position.z = front ? 0.139 + 0.066 * rest : -0.181 + 0.102 * sit;
+      leg.position.x = k * (front ? 0.096 : 0.139 + 0.035 * sit);
+      leg.scale.y = lerp(front ? 1 : 1 - 0.32 * sit, 0.54, rest);
+      leg.position.y = 0.264 * leg.scale.y + Math.max(0, cos(step)) * 0.06 * pace;
     }
   }
-  return {root,dress,pose};
+  return { root, dress, pose };
 }
