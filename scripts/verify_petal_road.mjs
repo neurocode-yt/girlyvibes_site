@@ -7,7 +7,7 @@ const gradient=()=>({addColorStop(){}});
 const context=vm.createContext({AbortController,document:{createElement:()=>({
   getContext:()=>({fillRect(){},fillText(){},translate(){},scale(){},rotate(){},beginPath(){},moveTo(){},lineTo(){},arc(){},stroke(){},createRadialGradient:gradient,createLinearGradient:gradient}),
 })}});
-for(const name of ['vendor/three.min','art','drive','roadster','scenic-road','road-camera','road-events','motor']){
+for(const name of ['vendor/three.min','art','drive','roadster','scenic-road','beast-road','road-camera','road-events','motor']){
   vm.runInContext(readFileSync(new URL(name+'.js',dir),'utf8'),context,{filename:name});
 }
 const {THREE,ScenicDrive:D,buildScenicRoad,buildRoadster}=vm.runInContext(
@@ -278,6 +278,68 @@ for(let j=0;j<46*120;j++){
 assert(driftRun.result>500&&driftRun.points===driftRun.result);
 assert(E.record('drift',500,300)&&!E.record('drift',200,300));
 assert(E.record('sprint',12,13)&&!E.record('sprint',14,13));
+
+// The expressway uses the same speed for travel, gauges and the 0–2,000
+// split. It stays open at the cap, including with nitro held down.
+assert.equal(D.beastLanes,32);
+assert.equal(D.beastLimit*3.6,2000);
+assert.equal(D.beastEdge*2,D.width*D.beastLanes);
+const splits=[];
+for(const boost of [false,true]){
+  const c=D.start(E.events.beast.site),run=E.start('beast');
+  const input={...go,boost},ratios=new Set();
+  assert(c.beast);
+  E.step(run,c,5);assert.equal(run.time,0);
+  for(let i=0;i<120*25;i++){
+    const before=c.speed;
+    D.step(c,step,input);E.step(run,c,step);
+    assert(c.speed>=before&&c.speed<=D.beastLimit);
+    assert(c.rpm>=949&&c.rpm<=8501&&c.y===0&&!c.hits&&!c.ramp&&!c.jumps);
+    ratios.add(c.gear);
+  }
+  assert(ratios.size===9&&c.speed===D.beastLimit);
+  assert(run.maxAt>15&&run.maxAt<=21&&run.result===null);
+  splits.push(run.maxAt);
+  const startD=c.d;
+  for(let i=0;i<120*60;i++){
+    D.step(c,step,input);E.step(run,c,step);
+    if(i%600===0)render(c);
+  }
+  assert(Math.abs(c.d-startD-2000000/60)<.001);
+  assert(c.d===c.travel&&c.x===D.width/2&&!c.hits&&!c.deck);
+  assert.equal(run.maxAt,splits.at(-1));assert.equal(run.result,null);
+  for(const turn of [-1,1]){
+    const lane={...c};
+    for(let j=0;j<12;j++)D.step(lane,step,{...input,turn});
+    for(let j=0;j<120;j++)D.step(lane,step,input);
+    assert(Math.abs(lane.x-c.x-D.width*turn)<.02);
+    for(let j=0;j<600;j++)D.step(lane,step,{...input,turn});
+    assert(Math.abs(lane.x*turn-D.beastEdge+D.width/2)<.02);
+    assert.equal(lane.speed,D.beastLimit);
+    for(let j=0;j<150;j++)D.step(lane,step,{...input,turn:-turn,drift:true});
+    assert(lane.drifting&&lane.x*turn<D.beastEdge-18);
+  }
+  for(const aspect of [.46,2.26])for(const mode of [0,1,2,3,4]){
+    const angle=chase(c,1/30,aspect,mode,0,0,1,false,false);
+    assert(Number.isFinite(angle+camera.fov));
+    assert(camera.position.y>0&&camera.fov<100);
+    render(c);
+  }
+  for(let j=0;j<840;j++)D.step(c,step,stop);
+  assert.equal(c.speed,0);
+  drive(c,2,{...go,reverse:true});assert(c.speed<0&&c.speed>=-9);
+}
+assert(splits[1]<splits[0]);
+const expressway=scene.getObjectByName('Beast expressway');
+const poolSize=expressway.children.length;
+for(const d of [-300,-.01,0,249.99,250,2000000,2000249.99]){
+  render(Object.assign(D.start('beast'),{d}));
+  assert(expressway.parent.visible&&expressway.children.length===poolSize);
+  assert(expressway.children.every(mesh=>Math.abs(mesh.position.z)<1100));
+}
+render(D.start('drift'));assert(!expressway.parent.visible);
+console.log('Beast Mode reached and held 2,000 km/h. Normal and boosted times',splits.map(t=>t.toFixed(2)));
+
 const markers=vm.runInContext('roadMarkers',context)(scene);
 for(const id of ['speed','jump','sprint','parking']){
   const run=E.start(id),c=D.start(E.events[id].site);

@@ -2,6 +2,7 @@
 const ScenicDrive=(()=>{
   const {clamp,damp}=THREE.MathUtils;
   const spacing=1440, wheelbase=2.70, radius=.357, lanes=26, coastLanes=12, width=4;
+  const beastLanes=32,beastEdge=beastLanes*width/2,beastLimit=2000/3.6;
   const fieldStart=300,fieldSize=240;
   const base=d=>Math.floor((d+340)/spacing)*spacing;
   const center=d=>{
@@ -14,7 +15,7 @@ const ScenicDrive=(()=>{
     left:56,right:164,back:266,launch:132,opening:12};
   const pads=[[0,-87,82],[1,-142,82],[2,-93,191],[3,-153,192]];
   const sites={road:[2,-150],stunts:[-87,22],garage:[84,72],drift:[-142,82],coast:[center(475)+2,475],
-    fields:[fieldStart+60,0],sky:[garage.launch,201]};
+    fields:[fieldStart+60,0],sky:[garage.launch,201],beast:[width/2,0]};
   // Use the same lane counts for the asphalt, markings, gantries and assist.
   function edge(d){
     const t=d-base(d);
@@ -150,29 +151,95 @@ const ScenicDrive=(()=>{
   // Motor, dash and sound all use this gearbox. Values are road speeds in m/s
   // at the shift point. A separate downshift threshold avoids gear hunting.
   const gears=[15.8,25.2,35.1,45,55.6,66.2,87];
+  const beastGears=[190,330,505,710,940,1190,1450,1720,2000].map(kmh=>kmh/3.6);
   function transmission(c,dt){
     const v=Math.abs(c.speed),old=c.gear;
+    const ratios=c.beast?beastGears:gears;
     c.shift=Math.max(0,c.shift-dt);
     if(c.speed<0||v<1)c.gear=1;
     else if(!c.shift){
-      if(c.gear<gears.length&&v>gears[c.gear-1])c.gear++;
-      else if(c.gear>1&&v<gears[c.gear-2]*.77)c.gear--;
+      if(c.gear<ratios.length&&v>ratios[c.gear-1])c.gear++;
+      else if(c.gear>1&&v<ratios[c.gear-2]*.77)c.gear--;
     }
     if(old!==c.gear){c.shift=old<c.gear?.145:.105;c.shifts++;}
-    const clutch=Math.max(950+2050*c.throttle,v*8180/gears[c.gear-1]);
+    const clutch=Math.max(950+2050*c.throttle,v*8180/ratios[c.gear-1]);
     const goal=clamp(Math.max(clutch+c.throttle*210,950+6260*c.hand*c.throttle)+c.air*2300,950,8500);
     c.rpm=damp(c.rpm,goal,c.shift?22:12,dt);
   }
   function start(site="road"){
     const [x,d]=sites[site];
     const deck=site==='sky';
-    return {x,d,gear:1,shift:0,shifts:0,rpm:950,boost:1,boosting:false,lockout:false,
+    return {x,d,beast:site==='beast',lateral:0,gear:1,shift:0,shifts:0,rpm:950,boost:1,boosting:false,lockout:false,
       slip:0,hand:0,spin:0,hit:0,hits:0,cooldown:0,deck,ramp:null,y:deck?g.top:height(x,d),vy:0,speed:0,throttle:0,yaw:heading(d),course:heading(d),steer:0,rate:0,wheel:0,
       tilt:0,bank:0,pitch:0,roll:0,travel:0,braking:false,drifting:false,
       air:0,airDistance:0,jumps:0,lastJump:0,slide:0,lastSlide:0,slides:0,impact:0};
   }
+  function recordSlide(c,dist){
+    if(c.drifting)c.slide+=Math.abs(dist);
+    else if(c.slide){
+      if(c.slide>3){c.lastSlide=c.slide;c.slides++;}
+      c.slide=0;
+    }
+  }
+  function speedKmh(c){
+    const kmh=Math.abs(c.speed)*3.6;
+    return c.beast?Math.floor(kmh):Math.round(kmh);
+  }
+  // The expressway has its own flat surface and nine forward ratios. Keep
+  // speed in m/s throughout, including distance, wheel rotation and nitro.
+  function beastStep(c,dt,input){
+    const old=c.speed,speed=Math.abs(old),fraction=speed/beastLimit;
+    const dir=input.reverse?-1:1,brake=!!input.brake||old*dir<-.15;
+    const gas=!!input.gas&&!brake;
+    c.braking=brake;
+    c.throttle=damp(c.throttle,+gas,gas?14:18,dt);
+    if(c.boost>.24)c.lockout=false;
+    c.boosting=!!(input.boost&&gas&&dir>0&&!c.lockout&&c.boost>0&&speed<beastLimit);
+    c.boost=clamp(c.boost+dt*(c.boosting?-.28:.06),0,1);
+    if(!c.boost)c.lockout=true;
+    // Keep positive thrust through shifts. Nitro shortens the run-up but
+    // the accelerator alone always reaches the same hard speed limit.
+    const thrust=dir<0?7:(34-12*fraction**1.3)*(c.boosting?1.65:1)*(c.shift>.07?.48:1);
+    const accel=brake?-38-142*fraction:gas?thrust*c.throttle:-4-24*fraction;
+    c.speed=(brake?Math.sign(old):dir)*clamp(speed+accel*dt,0,brake||dir>0?beastLimit:9);
+    if(!c.speed)c.throttle=0;
+
+    // At 2,000 km/h a fixed steering angle would cross the entire road in
+    // one turn. Limit sideways speed instead and feather it near the rails.
+    const v=Math.abs(c.speed),turn=clamp(input.turn,-1,1),response=input.steering??1;
+    const drift=!!input.drift&&!!turn&&c.speed>5&&!brake;
+    c.hand=damp(c.hand,drift?Math.abs(turn):0,drift?10:8,dt);
+    const maxSide=Math.min(.58*v,(14+8*fraction)*response*(1+.32*c.hand));
+    const bound=beastEdge-width/2;
+    let target=turn*maxSide*Math.sign(c.speed);
+    if(!turn&&input.assist!==false){
+      const lane=(Math.floor((c.x+c.lateral*.08)/width)+.5)*width;
+      target=clamp(5*(lane-c.x),-maxSide,maxSide);
+    }
+    if(target)target*=clamp((bound-Math.sign(target)*c.x)/3,0,1);
+    c.lateral=clamp(damp(c.lateral,target,turn?15:18,dt),-maxSide,maxSide);
+    const dx=clamp(c.x+c.lateral*dt,-bound,bound)-c.x;
+    c.x+=dx;
+    const dist=c.speed*dt;
+    c.d+=Math.sign(dist)*Math.sqrt(Math.max(0,dist*dist-dx*dx));
+    c.travel+=Math.abs(dist);
+    const prev=c.course;
+    c.course=dist?Math.asin(clamp(dx/dist,-1,1)):0;
+    c.rate=(c.course-prev)/dt;
+    c.slip=damp(c.slip,turn*c.hand*.38*THREE.MathUtils.smoothstep(v,5,24),11,dt);
+    c.yaw=c.course+c.slip;
+    c.steer=damp(c.steer,turn*.34/(1+v*.058),14,dt);
+    c.drifting=c.hand>.1&&Math.abs(c.slip)>.16&&c.speed>5&&!brake&&Math.abs(dx)>.5*dt;
+    recordSlide(c,dist);
+    c.wheel=(c.wheel-dist/radius)%(2*Math.PI);
+    c.spin=(c.spin-11*c.hand*c.throttle*dt/radius)%(2*Math.PI);
+    c.roll=damp(c.roll,clamp((target-c.lateral)*.006,-.055,.055),8,dt);
+    c.pitch=damp(c.pitch,clamp((c.speed-old)/dt*.0012,-.05,.04),8,dt);
+    transmission(c,dt);
+  }
   function step(c,dt,input){
     if(!(dt>0))return;
+    if(c.beast)return beastStep(c,dt,input);
     c.hit=damp(c.hit,0,8,dt);
     c.cooldown=Math.max(0,c.cooldown-dt);
     c.boosting=false;
@@ -274,11 +341,7 @@ const ScenicDrive=(()=>{
       c.bank=damp(c.bank,slope(d,-x),22,dt);
     }
     c.drifting=!brake&&c.hand>.08&&Math.abs(c.slip)>.16&&!c.air&&c.speed>3.5&&!c.cooldown;
-    if(c.drifting)c.slide+=Math.abs(dist);
-    else if(c.slide){
-      if(c.slide>3){c.lastSlide=c.slide;c.slides++;}
-      c.slide=0;
-    }
+    recordSlide(c,dist);
     c.roll=damp(c.roll,clamp(c.speed*c.rate*.003,-.06,.06),6,dt);
     c.pitch=damp(c.pitch,clamp((c.speed-old)/dt*.005,-.055,.035),7,dt);
   }
@@ -286,5 +349,5 @@ const ScenicDrive=(()=>{
     const counter=clamp(Math.atan2(wheelbase*c.rate,Math.max(1,c.speed))-c.slip,-.55,.55);
     return c.steer+(counter-c.steer)*c.hand;
   }
-  return {start,step,frontAngle,edge,paved,gears,height,profile,base,center,heading,garage,path,pads,sites,spacing,wheelbase,radius,lanes,coastLanes,width,arc,total,fieldStart,fieldSize,signX};
+  return {start,step,frontAngle,speedKmh,edge,paved,gears,height,profile,base,center,heading,garage,path,pads,sites,spacing,wheelbase,radius,lanes,coastLanes,width,arc,total,fieldStart,fieldSize,signX,beastLanes,beastEdge,beastLimit};
 })();

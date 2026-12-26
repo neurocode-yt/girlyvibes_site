@@ -348,7 +348,9 @@ function buildScenicRoad(scene,ar=false){
   }
   const sections=[template,template.clone(),template.clone()];
   const ranges=sections.map(part=>part.children.filter(child=>child.userData.midpoint!==undefined));
-  for(const part of sections)scene.add(part);
+  const valley=new T.Group(),highway=new T.Group();
+  valley.add(...sections);scene.add(valley,highway);
+  let beastRoad;
   // Distant skyline stays beyond the fogged edge of the driving surface.
   const horizon=new T.Group();scene.add(horizon);
   const peak=new T.DodecahedronGeometry(1,0);
@@ -375,9 +377,15 @@ function buildScenicRoad(scene,ar=false){
     const gondola=new T.Mesh(basket,new T.MeshBasicMaterial({color:0xa37250,fog:false}));
     gondola.position.set(x,y-r*1.36,z);gondola.scale.set(r*.38,r*.34,r*.38);horizon.add(gondola);
   }
-  const trails=buildTyreTrails(scene);
-  const fields=buildDriveFields(scene,grain);
+  const trails=buildTyreTrails(valley);
+  const fields=buildDriveFields(valley,grain);
   function update(car,camera,dt=0){
+    valley.visible=!car.beast;highway.visible=!!car.beast;
+    if(car.beast){
+      beastRoad??=buildBeastRoad(highway,pavement,ar);
+      beastRoad(car,camera,dt);
+      return;
+    }
     fields(car);
 
     const current=base(car.d);
@@ -465,8 +473,8 @@ function buildDriveFields(scene,grain){
 
 // Store compact axle samples, never animation frames. A rolling 128 blocks
 // keeps storage bounded and only the active geometry needs to be uploaded.
-function buildTyreTrails(scene){
-  const T=THREE, size=128, count=128, prefix='petal.tyres.v1.';
+function buildTyreTrails(scene,persist=true){
+  const T=THREE, size=128, count=persist?128:6, prefix='petal.tyres.v1.';
   const material=new T.MeshBasicMaterial({color:0x251f30,side:T.DoubleSide,
     transparent:true,opacity:.79,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
   const group=new T.Group(),blocks=new Map();
@@ -490,7 +498,7 @@ function buildTyreTrails(scene){
     function vertex(x,d,yaw,w){
       const u=x/100+w*Math.cos(yaw/1000),v=d/100-w*Math.sin(yaw/1000);
       data[i++]=u;
-      data[i++]=(roof?ScenicDrive.garage.top:ScenicDrive.height(u,v))+.065;
+      data[i++]=(roof?ScenicDrive.garage.top:persist?ScenicDrive.height(u,v):0)+.065;
       data[i++]=-v-mesh.position.z;
     }
     for(const side of [-.95,.95]){
@@ -504,13 +512,13 @@ function buildTyreTrails(scene){
     mesh.geometry.attributes.position.needsUpdate=true;
   }
   function save(){
-    if(!dirty)return;
+    if(!persist||!dirty)return;
     try{
       localStorage.setItem(prefix+current,JSON.stringify(blocks.get(current).rows));
       localStorage.setItem(prefix+'head',String(current));dirty=false;
     }catch{} // Private browsing or a full device still retains the live marks.
   }
-  try{
+  if(persist)try{
     const head=Number(localStorage.getItem(prefix+'head'));
     if(Number.isInteger(head)&&head>=0&&head<count)current=head;
     for(let i=0;i<count;i++){
@@ -520,7 +528,7 @@ function buildTyreTrails(scene){
       }
     }
   }catch{}
-  if(typeof window!=='undefined')window.addEventListener('pagehide',save);
+  if(persist&&typeof window!=='undefined')window.addEventListener('pagehide',save);
   const mist=Art.texture(64,64,c=>{
     const g=c.createRadialGradient(32,32,0,32,32,32);
     g.addColorStop(0,'#fff');g.addColorStop(.45,'#f4eeff91');g.addColorStop(1,'#fff0');

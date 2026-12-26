@@ -7,7 +7,7 @@ function roadCamera(camera){
   function update(c,dt,aspect,mode,orbit,elevation,zoom,lookBack,reduced,jumpCam=!reduced){
     const hood=mode===2&&!lookBack, high=mode===3,inside=mode===4&&!lookBack;
     // Keep tracking behind the scenes in overhead view for an instant cut back.
-    const target=c.course+.22*c.slip;
+    const target=c.beast?.55*c.course+.09*c.slip:c.course+.22*c.slip;
     const speed=Math.abs(c.speed);
     if(c!==was){
       yaw=target;lift=c.y;velocity=speed;boost=reverse=tilt=side=ring=0;was=c;
@@ -15,7 +15,7 @@ function roadCamera(camera){
     // On a sustained donut, frame the whole circle from a stable bearing.
     // Wait for a settled turn so a quick flick never moves the camera away.
     const radius=speed/Math.max(.01,Math.abs(c.rate));
-    const circling=c.drifting&&c.hand>.85&&Math.abs(c.slip)>.58&&
+    const circling=!c.beast&&c.drifting&&c.hand>.85&&Math.abs(c.slip)>.58&&
       speed<15.5&&radius>4&&radius<10&&!c.air;
     const canFrame=(mode<2||high)&&!lookBack&&!orbit&&!elevation;
     if(!canFrame||c.air)ring=0;
@@ -42,7 +42,8 @@ function roadCamera(camera){
     reverse=damp(reverse,(c.speed<-1.2&&!reduced)?Math.PI:0,5.3,dt);
     velocity=damp(velocity,speed,4,dt);
     boost=damp(boost,+c.boosting,6,dt);
-    const push=reduced?0:smoothstep(velocity,3,80);
+    const rush=c.beast&&!reduced?smoothstep(velocity,48,ScenicDrive.beastLimit):0;
+    const push=reduced?0:c.beast?.44*smoothstep(velocity,3,105)+1.24*rush:smoothstep(velocity,3,80);
     const motion=reduced?0:boost;
     // Show alternate sides on substantial jumps. Skip small bumps and respect
     // manual camera controls. Estimate touchdown to return with the road ahead.
@@ -86,7 +87,7 @@ function roadCamera(camera){
       const pitch=clamp(usual+((high?1.34:far?1.05:.86)-usual)*ring,.055,1.43);
       const focusX=clamp(centreX-c.x,-10,10)*ring,focusZ=clamp(c.d-centreD,-10,10)*ring;
       const behind=Math.cos(pitch)*range;
-      const floor=ScenicDrive.height(c.x+focusX-x*behind,c.d-focusZ-z*behind);
+      const floor=c.beast?0:ScenicDrive.height(c.x+focusX-x*behind,c.d-focusZ-z*behind);
       const rise=(reduced?0:c.hit*.10-c.impact*.73);
       const h=Math.max(base+.69+Math.sin(pitch)*range+rise,floor+.8,c.y+.84);
       camera.position.set(focusX-x*behind,h,focusZ+z*behind);

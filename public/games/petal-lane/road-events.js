@@ -5,6 +5,7 @@ const RoadEvents=(()=>{
     .map(([d,x])=>({x:ScenicDrive.center(d)+x,d,r:7.5,y:0}));
   const events={
     road:{site:'road',name:['Free drive','قيادة حرة']},
+    beast:{site:'beast',name:['Beast Mode','وضع الوحش'],unit:'s',timed:true},
     sprint:{site:'road',name:['Coast sprint','سباق الساحل'],unit:'s',timed:true},
     drift:{site:'drift',name:['Drift attack','تحدي الانزلاق'],unit:'pts'},
     jump:{site:'stunts',name:['Long jump','القفزة الطويلة'],unit:'m'},
@@ -16,7 +17,7 @@ const RoadEvents=(()=>{
   function start(id){
     return {id,time:0,penalty:0,index:0,combo:0,multiplier:1,chain:0,grace:0,points:0,
       previousD:ScenicDrive.sites[events[id].site][1],hits:0,parked:0,result:null,message:'',
-      donuts:0,arc:0,lastCourse:null,startX:0,startD:0,flash:0};
+      donuts:0,arc:0,lastCourse:null,startX:0,startD:0,flash:0,maxAt:0};
   }
   function target(r){
     if(r.result!==null)return null;
@@ -47,6 +48,8 @@ const RoadEvents=(()=>{
   function step(r,c,dt){
     if(r.result!==null||(!r.time&&c.travel===0))return;
     r.time+=dt;
+    // Record the first 0–2,000 split without ending the endless drive.
+    if(c.beast&&!r.maxAt&&c.speed>=ScenicDrive.beastLimit)r.maxAt=r.time;
     r.flash=Math.max(0,r.flash-dt);
     const hit=c.hits!==r.hits;
     if(hit){
@@ -133,9 +136,26 @@ function roadRadar(canvas){
     delay-=dt;
     if(last===c&&delay>0)return;
     last=c;delay=1/12;
-    const scale=.82-Math.abs(c.speed)*.003;
+    const scale=c.beast?1.4-.53*Math.abs(c.speed)/D.beastLimit:.82-Math.abs(c.speed)*.003;
     ctx.clearRect(0,0,240,240);
     ctx.save();ctx.translate(120,120);ctx.rotate(-a);ctx.scale(scale,scale);
+    if(c.beast){
+      ctx.translate(-c.x,0);
+      ctx.fillStyle='#263654';ctx.fillRect(-D.beastEdge,-190,2*D.beastEdge,380);
+      for(let x=-D.beastEdge;x<=D.beastEdge;x+=D.width*4){
+        ctx.fillStyle=x===0?'#ffc854':Math.abs(x)===D.beastEdge?'#61f9ed':'#677e9d';
+        ctx.fillRect(x-1,-190,2,380);
+      }
+      ctx.fillStyle='#70f7ef';
+      for(let d=c.d%100-200;d<190;d+=100){
+        for(const side of [-1,1])ctx.fillRect(side*D.beastEdge-3,d,6,8);
+      }
+    }else drawValley(c,t,scale);
+    ctx.restore();ctx.save();ctx.translate(120,120);ctx.rotate(c.yaw-a);
+    ctx.beginPath();ctx.moveTo(0,-20);ctx.lineTo(13,13);ctx.lineTo(0,8);ctx.lineTo(-13,13);ctx.closePath();
+    ctx.lineWidth=5;ctx.strokeStyle='#191f37';ctx.stroke();ctx.fillStyle='white';ctx.fill();ctx.restore();
+  };
+  function drawValley(c,t,scale){
     ctx.translate(-c.x,c.d);
     const level=D.base(c.d);
     ctx.fillStyle='#53657b';ctx.fillRect(-188,-level-270,360,260);
@@ -160,8 +180,5 @@ function roadRadar(canvas){
       const toward=D.center(c.d)-c.x;
       dot(c.x+Math.sign(toward)*Math.min(Math.abs(toward),98/scale),c.d,8/scale,'#ffe198');
     }
-    ctx.restore();ctx.save();ctx.translate(120,120);ctx.rotate(c.yaw-a);
-    ctx.beginPath();ctx.moveTo(0,-20);ctx.lineTo(13,13);ctx.lineTo(0,8);ctx.lineTo(-13,13);ctx.closePath();
-    ctx.lineWidth=5;ctx.strokeStyle='#191f37';ctx.stroke();ctx.fillStyle='white';ctx.fill();ctx.restore();
-  };
+  }
 }

@@ -85,7 +85,9 @@ function roadEngine() {
     }
     set(volume.gain,inside?.77:1);
     set(intake.g,.085*rev+.16*load);set(intake.hz,125+rpm*.093);
-    set(air.g,.38*(v/86)**1.7);
+    const wind=c.beast?Math.min(1,v/ScenicDrive.beastLimit):v/86;
+    set(air.g,c.beast?.5*wind**.76:.38*wind**1.7);
+    if(c.beast)set(air.hz,545+wind*720);
     set(boost.g,c.boosting?.19:0);
     const scrub=v*Math.abs(Math.sin(c.slip))+c.hand*load*4;
     const slide=c.air?0:Math.min(1,scrub*c.hand/14+(c.braking&&v>14?.18:0));

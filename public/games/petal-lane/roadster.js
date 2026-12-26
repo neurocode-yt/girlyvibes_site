@@ -247,9 +247,10 @@ function buildRoadster(scene) {
     coach.rotation.set(car.pitch,0,car.roll);
     coach.position.y=.46-Math.min(.072,car.impact);
     const h=ScenicDrive.height, {x,d}=car;
-    const floor=car.ramp||car.deck?car.y:h(x,d), gap=car.y-floor;
+    const floor=car.beast||car.ramp||car.deck?car.y:h(x,d), gap=car.y-floor;
     shade.position.set(0,floor+.065,0);
-    shade.rotation.set(Math.atan(h(x,d+.5)-h(x,d-.5)),
+    if(car.beast)shade.rotation.set(0,0,0);
+    else shade.rotation.set(Math.atan(h(x,d+.5)-h(x,d-.5)),
       0,Math.atan(h(x+.5,d)-h(x-.5,d)),'XYZ');
     shade.rotateY(-car.yaw);
     if(car.ramp)shade.rotateX(car.tilt);
@@ -363,9 +364,9 @@ function buildRoadCockpit(scene){
     dash.scale.set(h*camera.aspect,h,1);
     controls.scale.set(h*Math.min(1,camera.aspect*1.56),h,1);
     accent.color.setHex(colour);
-    const ratio=4+Math.abs(c.speed)*.49*(1-c.hand);
+    const ratio=4+Math.min(86,Math.abs(c.speed))*.49*(1-c.hand);
     wheel.rotation.z=-T.MathUtils.clamp(ScenicDrive.frontAngle(c)*ratio,-1.55,1.55);
-    const speed=Math.round(Math.abs(c.speed)*3.6),gear=c.speed<-.1?'R':c.gear;
+    const speed=ScenicDrive.speedKmh(c),gear=c.speed<-.1?'R':c.gear;
     const rev=Math.round(c.rpm/8500*26),charge=Math.round(c.boost*100);
     const key=[speed,gear,rev,charge].join('/');
     if(last===key)return;
@@ -377,8 +378,8 @@ function buildRoadCockpit(scene){
     }
     ctx.textAlign='center';ctx.fillStyle='#76ffdc';ctx.font='bold 64px Nunito,sans-serif';
     ctx.fillText(String(gear),113,125);
-    ctx.fillStyle='#f6faff';ctx.font='italic bold 94px Nunito,sans-serif';
-    ctx.fillText(String(speed).padStart(3,'0'),253,133);
+    ctx.fillStyle='#f6faff';ctx.font=speed>=1000?'italic bold 79px Nunito,sans-serif':'italic bold 94px Nunito,sans-serif';
+    ctx.fillText(String(speed).padStart(3,'0'),253,133,198);
     ctx.font='bold 22px Nunito,sans-serif';ctx.fillText('KM/H',395,121);
     ctx.fillStyle='#1a304e';ctx.fillRect(94,154,324,8);
     ctx.fillStyle='#4bdcff';ctx.fillRect(94,154,3.24*charge,8);screen.needsUpdate=true;

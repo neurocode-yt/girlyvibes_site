@@ -58,6 +58,14 @@
 }
 .gt-place {font-size:16px;font-weight:950}
 .gt-event {font-size:11px;margin-top:4px;color:var(--mint);letter-spacing:1.25px}
+.gt-limit {display:none}
+#drive-hud.is-beast .gt-status {overflow:hidden;border-color:#63f9ed8c}
+#drive-hud.is-beast .gt-limit {
+  display:block;position:absolute;inset:auto 0 0;height:3px;transform-origin:left;
+  background:linear-gradient(90deg,#67fff3,#fff4bb 70%,#ff9a36);
+}
+#drive-hud.is-beast.at-limit .gt-instruments b {color:#ffe3a3}
+#drive-hud.is-beast.at-limit .speed-readout {border-color:#ffcb77;box-shadow:0 0 23px #ffaa3738}
 .gt-map {bottom:var(--bottom);left:var(--left);width:clamp(116px,15vmin,168px);text-align:center}
 .gt-map canvas {
   display:block;width:100%;height:auto;border-radius:100%;
@@ -126,6 +134,14 @@
 #drive-hud .gt-events button {flex-direction:column;align-items:flex-start;text-align:start;gap:5px;padding:12px 10px}
 .gt-events small {color:#c3cede;font-size:12px}
 #drive-hud .gt-events button.selected {border-color:#72ebcc;background:#2471695e}
+#drive-hud .gt-events button[data-event=beast] {
+  grid-column:1/-1;grid-row:1;flex-direction:row;justify-content:space-between;align-items:center;
+  color:#fff4d4;border-color:#ffbd6e99;font-style:italic;font-size:16px;padding:9px 14px;
+  background:linear-gradient(116deg,#843d23 0%,#542b42 42%,#252b47 64%,#14384b 100%);
+}
+#drive-hud .gt-events [data-event=beast] small {color:#8df8ed;font-style:normal}
+#drive-hud .gt-events [data-event=beast].selected {border-color:#7affde}
+#drive-hud .gt-prefs button:disabled {color:#ffcd80;cursor:default}
 #drive-hud .gt-menu [data-cmd=resume] {padding:9px 24px;background:var(--mint);color:#111631}
 #drive-hud .gt-prefs button {font-size:12px;color:#c4d6ee;min-width:0}
 .gt-paint {display:flex;justify-content:center;gap:clamp(1px,1.6vw,10px)}
@@ -210,6 +226,8 @@
   .road-options {gap:2px}
   .gt-status {max-width:calc(100vw - 259px);overflow-wrap:anywhere}
   .gt-place {font-size:10px}
+  #drive-hud.is-beast .gt-event {font-size:8px;line-height:1.1}
+  #drive-hud .gt-events button[data-event=beast] {padding-inline:8px;font-size:13px}
   #drive-hud .gt-menu button {font-size:11px}
 }
 @media (max-width:544px) and (max-height:480px) {

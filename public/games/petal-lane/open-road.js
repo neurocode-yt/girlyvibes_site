@@ -54,7 +54,8 @@ function createOpenRoad(renderer,canvas,input,clouds){
   const hud=document.getElementById('hud'),overlay=document.createElement('section');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mobile=matchMedia('(pointer:coarse)').matches;
-  let firstSite=new URLSearchParams(location.search).get('site')==='drift'?'drift':'road';
+  const requestedSite=new URLSearchParams(location.search).get('site');
+  let firstSite=['beast','drift'].includes(requestedSite)?requestedSite:'road';
   const E=RoadEvents, events=E.events;
   const title=id=>text(...events[id].name);
   const colours=[0xff6409,0xec195d,0x1ba8e6,0x95cd27,0xeeece6,0x292937];
@@ -86,7 +87,7 @@ function createOpenRoad(renderer,canvas,input,clouds){
     '<div class="gt-home">'+button('leave',text('Valley','الوادي'),true)+'</div>',
     '<div class="road-options">'+button('reset',text('Restart','إعادة'))+button('motor',text('Engine audio','صوت المحرك'))+
       button('view',text('Camera','الكاميرا'))+button('pause',text('Events','التحديات'),true)+'</div>',
-    '<div class="gt-status"><div class="gt-place"></div><div class="gt-event"></div></div>',
+    '<div class="gt-status"><div class="gt-place"></div><div class="gt-event"></div><i class="gt-limit"></i></div>',
     '<div class="gt-map"><canvas width="240" height="240" aria-hidden="true"></canvas><small></small></div>',
     '<div class="speed-readout"><div class="gt-instruments"><em></em><b>0</b><small>KM/H</small></div>',
     '<div class="rev-track"><i></i></div><div class="gt-boost">'+icon('boost')+'<div><i></i></div></div></div>',
@@ -115,6 +116,7 @@ function createOpenRoad(renderer,canvas,input,clouds){
   const guide=el('.road-guide'),panel=el('.drive-pause'),combo=el('.gt-combo'),keysHint=el('.gt-keys');
   const dial=el('b'),gear=el('em'),rev=el('.rev-track i'),charge=el('.gt-boost i');
   const place=el('.gt-place'),status=el('.gt-event'),distance=el('.gt-map small'),brakeButton=el('[data-key=back]');
+  const limitBar=el('.gt-limit');
   const controls=[...overlay.querySelectorAll('[data-key]')];
   const keys=new Set(),touch=new Map(),fingers=new Map();
   const driftButton=cmd('drift');
@@ -145,11 +147,14 @@ function createOpenRoad(renderer,canvas,input,clouds){
     cmd('motor').innerHTML=icon(audible?'motor':'quiet');
     cmd('motor').setAttribute('aria-pressed',String(audible));
     driftButton.setAttribute('aria-pressed',String(driftMode||driftPointer!==null));
-    set(cmd('pace'),sport?text('Sport','رياضي'):text('Cruise','هادئ'));
+    cmd('pace').disabled=!!car?.beast;
+    set(cmd('pace'),car?.beast?text('2,000 km/h','٢٠٠٠ كم/س'):sport?text('Sport','رياضي'):text('Cruise','هادئ'));
     set(cmd('steering'),text('Steering · ','التوجيه · ')+steeringNames[steering]);
     set(cmd('angle'),text('View · ','الكاميرا · ')+views[mode]);
     set(cmd('jumpCam'),jumpCam?text('Jump cam on','كاميرا القفز مفعّلة'):text('Jump cam off','كاميرا القفز معطّلة'));
-    set(cmd('assist'),assist?text('Bend assist on','مساعدة المنعطفات مفعّلة'):text('Bend assist off','مساعدة المنعطفات معطّلة'));
+    set(cmd('assist'),car?.beast?
+      (assist?text('Lane assist on','مساعدة المسار مفعّلة'):text('Lane assist off','مساعدة المسار معطّلة')):
+      (assist?text('Bend assist on','مساعدة المنعطفات مفعّلة'):text('Bend assist off','مساعدة المنعطفات معطّلة')));
     for(const b of overlay.querySelectorAll('[data-colour]'))b.setAttribute('aria-pressed',String(+b.dataset.colour===colour));
   }
   function motor(){
@@ -170,9 +175,12 @@ function createOpenRoad(renderer,canvas,input,clouds){
   function launch(id='road',site=events[id].site){
     storeTrip();landscape.save();controlsOff();
     locationId=site;car=ScenicDrive.start(site);run=E.start(id);
+    overlay.classList.toggle('is-beast',car.beast);syncButtons();
     elapsed=milestone=jumps=slides=flash=0;
     paused=reverse=false;panel.hidden=true;
     overlay.classList.remove('is-paused');resetCamera();model.colour(colours[colour]);
+    if(car.beast)note(mobile?text('Hold Go to reach 2,000 km/h','استمري بالضغط على انطلاق لبلوغ ٢٠٠٠ كم/س'):
+      text('Hold W or ↑ to reach 2,000 km/h','اضغطي باستمرار على W أو ↑ لبلوغ ٢٠٠٠ كم/س'),6);
     if(site==='drift')note(mobile?
       text('Hold Drift + ← or → for circles · Switch sides for an 8','اضغطي انزلاق مع سهم للدوران وبدّلي الاتجاه لرسم ٨'):
       text('Hold W + Space + A or D · Switch sides for a figure eight','اضغطي W والمسافة مع A أو D وبدّلي الاتجاه لرسم ٨'),8);
@@ -195,7 +203,7 @@ function createOpenRoad(renderer,canvas,input,clouds){
       weatherSurface(landscape.pavement,sky.uniforms,lamps);
       model=buildRoadster(world);markers=roadMarkers(world);
     }
-    launch('road',firstSite);firstSite='road';draw(0);
+    launch(firstSite==='beast'?'beast':'road',firstSite);firstSite='road';draw(0);
   }
   function exit(){
     if(!active)return;
@@ -207,6 +215,7 @@ function createOpenRoad(renderer,canvas,input,clouds){
   }
   const descriptions={
     road:text('Explore at your pace','استكشفي بحرية'),sprint:text('9 gates','٩ بوابات'),
+    beast:text('32 lanes · 2,000 km/h','٣٢ مسارًا · ٢٠٠٠ كم/س'),
     drift:text('45 seconds','٤٥ ثانية'),jump:text('Best distance','أبعد مسافة'),
     speed:text('400 m','٤٠٠ متر'),parking:text('Stop in the bay','توقفي في الموقف')
   };
@@ -217,10 +226,11 @@ function createOpenRoad(renderer,canvas,input,clouds){
     controlsOff();storeTrip();landscape.save();
     set(el('.gt-head h2'),result?title(run.id):text('Open Road','الطريق المفتوح'));
     const circles=run.donuts?'  ·  '+run.donuts+' × 360°':'';
-    set(el('.gt-menu p'),(result||text('Longest drive · ','أطول رحلة · ')+(longest/1000).toFixed(2)+' km')+circles);
+    const split=car.beast&&best('beast')?text('Best 0–2,000 · ','أفضل زمن ٠–٢٠٠٠ · ')+E.format('beast',best('beast')):'';
+    set(el('.gt-menu p'),(result||split||text('Longest drive · ','أطول رحلة · ')+(longest/1000).toFixed(2)+' km')+circles);
     for(const b of overlay.querySelectorAll('[data-event]')){
       const id=b.dataset.event,n=best(id);
-      set(b.querySelector('small'),n?text('Best ','الأفضل ')+E.format(id,n):descriptions[id]);
+      set(b.querySelector('small'),n&&id!=='beast'?text('Best ','الأفضل ')+E.format(id,n):descriptions[id]);
       b.classList.toggle('selected',id===run.id);
     }
     set(cmd('resume'),run.result!==null?text('Retry','إعادة'):text('Resume','متابعة'));
@@ -344,18 +354,17 @@ function createOpenRoad(renderer,canvas,input,clouds){
     model.update(car);landscape(car,cam,dt);markers(run,car);
     // The track scrolls below a stationary car. Keep weather anchored to
     // the road, including when looking back or switching to the cockpit.
-    sky.uniforms.weatherOrigin.value.set(car.x,-car.d);
+    sky.uniforms.weatherOrigin.value.set(car.x,car.beast?-(car.d%10000):-car.d);
     lamps.set(Math.sin(car.yaw),-Math.cos(car.yaw),
       car.deck||car.ramp?0:1/(1+Math.max(0,car.y-ScenicDrive.height(car.x,car.d))),car.braking?1:.46);
     sky.update(s.sky,cam.position,dt,dt===0);
     landscape.clouds.color.copy(sky.uniforms.horizon.value);
     landscape.mountains.color.copy(sky.uniforms.middle.value).multiplyScalar(.52);
     renderer.render(world,cam);
-    const speed=Math.abs(car.speed);
     radar(car,angle,E.target(run),dt);
     const km=Math.floor(car.travel/1000);
     if(km>milestone){milestone=km;storeTrip();}
-    set(dial,String(Math.round(speed*3.6)).padStart(3,'0'));
+    set(dial,String(ScenicDrive.speedKmh(car)).padStart(3,'0'));
     set(gear,reverse?'R':String(car.gear));
     set(brakeButton,reverse?text('Reverse','رجوع'):text('Brake','فرامل'));
     engine.update(car,inside);
@@ -376,6 +385,15 @@ function createOpenRoad(renderer,canvas,input,clouds){
     if(canvas.clientWidth>520)label+=' · '+ValleyClock.time(s.sky.minute,ar);
     if(offRoad&&run.id==='road')label=text('Road · ','الطريق · ')+Math.round(Math.abs(x)-ScenicDrive.edge(car.d))+' m';
     if(run.id==='road'&&(onPad||run.donuts))label=run.donuts+' × 360°  ·  '+(run.points+Math.round(run.combo))+' pts';
+    if(car.beast){
+      const lane=1+Math.floor((car.x+ScenicDrive.beastEdge)/ScenicDrive.width);
+      const max=car.speed>=ScenicDrive.beastLimit;
+      overlay.classList.toggle('at-limit',max);
+      limitBar.style.transform='scaleX('+Math.max(0,car.speed/ScenicDrive.beastLimit)+')';
+      const prefix=canvas.clientWidth<420?'':text('Lane ','مسار ');
+      label=(max?text('MAX','أقصى سرعة'):prefix+lane+'/'+ScenicDrive.beastLanes)+
+        ' · '+(run.maxAt||run.time).toFixed(2)+' s';
+    }
     if(run.id==='sprint')label=run.index+'/9  ·  '+(run.time+run.penalty).toFixed(1)+' s';
     if(run.id==='drift')label=Math.ceil(45-run.time)+' s  ·  '+(run.points+Math.round(run.combo))+' pts';
     if(run.id==='speed')label=Math.round(Math.max(0,250-car.d))+' m';
@@ -423,16 +441,21 @@ function createOpenRoad(renderer,canvas,input,clouds){
       steering:steeringRates[steering],obstacles:landscape.obstacles,
       drift:!boost&&!back&&(powered||driftMode||pressed('drift')),turn};
     elapsed+=dt;flash-=dt;
-    if(car.travel>5&&run.id==='road'&&locationId!=='drift')flash=Math.min(flash,.7);
+    if(car.travel>5&&((run.id==='road'&&locationId!=='drift')||(car.beast&&!run.maxAt)))flash=Math.min(flash,.7);
     if(control.gas&&!fingers.size&&Math.abs(car.speed)>3){
       orbit=T.MathUtils.damp(orbit,0,3,dt);elevation=T.MathUtils.damp(elevation,0,3,dt);
       if(Math.abs(orbit)+Math.abs(elevation)<.002)orbit=elevation=0;
     }
-    const n=Math.ceil(dt*120);
+    const n=Math.ceil(dt*120),wasMax=run.maxAt;
     for(let j=0;j<n;j++){
       ScenicDrive.step(car,dt/n,control);
       E.step(run,car,dt/n);
       if(run.result!==null)break;
+    }
+    if(!wasMax&&run.maxAt){
+      const pb=E.record('beast',run.maxAt,best('beast'));
+      if(pb)save('gt.record.beast',run.maxAt);
+      note((pb?text('New best · ','رقم جديد · '):'')+'0–2,000 · '+E.format('beast',run.maxAt),3);
     }
     draw(dt);
     if(run.result!==null){
