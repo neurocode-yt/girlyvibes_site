@@ -295,6 +295,7 @@ function buildMeadow(scene, atlas, surfaces, shoots) {
     windowBox,
     isPath,
     mow: ground.mow,
+    soil: ground.material,
     tree,
     hedge: vegetation.hedge,
     finish,

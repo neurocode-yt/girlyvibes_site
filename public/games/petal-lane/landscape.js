@@ -20,6 +20,7 @@ function buildLandscape(scene, art) {
   sun.shadow.radius = 2.1;
   scene.add(sun);
 
+  const paving = [];
   function pavement(road) {
     const map = Art.texture(1024, 1024, (ctx, n) => {
       ctx.fillStyle = road ? '#e888a4' : '#deac98';
@@ -46,7 +47,9 @@ function buildLandscape(scene, art) {
       }
     });
     map.wrapS = map.wrapT = THREE.RepeatWrapping;
-    return new THREE.MeshLambertMaterial({ map });
+    const material = new THREE.MeshLambertMaterial({ map });
+    paving.push(material);
+    return material;
   }
   const rose = pavement(true),
     peach = pavement(false);
@@ -77,7 +80,9 @@ function buildLandscape(scene, art) {
     }
   }
   function disc(x, z, r, y, color) {
-    detail(new THREE.CircleGeometry(r, 80), new THREE.MeshLambertMaterial({ color }), x, y, z, -pi / 2);
+    const material = new THREE.MeshLambertMaterial({ color });
+    paving.push(material);
+    detail(new THREE.CircleGeometry(r, 80), material, x, y, z, -pi / 2);
   }
   disc(0, 0, 10, 0.023, 0xfff1ca);
   disc(0, 0, 9.7, 0.027, 0xf4849f);
@@ -146,5 +151,5 @@ function buildLandscape(scene, art) {
   balloon(-32, 14, 39, 0xef6d54);
   balloon(74, 17, 36, 0xff738a);
   balloon(-68, 20, -88, 0xffa03c);
-  return { fill, sun };
+  return { fill, sun, paving };
 }

@@ -49,7 +49,7 @@ function valleyDome(uniforms) {
       varying vec3 direction;
       uniform sampler2D clouds;
       uniform vec3 horizon, middle, zenith, sunDir, moonDir;
-      uniform float night, gold, cloud, storm, drift, rainbow;
+      uniform float night, gold, cloud, storm, drift, rainbow, motion, meteors;
       float disk(float r, float radius){
         return 1.-smoothstep(radius-.0013,radius+.0013,r);
       }
@@ -68,6 +68,32 @@ function valleyDome(uniforms) {
         sky += light * warm * (.36*exp(-4.*ds)+.58*exp(-12.*ds));
         sky += light * (.042+.038*cos(rays*14.)) * exp(-4.*ds) * vec3(1.,.85,.54);
         sky += moon * vec3(.39,.48,1.) * (.28*exp(-5.*dm)+.64*exp(-21.*dm));
+        // The aurora follows the dome, so it stays in place during a camera turn.
+        if(night>.1 && up>.10 && cloud<.99) {
+          float a=atan(ray.x,-ray.z);
+          float fold=sin(6.*a+.18*motion)+.41*sin(13.*a-.23*motion);
+          float base=.27+.062*fold+.04*sin(3.*a+motion*.1);
+          float arc=up-base;
+          float shimmer=.78+.12*sin(a*131.+fold*9.)+.1*sin(47.*a+3.*fold);
+          vec3 silk=mix(vec3(.075,.45,.48),vec3(.39,.10,.49),.5+.5*sin(5.*a+motion*.21));
+          float veil=smoothstep(-.042,.017,arc)*(1.-smoothstep(.01,.27,arc));
+          float dark=smoothstep(.38,.98,night)*(1.-cloud);
+          sky+=silk*veil*dark*shimmer*.52;
+
+          // A short, infrequent trail with a white head and a peach tail.
+          float cycle=mod(motion+1.5,12.);
+          if(meteors>.5 && cycle<1.65 && ray.z<-.45){
+            float flip=mod(floor((motion+1.5)/12.),2.)*2.-1.;
+            vec2 p=vec2(flip*ray.x,ray.y);
+            vec2 delta=p-mix(vec2(-.38,.46),vec2(.37,.18),cycle/1.65);
+            vec2 dir=normalize(vec2(.75,-.28));
+            float tail=-dot(delta,dir);
+            float d=length(delta+dir*clamp(tail,0.,.205));
+            float streak=(1.-smoothstep(.0004,.0035,d))*(1.-smoothstep(0.,.205,tail));
+            float power=smoothstep(0.,.17,cycle)*(1.-smoothstep(1.22,1.65,cycle));
+            sky+=vec3(1.,.79,.54)*power*dark*(.95*streak+1.9*exp(-length(delta)*156.));
+          }
+        }
 
         // Refraction through the last drops of a sun shower.
         if(rainbow > .001) {
@@ -176,6 +202,7 @@ function valleyParticles(uniforms, reduced) {
     vertexShader: `
       attribute vec4 seed;
       uniform float motion, rain, snow, fireflies;
+      uniform vec2 weatherOrigin;
       varying vec2 uvDrop;
       varying vec4 tint;
       void main(){
@@ -187,11 +214,12 @@ function valleyParticles(uniforms, reduced) {
         center.y -= t * (drop ? 9.6+seed.z*3. : 1.22+.54*seed.x);
         center.x += drop ? -t*1.55 : .42*drift-.33*t;
         vec3 size = vec3(24.,15.,24.);
+        center.xz -= weatherOrigin;
         vec3 delta = mod(center-cameraPosition+size*.5,size)-size*.5;
         if(glow){
           delta.y = .35+seed.y*2.1+.24*drift-cameraPosition.y;
           delta.xz = mod(seed.xz*24.+vec2(.72*drift,cos(.58*t+phase))
-            -cameraPosition.xz+12.,24.)-12.;
+            -cameraPosition.xz-weatherOrigin+12.,24.)-12.;
         }
         vec3 world = delta + cameraPosition;
         float d = length(delta);
@@ -231,10 +259,14 @@ function valleyParticles(uniforms, reduced) {
   return particles;
 }
 
-function createValleySky(scene, street, { fill, sun }) {
+function createValleySky(scene, street, { fill, sun, road = false }, clouds = valleyClouds()) {
   const { smoothstep, lerp, damp } = THREE.MathUtils;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const uniforms = { clouds: { value: valleyClouds() } };
+  const uniforms = {
+    clouds: { value: clouds },
+    weatherOrigin: { value: new THREE.Vector2() },
+  };
+  uniforms.meteors = { value: reduced ? 0 : 1 };
   for (const name of ['sunDir', 'moonDir']) uniforms[name] = { value: new THREE.Vector3() };
   for (const name of [
     'night',
@@ -302,6 +334,8 @@ function createValleySky(scene, street, { fill, sun }) {
   const sky = new THREE.Group();
   const stars = valleyStars(uniforms);
   const particles = valleyParticles(uniforms, reduced);
+  // Road landmarks extend much farther than the valley camera's far plane.
+  if (road) stars.scale.setScalar(4.4);
   sky.add(valleyDome(uniforms), stars, particles);
   scene.add(sky);
 
@@ -345,6 +379,7 @@ function createValleySky(scene, street, { fill, sun }) {
       i++;
     }
     scene.fog.density = 0.0155 + 0.002 * cloud + 0.005 * (rain + snow);
+    if (road) scene.fog.density *= 0.28;
     sun.shadow.intensity = lerp(0.84, 0.36, Math.max(night, cloud));
     for (const plant of plants) plant.color.copy(colours.plants);
     orbit(uniforms.sunDir.value, t, 346, 1130, 0.298);
@@ -356,13 +391,98 @@ function createValleySky(scene, street, { fill, sun }) {
     uniforms.gold.value = gold;
     uniforms.storm.value = storm;
     uniforms.rainbow.value = (1 - night) * smoothstep(afterRain, 0, 6) * (1 - rain);
-    uniforms.fireflies.value = night * (1 - cloud);
+    uniforms.fireflies.value = road ? 0 : night * (1 - cloud);
     sky.position.copy(eye);
-    const depth = Cavern.depth(eye.z);
+    const depth = road ? -1 : Cavern.depth(eye.z);
     sky.visible = depth < 54;
     stars.visible = night > 0.01;
     particles.visible = depth < 0 && rain + snow + uniforms.fireflies.value > 0.01;
     scene.background = sky.visible ? null : scene.fog.color;
   }
   return { update, uniforms };
+}
+
+// Reuse the existing path materials and lighting pass. World coordinates align
+// ripples and snow across the circular plaza, the brickwork and the meadow.
+function weatherSurface(material, sky, lamps = null) {
+  const compile = material.onBeforeCompile;
+  const cacheKey = material.customProgramCacheKey();
+  material.customProgramCacheKey = () => cacheKey + (lamps ? '-road' : '-weather');
+  material.onBeforeCompile = (shader, renderer) => {
+    compile.call(material, shader, renderer);
+    if (lamps) {
+      shader.defines = { ...shader.defines, PETAL_ROAD: 1 };
+      shader.uniforms.lamps = { value: lamps };
+      shader.uniforms.night = sky.night;
+    }
+    Object.assign(shader.uniforms, {
+      skyTint: sky.middle,
+      wet: sky.rain,
+      frost: sky.snow,
+      windTime: sky.motion,
+      weatherOrigin: sky.weatherOrigin,
+    });
+    shader.vertexShader =
+      'varying vec2 pavement; uniform vec2 weatherOrigin;\n' +
+      shader.vertexShader.replace(
+        '#include <project_vertex>',
+        '#include <project_vertex>\n pavement=(modelMatrix*vec4(transformed,1.)).xz+weatherOrigin;',
+      );
+    shader.fragmentShader =
+      `varying vec2 pavement; uniform float wet,frost,windTime; uniform vec3 skyTint;
+       #ifdef PETAL_ROAD
+         uniform vec2 weatherOrigin;
+         uniform vec4 lamps;
+         uniform float night;
+       #endif
+       ` +
+      shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
+        if(wet+frost>.01) {
+          vec2 p=pavement;
+          float nearPath=1.-smoothstep(8.,28.,length(vViewPosition));
+          float patchMask=.5+.24*sin(1.4*p.x+sin(p.y*2.1))+.24*cos(p.y*1.3-.9*p.x);
+          if(frost>.01) {
+            float powder=smoothstep(.07,.88,patchMask);
+            vec3 snowLight=vec3(.84,.9,1.)*(.48+.38*skyTint+.26*outgoingLight);
+            outgoingLight=mix(outgoingLight,snowLight,frost*(.17+.58*powder));
+          }
+          if(wet>.01) {
+            float puddle=smoothstep(.41,.8,patchMask);
+            outgoingLight=mix(outgoingLight,outgoingLight*.66+.1*skyTint,wet);
+            outgoingLight=mix(outgoingLight,skyTint,wet*puddle*.24);
+            if(nearPath>.0){
+              vec2 cell=p*1.45;
+              float seed=fract(sin(dot(floor(cell),vec2(22.9,31.7)))*1743.);
+              float t=fract(windTime*.84+seed*17.);
+              vec2 center=.5+.19*sin(vec2(68.,47.)*seed);
+              float r=length(fract(cell)-center);
+              float wave=abs(r-.3*t);
+              float ring=1.-smoothstep(.006,.016+fwidth(r),wave);
+              #ifdef PETAL_ROAD
+                ring *= .6*smoothstep(.28,.5,seed);
+              #endif
+              outgoingLight+=vec3(.38,.51,.63)*wet*nearPath*ring*(1.-t)*(.46+.54*puddle);
+            }
+          }
+        }
+        #ifdef PETAL_ROAD
+          // Twin beams turn with the car. Wet asphalt catches the brake lights.
+          vec2 offset = pavement-weatherOrigin;
+          float ahead = dot(offset,lamps.xy);
+          float side = abs(dot(offset,vec2(-lamps.y,lamps.x)));
+          float reach = clamp(ahead,0.,26.);
+          float spread = .42+reach*.193;
+          float beam = exp(-pow(abs(side-.84)/spread,2.));
+          beam *= smoothstep(1.9,3.6,ahead)*(1.-smoothstep(5.,26.,ahead));
+          float tail = exp(-5.*(side-.82)*(side-.82))*smoothstep(2.,2.65,-ahead)
+                       * (1.-smoothstep(2.7,4.3+wet*1.6,-ahead));
+          outgoingLight += vec3(.84,.86,.71)*beam*(.24*night+.09*wet)*lamps.z;
+          outgoingLight += vec3(.62,.016,.054)*tail*(.2*night+.33*wet)*lamps.z*lamps.w;
+        #endif
+        #include <opaque_fragment>
+        `,
+      );
+  };
 }

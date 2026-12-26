@@ -43,7 +43,11 @@ function createCollectibles(scene) {
     ctx.quadraticCurveTo(28, 29, 32, 0);
     ctx.fill();
   });
-  const sparkMat = new THREE.SpriteMaterial({ map: sparkle, transparent: true, depthWrite: false });
+  const particles = Array.from({ length: 72 }, () => ({
+    position: new THREE.Vector3(),
+    age: 1,
+    v: new THREE.Vector3(),
+  }));
   const shadows = new THREE.MeshBasicMaterial({
     map: Art.shadeMap,
     transparent: true,
@@ -73,7 +77,7 @@ function createCollectibles(scene) {
       transparent: true,
       depthWrite: false,
     }),
-    count * 3,
+    count * 3 + particles.length,
   );
   const parts = [bases, bodies, rims, grooves, backing, stars, highlights];
   const coin = new THREE.Object3D(),
@@ -87,12 +91,6 @@ function createCollectibles(scene) {
     batch.setMatrixAt(batch.count++, matrix.multiplyMatrices(coin.matrix, piece.matrix));
   }
 
-  const particles = Array.from({ length: 72 }, () => {
-    const node = new THREE.Sprite(sparkMat);
-    node.visible = false;
-    scene.add(node);
-    return { node, age: 1, v: new THREE.Vector3() };
-  });
   let cursor = 0;
   function collect(i) {
     const treasure = i >= count;
@@ -100,8 +98,7 @@ function createCollectibles(scene) {
     for (let j = 0; j < (treasure ? 54 : 18); j++) {
       const p = particles[cursor++ % particles.length];
       p.age = 0;
-      p.node.visible = true;
-      p.node.position.set(x, !treasure && Town.coins[i].hoop ? 4.58 : StarPark.height(x, z) + 0.85, z);
+      p.position.set(x, !treasure && Town.coins[i].hoop ? 4.58 : StarPark.height(x, z) + 0.85, z);
       p.v.set((random() - 0.5) * 3.5, random() * (treasure ? 6 : 3.8), (random() - 0.5) * 3.5);
     }
   }
@@ -118,23 +115,29 @@ function createCollectibles(scene) {
   petals.frustumCulled = false;
   scene.add(petals);
   const transform = new THREE.Object3D();
+  const forward = new THREE.Vector3();
   function update(s, dt, camera) {
     const t = s.time;
+    camera.getWorldDirection(forward);
+    const origin = camera.position.dot(forward);
     for (const mesh of parts) mesh.count = 0;
     for (const id of Town.nearbyCoins()) {
       if (s.collected.has(id)) continue;
       const { x, z, hoop } = Town.coins[id];
       const range = Math.hypot(s.x - x, s.z - z);
       if (range >= 21) continue;
-      const fade = 1 - THREE.MathUtils.smoothstep(range, 15, 21);
       const surface = StarPark.height(x, z);
+      const height = (hoop ? 4.58 : surface + 0.73) + 0.113 * Math.sin(t * 2.26 + id);
+      coin.position.set(x, height, z);
+      // Projected size depends on depth, even at the edges of a wide screen.
+      const near = THREE.MathUtils.smoothstep(coin.position.dot(forward) - origin, 1.55, 4.15);
+      const fade = near * (1 - THREE.MathUtils.smoothstep(range, 15, 21));
+      if (!fade) continue;
       piece.position.set(x, surface + 0.058, z);
       piece.rotation.set(-Math.PI / 2, 0, 0);
       piece.scale.setScalar(fade);
       piece.updateMatrix();
       if (!hoop) bases.setMatrixAt(bases.count++, piece.matrix);
-      const height = (hoop ? 4.58 : surface + 0.73) + 0.113 * Math.sin(t * 2.26 + id);
-      coin.position.set(x, height, z);
       coin.scale.setScalar(fade * (id < 12 ? 0.85 : 0.68));
       coin.rotation.set(-0.12, camera.rotation.y + 0.48 * Math.sin(t * 1.9 + id * 0.93), 0);
       coin.updateMatrix();
@@ -155,19 +158,22 @@ function createCollectibles(scene) {
         highlights.setMatrixAt(highlights.count++, piece.matrix);
       }
     }
+    // Pickup sparkles and the glints on each coin share one draw call.
+    piece.rotation.copy(camera.rotation);
+    for (const p of particles) {
+      if (p.age >= 1) continue;
+      p.age += dt * 1.43;
+      p.v.y -= dt * 5;
+      piece.position.copy(p.position.addScaledVector(p.v, dt));
+      piece.scale.setScalar(Math.max(0, 0.31 * (1 - p.age)));
+      piece.updateMatrix();
+      highlights.setMatrixAt(highlights.count++, piece.matrix);
+    }
     for (const mesh of parts) {
       if (!mesh.count) continue;
       mesh.instanceMatrix.clearUpdateRanges();
       mesh.instanceMatrix.addUpdateRange(0, mesh.count * 16);
       mesh.instanceMatrix.needsUpdate = true;
-    }
-    for (const p of particles) {
-      if (!p.node.visible) continue;
-      p.age += dt * 1.43;
-      p.v.y -= dt * 5;
-      p.node.position.addScaledVector(p.v, dt);
-      p.node.scale.setScalar(Math.max(0, 0.31 * (1 - p.age)));
-      p.node.visible = p.age < 1;
     }
     leaves.forEach(({ x, z, h, rate }, i) => {
       transform.position.set(

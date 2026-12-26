@@ -568,9 +568,21 @@ dialog {
   }
 }
 #clue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   margin: 10px 0 0;
   font-weight: 900;
   font-size: clamp(13px, 2vmin, 16px);
+}
+#track {
+  flex: none;
+  width: auto;
+  margin: 0;
+  color: white;
+  padding: 10px 13px;
+  background: linear-gradient(#da407d, #b92163);
 }
 @media (max-width: 900px), (max-height: 520px) {
   #open-map {
@@ -636,6 +648,8 @@ dialog {
   }
   #atlas #clue {
     margin: 0;
+    flex-direction: column;
+    justify-content: center;
   }
   #trips button {
     font-size: 11px;
@@ -719,9 +733,14 @@ kbd:last-of-type,
 #win {
   left: 50%;
   transform: translateX(-50%);
-  top: 17%;
-  padding: 12px 22px;
-  white-space: nowrap;
+  bottom: max(25%, 118px);
+  padding: 9px 17px;
+  width: max-content;
+  max-width: 80%;
+  text-align: center;
+  color: #913263;
+  line-height: 1.25;
+  font-size: clamp(13px, 2.2vmin, 17px);
 }
 dialog {
   padding: 28px 28px 22px;

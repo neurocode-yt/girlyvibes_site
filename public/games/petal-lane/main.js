@@ -55,10 +55,12 @@ async function startGame() {
   const treasures = createTreasures(street, gardenArt, meadow);
   riverBanks(gardenArt, meadow);
   HighDive.build(gardenArt);
+  roadGate(gardenArt);
   gardenArt.finish();
   const world = buildWorld(street, meadow);
   meadow.finish();
   const sky = createValleySky(scene, street, lights);
+  for (const material of [...lights.paving, meadow.soil]) weatherSurface(material, sky.uniforms);
   const cavern = buildCavern(scene, lights);
   const coins = createCollectibles(scene);
   const watercraft = createWatercraft(scene);
@@ -66,13 +68,15 @@ async function startGame() {
   exterior.add(...scene.children.filter((obj) => !obj.isLight));
   scene.add(exterior);
   const character = createCharacter(scene);
+  const pip = createPip(scene);
   const dive = createDive(renderer, scene, exterior, camera.view, sky.uniforms);
   const hands = createHands();
 
   const s = Town.state;
-  function onCoin(id) {
+  function onCoin(id, rewards) {
     coins.collect(id);
-    ui.collected(id >= Town.coins.length);
+    pip.cheer();
+    ui.collected(id >= Town.coins.length, rewards);
   }
   let contextLost = false;
   canvas.addEventListener('webglcontextlost', (event) => {
@@ -86,11 +90,12 @@ async function startGame() {
     needsRender = true;
     contextLost = false;
   });
-  function pose(dt) {
+  function pose(dt, hasKitten = false, returning = false) {
     character(s);
     watercraft(s);
     camera.follow(s, dt);
-    sky.update(s.sky, camera.view.position, dt);
+    pip.update(s, camera.view, dt, hasKitten);
+    sky.update(s.sky, camera.view.position, dt, returning);
     cavern(s, camera.view.position);
     street.visible = Cavern.depth(s.z) < 78;
     coins.update(s, dt, camera.view);
@@ -146,7 +151,7 @@ async function startGame() {
   }
   await renderer.compileAsync(scene, camera.view);
   renderer.render(scene, camera.view);
-  const ui = createUI(canvas, camera.view);
+  const ui = createUI(canvas, camera.view, renderer);
   // A separate lookout above the lane keeps the time slider useful even
   // inside a cave. Never teleport the player or overwrite their chase camera.
   const lookout = new THREE.PerspectiveCamera(50, 1, .1, 190);
@@ -162,6 +167,7 @@ async function startGame() {
     lookout.fov = 360 / Math.PI * Math.atan(h / (2 * focal));
     lookout.setViewOffset(w, h, (w - width) / 2, (h - height) / 2, w, h);
     sky.update(s.sky, lookout.position, dt, true);
+    pip.root.visible = false;
     street.visible = true;
     world(s.time, sky.uniforms.night.value);
     pond(s.time, sky.uniforms.night.value);
@@ -172,10 +178,14 @@ async function startGame() {
   let last = performance.now();
   let sampleTime = 0,
     sampleFrames = 0;
+  let driving = false;
+  let directDrive = new URLSearchParams(location.search).get('drive') === '1';
+  const driveRoad = createOpenRoad(renderer, canvas, ui.input, sky.uniforms.clouds.value);
+  const updateCat = createCompanion(scene, exterior, camera.view, canvas, ui.input);
   // Limit fill cost on slower devices. Use long samples and separate thresholds
   // so one long frame or a single camera turn can't cause repeated resizes.
   function adjustResolution(dt) {
-    if (!s.running || document.hidden || dt <= 0) return;
+    if ((!s.running && !driving) || document.hidden || dt <= 0) return;
     sampleTime += dt;
     sampleFrames++;
     if (sampleTime < 2) return;
@@ -205,15 +215,28 @@ async function startGame() {
       resize();
       sizeChanged = false;
     }
+    const wasDriving = driving;
+    driving = driveRoad(dt, needsRender);
+    if (driving) {
+      if (needsRender) {
+        canvas.style.visibility = 'visible';
+        loading.hidden = true;
+        needsRender = false;
+      }
+      requestAnimationFrame(frame);
+      return;
+    }
     if (s.running) {
       if (!document.hidden) ValleyClock.advance(s.sky, dt);
       ui.updateLook(dt);
       const steps = Math.ceil(dt * 90);
       for (let i = 0; i < steps; i++) Town.update(dt / steps, ui.input, onCoin);
-      pose(dt);
+      const hasKitten = updateCat(dt);
+      pose(dt, hasKitten, wasDriving);
       ui.updatePlace();
     }
-    if (ui.skyPanel.open) previewSky(dt);
+    if (ui.boutique.dialog.open) ui.boutique.render(dt);
+    else if (ui.skyPanel.open) previewSky(dt);
     else if (s.running || needsRender) {
       updateDetail(camera.view.position);
       dive.render(s);
@@ -223,6 +246,10 @@ async function startGame() {
       canvas.style.visibility = 'visible';
       loading.hidden = true;
       document.getElementById('hud').hidden = false;
+      if (directDrive) {
+        ui.input.driveRequested = true;
+        directDrive = false;
+      }
     }
     needsRender = false;
     requestAnimationFrame(frame);

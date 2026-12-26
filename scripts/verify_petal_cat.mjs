@@ -1,0 +1,62 @@
+// Run with node scripts/verify_petal_cat.mjs. No browser or player saves needed.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+const dir = new URL('../public/games/petal-lane/', import.meta.url);
+const store = new Map();
+const context = vm.createContext({ AbortController,
+  localStorage: {getItem:k=>store.get(k)??null, setItem:(k,v)=>store.set(k,v)},
+  document: {createElement:()=>({getContext:()=>({
+    fillRect(){},createRadialGradient:()=>({addColorStop(){}}),
+  })})},
+});
+for (const f of ['vendor/three.min','art','cat-care','cat-model']) {
+  vm.runInContext(readFileSync(new URL(f+'.js',dir),'utf8'),context,{filename:f});
+}
+const {CatCare,createKitten} = vm.runInContext('({CatCare,createKitten})',context);
+const start=new Date(2026,11,28,12).getTime(),day=86400000;
+const cat=CatCare.start(99);
+assert(!cat.wear(1));
+assert(!cat.adopt('Mimi',start));
+cat.earn(100);
+assert(!cat.adopt(' ',start));
+assert(cat.adopt('مشمش',start));
+assert(!cat.adopt('Mimi',start));
+assert.equal(cat.balance(),0);
+assert(!cat.wear(1));
+for(const a of ['feed','brush','brush'])assert.equal(cat.care(a,start),0);
+assert.equal(cat.care('play',start),15);
+assert.equal(cat.care('nap',start),0);
+assert.equal(cat.care('water',start),0);
+assert(cat.health(start).every(v=>v===100));
+assert(cat.health(start+30*day).every(v=>v===30));
+assert.equal(cat.today(start+day).length,0);
+for(const a of ['water','nap','play'])cat.care(a,start+day);
+assert.equal(cat.balance(),30);
+assert(cat.wear(1));assert(cat.wear(0));assert(cat.wear(1));
+assert.equal(cat.balance(),5);
+const reload=CatCare.start(0);
+assert.equal(reload.data.name,'مشمش');
+assert.equal(reload.data.worn,1);
+assert.equal(reload.data.days,2);
+reload.earn(100);assert.equal(reload.balance(),5);
+reload.earn(125);assert.equal(reload.balance(),30);
+assert(reload.rename('Lulu'));assert.equal(CatCare.start(0).data.name,'Lulu');
+const rig=createKitten();
+for(let i=0;i<CatCare.outfits.length;i++){
+  rig.dress(i);
+  for(const action of [...CatCare.needs,'hug','pet','']){
+    rig.pose(2.5,1,.5,action,1);
+    rig.root.updateMatrixWorld();
+    let draws=0;
+    rig.root.traverseVisible(o=>{
+      if(!o.isMesh)return;
+      draws++;
+      o.geometry.computeBoundingSphere();
+      assert(Number.isFinite(o.geometry.boundingSphere.radius));
+      assert(o.matrixWorld.elements.every(Number.isFinite));
+    });
+    assert(draws>5&&draws<24);
+  }
+}
+console.log('Kitten ownership, calendar, wardrobe, restart and pose checks passed.');

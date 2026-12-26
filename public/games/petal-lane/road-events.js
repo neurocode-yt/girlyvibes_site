@@ -1,0 +1,146 @@
+// Events advance only on physics steps. All distances and gate positions
+// use the same world coordinates as the road, including the elevated deck.
+const RoadEvents=(()=>{
+  const gates=[[-68,2],[12,-7],[116,8],[209,-6],[310,3],[465,-3],[620,3],[786,-2],[930,1]]
+    .map(([d,x])=>({x:ScenicDrive.center(d)+x,d,r:7.5,y:0}));
+  const events={
+    road:{site:'road',name:['Free drive','قيادة حرة']},
+    sprint:{site:'road',name:['Coast sprint','سباق الساحل'],unit:'s',timed:true},
+    drift:{site:'drift',name:['Drift attack','تحدي الانزلاق'],unit:'pts'},
+    jump:{site:'stunts',name:['Long jump','القفزة الطويلة'],unit:'m'},
+    speed:{site:'road',name:['Speed trap','اختبار السرعة'],unit:'km/h'},
+    parking:{site:'garage',name:['Sky parking','موقف السطح'],unit:'s',timed:true}
+  };
+  const trap={x:0,d:250,r:12,y:0};
+  const parking={x:84,d:239,r:2.85,y:18};
+  function start(id){
+    return {id,time:0,penalty:0,index:0,combo:0,multiplier:1,chain:0,grace:0,points:0,
+      previousD:ScenicDrive.sites[events[id].site][1],hits:0,parked:0,result:null,message:''};
+  }
+  function target(r){
+    if(r.result!==null)return null;
+    if(r.id==='sprint')return gates[r.index];
+    if(r.id==='speed')return trap;
+    if(r.id==='parking')return parking;
+    return null;
+  }
+  function bank(r){
+    r.points+=Math.round(r.combo);
+    if(r.combo>=1)r.message='+'+Math.round(r.combo)+' pts';
+    r.combo=r.grace=r.chain=0;r.multiplier=1;
+  }
+  function step(r,c,dt){
+    if(r.result!==null||(!r.time&&c.travel===0))return;
+    r.time+=dt;
+    if(c.hits!==r.hits){
+      r.hits=c.hits;
+      if(r.combo)r.message='lost';
+      r.combo=r.grace=r.chain=0;r.multiplier=1;
+    }
+    if(c.drifting){
+      r.chain+=dt;
+      r.multiplier=Math.min(5,1+Math.floor(r.chain/1.6));
+      r.combo+=Math.abs(c.speed)*Math.abs(c.slip)*r.multiplier*dt*9;
+      r.grace=1.15;
+    }else if(r.combo&&(r.grace-=dt)<=0)bank(r);
+    const t=target(r);
+    if(r.id==='drift'&&r.time>=45){
+      bank(r);r.result=r.points;
+    }else if(r.id==='jump'&&c.jumps){
+      r.result=c.lastJump;
+    }else if(r.id==='parking'){
+      const inside=c.deck&&Math.abs(c.x-t.x)<1.62&&Math.abs(c.d-t.d)<3.2;
+      r.parked=inside&&Math.abs(c.speed)<.4?r.parked+dt:0;
+      if(r.parked>=1)r.result=r.time;
+    }else if(t&&r.previousD<t.d&&c.d>=t.d){
+      const hit=Math.abs(c.x-t.x)<=t.r&&c.y<3;
+      if(r.id==='sprint'){
+        if(!hit){r.penalty+=3;r.message='miss';}
+        else r.message='gate';
+        if(++r.index===gates.length)r.result=r.time+r.penalty;
+      }else if(hit)r.result=Math.abs(c.speed)*3.6;
+      else r.message='retry';
+    }
+    r.previousD=c.d;
+  }
+  function format(id,value){
+    return value.toFixed(id==='drift'?0:events[id].timed?2:1)+' '+events[id].unit;
+  }
+  function record(id,value,previous){
+    return value>0&&(!previous||(events[id].timed?value<previous:value>previous));
+  }
+  return {events,start,step,target,format,record,gates};
+})();
+
+function roadMarkers(scene){
+  const T=THREE;
+  const gate=new T.Group(),bay=new T.Group();
+  scene.add(gate,bay);
+  const teal=new T.MeshBasicMaterial({color:0x58ffdc});
+  const white=new T.MeshBasicMaterial({color:0xfff6d6});
+  const black=new T.MeshBasicMaterial({color:0x16243b});
+  const box=new T.BoxGeometry();
+  function bar(parent,mat,x,y,z,w,h,l){
+    const mesh=new T.Mesh(box,mat);
+    mesh.position.set(x,y,z);mesh.scale.set(w,h,l);parent.add(mesh);return mesh;
+  }
+  for(const k of [-1,1]){
+    bar(gate,teal,k,2.85,0,.034,5.7,.29);
+    for(let j=0;j<4;j++)bar(gate,j%2?white:black,k,.19+j*.36,0,.065,.36,.44);
+    bar(bay,teal,k*2.8,.05,0,.16,.05,10);
+    bar(bay,teal,0,.05,5*k,5.7,.05,.16);
+    bar(bay,white,k*.58,2.92,-4.5,.23,1.55,.17).rotation.z=-k*.96;
+  }
+  bar(gate,teal,0,5.56,0,2,.25,.25);
+  bar(gate,white,0,.05,0,2,.03,.29);
+  for(const k of [-1,1])bar(gate,white,k*.07,4.74,0,.023,1.3,.12).rotation.z=-k*.9;
+  return (r,c)=>{
+    const t=RoadEvents.target(r);
+    gate.visible=!!t&&!t.y;bay.visible=!!t&&!!t.y;
+    if(!t)return;
+    const item=t.y?bay:gate;
+    item.position.set(t.x-c.x,t.y,c.d-t.d);
+    gate.scale.x=t.r;
+  };
+}
+
+// Camera-relative map, sampled at 12 Hz. Distances use the real road centre.
+function roadRadar(canvas){
+  const ctx=canvas.getContext('2d'),D=ScenicDrive;
+  let last,delay=0;
+  return (c,a,t,dt)=>{
+    delay-=dt;
+    if(last===c&&delay>0)return;
+    last=c;delay=1/12;
+    const scale=.82-Math.abs(c.speed)*.003;
+    ctx.clearRect(0,0,240,240);
+    ctx.save();ctx.translate(120,120);ctx.rotate(-a);ctx.scale(scale,scale);
+    ctx.translate(-c.x,c.d);
+    const level=D.base(c.d);
+    ctx.fillStyle='#53657b';ctx.fillRect(-188,-level-270,360,260);
+    ctx.fillStyle='#182338';
+    ctx.beginPath();
+    for(let d=-310;d<=310;d+=5)ctx.lineTo(D.center(c.d+d)-D.edge(c.d+d),-c.d-d);
+    for(let d=310;d>=-310;d-=5)ctx.lineTo(D.center(c.d+d)+D.edge(c.d+d),-c.d-d);
+    ctx.fill();ctx.lineWidth=2.8;ctx.strokeStyle='#8aabc4';ctx.stroke();
+    ctx.beginPath();
+    for(let d=-310;d<=310;d+=6)ctx.lineTo(D.center(c.d+d),-c.d-d);
+    ctx.strokeStyle='#ffe198';ctx.lineWidth=1.7;ctx.stroke();
+    function dot(x,d,r,colour){
+      ctx.beginPath();ctx.arc(x,-d,r,0,Math.PI*2);ctx.fillStyle=colour;ctx.fill();
+    }
+    for(const [,x,d] of D.pads)dot(x,level+d,17,'#fb7493');
+    dot(110,level+150,26,'#57b9d1');ctx.fillStyle='#57b9d1';ctx.fillRect(56,-level-266,108,72);
+    if(t){
+      const f=Math.min(1,98/scale/Math.max(1,Math.hypot(t.x-c.x,t.d-c.d)));
+      dot(c.x+(t.x-c.x)*f,c.d+(t.d-c.d)*f,9/scale,'#64ffcc');
+    }else if(!D.paved(c.x,c.d)){
+      // Even kilometres from the road, the gold marker points back to it.
+      const toward=D.center(c.d)-c.x;
+      dot(c.x+Math.sign(toward)*Math.min(Math.abs(toward),98/scale),c.d,8/scale,'#ffe198');
+    }
+    ctx.restore();ctx.save();ctx.translate(120,120);ctx.rotate(c.yaw-a);
+    ctx.beginPath();ctx.moveTo(0,-20);ctx.lineTo(13,13);ctx.lineTo(0,8);ctx.lineTo(-13,13);ctx.closePath();
+    ctx.lineWidth=5;ctx.strokeStyle='#191f37';ctx.stroke();ctx.fillStyle='white';ctx.fill();ctx.restore();
+  };
+}

@@ -1,0 +1,312 @@
+#style-button {
+  right: var(--right);
+  top: calc(var(--top) + 65px);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 57px;
+  height: 60px;
+  font-size: 12px;
+  font-weight: 1000;
+  line-height: 1.15;
+  background: linear-gradient(170deg, #fffeee, #fff4fc 58%, #f4dfff);
+}
+#style-button svg {
+  width: 32px;
+  height: 29px;
+}
+#style-button.new-look::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  top: -2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #f04584;
+  border: 2px solid white;
+}
+@media (max-width: 900px), (max-height: 520px) {
+  #style-button {
+    top: calc(var(--top) + 54px);
+    width: 48px;
+    height: 51px;
+    font-size: 11px;
+  }
+  #style-button svg {
+    width: 26px;
+    height: 23px;
+  }
+}
+@media (max-width: 339px) {
+  #style-button {
+    top: calc(var(--top) + 101px);
+  }
+}
+/* Make room for the temporary Swim / Rides buttons. */
+#hud:has(:is(#ride-tools, #swim-button):not([hidden])) #style-button {
+  top: calc(var(--top) + 128px);
+}
+#hud:has(#ride-tools:not([hidden])):has(#swim-button:not([hidden])) #style-button {
+  top: calc(var(--top) + 182px);
+}
+@media (max-height: 480px) {
+  #hud:has(:is(#ride-tools, #swim-button):not([hidden])) #style-button {
+    top: var(--top);
+    right: calc(var(--right) + 184px);
+  }
+  #hud:has(#bike:not([hidden])):has(:is(#ride-tools, #swim-button):not([hidden])) #style-button {
+    top: calc(var(--top) + 129px);
+    right: var(--right);
+  }
+}
+body:has(#boutique[open]) #hud {
+  visibility: hidden;
+}
+#boutique {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  max-width: none;
+  overflow: hidden;
+}
+#boutique::backdrop {
+  backdrop-filter: none;
+  background: none;
+}
+#fitting-room {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  padding: 0 var(--right) var(--bottom) var(--left);
+}
+#mirror {
+  position: relative;
+  align-self: stretch;
+  cursor: grab;
+  flex: 1;
+  width: 100%;
+  touch-action: none;
+}
+#mirror:active {
+  cursor: grabbing;
+}
+#boutique button {
+  margin: 0;
+  font-weight: 950;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-width: 0;
+  width: auto;
+}
+#boutique #turn-look {
+  position: absolute;
+  z-index: 1;
+  bottom: 13px;
+  right: 0;
+  padding: 7px 12px;
+  background: #fff7ffed;
+  color: #854571;
+  gap: 5px;
+  font-size: 14px;
+}
+#style-card {
+  width: min(440px, 100%);
+  border: 3px solid white;
+  box-shadow:
+    0 4px #dd90a9,
+    0 9px 30px #86456d42;
+  border-radius: 30px;
+  background: linear-gradient(155deg, #fffcf4, #fff4f7 57%, #faeaff);
+  padding: 13px 16px 17px;
+  text-align: start;
+  max-height: 60%;
+  overflow-y: auto;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+}
+#style-card header,
+#look-details,
+#style-card footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#boutique-title {
+  font-size: clamp(21px, 5vw, 26px);
+}
+#boutique #cancel-look {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #ffe4ec;
+  color: #a64268;
+}
+#look-details {
+  font-size: 13px;
+  margin: 5px 0 7px;
+  min-height: 20px;
+}
+#look-name {
+  font-size: 16px;
+  font-weight: 1000;
+  color: #713756;
+}
+#look-goal {
+  color: #974770;
+  font-weight: 850;
+}
+#dresses,
+#headpieces {
+  display: grid;
+  gap: 7px;
+}
+#dresses {
+  grid-template-columns: repeat(6, 1fr);
+}
+#headpieces {
+  grid-template-columns: repeat(4, 1fr);
+  margin: 11px 0 15px;
+}
+#style-card :is(#dresses, #headpieces) button {
+  flex-direction: column;
+  background: #fffefd;
+  border: 2px solid #f5d8e3;
+  box-shadow: 0 2px #eed1df;
+  border-radius: 16px;
+  height: 60px;
+  font-size: 13px;
+}
+#style-card :is(#dresses, #headpieces) button[aria-pressed='true'] {
+  border-color: #ef3f81;
+  background: #ffe2f0;
+  box-shadow: 0 2px #cb336e;
+}
+#dresses svg {
+  width: 88%;
+  height: 44px;
+  stroke-width: 1.55;
+}
+#headpieces svg {
+  width: 42px;
+  height: 32px;
+  stroke-width: 1.8;
+}
+#dresses .locked {
+  position: absolute;
+  bottom: -2px;
+  right: -3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #784266;
+  border: 1px solid #fff;
+  stroke: white;
+  stroke-width: 1.7;
+}
+#boutique #pip-toggle {
+  height: 44px;
+  padding: 0 10px 0 5px;
+  gap: 6px;
+  background: #fff;
+  box-shadow: 0 2px #edd4e4;
+}
+#pip-toggle svg {
+  width: 34px;
+  height: 34px;
+}
+#pip-toggle i {
+  width: 32px;
+  height: 20px;
+  border-radius: 18px;
+  background: #a58099;
+  display: flex;
+  align-items: center;
+  padding: 3px;
+}
+#pip-toggle i::after {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: white;
+  border-radius: 50%;
+}
+#pip-toggle[aria-pressed='true'] i {
+  background: #db3779;
+  justify-content: flex-end;
+}
+#boutique #save-look {
+  flex: 1;
+  height: 44px;
+  background: linear-gradient(#ed4887, #cf2864);
+  color: white;
+  box-shadow: 0 3px #a91b55;
+}
+#boutique #save-look:disabled {
+  background: #eedce9;
+  color: #74546b;
+  box-shadow: 0 3px #d4b2c7;
+}
+@media (orientation: landscape) and (min-width: 565px) {
+  #fitting-room {
+    flex-direction: row;
+    padding-top: var(--top);
+    gap: 2vw;
+  }
+  #style-card {
+    width: clamp(286px, 44vw, 454px);
+    max-height: 100%;
+  }
+  #boutique #turn-look {
+    right: 0;
+    bottom: 2px;
+  }
+}
+@media (max-height: 660px), (max-width: 370px) {
+  #style-card {
+    padding: 8px 10px 11px;
+    border-radius: 22px;
+  }
+  #dresses,
+  #headpieces {
+    gap: 4px;
+  }
+  #style-card :is(#dresses, #headpieces) button {
+    height: 48px;
+    border-radius: 12px;
+    font-size: 11px;
+  }
+  #look-details {
+    font-size: 11px;
+    margin: 1px 0 5px;
+  }
+  #look-name {
+    font-size: 14px;
+  }
+  #headpieces {
+    margin: 8px 0 11px;
+  }
+  #headpieces svg {
+    width: 32px;
+    height: 27px;
+  }
+  #boutique #turn-look {
+    padding: 7px;
+    font-size: 12px;
+  }
+  #boutique #turn-look svg {
+    width: 20px;
+    height: 20px;
+  }
+}

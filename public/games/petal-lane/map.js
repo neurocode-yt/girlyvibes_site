@@ -4,6 +4,9 @@ function createMap(view) {
   const s = Town.state;
   const mini = document.getElementById('mini');
   const full = document.getElementById('chart');
+  const ar = new URLSearchParams(location.search).get('lang') === 'ar';
+  const trackButton = document.getElementById('track');
+  let target = null;
   const map = document.createElement('canvas');
   const units = 4;
   const width = 716,
@@ -270,6 +273,7 @@ function createMap(view) {
     pines: [-192, -184, 'Pines'],
     race: [195, 184, 'Circuit'],
     meadow: [0, 165, 'Meadow'],
+    road: [0, 241, 'Drive'],
   };
   const buttons = {};
   for (const [key, [x, z, short]] of Object.entries(positions)) {
@@ -282,6 +286,51 @@ function createMap(view) {
     button.dataset.place = key;
     document.getElementById('trips').append(button);
     buttons[key] = button;
+  }
+  function distanceTo(chest) {
+    return Math.hypot(chest.x - s.x, chest.z - s.z);
+  }
+  function nearest() {
+    let best = null;
+    Valley.secrets.forEach((chest, id) => {
+      if (!s.opened.has(id) && (!best || distanceTo(chest) < distanceTo(best))) best = chest;
+    });
+    return best;
+  }
+  // Keep the selected chest fixed as the player moves past other secrets.
+  function guide(c, wide, overview) {
+    const d = distanceTo(target);
+    const radius = overview ? 14 : wide ? 5 : 4.4;
+    const k = wide ? 1 : THREE.MathUtils.clamp(d, 8, 21) / Math.max(d, 0.01);
+    const dx = (target.x - s.x) * k, dz = (target.z - s.z) * k;
+    c.save();
+    c.translate(s.x, s.z);
+    c.strokeStyle = '#ae2268';
+    c.lineWidth = radius * 0.39;
+    c.lineCap = c.lineJoin = 'round';
+    c.setLineDash([0.1, radius * 0.88]);
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(dx, dz);
+    c.stroke();
+    c.setLineDash([]);
+    c.translate(dx, dz);
+    c.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = i * Math.PI / 5;
+      const r = radius * (i % 2 ? 0.52 : 1);
+      c.lineTo(Math.sin(a) * r, -Math.cos(a) * r);
+    }
+    c.closePath();
+    c.strokeStyle = '#fff';
+    c.lineWidth = radius * 0.76;
+    c.stroke();
+    c.strokeStyle = '#c12b70';
+    c.lineWidth = radius * 0.38;
+    c.stroke();
+    c.fillStyle = '#ffef78';
+    c.fill();
+    c.restore();
   }
   function draw(canvas, wide) {
     const c = canvas.getContext('2d');
@@ -364,6 +413,7 @@ function createMap(view) {
         c.fillText(name, x, z);
       }
     }
+    if (target && !underground) guide(c, wide, overview);
     c.translate(overview && underground ? 0 : s.x, overview && underground ? north + 1 : s.z);
     c.rotate(-view.rotation.y);
     const r = overview ? 9.6 : wide ? 4.1 : 3.68;
@@ -384,6 +434,7 @@ function createMap(view) {
     lastX = Infinity,
     lastZ = Infinity;
   function update() {
+    if (target && (s.z < north || s.opened.has(Valley.secrets.indexOf(target)))) stop();
     if (s.time - last < 0.075 && Math.hypot(s.x - lastX, s.z - lastZ) < 2) return;
     last = s.time;
     lastX = s.x;
@@ -395,22 +446,46 @@ function createMap(view) {
     document.getElementById('trips').hidden = on;
     const button = document.getElementById('zoom');
     const cave = s.z < north;
-    button.textContent = on ? 'Full map' : cave ? 'Cave map' : 'Zoom in';
+    button.textContent = ar
+      ? on ? 'الخريطة كاملة' : cave ? 'خريطة الكهف' : 'تكبير'
+      : on ? 'Full map' : cave ? 'Cave map' : 'Zoom in';
     document.getElementById('map-heading').textContent =
       cave && on ? (WavePark.inside(s.z) ? 'Moonwave Waterpark' : 'Moonfall Cavern') : 'Treasure Valley';
     button.setAttribute('aria-pressed', String(on));
     document.getElementById('travel-hint').textContent = on
       ? Valley.district(s.x, s.z)
-      : 'Tap a name to travel';
+      : ar ? 'اضغطي على اسم للسفر' : 'Tap a name to travel';
     draw(full, true);
   }
   document.getElementById('zoom').onclick = () => changeZoom(!zoomed);
   function show() {
     changeZoom(s.z < north);
     document.getElementById('found').textContent =
-      s.opened.size + ' / ' + Valley.secrets.length + ' chests';
-    const clue = Valley.secrets.find((p, i) => !s.opened.has(i));
-    document.getElementById('clue').textContent = clue ? clue.hint : 'You found every hidden chest!';
+      s.opened.size + ' / ' + Valley.secrets.length + (ar ? ' صندوقًا' : ' chests');
+    const clue = target || nearest();
+    const text = document.getElementById('clue-text');
+    text.dir = ar ? 'rtl' : 'ltr';
+    if (!clue) text.textContent = ar ? 'وجدتِ كل الكنوز!' : 'You found every hidden chest!';
+    else if (s.z < north) text.textContent = ar ? 'عودي إلى الوادي للبحث عن الكنوز.' : 'Return to the valley to track a chest.';
+    else text.textContent = ar ? clue.ar : clue.hint;
+    trackButton.hidden = !clue || s.z < north;
+    trackButton.textContent = target
+      ? (ar ? 'إيقاف التتبع' : 'Stop tracking')
+      : (ar ? 'تتبّعي الصندوق' : 'Track chest');
   }
-  return { update, show, buttons };
+  function stop() {
+    target = null;
+    last = -1;
+  }
+  function track() {
+    if (target) return stop();
+    target = nearest();
+    last = -1;
+  }
+  function distance() {
+    if (!target) return '';
+    const meters = Math.round(distanceTo(target));
+    return ar ? 'الصندوق · ' + meters + ' م' : 'Chest · ' + meters + ' m';
+  }
+  return { update, show, buttons, track, stop, distance };
 }

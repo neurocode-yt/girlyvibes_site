@@ -1,0 +1,264 @@
+// The same dimensions drive the road mesh, ramp and tyre contact.
+const ScenicDrive=(()=>{
+  const {clamp,damp}=THREE.MathUtils;
+  const spacing=1440, wheelbase=2.70, radius=.357, lanes=26, coastLanes=12, width=4;
+  const fieldStart=300,fieldSize=240;
+  const base=d=>Math.floor((d+340)/spacing)*spacing;
+  const center=d=>{
+    const t=d-base(d);
+    const u=t<0?t+spacing:t;
+    return u<=280||u>=spacing-180?0:62*Math.sin((u-280)*2*Math.PI/(spacing-460))**3;
+  };
+  const heading=d=>Math.atan((center(d+.5)-center(d-.5)));
+  const garage={x:110,d:150,r:26,half:7,top:18,end:4*Math.PI,bridge:194,
+    left:56,right:164,back:266,launch:132,opening:12};
+  const pads=[[0,-87,82],[1,-142,82],[2,-93,191],[3,-153,192]];
+  const sites={road:[2,-150],stunts:[-87,22],garage:[84,72],drift:[-142,57],coast:[center(475)+2,475],
+    fields:[fieldStart+60,0],sky:[garage.launch,201]};
+  // Use the same lane counts for the asphalt, markings, gantries and assist.
+  function edge(d){
+    const t=d-base(d);
+    return width*.5*(coastLanes+(lanes-coastLanes)*THREE.MathUtils.smoothstep(Math.min(t+58,338-t),0,68));
+  }
+  function paved(x,d){
+    const t=d-base(d);
+    return Math.abs(x-center(d))<=edge(d)+1 || (t>=10&&t<=270&&x>=-188&&x<=172);
+  }
+  // Shared by the mesh and suspension. All obstacles taper to level ground
+  // on every side so a sideways approach never hits a vertical wall.
+  function profile(type,x,d){
+    const bell=t=>Math.abs(t)<1?.5+.5*Math.cos(Math.PI*t):0;
+    const flat=(t,w,r)=>bell(Math.max(0,Math.abs(t)-w)/r);
+    if(type===0)return 4.2*bell(d/17)*flat(x,8,15);
+    if(type===1||type===4)return 0; // flat donut pad
+    if(type===2)return 2.7*bell((Math.hypot(x,d)-22)/10);
+    return 2.8*(bell((x-13)/11)+bell((x+13)/11))*flat(d,7,12);
+  }
+  // Beyond the city, repeat seamless grass and dirt jumps in both directions.
+  // Keep actual coordinates continuous so jump distances and tyre marks persist.
+  function fieldHeight(x,d){
+    const u=(Math.abs(x)-fieldStart)%fieldSize,v=THREE.MathUtils.euclideanModulo(d,fieldSize);
+    function hill(a,b,w,l,h){
+      const r=((u-a)/w)**2+((v-b)/l)**2;
+      return r<1?h*(1-r)**3:0;
+    }
+    return hill(60,70,44,21,4.7)+hill(160,52,24,39,3.2)+hill(109,162,86,44,6.2)+hill(204,197,23,23,3);
+  }
+  function height(x,d){
+    if(Math.abs(x)>=fieldStart)return fieldHeight(x,d);
+    const t=d-base(d);
+    if(x<-53 && t>40 && t<230){
+      for(const [type,u,v] of pads){
+        if(Math.abs(x-u)<=33&&Math.abs(t-v)<=33)return profile(type,x-u,t-v);
+      }
+    }
+    return 0;
+  }
+  // Distance along the two-turn helix, then a level bridge to the deck.
+  const g=garage, arc=g.r*g.end, total=arc+g.bridge-g.d;
+  function path(s,offset=0){
+    const a=Math.min(s,arc)/g.r;
+    return {x:g.x-(g.r-offset)*Math.cos(a),d:g.d+(g.r-offset)*Math.sin(a)+Math.max(0,s-arc),
+      y:Math.min(1,s/arc)*g.top,a};
+  }
+  function join(c,level,down){
+    const facing=Math.cos(c.yaw)<0?Math.PI:0;
+    c.ramp={s:down?total:0,level,facing,offset:clamp(c.x-(g.x-g.r),-4,4)};
+    c.speed=clamp(c.speed,-6,10);
+    c.air=c.vy=c.slide=c.rate=c.slip=c.hand=0;c.drifting=false;c.deck=false;
+  }
+  function climb(c,dt,input){
+    const r=c.ramp,sign=input.reverse?-1:1,old=c.speed;
+    c.braking=!!input.brake;
+    const accel=input.brake?-9:input.gas?3.7:-1.7;
+    c.speed=sign*clamp(Math.abs(old)+accel*dt,0,sign<0?6:10);
+    c.throttle=input.brake?0:input.gas;
+    const travel=c.speed*dt,ds=travel*Math.cos(r.facing);
+    r.s=clamp(r.s+ds,0,total);
+    r.offset=clamp(r.offset+input.turn*travel*.34,-g.half+2,g.half-2);
+    const p=path(r.s,r.offset);
+    c.x=p.x;c.d=p.d+r.level;c.y=p.y;
+    c.yaw=c.course=p.a+r.facing;
+    c.steer=damp(c.steer,(r.s<arc?Math.cos(r.facing)*.1:0)+input.turn*.15,6,dt);
+    c.tilt=damp(c.tilt,r.s<arc?Math.cos(r.facing)*Math.atan(g.top/arc):0,9,dt);
+    c.pitch=c.bank=c.roll=c.impact=0;
+    c.travel+=Math.abs(travel);c.wheel=(c.wheel-travel/radius)%(2*Math.PI);
+    if((r.s===total&&ds>0)||(r.s===0&&ds<0)){
+      c.deck=r.s===total;c.ramp=null;
+      c.throttle=0;c.d+=Math.sign(ds)*.02;
+    }
+  }
+  const signX=lanes*width*.5+10;
+  const columns=[[-signX,12],[signX,12]];
+  for(const d of [-121,-69])for(const k of [-1,1])columns.push([k*(edge(d)+2.8),d]);
+  for(const x of [g.left+1,g.right-1])
+    for(let d=g.bridge+1;d<g.back;d+=17)columns.push([x,d]);
+  for(const k of [-1,1]){
+    columns.push([84+k*7.5,149],[84+k*8,154],[84+k*8,186]);
+  }
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6;
+    columns.push([g.x-17*Math.cos(a),g.d+17*Math.sin(a)]);
+  }
+  function contact(c,obstacles){
+    const level=base(c.d),t=c.d-level;
+    const inGate=Math.abs(c.x-(g.x-g.r))<g.half-1;
+    const north=Math.cos(c.course)*c.speed;
+    if(c.deck){
+      if(inGate&&t<=g.bridge&&north<0){join(c,level,true);return;}
+      const opening=Math.abs(c.x-g.launch)<g.opening-1.3;
+      if(opening&&t>=g.back&&north>0){
+        c.deck=false;c.vy=0;
+        return;
+      }
+      const x=clamp(c.x,g.left+1.7,g.right-1.7);
+      const d=level+clamp(t,inGate?g.bridge:g.bridge+1.7,opening?g.back:g.back-1.7);
+      if(x!==c.x||Math.abs(d-c.d)>1e-7)impact(c,.72);
+      c.x=x;c.d=d;return;
+    }
+    if(inGate&&t>=g.d&&t<g.d+1&&north>0&&!c.air){join(c,level,false);return;}
+    if(t>=-125&&t<274&&Math.abs(c.x)>23&&Math.abs(c.x)<175){
+      for(const [u,v] of columns){
+        if(c.y>(v<0?21.6:v===12||v===149?6.3:18))continue;
+        const dx=c.x-u,dd=c.d-level-v;
+        const r=Math.hypot(dx,dd);
+        if(r<2.15){
+          c.x=u+2.15*(r?dx/r:1);c.d=level+v+2.15*dd/(r||1);
+          impact(c,.55);
+        }
+      }
+    }
+    // Only solid objects stop the car. Road edges and plaza borders are open.
+    const bucket=obstacles?.get(Math.floor(t/24));
+    if(!bucket||Math.abs(c.x)>fieldStart)return;
+    for(const o of bucket){
+      if(c.y>o.h)continue;
+      const dx=c.x-o.x,dd=c.d-level-o.d;
+      const across=o.rx-Math.abs(dx),along=o.rd-Math.abs(dd);
+      if(across<=0||along<=0)continue;
+      if(across<along)c.x+=Math.sign(dx||1)*across;
+      else c.d+=Math.sign(dd||1)*along;
+      impact(c,o.rx>3?.4:.72);
+    }
+  }
+  function impact(c,scale){
+    if(!c.cooldown&&Math.abs(c.speed)>4&&scale<.98){
+      c.hits++;c.cooldown=.45;c.hit=Math.min(1,Math.abs(c.speed)/25);
+      c.speed*=scale;
+    }else if(scale<.98)c.speed*=.98;
+  }
+  // Motor, dash and sound all use this gearbox. Values are road speeds in m/s
+  // at the shift point. A separate downshift threshold avoids gear hunting.
+  const gears=[15.8,25.2,35.1,45,55.6,66.2,87];
+  function transmission(c,dt){
+    const v=Math.abs(c.speed),old=c.gear;
+    c.shift=Math.max(0,c.shift-dt);
+    if(c.speed<0||v<1)c.gear=1;
+    else if(!c.shift){
+      if(c.gear<gears.length&&v>gears[c.gear-1])c.gear++;
+      else if(c.gear>1&&v<gears[c.gear-2]*.77)c.gear--;
+    }
+    if(old!==c.gear){c.shift=old<c.gear?.145:.105;c.shifts++;}
+    const clutch=Math.max(950+2050*c.throttle,v*8180/gears[c.gear-1]);
+    const goal=clamp(clutch+c.throttle*210+(c.drifting?970:0)+c.air*2300,950,8500);
+    c.rpm=damp(c.rpm,goal,c.shift?22:12,dt);
+  }
+  function start(site="road"){
+    const [x,d]=sites[site];
+    const deck=site==='sky';
+    return {x,d,gear:1,shift:0,shifts:0,rpm:950,boost:1,boosting:false,lockout:false,
+      slip:0,hand:0,hit:0,hits:0,cooldown:0,deck,ramp:null,y:deck?g.top:height(x,d),vy:0,speed:0,throttle:0,yaw:heading(d),course:heading(d),steer:0,rate:0,wheel:0,
+      tilt:0,bank:0,pitch:0,roll:0,travel:0,braking:false,drifting:false,
+      air:0,airDistance:0,jumps:0,lastJump:0,slide:0,lastSlide:0,slides:0,impact:0};
+  }
+  function step(c,dt,input){
+    if(!(dt>0))return;
+    c.hit=damp(c.hit,0,8,dt);
+    c.cooldown=Math.max(0,c.cooldown-dt);
+    c.boosting=false;
+    if(c.ramp){
+      climb(c,dt,input);transmission(c,dt);return;
+    }
+    const old=c.speed,speed=Math.abs(old),grounded=!c.air;
+    const dir=input.reverse?-1:1,turn=clamp(input.turn,-1,1);
+    const brake=!!input.brake||old*dir<-.15;
+    const hand=grounded&&!!input.drift&&old>3&&!brake;
+    c.hand=damp(c.hand,+hand,hand?12:5,dt);
+    c.braking=brake||hand;
+    const sx=Math.sin(c.course),sd=Math.cos(c.course);
+    if(c.boost>.24)c.lockout=false;
+    if(grounded){
+      const grade=c.deck?0:height(c.x+.5*sx,c.d+.5*sd)-height(c.x-.5*sx,c.d-.5*sd);
+      c.throttle=damp(c.throttle,brake?0:input.gas,input.gas?12:16,dt);
+      c.boosting=!!(input.boost&&!c.lockout&&c.boost>0&&input.gas&&!brake&&!hand&&dir>0);
+      c.boost=clamp(c.boost+dt*(c.boosting?-.28:c.drifting?.19:.042),0,1);
+      if(!c.boost)c.lockout=true;
+      const limit=dir<0?9:c.boosting?86:input.sport?74:42;
+      const torque=dir<0?6:input.sport?11.9:8;
+      const push=brake?0:c.throttle*(c.shift>.062?.23:1)*torque/(1+.010*speed)+(c.boosting?10:0);
+      const scrub=c.hand*(1.1+speed*(.17+.095*Math.abs(turn)));
+      const drag=(paved(c.x,c.d)?0:1.6)+.42+.0011*speed*speed+scrub+(brake?16:0)+(1-c.throttle)*.58;
+      const dv=push-drag-(speed>.15||push?dir*9.81*grade:0);
+      c.speed=(brake?Math.sign(old):dir)*clamp(speed+dv*dt,0,Math.max(limit,speed-6*dt));
+      if((brake||!input.gas)&&speed<.18){c.speed=0;c.throttle=0;}
+    }
+    // Map full lock to a turn rate instead of cutting steering twice at speed.
+    // Quick taps change lanes, sustained pressure carves a much tighter arc.
+    const maxRate=(1.58/(1+.013*speed))*(input.steering??1)+.43*c.hand;
+    const lock=Math.min(.56,Math.atan(wheelbase*maxRate/Math.max(1,speed)));
+    const steering=turn*(.7+.3*Math.abs(turn));
+    c.steer=damp(c.steer,steering*lock,turn?15:21,dt);
+    const target=clamp(c.speed*Math.tan(c.steer)/wheelbase,-maxRate,maxRate);
+    c.rate=damp(c.rate,grounded?target:0,grounded?(turn?16:21):3,dt);
+    const road=heading(c.d),delta=Math.atan2(Math.sin(road-c.yaw),Math.cos(road-c.yaw));
+    const guide=!turn&&c.hand<.04&&!c.deck&&grounded&&Math.abs(c.x-center(c.d))<edge(c.d)&&
+      Math.abs(delta)<.48&&input.assist!==false&&!c.cooldown;
+    if(guide){
+      const weight=1-THREE.MathUtils.smoothstep(Math.abs(delta),.18,.48);
+      const bend=heading(c.d+c.speed*dt*Math.cos(c.course))-road;
+      c.yaw+=weight*(bend+delta*Math.min(1,dt*4)*Math.min(1,speed/3));
+    }
+    c.yaw+=c.rate*dt;
+    if(grounded){
+      const slip=clamp(c.rate*(speed*.0004+c.hand*.67),-.92,.92);
+      c.course=damp(c.course,c.yaw-slip,c.hand>.12?4.5:21,dt);
+      if(guide&&Math.abs(delta)<.012)c.course=c.yaw;
+    }
+    c.course=c.yaw-clamp(c.yaw-c.course,-1.08,1.08);
+    c.slip=c.yaw-c.course;
+    const dist=c.speed*dt,px=c.x,pd=c.d;
+    c.x+=Math.sin(c.course)*dist;c.d+=Math.cos(c.course)*dist;
+    contact(c,input.obstacles);
+    c.travel+=Math.min(Math.abs(dist),Math.hypot(c.x-px,c.d-pd));
+    c.wheel=(c.wheel-dist/radius)%(2*Math.PI);
+    transmission(c,dt);
+    if(c.ramp)return;
+    const ground=c.deck?g.top:height(c.x,c.d);
+    const predicted=c.y+(c.vy-4.905*dt)*dt;
+    c.impact=damp(c.impact,0,10,dt);
+    if(predicted>ground+(grounded?.0009:0)){
+      c.y=predicted;c.vy-=9.81*dt;c.air+=dt;c.airDistance+=Math.abs(dist);
+      c.tilt=damp(c.tilt,Math.atan2(c.vy,Math.max(10,speed))*dir,3,dt);
+      c.bank=damp(c.bank,0,3,dt);
+    }else{
+      if(c.air>.22){
+        c.jumps++;c.lastJump=c.airDistance;c.impact=Math.min(.13,Math.abs(c.vy)*.012);
+      }
+      c.vy=grounded?(ground-c.y)/dt:0;
+      c.y=ground;c.air=0;c.airDistance=0;
+      const x=Math.sin(c.yaw),d=Math.cos(c.yaw);
+      const slope=(u,v)=>Math.atan((height(c.x+u,c.d+v)-height(c.x-u,c.d-v))*.5);
+      c.tilt=damp(c.tilt,slope(x,d),22,dt);
+      c.bank=damp(c.bank,slope(d,-x),22,dt);
+    }
+    c.drifting=c.hand>.08&&Math.abs(c.slip)>.16&&!c.air&&c.speed>4&&!c.cooldown;
+    if(c.drifting)c.slide+=Math.abs(dist);
+    else if(c.slide){
+      if(c.slide>3){c.lastSlide=c.slide;c.slides++;}
+      c.slide=0;
+    }
+    c.roll=damp(c.roll,clamp(c.speed*c.rate*.003,-.06,.06),6,dt);
+    c.pitch=damp(c.pitch,clamp((c.speed-old)/dt*.005,-.055,.035),7,dt);
+  }
+  return {start,step,edge,paved,gears,height,profile,base,center,heading,garage,path,pads,sites,spacing,wheelbase,radius,lanes,coastLanes,width,arc,total,fieldStart,fieldSize,signX};
+})();

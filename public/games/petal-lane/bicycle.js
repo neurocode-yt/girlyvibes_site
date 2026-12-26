@@ -22,6 +22,7 @@ function createBicycle(parent) {
   hardware.position.copy(fork.position).negate();
   bike.add(fork);
   fork.add(hardware);
+  hardware.name = 'kitten-basket';
   const front = Art.scenery(hardware);
   const frame = Art.scenery(bike);
   const { beam, ball, box, heart } = frame;

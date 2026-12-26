@@ -113,6 +113,16 @@ function createCharacter(scene) {
   skirt(0.154, -0.168, 0.165, 0.418, 0.014, cream);
   skirt(0.167, -0.12, 0.166, 0.426, 0.012, rose);
   skirt(-0.059, -0.088, 0.406, 0.422, 0.01, petal);
+  const trim = Art.scenery(dress);
+  for (let i = 0; i < 12; i++) {
+    const a = (pi * i) / 6;
+    trim.local(.408 * Math.sin(a), -.031, .355 * Math.cos(a), a, () => {
+      trim.heart(0, 0, 0, .037, cream);
+      trim.ball(0, .03, -.006, .008, .01, .008, gold);
+    });
+  }
+  trim.finish();
+  dress.children.forEach((mesh) => (mesh.castShadow = false));
   for (let i = 0; i < 24; i++) {
     const a = (i * pi) / 12;
     puff(dress, cream, 0.377 * Math.sin(a), -0.159, 0.33 * Math.cos(a), 0.064, 0.04, 0.064);
@@ -319,6 +329,57 @@ function createCharacter(scene) {
   }
   puff(bow, ruby, 0, 0, -0.066, 0.08, 0.104, 0.059);
   puff(bow, rose, 0, 0.011, -0.093, 0.071, 0.099, 0.054);
+  heart(bow, gold, 0, .011, -.151, .075);
+  const hats = {
+    flowers: group(head), crown: group(head), ears: group(head),
+  };
+  const garland = Art.scenery(hats.flowers);
+  for (let i = 0; i < 14; i++) {
+    const a = (2 * pi * i) / 14;
+    garland.local(.364 * Math.sin(a), .433 + .016 * Math.cos(a * 5), .36 * Math.cos(a) - .103, a, () => {
+      for (let j = 0; j < 5; j++) {
+        const b = (2 * pi * j) / 5 + i;
+        garland.ball(.058 * Math.sin(b), .058 * Math.cos(b), .017, .034, .047, .03,
+          i % 2 ? 0xffadc6 : cream, 0, 0, -b);
+      }
+      garland.ball(0, 0, .049, .039, .039, .028, gold);
+      garland.ball(.078, -.055, 0, .061, .024, .014, 0x77bd77, 0, 0, .63);
+    });
+  }
+  garland.finish();
+  hats.flowers.children.forEach((mesh) => (mesh.castShadow = false));
+  const crown = hats.crown;
+  crown.position.set(0, .505, -.09);
+  rod(crown, gold, 0, .043, 0, .304, .277, .104);
+  rod(crown, 0xffe794, 0, .026, 0, .291, .29, .021);
+  for (let i = 0; i < 8; i++) {
+    const a = (pi * i) / 4;
+    const point = group(crown, .255 * Math.sin(a), 0, .255 * Math.cos(a));
+    point.rotation.y = a;
+    const h = i % 2 ? .139 : .21;
+    const tip = part(point, new THREE.ConeGeometry(.126, h, 4), gold, 0, .078+h/2, .03);
+    tip.scale.z = .63;
+    tip.rotation.x = .18;
+    puff(point, cream, 0, .076 + h, .03 + h * .18, .035, .036, .035);
+    if (i % 2 === 0) heart(point, rose, 0, .102, .098, .081);
+  }
+  for (const side of [-1, 1]) {
+    const ear = group(hats.ears, .171 * side, .482, -.119);
+    ear.rotation.z = -side * .27;
+    puff(ear, cream, 0, .184, 0, .116, .278, .092);
+    puff(ear, petal, 0, .212, .048, .069, .202, .056);
+  }
+  let currentLook;
+  function styleOutfit(style, inGear) {
+    if (currentLook !== style.look) {
+      currentLook = style.look;
+      const colors = Wardrobe.palette(currentLook);
+      palette.get(rose).color.set(colors[0]);
+      palette.get(ruby).color.set(colors[1]);
+      palette.get(petal).color.set(colors[2]);
+    }
+    for (const key in hats) hats[key].visible = !inGear && key === style.hat;
+  }
   for (let k = -6; k <= 6; k++) {
     const a = k * 0.175;
     const line = [];
@@ -472,6 +533,7 @@ function createCharacter(scene) {
   }
   return function animate(s) {
     const inGear = !!s.swim || !!s.tower;
+    styleOutfit(s.style, inGear);
     dress.visible = !inGear;
     for (const item of gear) item.visible = inGear;
     for (const shoe of shoes) shoe.visible = !inGear;

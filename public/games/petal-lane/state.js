@@ -102,6 +102,7 @@ const Town = (() => {
     landing: 0,
     time: 0,
     sky: ValleyClock.restore(saved.sky),
+    style: Wardrobe.restore(saved.style, collected.size + opened.size * Valley.reward, opened.size),
     lastLook: -Infinity,
     looking: false,
     moveYaw: null,
@@ -136,6 +137,7 @@ const Town = (() => {
           opened: [...opened],
           sensitivity: state.sensitivity,
           sky: state.sky,
+          style: state.style,
           sound: state.sound,
           music: state.music,
         }),
@@ -418,15 +420,17 @@ const Town = (() => {
       if (hoop && (!s.stunt.launch || s.y < 2)) continue;
       if (!collected.has(i) && (s.x - x) ** 2 + (s.z - z) ** 2 < 1.05 ** 2) {
         collected.add(i);
+        const rewards = Wardrobe.earn(s.style, s.amount, opened.size);
         save();
-        onCollect(i);
+        onCollect(i, rewards);
       }
     }
     Valley.secrets.forEach(({ x, z }, id) => {
       if (opened.has(id) || Math.hypot(s.x - x, s.z - z) > 1.85) return;
       opened.add(id);
+      const rewards = Wardrobe.earn(s.style, s.amount, opened.size);
       save();
-      onCollect(coins.length + id);
+      onCollect(coins.length + id, rewards);
     });
   }
   // Keep the lane enclosed, with a wide, continuous crossing through the garden gate.

@@ -161,5 +161,5 @@ function buildTerrain(scene, surfaces, wind) {
   mow(58, -30, 12.91, 14.48, true);
   for (const [x, z, r] of Valley.ponds) mow(x, z, r + 0.36, r + 0.36, true);
   const update = wildGrass(scene, wind, paths, new THREE.Vector3(originX, originZ, width));
-  return { isPath, canGrow, shade, canopy, mow, finish, update };
+  return { isPath, canGrow, shade, canopy, mow, finish, update, material };
 }

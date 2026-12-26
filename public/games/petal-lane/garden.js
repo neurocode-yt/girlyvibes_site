@@ -242,7 +242,12 @@ function buildGarden(scene, art, meadow) {
     hedge(x, 0.63, -49.39 + rng() * 0.41, 1.47, h, 1.61);
     hedge(x + 0.45, 0.36, -48.22, 0.88, 0.6 + rng() * 0.47, 0.79);
     if (i % 3 === 0) plant(3, x, 0.23, -47.43, 1.1, 0.91);
-    if (i % 4 === 0 && (x < 0 || x > 12)) tree(x, -52 - rng() * 3, 1.18, i % 3 === 0);
+    if (i % 4 === 0 && (x < 0 || x > 12)) {
+      // Frame the hedge maze instead of planting a tree in its south wall.
+      // The camera needs room above the hedge to see the treasure inside.
+      const edge = x > 20 ? 33 : x > 12 ? 13.5 : x;
+      tree(edge, -52 - rng() * 3, 1.18, i % 3 === 0);
+    }
   }
   Town.barrier(-13.7, -48.65, 23.8, 0.96, 0.25, 1.9);
   Town.barrier(17.7, -48.65, 16.5, 0.96, 0.25, 1.9);

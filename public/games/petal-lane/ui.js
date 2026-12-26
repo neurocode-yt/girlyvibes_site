@@ -1,4 +1,4 @@
-function createUI(canvas, view) {
+function createUI(canvas, view, renderer) {
   const s = Town.state;
   const el = (id) => document.getElementById(id);
   const keys = new Set(),
@@ -164,9 +164,15 @@ function createUI(canvas, view) {
   }
   bindTap('open-map', toggleMap);
   el('close-map').onclick = toggleMap;
+  el('track').onclick = () => {
+    chart.track();
+    toggleMap();
+  };
   function visit(place) {
     clear();
+    chart.stop();
     Town.travel(place);
+    if (place === "road") input.driveRequested = true;
     bikeIcon();
     if (atlas.open) toggleMap();
     el('retry').blur();
@@ -255,18 +261,43 @@ function createUI(canvas, view) {
     el('amount').textContent = s.amount;
     el('total').textContent = Town.total;
   }
-  function collected(treasure) {
-    count();
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  function coinFlight() {
+    if (reducedMotion.matches) return;
+    const rect = el('coin-art').getBoundingClientRect();
+    // Reuse the counter artwork, including its gold gradient.
+    const coin = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    coin.setAttribute('aria-hidden', 'true');
+    coin.setAttribute('viewBox', '0 0 56 56');
+    coin.innerHTML = '<use href="#coin-art"/>';
+    coin.style.cssText = 'top:0;left:0;width:32px;height:32px;pointer-events:none';
+    el('hud').append(coin);
+    const x = innerWidth * 0.5 - 16, y = innerHeight * 0.55 - 16;
+    const endX = rect.left + rect.width / 2 - 16, endY = rect.top + rect.height / 2 - 16;
+    const flight = coin.animate([
+      { transform: `translate(${x}px, ${y}px) scale(.4)`, opacity: 0 },
+      { transform: `translate(${x * 0.9}px, ${y * 0.65}px) scale(1.15)`, opacity: 1, offset: 0.32 },
+      { transform: `translate(${endX}px, ${endY}px) scale(.8)`, opacity: 1 },
+    ], { duration: 480, easing: 'ease-in' });
+    flight.onfinish = flight.oncancel = () => coin.remove();
     el('counter').animate([{ scale: 1 }, { scale: 1.14, offset: 0.34 }, { scale: 1 }], {
       duration: 300,
+      delay: 380,
     });
+  }
+  function collected(treasure, rewards) {
+    count();
+    coinFlight();
     const complete = s.amount === Town.total;
     chime(complete || treasure ? [523, 659, 784, 1046, 1318, 1568] : [880, 1318]);
-    if (complete || treasure) {
+    if (complete || treasure || rewards.length) {
       clearTimeout(winTimer);
+      const ar = new URLSearchParams(location.search).get('lang') === 'ar';
+      const prize = treasure ? (ar ? 'كنز! +' + Valley.reward : 'Treasure! +' + Valley.reward + ' coins') : '';
+      const unlocked = rewards.length ? boutique.reward(rewards) : '';
       el('win').textContent = complete
-        ? 'All coins and treasures found!'
-        : 'Treasure! +' + Valley.reward + ' coins';
+        ? (ar ? 'جمعتِ كل العملات والكنوز!' : 'All coins and treasures found!')
+        : [prize, unlocked].filter(Boolean).join(' · ');
       el('win').hidden = false;
       winTimer = setTimeout(() => (el('win').hidden = true), 4200);
     }
@@ -321,14 +352,18 @@ function createUI(canvas, view) {
     showSensitivity();
   };
   sensitivity.onchange = () => Town.save();
-  const skyUI = createSkyUI(s.sky, () => {
+  function pausePreview() {
     clear();
     s.running = false;
     syncSound();
-  }, () => {
+  }
+  function resumePreview() {
     s.running = true;
     readySound();
-  });
+  }
+  const skyUI = createSkyUI(s.sky, pausePreview, resumePreview);
+  const boutique = createBoutique(renderer, pausePreview, resumePreview);
+  bindTap('style-button', boutique.toggle);
   bindTap('sky-button', skyUI.toggle);
   bindTap('pause', pause);
   el('resume').onclick = resume;
@@ -337,12 +372,14 @@ function createUI(canvas, view) {
     resume();
   };
   el('visit').onclick = () => {
+    chart.stop();
     Town.travel(s.z < 0);
     resume();
   };
   el('restart').onclick = () => {
     clearTimeout(winTimer);
     el('win').hidden = true;
+    chart.stop();
     Town.restart();
     bikeIcon();
     count();
@@ -370,6 +407,10 @@ function createUI(canvas, view) {
   });
   window.addEventListener('pointerdown', readySound);
   window.addEventListener('keydown', (event) => {
+    if (event.code === 'KeyG' && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      if (!event.repeat) boutique.toggle();
+      return;
+    }
     if (event.code === 'KeyT' && !event.altKey && !event.ctrlKey && !event.metaKey) {
       if (!event.repeat) skyUI.toggle();
       return;
@@ -482,6 +523,9 @@ function createUI(canvas, view) {
     if (vertical) tiltView(1.35 * vertical * dt);
   }
   const input = {
+    reset: clear,
+    syncSound,
+    driveRequested: false,
     jump: false,
     motion() {
       const forward = down('KeyW', 'ArrowUp') - down('KeyS', 'ArrowDown');
@@ -577,7 +621,8 @@ function createUI(canvas, view) {
     chart.update();
     rideControls();
     const next =
-      (s.tower && 'Dive Tower') || s.ride?.spec.title || (s.swim?.b.channel ? Swimming.area(s) : Valley.district(s.x, s.z));
+      (s.tower && 'Dive Tower') || s.ride?.spec.title || chart.distance() ||
+      (s.swim?.b.channel ? Swimming.area(s) : Valley.district(s.x, s.z));
     if (district.textContent !== next) district.textContent = next;
     const park = StarPark.inside(s.x, s.z);
     const hud = el('stunts');
@@ -599,7 +644,7 @@ function createUI(canvas, view) {
       if (el('trick').textContent !== text) el('trick').textContent = text;
     }
   }
-  return { input, collected, updatePlace, updateLook, skyPanel: skyUI.panel };
+  return { input, collected, updatePlace, updateLook, skyPanel: skyUI.panel, boutique };
 }
 if (new URLSearchParams(location.search).get("lang") === "ar") {
   const arcade = document.getElementById("arcade");

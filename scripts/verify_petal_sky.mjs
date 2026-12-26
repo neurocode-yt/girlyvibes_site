@@ -7,10 +7,12 @@ import * as THREE from "three";
 
 const source = (name) =>
   readFileSync(new URL(`../public/games/petal-lane/${name}.js`, import.meta.url), "utf8");
-const { clock, createSky } = runInNewContext(
-  [source("sky-clock"), source("sky"), "({ clock: ValleyClock, createSky: createValleySky })"].join(
-    "\n",
-  ),
+const { clock, createSky, weatherSurface } = runInNewContext(
+  [
+    source("sky-clock"),
+    source("sky"),
+    "({ clock: ValleyClock, createSky: createValleySky, weatherSurface })",
+  ].join("\n"),
   {
     THREE,
     Art: { texture: () => new THREE.Texture(), random: () => THREE.MathUtils.seededRandom },
@@ -100,4 +102,44 @@ eye.z = 0;
 preview(735);
 assert.equal(scene.background, null);
 
-console.log("Petal Lane sky checks passed across two full days.");
+// The road has a different camera range and a moving origin. It never
+// enters the valley cavern, and the held clock must match across scenes.
+const road = new THREE.Scene();
+road.fog = new THREE.FogExp2();
+const highway = createSky(
+  road,
+  road,
+  { road: true, sun: new THREE.DirectionalLight(), fill: new THREE.HemisphereLight() },
+  u.clouds.value,
+);
+const sharedClock = clock.restore({ minute: 1365, held: true, weather: "rain" });
+eye.z = -430;
+highway.update(sharedClock, eye, 1);
+assert.equal(road.background, null);
+assert.ok(road.fog.density < scene.fog.density);
+assert.equal(highway.uniforms.clouds.value, u.clouds.value);
+assert.equal(highway.uniforms.night.value, 1);
+assert.equal(highway.uniforms.rain.value, 1);
+assert.equal(highway.uniforms.fireflies.value, 0);
+clock.advance(sharedClock, 140);
+eye.z = 0;
+sky.update(sharedClock, eye, 0, true);
+assert.equal(sharedClock.minute, 1365);
+assert.ok(u.moonDir.value.equals(highway.uniforms.moonDir.value));
+assert.equal(u.rain.value, highway.uniforms.rain.value);
+
+// Built-in Three materials can supply a shader with no initial defines.
+for (const lights of [null, new THREE.Vector4()]) {
+  const pavement = new THREE.MeshLambertMaterial();
+  weatherSurface(pavement, highway.uniforms, lights);
+  const { vertexShader, fragmentShader } = THREE.ShaderLib.lambert;
+  const shader = { uniforms: {}, vertexShader, fragmentShader };
+  pavement.onBeforeCompile(shader);
+  assert.equal(shader.uniforms.weatherOrigin, highway.uniforms.weatherOrigin);
+  assert.equal(shader.uniforms.lamps?.value, lights ?? undefined);
+  assert.equal(shader.defines?.PETAL_ROAD, lights ? 1 : undefined);
+  assert.match(shader.vertexShader, /pavement=/);
+  assert.match(shader.fragmentShader, /float puddle=/);
+}
+
+console.log("Petal Lane sky checks passed across two full days and the open road.");

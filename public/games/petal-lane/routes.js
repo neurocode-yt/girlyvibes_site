@@ -17,6 +17,7 @@ const Valley = (() => {
     lakes: { name: 'Lotus Lakes', x: 179, z: -22 },
     sun: { name: 'Sunflower Farm', x: -174, z: 149 },
     meadow: { name: 'Butterfly Meadow', x: 0, z: 200 },
+    road: { name: 'Open Road', x: 0, z: 212, yaw: Math.PI },
     race: { name: 'Ribbon Run', x: 174, z: 149 },
   };
   const ponds = [
@@ -459,22 +460,24 @@ const Valley = (() => {
     [-275, -21],
     [-285, -24],
   ]);
+  // Gate approach, without changing the existing treasure trail.
+  road(7, [[0, 200], [0, 215], [0, 231]]);
   const secrets = [
-    { x: -81, z: -47, turn: 1.1, hint: 'Follow the wheat beyond the windmill.' },
-    { x: 81, z: -54, turn: -0.8, hint: 'Look behind the rocks northeast of the lighthouse.' },
-    { x: -31, z: -86, turn: 1.82, hint: 'Find the break in the palace hedges.' },
-    { x: -63, z: 42, turn: Math.PI, hint: 'Search the blossom trees south of the tea pavilion.' },
-    { x: 81, z: 34, turn: -2.35, hint: 'Slip behind the striped tents at the fair.' },
-    { x: 23, z: -57, turn: 2.35, hint: 'Follow the butterflies east of the palace road.' },
-    { x: -51, z: -207, turn: 0, hint: 'Check the roses northwest of the garden fountain.' },
-    { x: 21, z: 94, turn: -1.57, hint: 'Look beside the flags on the east side of Star Jump Park.' },
-    { x: -221, z: -190, turn: 0.8, hint: 'Find the campsite south of the pond in Pine Hollow.' },
-    { x: 225, z: -207, turn: -0.5, hint: 'Follow the butterflies among the northern peach trees.' },
-    { x: 244, z: 8, turn: 1.6, hint: 'Visit the far eastern shore of Lotus Lakes.' },
-    { x: -164, z: -63, turn: 0, hint: 'Check the north end of the lavender rows.' },
-    { x: -193, z: 182, turn: Math.PI, hint: 'Look beyond the farmhouse in the sunflower fields.' },
-    { x: -27, z: 171, turn: 1.55, hint: 'Explore the west side of Butterfly Meadow.' },
-    { x: 220, z: 143, turn: Math.PI, hint: 'Follow the flags inside the tight bend at Ribbon Run.' },
+    { x: -81, z: -47, turn: 1.1, hint: 'Follow the wheat beyond the windmill.', ar: 'اتبعي حقول القمح خلف الطاحونة.' },
+    { x: 81, z: -54, turn: -0.8, hint: 'Look behind the rocks northeast of the lighthouse.', ar: 'ابحثي خلف الصخور شمال شرق المنارة.' },
+    { x: -31, z: -86, turn: 1.82, hint: 'Find the break in the palace hedges.', ar: 'ابحثي عن فتحة في سياج القصر الأخضر.' },
+    { x: -63, z: 42, turn: Math.PI, hint: 'Search the blossom trees south of the tea pavilion.', ar: 'فتّشي بين الأشجار المزهرة جنوب جناح الشاي.' },
+    { x: 81, z: 34, turn: -2.35, hint: 'Slip behind the striped tents at the fair.', ar: 'تسلّلي خلف الخيام المخططة في الملاهي.' },
+    { x: 23, z: -57, turn: 2.35, hint: 'Follow the butterflies east of the palace road.', ar: 'اتبعي الفراشات شرق طريق القصر.' },
+    { x: -51, z: -207, turn: 0, hint: 'Check the roses northwest of the garden fountain.', ar: 'تفقدي الورود شمال غرب نافورة الحديقة.' },
+    { x: 21, z: 94, turn: -1.57, hint: 'Look beside the flags on the east side of Star Jump Park.', ar: 'ابحثي قرب الأعلام شرق حديقة قفزة النجوم.' },
+    { x: -221, z: -190, turn: 0.8, hint: 'Find the campsite south of the pond in Pine Hollow.', ar: 'ابحثي عن المخيم جنوب بركة وادي الصنوبر.' },
+    { x: 225, z: -207, turn: -0.5, hint: 'Follow the butterflies among the northern peach trees.', ar: 'اتبعي الفراشات بين أشجار الخوخ في الشمال.' },
+    { x: 244, z: 8, turn: 1.6, hint: 'Visit the far eastern shore of Lotus Lakes.', ar: 'زوري أقصى الشاطئ الشرقي لبحيرات اللوتس.' },
+    { x: -164, z: -63, turn: 0, hint: 'Check the north end of the lavender rows.', ar: 'تفقدي الطرف الشمالي لصفوف الخزامى.' },
+    { x: -193, z: 182, turn: Math.PI, hint: 'Look beyond the farmhouse in the sunflower fields.', ar: 'ابحثي خلف بيت المزرعة في حقول دوّار الشمس.' },
+    { x: -27, z: 171, turn: 1.55, hint: 'Explore the west side of Butterfly Meadow.', ar: 'استكشفي الجانب الغربي لمرج الفراشات.' },
+    { x: 220, z: 143, turn: Math.PI, hint: 'Follow the flags inside the tight bend at Ribbon Run.', ar: 'اتبعي الأعلام داخل المنعطف الحاد في مضمار الشرائط.' },
   ];
   const reward = 15;
   function district(x, z) {
