@@ -1,60 +1,81 @@
-// Metres and seconds. The road uses a longitudinal coordinate so only
-// short local offsets ever reach the GPU, even after hours of travel.
-const ScenicDrive = (() => {
-  const {clamp,damp} = THREE.MathUtils;
-  const length = 48, wheelbase = 2.62, radius = .357;
-  const lanes=5, laneWidth=4, edgeLine=lanes*laneWidth/2;
-  const asphalt=edgeLine+.4, limit=asphalt+1.32;
-  const center = d => 27*Math.sin(d/135)+13*Math.sin(d/82)+46*Math.sin(d/360);
-  const level = d => 4.6*Math.sin(d/96)+1.7*Math.sin(d/51)+10*Math.sin(d/311);
-  const heading = d => Math.atan((center(d+1)-center(d-1))/2);
-  const slope = d => (level(d+1)-level(d-1))*.5*Math.cos(heading(d));
-  function start() {
-    return { d:0, x:center(0), yaw:heading(0), speed:0, wheel:0,
-      steer:0, roll:0, pitch:0, travel:0, off:false, braking:false };
+// Metres, seconds. X runs east and d runs north. The car stays at the
+// rendering origin while the plaza and its tyre marks move around it.
+const ScenicDrive=(()=>{
+  const {clamp,damp}=THREE.MathUtils;
+  const spacing=144, first=66, wheelbase=2.62, radius=.357;
+  const zone=(i,j)=>((i+2*j)%4+4)%4;
+  // Shared by the mesh and suspension. All obstacles taper to level ground
+  // on every side so a sideways approach never hits a vertical wall.
+  function profile(type,x,d){
+    const bell=t=>Math.abs(t)<1?.5+.5*Math.cos(Math.PI*t):0;
+    const flat=(t,w,r)=>bell(Math.max(0,Math.abs(t)-w)/r);
+    if(type===0)return 4.2*bell(d/17)*flat(x,8,15);
+    if(type===1)return 0; // flat donut pad
+    if(type===2)return 2.7*bell((Math.hypot(x,d)-22)/10);
+    return 2.8*(bell((x-13)/11)+bell((x+13)/11))*flat(d,7,12);
   }
-  function step(car, dt, input) {
-    const offset=car.x-center(car.d), v=car.speed;
-    const grass=Math.abs(offset)>asphalt;
-    // A progressive throttle, rolling resistance, drag and gravity.
-    const direction=input.reverse?-1:1;
-    const brake=(input.reverse&&car.d<=0)||input.brake || v*direction<-.15;
-    const drive=brake?0:direction*input.gas*(input.reverse?3.3:6.2)/(1+.011*Math.abs(v));
-    const resistance=.31+.00218*v*v+(grass?2.85+.013*v*v:0)+(brake?9.6:0);
-    const free=v+(drive-(Math.abs(v)>.25||drive?9.81*slope(car.d):0))*dt;
-    car.speed=direction*clamp(direction*free-resistance*dt,0,input.reverse?7:42);
-    car.braking=!!brake;
-    car.off=grass;
-    const speed=Math.abs(car.speed), sign=car.speed<0?-1:1;
-    const roadYaw=heading(car.d);
-    const curve=(heading(car.d+4)-heading(car.d-4))*Math.cos(roadYaw)/8;
-    // Assisted steering follows the bends with hands off. Player input
-    // changes lanes, with less steering lock and finite grip at speed.
-    const aim=clamp(input.turn,-1,1)*Math.min(.38,7/(speed+2));
-    const edge=clamp((Math.abs(offset)-(edgeLine-.9))*.16,0,.6)*Math.sign(offset);
-    const wanted=roadYaw+sign*(aim-edge);
-    const lock=clamp(.57/(1+.006*speed*speed),.054,.57);
-    const target=Math.atan(wheelbase*(curve+sign*(wanted-car.yaw)*3.35/Math.max(4,speed)));
-    car.steer=damp(car.steer,clamp(target,-lock,lock),10,dt);
-    const grip=grass?5.4:10.3;
-    const yawRate=clamp(car.speed*Math.tan(car.steer)/wheelbase,-grip/Math.max(1,speed),grip/Math.max(1,speed));
-    const mid=car.yaw+yawRate*dt*.5;
-    car.yaw+=yawRate*dt;
-    const dz=Math.max(-car.d,Math.cos(mid)*car.speed*dt);
-    car.d+=dz;
-    car.x+=Math.sin(mid)*car.speed*dt;
-    const side=car.x-center(car.d);
-    if(Math.abs(side)>limit){
-      car.x=center(car.d)+Math.sign(side)*limit;
-      car.yaw=heading(car.d)-sign*Math.sign(side)*.045;
-      car.speed*=.82;
-      car.steer=0;
+  function height(x,d){
+    const i=Math.round(x/spacing),j=Math.round((d-first)/spacing);
+    return profile(zone(i,j),x-i*spacing,d-first-j*spacing);
+  }
+  function start(){
+    return {x:0,d:0,y:0,vy:0,speed:0,yaw:0,course:0,steer:0,rate:0,wheel:0,
+      tilt:0,bank:0,pitch:0,roll:0,travel:0,braking:false,drifting:false,
+      air:0,airDistance:0,jumps:0,lastJump:0,slide:0,lastSlide:0,slides:0,impact:0};
+  }
+  function step(c,dt,input){
+    const old=c.speed, speed=Math.abs(old), grounded=!c.air;
+    const dir=input.reverse?-1:1;
+    const turn=clamp(input.turn,-1,1);
+    const drift=grounded&&!!input.drift&&speed>4;
+    const brake=!!input.brake||old*dir<-.15;
+    c.braking=brake||drift;
+    const sx=Math.sin(c.course),sd=Math.cos(c.course);
+    if(grounded){
+      const grade=height(c.x+.5*sx,c.d+.5*sd)-height(c.x-.5*sx,c.d-.5*sd);
+      const push=brake?0:input.gas*6.2/(1+.011*speed);
+      const drag=.31+.00218*speed*speed+(brake?10:0)+(drift?1.5+3.15*Math.abs(turn):0);
+      c.speed=dir*clamp(speed+(push-drag-(speed>.15||push?dir*9.81*grade:0))*dt,0,dir<0?7:42);
     }
-    if(car.d===0&&car.speed<0)car.speed=0;
-    car.roll=damp(car.roll,clamp(car.speed*yawRate*.009,-.095,.095),6,dt);
-    car.pitch=damp(car.pitch,clamp((car.speed-v)/Math.max(.001,dt)*.005,-.055,.035),7,dt);
-    car.wheel=(car.wheel-car.speed*dt/radius)%(Math.PI*2);
-    car.travel+=Math.abs(car.speed)*dt;
+    // Heading and tyre travel direction separate during a powerslide.
+    const lock=.57/(1+.005*speed*speed);
+    c.steer=damp(c.steer,turn*lock,9,dt);
+    const grip=drift?19:11;
+    const maxRate=Math.min(drift?1.95:1.14,grip/Math.max(speed,1));
+    const target=clamp(c.speed*Math.tan(c.steer)/wheelbase*(drift?1.85:1),-maxRate,maxRate);
+    c.rate=damp(c.rate,grounded?target:0,grounded?7:2,dt);
+    c.yaw+=c.rate*dt;
+    if(grounded)c.course=damp(c.course,c.yaw,drift?1.05:12,dt);
+    c.course=c.yaw-clamp(c.yaw-c.course,-1.12,1.12);
+    const dist=c.speed*dt;
+    c.x+=Math.sin(c.course)*dist;c.d+=Math.cos(c.course)*dist;
+    c.travel+=Math.abs(dist);c.wheel=(c.wheel-dist/radius)%(2*Math.PI);
+    const ground=height(c.x,c.d);
+    const predicted=c.y+(c.vy-4.905*dt)*dt;
+    c.impact=damp(c.impact,0,10,dt);
+    if(predicted>ground+(grounded?.0009:0)){
+      c.y=predicted;c.vy-=9.81*dt;c.air+=dt;c.airDistance+=Math.abs(dist);
+      c.tilt=damp(c.tilt,Math.atan2(c.vy,Math.max(10,speed))*dir,3,dt);
+      c.bank=damp(c.bank,0,3,dt);
+    }else{
+      if(c.air>.22){
+        c.jumps++;c.lastJump=c.airDistance;c.impact=Math.min(.13,Math.abs(c.vy)*.012);
+      }
+      c.vy=grounded?(ground-c.y)/dt:0;
+      c.y=ground;c.air=0;c.airDistance=0;
+      const x=Math.sin(c.yaw),d=Math.cos(c.yaw);
+      const slope=(u,v)=>Math.atan((height(c.x+u,c.d+v)-height(c.x-u,c.d-v))*.5);
+      c.tilt=damp(c.tilt,slope(x,d),22,dt);
+      c.bank=damp(c.bank,slope(d,-x),22,dt);
+    }
+    c.drifting=drift&&Math.abs(c.yaw-c.course)>.14&&!c.air;
+    if(c.drifting)c.slide+=Math.abs(dist);
+    else if(c.slide){
+      if(c.slide>3){c.lastSlide=c.slide;c.slides++;}
+      c.slide=0;
+    }
+    c.roll=damp(c.roll,clamp(c.speed*c.rate*.007,-.105,.105),6,dt);
+    c.pitch=damp(c.pitch,clamp((c.speed-old)/dt*.005,-.055,.035),7,dt);
   }
-  return {start,step,center,level,slope,heading,length,wheelbase,radius,lanes,laneWidth,edgeLine,asphalt,limit};
+  return {start,step,height,profile,zone,first,spacing,wheelbase,radius};
 })();

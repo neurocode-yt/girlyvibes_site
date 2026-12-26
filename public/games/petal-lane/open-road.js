@@ -68,6 +68,7 @@ function createOpenRoad(renderer,canvas,input){
       <button data-key="right" aria-label="${text('Right','يمين')}">▶</button>
     </div>
     <div class="drive-pedals">
+      <button data-cmd="drift" aria-pressed="false">${text('Drift','تفحيط')}</button>
       <button data-cmd="gear">D ⇄ R</button>
       <button data-key="brake">${text('Brake','فرامل')}</button>
       <button data-key="gas">${text('Go','انطلاق')}</button>
@@ -93,9 +94,14 @@ function createOpenRoad(renderer,canvas,input){
     best=car.travel;
     try{localStorage.setItem(record,String(best));}catch{}
   }
-  function controlsOff(){keys.clear();touch.clear();input.reset();}
-  const instructions=text('Hold Go or W · Steer with ◀ ▶ or A / D · Brake with S · R to reverse',
-    'اضغطي باستمرار على انطلاق واستخدمي السهمين للتوجيه. توقفي قبل الرجوع للخلف.');
+  let driftMode=false,jumps=0,slides=0;
+  function drift(){
+    driftMode=!driftMode;
+    command('drift').setAttribute('aria-pressed',String(driftMode));
+  }
+  function controlsOff(){if(driftMode)drift();keys.clear();touch.clear();input.reset();}
+  const instructions=text('Hold Go or W · Tap Drift or hold Space while turning · Aim for the ramps',
+    'اضغطي على انطلاق واختاري تفحيط عند الانعطاف. جرّبي القفز فوق المنحدرات!');
   function note(label,seconds=2.5){guide.textContent=label;flash=seconds;}
   function enter(){
     controlsOff();s.running=false;active=true;
@@ -106,7 +112,7 @@ function createOpenRoad(renderer,canvas,input){
       model=buildRoadster(world);
     }
     car=ScenicDrive.start();
-    elapsed=milestone=0;
+    elapsed=milestone=jumps=slides=0;
     paused=hood=reverse=false;
     panel.hidden=true;command('gear').textContent='D ⇄ R';
     yaw=car.yaw;
@@ -138,7 +144,7 @@ function createOpenRoad(renderer,canvas,input){
     note(reverse?text('Reverse · rear view','رجوع · كاميرا خلفية'):text('Drive','قيادة'));
   }
   function view(){if(!paused)hood=!hood;}
-  const commands={leave:exit,exit,pause,resume:pause,view,gear};
+  const commands={leave:exit,exit,pause,resume:pause,view,gear,drift};
   for(const [id,fn] of Object.entries(commands))command(id).onclick=e=>{e.currentTarget.blur();fn();};
   for(const b of overlay.querySelectorAll('[data-key]')){
     b.onpointerdown=e=>{
@@ -147,7 +153,7 @@ function createOpenRoad(renderer,canvas,input){
     };
     b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>touch.delete(e.pointerId);
   }
-  const map={KeyW:'gas',ArrowUp:'gas',KeyS:'brake',ArrowDown:'brake',Space:'brake',
+  const map={KeyW:'gas',ArrowUp:'gas',KeyS:'brake',ArrowDown:'brake',Space:'drift',
     KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'};
   function keyboard(e){
     if(!active||e.ctrlKey||e.altKey||e.metaKey)return;
@@ -169,29 +175,38 @@ function createOpenRoad(renderer,canvas,input){
     for(const cmd of touch.values())if(cmd===action)return 1;
     return 0;
   }
-  const districts=[text('Citrus Valley','وادي الحمضيات'),text('Cedar Heights','مرتفعات الأرز'),
-    text('Blossom Way','شارع الزهور'),text('Golden Orchard','البستان الذهبي')];
   function draw(dt){
     const aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight);
     const speed=Math.abs(car.speed), fast=speed/42;
-    const angle=ScenicDrive.heading(car.d);
-    yaw=damp(yaw,angle+.52*(car.yaw-angle),6,dt);
+    yaw=hood&&!reverse?car.yaw:damp(yaw,.65*car.course+.35*car.yaw,9,dt);
     const dir=reverse?-1:1, behind=hood&&!reverse?-1.19:6.98+fast*.89;
     const x=Math.sin(yaw)*dir, z=Math.cos(yaw)*dir;
-    const grade=ScenicDrive.slope(car.d)*dir, y=ScenicDrive.level(car.d);
+    const grade=Math.tan(car.tilt)*dir, y=car.y;
+    const floor=ScenicDrive.height(car.x-x*behind,car.d-z*behind);
     cam.aspect=aspect;
     cam.fov=(behind<0?66:55)+fast*7+clamp(1.32-aspect,0,1)*16;
-    cam.position.set(car.x-x*behind,y+(behind<0?1.52:3.24)-grade*behind,z*behind);
-    cam.lookAt(car.x+x*10,y+(behind<0?.82:.52)+grade*10,-z*10);
+    cam.position.set(-x*behind,Math.max(floor+1.4,
+      y+(behind<0?1.52:3.64)-grade*behind*(behind<0?1:.33)),z*behind);
+    cam.lookAt(x*10,y+(behind<0?.82:.52)+grade*(behind<0?10:3),-z*10);
     cam.updateProjectionMatrix();
-    model.update(car);landscape(car,cam,reverse);
+    model.update(car);landscape(car,cam);
     renderer.render(world,cam);
     const km=Math.floor(car.travel/1000);
     if(km>milestone){milestone=km;note('✦ '+km+' km ✦');storeTrip();}
     const set=(node,str)=>{if(node.textContent!==str)node.textContent=str;};
     set(dial,String(Math.round(speed*3.6)));
     set(distance,(reverse?'R':'D')+' · '+(car.travel/1000).toFixed(2)+' km');
-    set(place,districts[Math.floor(car.d/(12*ScenicDrive.length))%4]);
+    if(car.jumps>jumps){
+      jumps=car.jumps;
+      note(text('Jump · ','قفزة · ')+car.lastJump.toFixed(1)+' m');
+    }
+    if(car.slides>slides){
+      slides=car.slides;
+      note(text('Drift · ','انزلاق · ')+car.lastSlide.toFixed(1)+' m');
+    }
+    set(place,car.air?text('Air · ','طيران · ')+car.air.toFixed(1)+' s':
+      car.drifting?text('Drift · ','انزلاق · ')+Math.round(car.slide)+' m':
+      text('Free drive','قيادة حرة'));
     guide.hidden=flash<=0;
   }
   return dt=>{
@@ -203,7 +218,7 @@ function createOpenRoad(renderer,canvas,input){
     }
     if(!paused){
       const gas=pressed('gas'),brake=pressed('brake');
-      const control={gas,brake,reverse,turn:(pressed('right')-pressed('left'))*s.sensitivity/100};
+      const control={gas,brake,reverse,drift:driftMode||pressed('drift'),turn:(pressed('right')-pressed('left'))*s.sensitivity/100};
       elapsed+=dt;flash-=dt;
       if(gas&&elapsed<9&&guide.textContent===instructions)flash=Math.min(flash,1.25);
       const n=Math.ceil(dt*120);

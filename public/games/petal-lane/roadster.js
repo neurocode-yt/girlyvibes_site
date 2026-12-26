@@ -97,7 +97,7 @@ function buildRoadster(scene) {
   });
   box(trim,0,.604,2.12,.628,.18,.052);
   part(shell,new T.PlaneGeometry(.598,.149),new T.MeshBasicMaterial({map:plate}),0,.604,2.149);
-  const shade=part(root,new T.PlaneGeometry(3.97,7.04),
+  const shade=part(scene,new T.PlaneGeometry(3.97,7.04),
     new T.MeshBasicMaterial({map:Art.shadeMap,depthWrite:false,transparent:true}),0,.022,0,1,1,1,-pi/2);
   // Batch rigid parts per material. Each wheel remains independently steerable.
   function bake(parent) {
@@ -126,12 +126,18 @@ function buildRoadster(scene) {
   bake(shell);
   for(const w of wheels)bake(w.hub);
   function update(car){
-    root.position.set(car.x,ScenicDrive.level(car.d)+.019,0);
-    const pitch=Math.atan((ScenicDrive.level(car.d+1)-ScenicDrive.level(car.d-1))*.5);
-    root.rotation.set(pitch,-Math.atan(Math.tan(car.yaw)*Math.cos(pitch)),0,'XYZ');
+    root.position.set(0,car.y+.035,0);
+    root.rotation.set(car.tilt,-car.yaw,car.bank,'YXZ');
     coach.rotation.set(car.pitch,0,car.roll);
-    coach.position.y=.46+(car.off?.019*Math.sin(car.travel*4):0);
-    shade.material.opacity=1;
+    coach.position.y=.46-car.impact;
+    const h=ScenicDrive.height, {x,d}=car;
+    const floor=h(x,d), gap=car.y-floor;
+    shade.position.set(0,floor+.065,0);
+    shade.rotation.set(Math.atan(h(x,d+.5)-h(x,d-.5)),
+      0,Math.atan(h(x+.5,d)-h(x-.5,d)),'XYZ');
+    shade.rotateY(-car.yaw);
+    shade.rotateX(-pi/2);
+    shade.material.opacity=1/(1+gap*.16);
     for(const {knuckle,front,hub,side} of wheels){
       knuckle.rotation.y=front?-Math.atan(Math.tan(car.steer)/(1-side*.35*Math.tan(car.steer))):0;
       hub.rotation.x=car.wheel;
