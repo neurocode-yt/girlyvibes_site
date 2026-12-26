@@ -61,7 +61,7 @@ function createOpenRoad(renderer,canvas,input){
       <button data-cmd="view">${text('View','الكاميرا')}</button>
       <button data-cmd="pause">${text('Pause','إيقاف')}</button>
     </div>
-    <div class="speed-readout"><b>0</b> ${text('km/h','كم/س')}<small></small></div>
+    <div class="speed-readout"><b>0</b> ${text('km/h','كم/س')}<small></small><div class="rev-track"><div class="rev-fill"></div></div></div>
     <div class="route-name"></div>
     <div class="drive-pad">
       <button data-key="left" aria-label="${text('Left','يسار')}">◀</button>
@@ -69,8 +69,8 @@ function createOpenRoad(renderer,canvas,input){
     </div>
     <div class="drive-pedals">
       <button data-cmd="drift" aria-pressed="false">${text('Drift','تفحيط')}</button>
-      <button data-cmd="gear">D ⇄ R</button>
-      <button data-key="brake">${text('Brake','فرامل')}</button>
+      <button data-cmd="motor">♪</button>
+      <button data-key="back">${text('Reverse','رجوع')}</button>
       <button data-key="gas">${text('Go','انطلاق')}</button>
     </div>
     <div class="road-guide" dir="auto"></div>
@@ -93,6 +93,43 @@ function createOpenRoad(renderer,canvas,input){
   const keys=new Set(),touch=new Map(),cam=new T.PerspectiveCamera(59,1,.06,670);
   let world, car, model, landscape, active=false, paused=false, follow=false, sport=false, lift=0, reverse=false;
   let yaw=0, flash=0, elapsed=0, best=0, milestone=0;
+  const engine=roadEngine(),rev=el('.rev-fill');
+  let audible=s.sound,orbit=0,elevation=0,zoom=1;
+  function soundLabel(){
+    command('motor').textContent=audible?text('Sound','صوت'):text('Muted','صامت');
+    command('motor').setAttribute('aria-pressed',String(audible));
+  }
+  function motor(){
+    audible=!audible;soundLabel();
+    try{localStorage.setItem("petal.motor",audible?"1":"0");}catch{}
+    if(audible)engine.start();else engine.stop();
+  }
+  soundLabel();
+  const fingers=new Map();
+  const span=()=>{
+    const [a,b]=fingers.values();
+    return Math.max(12,Math.hypot(a.x-b.x,a.y-b.y));
+  };
+  function resetCamera(){fingers.clear();orbit=elevation=0;zoom=1;}
+  overlay.onpointerdown=e=>{
+    if(!active||paused||fingers.size>=2||e.target.closest('button')||e.button!==0)return;
+    overlay.setPointerCapture(e.pointerId);
+    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  };
+  overlay.onpointermove=e=>{
+    const last=fingers.get(e.pointerId);
+    if(!last)return;
+    const before=fingers.size===2?span():0;
+    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(before){zoom=clamp(zoom*before/span(),.58,1.48);return;}
+    orbit-=(e.clientX-last.x)*4.8/Math.max(320,canvas.clientWidth);
+    elevation=clamp(elevation+(e.clientY-last.y)*1.6/Math.max(240,canvas.clientHeight),-.32,.68);
+  };
+  overlay.onpointercancel=overlay.onpointerup=overlay.onlostpointercapture=e=>fingers.delete(e.pointerId);
+  overlay.onwheel=e=>{
+    if(paused||!active||e.ctrlKey)return;
+    e.preventDefault();zoom=clamp(zoom*Math.exp(.001*e.deltaY),.58,1.48);
+  };
   const record='petal-lane.open-road.v1';
   try{best=Number(localStorage.getItem(record))||0;}catch{}
   function storeTrip(){
@@ -105,17 +142,17 @@ function createOpenRoad(renderer,canvas,input){
     driftMode=!driftMode;
     command('drift').setAttribute('aria-pressed',String(driftMode));
   }
-  function controlsOff(){if(driftMode)drift();keys.clear();touch.clear();input.reset();}
-  const instructions=text('← Stunts · Garage → · Pause for shortcuts',
-    'ساحة القفز يساراً والمواقف يميناً. اختصارات في قائمة الإيقاف');
+  function controlsOff(){fingers.clear();engine.stop();landscape?.save();if(driftMode)drift();keys.clear();touch.clear();input.reset();}
+  const instructions=text('Drag to look around · Pinch to zoom · View resets',
+    'اسحبي لتدوير الكاميرا واضغطي على الكاميرا لإعادتها');
   function visit(site){
     if(!paused)return;
     controlsOff();
     car=ScenicDrive.start(site);
     lift=yaw=jumps=slides=milestone=elapsed=0;
     paused=reverse=false;panel.hidden=true;
-    command('gear').textContent='D ⇄ R';
-    note(site==='garage'?text('Hold Go up the spiral · Brake to stop','اضغطي على انطلاق للصعود وفرامل للتوقف'):
+    resetCamera();
+    note(site==='garage'?text('Hold Go up the spiral · Release to slow','اضغطي على انطلاق للصعود واتركيها للإبطاء'):
       site==='stunts'?text('Straight ahead · Jump ramp','منحدر القفز أمامك'):instructions,6);
   }
   const paceLabel=()=>command('pace').textContent=sport?text('Speed · Sport','السرعة · رياضية'):text('Speed · Easy','السرعة · هادئة');
@@ -126,7 +163,9 @@ function createOpenRoad(renderer,canvas,input){
   paceLabel();
   function note(label,seconds=2.5){guide.textContent=label;flash=seconds;}
   function enter(){
-    controlsOff();s.running=false;active=true;
+    controlsOff();audible=s.sound;
+    try{audible=audible&&localStorage.getItem('petal.motor')!=='0';}catch{}
+    soundLabel();s.running=false;active=true;
     hud.hidden=true;overlay.hidden=false;
     if(!world){
       world=new T.Scene();
@@ -136,7 +175,7 @@ function createOpenRoad(renderer,canvas,input){
     car=ScenicDrive.start();
     elapsed=milestone=jumps=slides=0;
     paused=reverse=false;lift=0;
-    panel.hidden=true;command('gear').textContent='D ⇄ R';
+    panel.hidden=true;resetCamera();
     yaw=car.yaw;
     note(instructions,9);
     draw(0);
@@ -158,30 +197,25 @@ function createOpenRoad(renderer,canvas,input){
       el('.drive-pause p').textContent=text('Longest trip · ','أطول رحلة · ')+(best/1000).toFixed(2)+' km';
     }
   }
-  function gear(){
-    if(paused)return;
-    if(Math.abs(car.speed)>.15)return note(text('Stop to shift gears','توقفي لتغيير الاتجاه'));
-    reverse=!reverse;
-    command('gear').textContent=reverse?'R ⇄ D':'D ⇄ R';
-    note(reverse?text('Reverse','رجوع'):text('Drive','قيادة'));
-  }
   function view(){
     if(paused)return;
+    if(orbit||elevation||zoom!==1){resetCamera();return;}
     follow=!follow;
     if(follow)yaw=car.course;
     note(follow?text('Follow camera','كاميرا متابعة'):text('Steady camera','كاميرا ثابتة'));
   }
-  const commands={leave:exit,exit,pause,resume:pause,view,gear,drift,pace,
+  const commands={leave:exit,exit,pause,resume:pause,view,motor,drift,pace,
     garage:()=>visit('garage'),road:()=>visit('road'),stunts:()=>visit('stunts')};
   for(const [id,fn] of Object.entries(commands))command(id).onclick=e=>{e.currentTarget.blur();fn();};
   for(const b of overlay.querySelectorAll('[data-key]')){
     b.onpointerdown=e=>{
       if(paused)return;
+      if(audible)engine.start();
       e.preventDefault();b.setPointerCapture(e.pointerId);touch.set(e.pointerId,b.dataset.key);
     };
     b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>touch.delete(e.pointerId);
   }
-  const map={KeyW:'gas',ArrowUp:'gas',KeyS:'brake',ArrowDown:'brake',Space:'drift',
+  const map={KeyW:'gas',ArrowUp:'gas',KeyS:'back',ArrowDown:'back',KeyR:'back',Space:'drift',
     KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'};
   function keyboard(e){
     if(!active||e.ctrlKey||e.altKey||e.metaKey)return;
@@ -190,7 +224,7 @@ function createOpenRoad(renderer,canvas,input){
     if(e.type==='keyup'){keys.delete(e.code);return;}
     if(e.repeat)return;
     if(e.code==='Escape'||e.code==='KeyP')return pause();
-    if(e.code==='KeyR')return gear();
+    if(audible&&!paused&&map[e.code])engine.start();
     if(e.code==='KeyV')return view();
     if(!paused&&map[e.code])keys.add(e.code);
   }
@@ -216,22 +250,28 @@ function createOpenRoad(renderer,canvas,input){
       const error=Math.atan2(Math.sin(delta),Math.cos(delta));
       yaw+=clamp(damp(0,error,4,tick),-.9*tick,.9*tick);
     }
-    const angle=follow?yaw:0;
+    const angle=(follow?yaw:0)+orbit;
     const x=Math.sin(angle),z=Math.cos(angle);
-    const behind=follow?10:12.5, high=follow?6.2:7.8;
+    const pitch=Math.atan2(follow?5.4:6.3,follow?9.5:10.8)+elevation;
+    const range=(follow?10.9:12.5)*zoom;
+    const behind=Math.cos(pitch)*range, high=.8+Math.sin(pitch)*range;
     lift=damp(lift,car.y*(car.ramp||car.deck?1:.77),5,tick);
     cam.aspect=aspect;
     cam.fov=53+clamp(1.22-aspect,0,1)*12;
-    cam.position.set(-x*behind,high+lift,z*behind);
-    cam.lookAt(x*6,1.8+lift,-z*6);
+    const floor=ScenicDrive.height(car.x-x*behind,car.d-z*behind);
+    cam.position.set(-x*behind,Math.max(high+lift,floor+1.3),z*behind);
+    const lead=clamp((pitch-.17)*7,0,2.9)*zoom;
+    cam.lookAt(x*lead,1.3+lift,-z*lead);
     cam.updateProjectionMatrix();
-    model.update(car);landscape(car,cam);
+    model.update(car);landscape(car,cam,tick);
     renderer.render(world,cam);
     const km=Math.floor(car.travel/1000);
     if(km>milestone){milestone=km;note('✦ '+km+' km ✦');storeTrip();}
     const set=(node,str)=>{if(node.textContent!==str)node.textContent=str;};
     set(dial,String(Math.round(speed*3.6)));
-    set(distance,(reverse?'R':'D')+' · '+(car.travel/1000).toFixed(2)+' km');
+    const power=engine.update(car,tick);
+    rev.style.transform='scaleX('+Math.min(1,power.rpm/8400)+')';
+    set(distance,(reverse?'R':'D'+power.gear)+' · '+(car.travel/1000).toFixed(2)+' km');
     if(car.jumps>jumps){
       jumps=car.jumps;
       note(text('Jump · ','قفزة · ')+car.lastJump.toFixed(1)+' m');
@@ -258,7 +298,12 @@ function createOpenRoad(renderer,canvas,input){
       return false;
     }
     if(!paused){
-      const gas=pressed('gas'),brake=pressed('brake');
+      const forward=pressed('gas'),back=pressed('back');
+      // Change direction only at rest, including on the garage spiral.
+      const changing=forward!==back&&Boolean(back)!==reverse;
+      if(changing&&Math.abs(car.speed)<.12&&!car.air)reverse=!!back;
+      const brake=(forward&&back)||(forward&&!back&&reverse)||(back&&!forward&&!reverse);
+      const gas=brake?0:forward||back;
       const control={gas,brake,reverse,sport,drift:driftMode||pressed('drift'),turn:(pressed('right')-pressed('left'))*s.sensitivity/100};
       elapsed+=dt;flash-=dt;
       if(gas&&elapsed<9&&guide.textContent===instructions)flash=Math.min(flash,4);
@@ -268,4 +313,71 @@ function createOpenRoad(renderer,canvas,input){
     draw(dt);
     return true;
   };
+}
+
+// Synthesize the engine from crankshaft harmonics. A four-stroke ten-cylinder
+// engine has ten combustion pulses per two crankshaft revolutions.
+function roadEngine(){
+  let ctx,master,crank,exhaust,air,skid,tyres,filter,whine;
+  let gear=0,shift=0,rpm=950;
+  const ratios=[10,17,24,31,38,45];
+  function start(){
+    if(!window.AudioContext)return;
+    if(ctx){if(ctx.state==='suspended')ctx.resume().catch(()=>{});return;}
+    try{
+      ctx=new window.AudioContext();
+      const gain=(target,value=0)=>{
+        const node=ctx.createGain();node.gain.value=value;node.connect(target);return node;
+      };
+      master=gain(ctx.destination,.52);
+      const tone=(type,frequency)=>{
+        const node=ctx.createBiquadFilter();
+        node.type=type;node.frequency.value=frequency;node.Q.value=.8;
+        return node;
+      };
+      filter=tone('lowpass',850);filter.connect(master);
+      exhaust=gain(filter);
+      const real=new Float32Array(41),imag=new Float32Array(41);
+      for(const [i,w] of [[2,.12],[4,.16],[5,.51],[7,.12],[9,.14],[10,1],[11,.19],[15,.28],[20,.44],[30,.22],[40,.13]])imag[i]=w;
+      crank=ctx.createOscillator();crank.setPeriodicWave(ctx.createPeriodicWave(real,imag));
+      crank.frequency.value=8;crank.connect(exhaust);crank.start();
+      const noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),samples=noise.getChannelData(0);
+      for(let j=0;j<samples.length;j++)samples[j]=Math.random()*2-1;
+      const src=ctx.createBufferSource();src.buffer=noise;src.loop=true;
+      const wind=tone('lowpass',680);air=gain(master);src.connect(wind).connect(air);
+      tyres=tone('bandpass',1390);tyres.Q.value=6;
+      skid=gain(master);src.connect(tyres).connect(skid);
+      whine=ctx.createOscillator();whine.frequency.value=970;
+      whine.connect(gain(skid,.085));whine.start();src.start();
+      if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+    }catch{if(ctx)ctx.close().catch(()=>{});ctx=null;}
+  }
+  function stop(){
+    if(!ctx)return;
+    const old=ctx;ctx=null;
+    master.gain.setTargetAtTime(0,old.currentTime,.012);
+    setTimeout(()=>old.close().catch(()=>{}),100);
+  }
+  function update(c,dt){
+    const v=Math.abs(c.speed),load=c.braking?0:c.throttle;
+    if(v<.2||c.speed<0)gear=0;
+    else if(gear<5&&v>ratios[gear]){gear++;shift=.16;}
+    else if(gear>0&&v<ratios[gear-1]-2){gear--;shift=.08;}
+    shift=Math.max(0,shift-dt);
+    const goal=Math.min(8400,920+v/ratios[gear]*6450+load*720+(c.drifting?900:0));
+    rpm=THREE.MathUtils.damp(rpm,goal,10,dt);
+    if(ctx){
+      const t=ctx.currentTime;
+      const set=(p,value)=>p.setTargetAtTime(value,t,.047);
+      set(crank.frequency,rpm/120);
+      set(exhaust.gain,(.088+.105*load+.045*v/42)*(shift>.055?.4:1));
+      set(filter.frequency,420+rpm*.21+load*820);
+      set(air.gain,.22*(v/42)**2);
+      set(skid.gain,c.drifting?.39:c.braking&&v>15?.09:0);
+      set(tyres.frequency,1150+v*15);
+      set(whine.frequency,840+v*8+Math.sin(t*21)*19);
+    }
+    return {rpm,gear:gear+1};
+  }
+  return {start,stop,update};
 }

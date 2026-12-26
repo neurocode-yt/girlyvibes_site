@@ -69,3 +69,29 @@ for(const turn of [-1,1]){
   assert(car.slide>35&&car.yaw*turn>Math.PI);render(car);
 }
 console.log('20 lanes, assisted bends, stunts, drifts and three garage round trips passed');
+
+// Saving, changing locations and rebuilding the scene must retain both tyres.
+const store=new Map();
+context.localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
+const trails=vm.runInContext('buildTyreTrails',context);
+const testScene=new THREE.Scene(),draw=trails(testScene);
+const samples=s=>s.getObjectByName('Rear tyre marks').children
+  .reduce((sum,b)=>sum+b.geometry.drawRange.count/12,0);
+const drift=D.start('stunts');
+drift.drifting=true;
+for(let j=0;j<2000;j++){
+  const a=j*.05;
+  drift.x=-142+14*Math.sin(a);drift.d=82+14*Math.cos(a);drift.yaw=a+Math.PI/2;
+  draw(drift,1/30);
+}
+assert.equal(samples(testScene),1999);
+assert(testScene.children.some(s=>s.isSprite&&s.visible));
+draw(D.start(),1/30);
+assert.equal(samples(testScene),1999);
+const reloaded=new THREE.Scene(),restore=trails(reloaded);
+assert.equal(samples(reloaded),1999);
+const roof=Object.assign(D.start(),{deck:true,drifting:true,x:96,d:220,y:18});
+restore(roof,1/30);roof.d++;restore(roof,1/30);
+const last=reloaded.getObjectByName('Rear tyre marks').children.at(-1).geometry;
+assert(last.attributes.position.getY(last.drawRange.count-1)>17.99);
+console.log('Smoke, 1999 paired marks, location changes, reload and rooftop passed');

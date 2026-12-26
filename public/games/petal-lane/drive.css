@@ -43,8 +43,8 @@
   background:#17354fc9;
 }
 #drive-hud [data-key=gas] {background:linear-gradient(#28ac92,#116c67);height:calc(var(--control)*1.28)}
-#drive-hud [data-key=brake] {background:linear-gradient(#ee6286,#ae2d55);font-size:clamp(14px,3vmin,20px)}
-#drive-hud [data-cmd=gear] {position:absolute;right:0;bottom:calc(100% + 10px);padding:6px 13px}
+#drive-hud [data-key=back] {background:linear-gradient(#ee6286,#ae2d55);font-size:clamp(14px,3vmin,20px)}
+#drive-hud [data-cmd=motor] {position:absolute;right:0;bottom:calc(100% + 10px);padding:6px 13px}
 .speed-readout,.route-name,.road-guide {
   position:absolute;
   background:var(--teal);
@@ -85,7 +85,7 @@
   padding:6px 8px;min-width:var(--control);
 }
 #drive-hud [data-cmd=drift][aria-pressed=true] {background:#b72068}
-#drive-hud [data-cmd=gear] {padding-inline:5px;min-width:var(--control)}
+#drive-hud [data-cmd=motor] {padding-inline:5px;min-width:var(--control)}
 .road-guide {pointer-events:none}
 @media(max-width:800px){
   .drive-pedals [data-cmd] {font-size:13px}
@@ -97,3 +97,8 @@
   .drive-pause {gap:4px;overflow:auto;align-content:safe center}
   .drive-pause h2 {display:none}
 }
+#drive-hud [data-key=back] {font-size:clamp(11px,2.3vmin,17px)}
+#drive-hud [data-cmd=motor] {font-size:clamp(12px,2vmin,15px);padding-inline:4px}
+#drive-hud [data-cmd=motor][aria-pressed=false] {background:#714359}
+.rev-track {height:4px;margin:5px 1px 2px;background:#ffffff30;border-radius:2px;overflow:hidden}
+.rev-fill {height:100%;transform-origin:left;background:linear-gradient(90deg,#69ffdc,#ffe293 70%,#ff4774)}

@@ -240,11 +240,8 @@ function buildScenicRoad(scene,ar=false){
     const gondola=new T.Mesh(basket,new T.MeshBasicMaterial({color:0xa37250,fog:false}));
     gondola.position.set(x,y-r*1.36,z);gondola.scale.set(r*.38,r*.34,r*.38);horizon.add(gondola);
   }
-  const tracks=new T.InstancedMesh(new T.PlaneGeometry(.27,1),
-    new T.MeshBasicMaterial({color:0x332e42,transparent:true,opacity:.63,depthWrite:false}),480);
-  tracks.frustumCulled=false;tracks.count=0;scene.add(tracks);
-  let previous,head=0,owner;
-  return (car,camera)=>{
+  const trails=buildTyreTrails(scene);
+  function update(car,camera,dt=0){
     sky.position.copy(camera.position);
 
     const current=base(car.d);
@@ -260,23 +257,120 @@ function buildScenicRoad(scene,ar=false){
       for(const segment of part.children[1].children)
         segment.visible=!inside||car.x>151||d>202||segment.userData.floor<car.y+4.5;
     }
-    if(owner!==car){owner=car;head=tracks.count=0;previous=null;}
-    tracks.position.set(-car.x,0,car.d);
-    if(!car.drifting||car.deck||car.ramp){previous=null;return;}
-    const x=car.x-Math.sin(car.yaw)*1.31,d=car.d-Math.cos(car.yaw)*1.31;
-    if(previous){
-      const dx=x-previous.x,dd=d-previous.d,len=Math.hypot(dx,dd);
-      if(len<.25)return;
-      for(const side of [-.88,.88]){
-        const u=x-dx*.5+side*Math.cos(car.yaw),v=d-dd*.5-side*Math.sin(car.yaw);
-        dummy.position.set(u,height(u,v)+.05,-v);
-        dummy.rotation.set(-Math.PI/2,-Math.atan2(dx,dd),0,'YXZ');
-        dummy.scale.set(1,len+.08,1);dummy.updateMatrix();
-        tracks.setMatrixAt(head,dummy.matrix);head=(head+1)%480;
-        tracks.count=Math.min(480,tracks.count+1);
-      }
-      tracks.instanceMatrix.needsUpdate=true;
+    trails(car,dt);
+  }
+  update.save=trails.save;
+  return update;
+}
+
+// Store compact axle samples, never animation frames. A rolling 128 blocks
+// keeps storage bounded and only the active geometry needs to be uploaded.
+function buildTyreTrails(scene){
+  const T=THREE, size=128, count=128, prefix='petal.tyres.v1.';
+  const material=new T.MeshBasicMaterial({color:0x251f30,side:T.DoubleSide,
+    transparent:true,opacity:.79,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
+  const group=new T.Group(),blocks=new Map();
+  group.name='Rear tyre marks';scene.add(group);
+  let current=0,previous=null,owner=null,dirty=false;
+  function block(id){
+    if(blocks.has(id))return blocks.get(id);
+    const data=new Float32Array(size*36),geometry=new T.BufferGeometry();
+    geometry.setAttribute('position',new T.BufferAttribute(data,3).setUsage(T.DynamicDrawUsage));
+    geometry.setDrawRange(0,0);
+    const mesh=new T.Mesh(geometry,material);mesh.frustumCulled=false;
+    group.add(mesh);
+    const b={mesh,data,rows:[],min:Infinity,max:-Infinity};blocks.set(id,b);
+    return b;
+  }
+  function append(b,row){
+    const [ax,ad,aa,bx,bd,ba,roof]=row;
+    const {mesh,data,rows}=b;
+    if(!rows.length)mesh.position.z=-ad/100;
+    let i=rows.length*36;
+    function vertex(x,d,yaw,w){
+      const u=x/100+w*Math.cos(yaw/1000),v=d/100-w*Math.sin(yaw/1000);
+      data[i++]=u;
+      data[i++]=(roof?ScenicDrive.garage.top:ScenicDrive.height(u,v))+.065;
+      data[i++]=-v-mesh.position.z;
     }
-    previous={x,d};
-  };
+    for(const side of [-.95,.95]){
+      const l=side-.16,r=side+.16;
+      vertex(ax,ad,aa,l);vertex(ax,ad,aa,r);vertex(bx,bd,ba,l);
+      vertex(bx,bd,ba,l);vertex(ax,ad,aa,r);vertex(bx,bd,ba,r);
+    }
+    b.min=Math.min(b.min,ad/100,bd/100);b.max=Math.max(b.max,ad/100,bd/100);
+    rows.push(row);
+    mesh.geometry.setDrawRange(0,rows.length*12);
+    mesh.geometry.attributes.position.needsUpdate=true;
+  }
+  function save(){
+    if(!dirty)return;
+    try{
+      localStorage.setItem(prefix+current,JSON.stringify(blocks.get(current).rows));
+      localStorage.setItem(prefix+'head',String(current));dirty=false;
+    }catch{} // Private browsing or a full device still retains the live marks.
+  }
+  try{
+    const head=Number(localStorage.getItem(prefix+'head'));
+    if(Number.isInteger(head)&&head>=0&&head<count)current=head;
+    for(let i=0;i<count;i++){
+      const rows=JSON.parse(localStorage.getItem(prefix+i)||'[]');
+      if(Array.isArray(rows))for(const row of rows.slice(0,size)){
+        if(Array.isArray(row)&&row.length===7&&row.every(Number.isFinite))append(block(i),row);
+      }
+    }
+  }catch{}
+  if(typeof window!=='undefined')window.addEventListener('pagehide',save);
+  const mist=Art.texture(64,64,c=>{
+    const g=c.createRadialGradient(32,32,0,32,32,32);
+    g.addColorStop(0,'#fff');g.addColorStop(.45,'#f4eeff91');g.addColorStop(1,'#fff0');
+    c.fillStyle=g;c.fillRect(0,0,64,64);
+  });
+  const puffs=Array.from({length:28},()=>{
+    const sprite=new T.Sprite(new T.SpriteMaterial({map:mist,transparent:true,depthWrite:false}));
+    sprite.visible=false;scene.add(sprite);return {sprite,age:1};
+  });
+  let timer=0,index=0;
+  function update(car,dt){
+    if(owner!==car){
+      save();owner=car;previous=null;
+      for(const puff of puffs)puff.age=1;
+    }
+    group.position.set(-car.x,0,car.d);
+    for(const b of blocks.values())b.mesh.visible=b.min<car.d+320&&b.max>car.d-320;
+    if(car.drifting&&!car.air&&!car.ramp){
+      const a=car.yaw,x=car.x-Math.sin(a)*ScenicDrive.wheelbase/2,d=car.d-Math.cos(a)*ScenicDrive.wheelbase/2;
+      const sample=[Math.round(x*100),Math.round(d*100),Math.round((a%(2*Math.PI))*1000)];
+      if(!previous)previous=sample;
+      const length=Math.hypot(sample[0]-previous[0],sample[1]-previous[1]);
+      if(length>=56){
+        let b=block(current);
+        if(b.rows.length===size){
+          save();current=(current+1)%count;b=block(current);
+          b.rows=[];b.min=Infinity;b.max=-Infinity;
+        }
+        append(b,[...previous,...sample,+car.deck]);dirty=true;previous=sample;
+        if(b.rows.length%48===0)save();
+      }
+      timer-=dt;
+      if(timer<=0){
+        timer=.06;
+        for(const k of [-1,1]){
+          const puff=puffs[index++%puffs.length];
+          Object.assign(puff,{x:x+k*.95*Math.cos(a),d:d-k*.95*Math.sin(a),y:car.y+.19,age:0});
+        }
+      }
+    }else if(previous){save();previous=null;}
+    for(const p of puffs){
+      p.age+=dt;
+      const s=p.sprite;
+      s.visible=p.age<.8;
+      if(!s.visible)continue;
+      s.position.set(p.x-car.x,p.y+p.age*1.1,car.d-p.d);
+      s.scale.setScalar(.54+p.age*2.3);
+      s.material.opacity=.35*(1-p.age/.8);
+    }
+  }
+  update.save=save;
+  return update;
 }

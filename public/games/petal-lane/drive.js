@@ -53,6 +53,7 @@ const ScenicDrive=(()=>{
     c.braking=!!input.brake;
     const accel=input.brake?-9:input.gas?3.7:-1.7;
     c.speed=sign*clamp(Math.abs(old)+accel*dt,0,sign<0?6:10);
+    c.throttle=input.brake?0:input.gas;
     const travel=c.speed*dt,ds=travel*Math.cos(r.facing);
     r.s=clamp(r.s+ds,0,total);
     r.offset=clamp(r.offset+input.turn*travel*.34,-g.half+2,g.half-2);
