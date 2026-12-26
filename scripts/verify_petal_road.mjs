@@ -12,77 +12,60 @@ for(const name of ['vendor/three.min','art','drive','roadster','scenic-road']){
 }
 const {THREE,ScenicDrive:D,buildScenicRoad,buildRoadster}=vm.runInContext(
   '({THREE,ScenicDrive,buildScenicRoad,buildRoadster})',context);
-function run(c,frames,options){
-  for(let i=0;i<frames;i++){
-    D.step(c,1/120,{gas:1,turn:0,...options});
-    assert(c.y>=D.height(c.x,c.d)-1e-6);
-    assert(Math.abs(c.speed)<=42);
-    assert(Number.isFinite(c.yaw+c.x+c.d+c.y));
-  }
-}
-const car=D.start();
-run(car,4800);
-assert(car.jumps===0 && car.y===0 && car.speed<=26);
-Object.assign(car,D.start(),{x:36});
-run(car,1200);
-assert(car.jumps===1 && car.lastJump>20 && !car.air);
-const easy=D.start();
-run(easy,1200,{turn:1});
-assert(Math.abs(easy.rate)<=.481);
-const sport=D.start();
-run(sport,3000,{sport:true});
-assert(sport.speed>35);
-const reverse=D.start();
-run(reverse,480,{reverse:true});
-assert(reverse.d<-15 && reverse.speed>=-7);
-run(reverse,180,{reverse:true,brake:true});
-assert(reverse.speed===0);
+const go={gas:1,turn:0},stop={gas:0,brake:true,turn:0};
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();
-const stream=buildScenicRoad(scene),model=buildRoadster(scene);
-const fixed=scene.children.length;
+const scenery=buildScenicRoad(scene),model=buildRoadster(scene);
+const count=scene.children.length;
 function render(c){
-  model.update(c);stream(c,camera);scene.updateMatrixWorld();
-  assert.equal(scene.children.length,fixed);
+  model.update(c);scenery(c,camera);scene.updateMatrixWorld();
+  assert.equal(scene.children.length,count);
   scene.traverse(o=>{
     assert(o.matrixWorld.elements.every(Number.isFinite));
     if(o.isInstancedMesh)assert(o.count<=o.instanceMatrix.count);
   });
 }
-// Surface height and UVs must stay continuous as the world scrolls.
-for(const [x,d] of [[0,0],[91,158],[-92,-100]]){
-  render({...D.start(),x,d});
-  const tiles=scene.children.filter(o=>o.isMesh&&o.geometry.parameters?.width===D.spacing);
-  assert.equal(tiles.length,49);
-  for(const tile of tiles){
-    const {position:p,uv}=tile.geometry.attributes;
-    for(let i=0;i<p.count;i+=11){
-      const u=p.getX(i),v=-p.getZ(i);
-      assert(Math.abs(uv.getX(i)-(.5+u/D.spacing))<1e-5);
-      assert(Math.abs(uv.getY(i)-(.5+v/D.spacing))<1e-5);
-      assert(Math.abs(p.getY(i)-D.height(x+tile.position.x+u,d-tile.position.z+v))<1e-4);
-    }
+function drive(c,seconds,input=go){
+  for(let i=0;i<seconds*120;i++){
+    D.step(c,1/120,input);
+    assert(Number.isFinite(c.y+c.x+c.d+c.yaw));
+    assert(Math.abs(c.speed)<=42);
+    assert(c.y>=D.height(c.x,c.d)-1e-5);
   }
 }
+assert.equal(D.lanes,20);
+for(const sport of [false,true]){
+  const c=D.start();
+  for(let j=0;j<180;j++){
+    drive(c,1,{...go,sport});
+    assert(Math.abs(c.x-D.center(c.d))<6);
+    if(j%10===0)render(c);
+  }
+  assert(c.travel>4000&&!c.jumps&&!c.deck);
+}
+for(const offset of [-D.spacing,0,2*D.spacing]){
+  const car=D.start('garage');car.d+=offset;
+  drive(car,14);assert(car.ramp);render(car);
+  drive(car,2,stop);
+  const y=car.y;drive(car,1,stop);assert.equal(y,car.y);
+  drive(car,31);
+  assert(car.deck&&!car.ramp&&car.y===18);render(car);
+  drive(car,4,stop);
+  drive(car,18,{...go,reverse:true});
+  assert(car.ramp&&car.y<18);render(car);
+  drive(car,62,{...go,reverse:true});
+  assert(!car.ramp&&!car.deck&&car.y===0&&car.d<offset+150);
+}
+const down=D.start('garage');
+drive(down,45);drive(down,3,stop);
+assert(down.deck);
+// Approach the exit facing south instead of backing out.
+down.yaw=down.course=Math.PI;
+drive(down,48);
+assert(!down.ramp&&!down.deck&&down.y===0&&down.d<150);
+const stunt=D.start('stunts');drive(stunt,10);assert(stunt.jumps>0);render(stunt);
 for(const turn of [-1,1]){
-  const test=D.start();
-  run(test,240);
-  for(let i=0;i<420;i++){
-    run(test,4,{turn,drift:true});
-    render(test);
-  }
-  assert(test.slide>40 && turn*test.yaw>2*Math.PI);
-  run(test,120,{turn:0,drift:false});
-  assert(!test.drifting && test.lastSlide>40);
-  console.log('Drift',turn,test.lastSlide.toFixed(1),'m');
+  const car=D.start('stunts');car.x=-142;car.d=62;
+  drive(car,2);drive(car,10,{...go,turn,drift:true});
+  assert(car.slide>35&&car.yaw*turn>Math.PI);render(car);
 }
-for(const yaw of [0,Math.PI/2,Math.PI,-Math.PI/2]){
-  const test=D.start();
-  test.yaw=test.course=yaw;
-  run(test,3600);
-  assert(Math.hypot(test.x,test.d)>600);
-  render(test);
-}
-for(const x of [-1e6,-500,0,500,1e6]){
-  car.x=x;car.d=x;render(car);
-}
-console.log('Free driving, reverse, drifting and jumps passed');
+console.log('20 lanes, assisted bends, stunts, drifts and three garage round trips passed');

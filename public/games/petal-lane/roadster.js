@@ -131,11 +131,12 @@ function buildRoadster(scene) {
     coach.rotation.set(car.pitch,0,car.roll);
     coach.position.y=.46-car.impact;
     const h=ScenicDrive.height, {x,d}=car;
-    const floor=h(x,d), gap=car.y-floor;
+    const floor=car.ramp||car.deck?car.y:h(x,d), gap=car.y-floor;
     shade.position.set(0,floor+.065,0);
     shade.rotation.set(Math.atan(h(x,d+.5)-h(x,d-.5)),
       0,Math.atan(h(x+.5,d)-h(x-.5,d)),'XYZ');
     shade.rotateY(-car.yaw);
+    if(car.ramp)shade.rotateX(car.tilt);
     shade.rotateX(-pi/2);
     shade.material.opacity=1/(1+gap*.16);
     for(const {knuckle,front,hub,side} of wheels){

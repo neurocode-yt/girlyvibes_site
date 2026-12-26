@@ -91,3 +91,9 @@
   .drive-pedals [data-cmd] {font-size:13px}
   .road-guide {bottom:calc(var(--bottom) + var(--control)*1.32 + 61px);max-width:78%;width:auto}
 }
+.road-trips {display:flex;gap:6px}
+#drive-hud .drive-pause .road-trips button {min-width:0;background:#20726f;padding:6px 12px}
+@media(max-height:420px){
+  .drive-pause {gap:4px;overflow:auto;align-content:safe center}
+  .drive-pause h2 {display:none}
+}
