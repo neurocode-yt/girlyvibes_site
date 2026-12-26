@@ -134,6 +134,10 @@ function roadRadar(canvas){
     if(t){
       const f=Math.min(1,98/scale/Math.max(1,Math.hypot(t.x-c.x,t.d-c.d)));
       dot(c.x+(t.x-c.x)*f,c.d+(t.d-c.d)*f,9/scale,'#64ffcc');
+    }else if(!D.paved(c.x,c.d)){
+      // Even kilometres from the road, the gold marker points back to it.
+      const toward=D.center(c.d)-c.x;
+      dot(c.x+Math.sign(toward)*Math.min(Math.abs(toward),98/scale),c.d,8/scale,'#ffe198');
     }
     ctx.restore();ctx.save();ctx.translate(120,120);ctx.rotate(c.yaw-a);
     ctx.beginPath();ctx.moveTo(0,-20);ctx.lineTo(13,13);ctx.lineTo(0,8);ctx.lineTo(-13,13);ctx.closePath();

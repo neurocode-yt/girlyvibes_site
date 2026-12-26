@@ -1,5 +1,5 @@
 function buildScenicRoad(scene,ar=false){
-  const T=THREE, {profile,spacing,base,center,width,pads,garage:g,arc,total,path}=ScenicDrive;
+  const T=THREE, {profile,spacing,base,center,width,pads,garage:g,arc,total,path,fieldStart,fieldSize,signX}=ScenicDrive;
   const sky=new T.Mesh(new T.SphereGeometry(560,32,18),new T.ShaderMaterial({
     side:T.BackSide,depthWrite:false,
     vertexShader:`varying vec3 dir;
@@ -60,6 +60,15 @@ function buildScenicRoad(scene,ar=false){
   const edge=ScenicDrive.edge;
   const coast=d=>d>=398&&d<=844;
   const verge=(side,d)=>center(d)+side*(edge(d)+2.2);
+  // Build a local collision index from the same geometry as the skyline.
+  const obstacles=new Map();
+  function solid(x,d,rx,rd,h){
+    const o={x,d,rx:rx+1,rd:rd+1,h};
+    for(let i=Math.floor((d-o.rd)/24);i<=Math.floor((d+o.rd)/24);i++){
+      if(!obstacles.has(i))obstacles.set(i,[]);
+      obstacles.get(i).push(o);
+    }
+  }
   const water=0x3ea9b8;
   const shore=0xe6b785;
   // Road UVs come from world coordinates. Fine stone, seams, painted curbs
@@ -98,17 +107,19 @@ function buildScenicRoad(scene,ar=false){
           if(!entry||d%12<6)band(-.1,.1,.016,ivory);
           if(entry){
             strip(k*(w+2),k<0?-188:172,0,asphalt);
-            strip(k<0?-188:172,k*550,-.18,0x79ab86);
+            strip(k<0?-188:172,k*fieldStart,0,0x79ab86);
           }else{
             band(.24,1.4,.008,0x434054);
             band(1.48,2,.018,d%4?0xed5472:ivory);
             if(coast(d)&&k<0){
-              band(2,4,-.2,shore);band(4,560,-.88,water);
+              // A shallow tidal flat connects the coast to the open fields.
+              band(2,6,0,shore);band(6,146,0,water);band(146,152,0,shore);
+              strip(k*(w+152),k*fieldStart-a,0,0x79ab86,k*(w2+152),k*fieldStart-b);
               for(let i=0;i<4;i++){
                 const p=6+seed()*130;
-                band(p,p+seed()*6,-.865,0x8be6d8);
+                band(p,p+seed()*6,.012,0x8be6d8);
               }
-            }else band(2,560,-.18,0x79ab86);
+            }else strip(k*(w+2),k*fieldStart-a,0,0x79ab86,k*(w2+2),k*fieldStart-b);
           }
         }
       }
@@ -123,6 +134,7 @@ function buildScenicRoad(scene,ar=false){
     geo.setAttribute('uv',new T.BufferAttribute(uv,2));slab.material=pavement;
   }
   function plant(x,d,i){
+    solid(x,d,.24,.24,4.3);
     box(0x83554b,x,2,d,.48,4.3,.48);
     const leaf=i%5===0?0xff89ad:i%3?0x327665:0x6ba176;
     item(tree,leaf,x,5.8,d,3.3,3.7,3.3);
@@ -140,6 +152,7 @@ function buildScenicRoad(scene,ar=false){
   leaf.setAttribute('position',new T.Float32BufferAttribute(fronds,3));leaf.computeVertexNormals();
   const trunk=new T.CylinderGeometry(.135,.31,1,7);
   function palm(x,d,h){
+    solid(x,d,.24,.24,h);
     item(trunk,0x88514b,x,h/2-.1,d,1,h,1);
     for(let j=0;j<9;j++){
       const r=.79+seed()*.44;
@@ -149,6 +162,10 @@ function buildScenicRoad(scene,ar=false){
   }
   // Glazed towers with irregular setbacks, balconies and illuminated penthouses.
   function tower(x,d,h,w,i){
+    // Leave clear landing strips beyond the two jumps.
+    if(d>=270&&d<=470&&(Math.abs(x-g.launch)<32||Math.abs(x+87)<24))return;
+    if(coast(d)&&x<center(d))return;
+    solid(x,d,w*.51,w*.43,h+.5);
     const tint=[0x506387,0x616991,0x53799b,0x635881,0x60889f][i%5];
     box(tint,x,h/2-.2,d,w,h,w*.84);
     for(let j=2;j<h;j+=3.4)box(j%7<3?0xadc2ce:0x8595b4,x,j,d,w+.22,.26,w*.84+.2);
@@ -171,6 +188,7 @@ function buildScenicRoad(scene,ar=false){
       if(entry)continue;
       const u=verge(k,d);
       if(d%24===8||d%24===-16){
+        solid(u,d,.08,.08,7.6);
         box(0x304966,u,3.8,d,.15,7.6,.15);
         box(0x263555,u-k*1.14,7.6,d,2.4,.15,.34);
         box(0xffe3a4,u-k*1.75,7.46,d,1.09,.12,.31);
@@ -178,14 +196,10 @@ function buildScenicRoad(scene,ar=false){
         box(ivory,u+k*.82,5.58,d,1.44,.12,.085);
       }
     }
-    for(let d=-340;d<spacing-340;d+=4){
-      if(d>=8&&d<270)continue;
-      const u=verge(k,d),dx=verge(k,d+4)-u,ang=Math.atan2(dx,4);
-      box(0x343952,u,.43,d,.14,.9,.19);
-      box(0x9eb3c9,u+dx/2,.62,d+2,.15,.18,Math.hypot(4,dx)+.03,ang);
-      if(d%12===0)box(0xffbc63,u,.81,d,.25,.23,.15);
+    for(const d of [5,276])for(let j=68;j<182;j+=12){
+      if(d===276&&(Math.abs(k*j-g.launch)<18||Math.abs(k*j+87)<15))continue;
+      plant(k*j,d,j);
     }
-    for(const d of [5,276])for(let j=55;j<182;j+=12)plant(k*j,d,j);
     for(let i=0;i<23;i++){
       const d=-227+i*29;
       const x=center(d)+k*(d>-4&&d<288?217+seed()*45:edge(d)+21+seed()*54);
@@ -195,16 +209,12 @@ function buildScenicRoad(scene,ar=false){
       const d=324+i*22;
       tower(center(d)+k*(66+seed()*72),d,17+seed()*78,13+seed()*15,i);
     }
-    for(let i=0;i<21;i++){
-      const d=455+i*29;
-      if(k<0&&coast(d))continue;
-      item(tree,0x608688,center(d)+k*(58+seed()*27),-6,d,40,23+seed()*39,37);
-    }
   }
   // Two open pylons at the start of the coastal expressway.
   for(const d of [-121,-69]){
+    const span=edge(d)+2.8;
     for(const k of [-1,1]){
-      const x=k*14.8;
+      const x=k*span;
       box(0x313e63,x,10.6,d,1.17,21.6,1.38);
       box(pink,x,10.6,d-.72,.54,21.6,.08);
       box(0x435785,x,20.8,d,1.66,1.22,1.66);
@@ -220,8 +230,8 @@ function buildScenicRoad(scene,ar=false){
         }
       }
     }
-    box(0x415176,0,15,d,30.4,1.12,1.41);
-    box(0xff637f,0,14.6,d-.746,30,.16,.07);
+    box(0x415176,0,15,d,2*span+.8,1.12,1.41);
+    box(0xff637f,0,14.6,d-.746,2*span+.4,.16,.07);
   }
   for(const k of [-1,1])box(0x313e63,k*5.3,11.6,-121.65,.13,6.3,.14);
   label(template,ar?'درب الزهور':'P E T A L   /   G T',0,7.46,-121.8,'#17243c');
@@ -251,7 +261,7 @@ function buildScenicRoad(scene,ar=false){
     pad.position.set(u,0,-v);template.add(pad);
   }
   const gx=g.x-g.r;
-  for(const [x,title,tint] of [[-51,ar?'ساحة القفز':'←  STUNTS','#ad3e63'],[51,ar?'المواقف':'SKY GARAGE  →','#17676a']]){
+  for(const [x,title,tint] of [[-signX,ar?'ساحة القفز':'←  STUNTS','#ad3e63'],[signX,ar?'المواقف':'SKY GARAGE  →','#17676a']]){
     box(teal,x,3,12,.39,6,.39);
     label(template,title,x,6,12,tint);
   }
@@ -284,7 +294,18 @@ function buildScenicRoad(scene,ar=false){
   }
   slab(asphalt,(L+R)/2,H-.55,(B+K)/2,R-L,1.1,K-B);
   for(const x of [L,R])slab(teal,x,H+.52,(B+K)/2,.6,1.45,K-B);
-  slab(teal,(L+R)/2,H+.52,K,R-L,1.45,.6);
+  const west=g.launch-g.opening,east=g.launch+g.opening;
+  for(const [a,b] of [[L,west],[east,R]])slab(teal,(a+b)/2,H+.52,K,b-a,1.45,.6);
+  for(const side of [-1,1]){
+    const x=g.launch+side*g.opening;
+    slab(pink,x,H+2,K,.36,4,.36);
+    slab(ivory,x,H+4,K,.68,.46,.68);
+    slab(pink,x,H+.036,K-20,.38,.05,40);
+    for(let i=0;i<5;i++){
+      slab(i%2?ivory:gold,g.launch+side*3,H+.046,K-6-i*6,7,.05,1);
+      deck.children.at(-1).rotation.y=-side*.52;
+    }
+  }
   for(const [a,b] of [[L,gx-W],[gx+W,R]])slab(gold,(a+b)/2,H+.52,B,b-a,1.45,.6);
   label(deck,ar?'خروج':'↓  EXIT',gx,H+4.3,B+2,'#ab405b');
   deck.children[deck.children.length-1].rotation.y=Math.PI;
@@ -358,14 +379,16 @@ function buildScenicRoad(scene,ar=false){
     gondola.position.set(x,y-r*1.36,z);gondola.scale.set(r*.38,r*.34,r*.38);horizon.add(gondola);
   }
   const trails=buildTyreTrails(scene);
+  const fields=buildDriveFields(scene,grain);
   function update(car,camera,dt=0){
     sky.position.copy(camera.position);
+    fields(car);
 
     const current=base(car.d);
     for(let i=-1;i<=1;i++){
       const part=sections[i+1],level=current+i*spacing,d=car.d-level;
       part.position.set(-car.x,0,d);
-      part.visible=d>=-850&&d<=spacing+170;
+      part.visible=d>=-850&&d<=spacing+170&&Math.abs(car.x)<fieldStart+560;
       if(!part.visible)continue;
       // Skip full 120 m batches beyond the fog, including on repeating sections.
       for(const child of ranges[i+1])child.visible=Math.abs(d-camera.position.z-child.userData.midpoint)<610;
@@ -379,7 +402,65 @@ function buildScenicRoad(scene,ar=false){
     trails(car,dt);
   }
   update.save=trails.save;
+  update.obstacles=obstacles;
   return update;
+}
+
+// A fixed pool of meadow tiles tracks the car. Each tile has flat edges.
+// A winding dirt trail threads through the rolling hills on the same grid
+// used by tyre contact. Only tiles within the fog distance are drawn.
+function buildDriveFields(scene,grain){
+  const T=THREE,{fieldSize:size,fieldStart:start,height}=ScenicDrive;
+  const geo=new T.PlaneGeometry(size,size,80,80);
+  geo.rotateX(-Math.PI/2);geo.translate(size/2,0,-size/2);
+  const {position:p,uv}=geo.attributes;
+  const rgb=[],tint=new T.Color();
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),d=-p.getZ(i),y=height(start+x,d);
+    p.setY(i,y);uv.setXY(i,x/7.5,d/7.5);
+    const trail=60+13*Math.sin(2*Math.PI*d/size);
+    const track=Math.min(Math.abs(x-trail),Math.abs(d-124-16*Math.cos(2*Math.PI*x/size)));
+    tint.setHex(track<6?0xdab477:track<9?0xc8b974:y>2?0x98bf66:0x79ab86);
+    tint.multiplyScalar(1+.036*Math.sin(x*Math.PI/15)*Math.cos(d*Math.PI/24));
+    rgb.push(tint.r,tint.g,tint.b);
+  }
+  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.computeVertexNormals();
+  // Distant tiles share the vertex buffers but only draw every second row
+  // and column. The border is flat at either resolution.
+  const distant=new T.BufferGeometry(),indices=[];
+  for(const [key,attribute] of Object.entries(geo.attributes))distant.setAttribute(key,attribute);
+  for(let row=0;row<80;row+=2)for(let col=0;col<80;col+=2){
+    const a=row*81+col,b=a+162;
+    indices.push(a,b,a+2,b,b+2,a+2);
+  }
+  distant.setIndex(indices);
+  const material=new T.MeshLambertMaterial({map:grain,vertexColors:true,side:T.DoubleSide});
+  const tiles=[];
+  for(let i=0;i<36;i++){
+    const mesh=new T.Mesh(geo,material);mesh.visible=false;
+    scene.add(mesh);tiles.push(mesh);
+  }
+  return car=>{
+    let n=0;
+    const range=510;
+    for(const side of [-1,1]){
+      const offset=side*car.x-start;
+      const first=Math.max(0,Math.floor((offset-range)/size));
+      const last=Math.floor((offset+range)/size);
+      for(let i=first;i<=last;i++){
+        const dx=Math.max(0,Math.abs(offset-(i+.5)*size)-size/2);
+        for(let j=Math.floor((car.d-range)/size);j<=Math.floor((car.d+range)/size);j++){
+          const dd=Math.max(0,Math.abs(car.d-(j+.5)*size)-size/2);
+          if(dx*dx+dd*dd>range*range)continue;
+          const tile=tiles[n++];
+          tile.geometry=dx*dx+dd*dd<160*160?geo:distant;
+          tile.scale.x=side;tile.position.set(side*(start+i*size)-car.x,0,car.d-j*size);
+          tile.visible=true;
+        }
+      }
+    }
+    for(;n<tiles.length;n++)tiles[n].visible=false;
+  };
 }
 
 // Store compact axle samples, never animation frames. A rolling 128 blocks

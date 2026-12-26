@@ -15,6 +15,7 @@ const {THREE,ScenicDrive:D,buildScenicRoad,buildRoadster}=vm.runInContext(
 const go={gas:1,turn:0},stop={gas:0,brake:true,turn:0};
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();
 const scenery=buildScenicRoad(scene),model=buildRoadster(scene);
+go.obstacles=stop.obstacles=scenery.obstacles;
 const count=scene.children.length;
 function render(c){
   model.update(c);scenery(c,camera);scene.updateMatrixWorld();
@@ -32,7 +33,12 @@ function drive(c,seconds,input=go){
     assert(c.y>=D.height(c.x,c.d)-1e-5);
   }
 }
-assert.equal(D.lanes,20);
+assert.equal(D.lanes,26);
+assert.equal(D.coastLanes,12);
+for(const offset of [-D.spacing,0,3*D.spacing]){
+  for(const d of [-150,500,925])assert.equal(2*D.edge(offset+d)/D.width,D.coastLanes);
+  assert.equal(2*D.edge(offset+72)/D.width,D.lanes);
+}
 for(const sport of [false,true]){
   const c=D.start();
   for(let j=0;j<180;j++){
@@ -68,7 +74,7 @@ for(const turn of [-1,1]){
   drive(car,2);drive(car,10,{...go,turn,drift:true});
   assert(car.slide>35&&car.yaw*turn>Math.PI);render(car);
 }
-console.log('20 lanes, assisted bends, stunts, drifts and three garage round trips passed');
+console.log('12–26 lanes, assisted bends, stunts, drifts and three garage round trips passed');
 
 // Saving, changing locations and rebuilding the scene must retain both tyres.
 const store=new Map();
@@ -101,6 +107,77 @@ const E=vm.runInContext('RoadEvents',context);
 const chase=vm.runInContext('roadCamera',context)(camera);
 const step=1/120;
 const sport={...go,sport:true};
+// A short input should change one lane while a held input should turn
+// decisively in either direction, even in seventh with boost.
+function atSpeed(speed){
+  return Object.assign(D.start(),{speed,throttle:1,gear:7});
+}
+for(const turn of [-1,1]){
+  for(const speed of [74,86]){
+    const c=atSpeed(speed),steer={...sport,turn,boost:speed>74};
+    drive(c,.5,steer);
+    assert(c.yaw*turn>.26 && c.yaw*turn<.42);
+    assert((c.x-2)*turn>2.8);
+    drive(c,.3,{...steer,turn:-turn});
+    assert(c.rate*turn<-.57);
+  }
+  const c=atSpeed(74);
+  drive(c,.275,{...sport,turn});drive(c,1,sport);
+  assert(Math.abs((c.x-2)*turn-D.width)<.7&&Math.abs(c.yaw)<.02);
+  const rates=[.72,1,1.28].map(steering=>{
+    const test=atSpeed(74);drive(test,.5,{...sport,steering,turn});
+    return test.yaw*turn;
+  });
+  assert(rates[0]<rates[1]&&rates[1]<rates[2]);
+}
+// Jump across each road edge at speed, land off the pavement, then traverse
+// many field tiles without snapping back onto the highway.
+for(const turn of [-1,1]){
+  const c=atSpeed(74);
+  c.d=746;c.x=D.center(c.d)+turn*(D.edge(c.d)-5);
+  c.yaw=c.course=turn*Math.PI/2;c.y=10;c.air=.2;
+  drive(c,2,sport);
+  assert(!c.air&&!D.paved(c.x,c.d)&&c.jumps===1&&c.lastJump>100);
+  drive(c,90,sport);render(c);
+  assert(turn*c.x>4000&&c.hits===0&&Number.isFinite(c.y));
+}
+const jump=D.start('sky');
+let sideShot=0;
+for(let n=0;n<840;n++){
+  D.step(jump,step,sport);
+  const a=chase(jump,step,1.78,0,0,0,1,false,false);
+  if(jump.air>.55&&jump.air<1.45)sideShot=Math.max(sideShot,Math.abs(a));
+  if(n%120===0)render(jump);
+}
+assert(sideShot>1.35&&jump.jumps===1&&jump.lastJump>55);
+assert(!jump.deck&&!jump.air&&jump.d>320&&jump.y===0&&!jump.hits);
+assert(Math.abs(chase(jump,step,1.78,0,0,0,1,false,false))<.01);
+const hills=D.start('fields');drive(hills,36,sport);
+assert(hills.jumps>=5&&hills.d>1400&&!hills.hits);
+const flight=D.start('stunts');let left=false,right=false;
+for(let n=0;n<1200;n++){
+  D.step(flight,step,sport);
+  const a=chase(flight,step,1.78,0,0,0,1,false,false);
+  if(flight.air>.6&&a>1.25)left=true;
+  if(flight.air>.6&&a< -1.25)right=true;
+}
+assert(left&&right&&flight.d>270&&!flight.hits);
+const flying=Object.assign(D.start(),{air:1,y:12,vy:0});
+for(const mode of [0,1,2,3,4]){
+  assert.equal(chase(flying,.5,1.78,mode,0,0,1,false,true),0);
+  assert.equal(chase(flying,.5,1.78,mode,0,0,1,false,false,false),0);
+  if(mode>=2)assert.equal(chase(flying,.5,1.78,mode,0,0,1,false,false),0);
+}
+const cabinScene=new THREE.Scene(),interior=vm.runInContext('buildRoadCockpit',context)(cabinScene);
+for(const aspect of [.46,1,1.78,2.26]){
+  chase(flying,.1,aspect,4,0,0,1,false,false);
+  assert(Math.abs(camera.position.x+.33)<1e-6&&camera.position.y>flying.y+.9);
+  interior.update(flying,camera,0xe24168);cabinScene.updateMatrixWorld();
+  assert(interior.cabin.position.distanceTo(camera.position)<.0001);
+  assert(interior.cabin.children[1].children.some(o=>o.isGroup));
+  cabinScene.traverse(o=>assert(o.matrixWorld.elements.every(Number.isFinite)));
+}
+console.log('High-speed turn, lane change, rooftop launch, alternating jump cameras, cockpit and unlimited terrain passed');
 // A collision cancels assistance briefly, then the next bend is still assisted.
 const recovering=Object.assign(D.start(),{hit:1,cooldown:.45,speed:25,course:.097,yaw:.097});
 drive(recovering,.25,sport);assert(recovering.yaw>.09);
@@ -133,13 +210,13 @@ assert.equal(testCar.speed,0);
 drive(testCar,2,{...go,reverse:true});
 assert(testCar.speed<0&&testCar.speed>=-9&&testCar.gear===1);
 for(const aspect of [.46,1,1.78,2.26]){
-  for(let mode=0;mode<4;mode++){
+  for(let mode=0;mode<5;mode++){
     for(const back of [true,false]){
       const theta=chase(testCar,step,aspect,mode,0,0,1,back,false);
       camera.updateMatrixWorld();
       assert(Number.isFinite(theta)&&camera.matrixWorld.elements.every(Number.isFinite));
       assert(camera.position.y>testCar.y);
-      if(mode!==2||back){
+      if((mode!==2&&mode!==4)||back){
         const point=new THREE.Vector3(0,.65,0).project(camera);
         assert(Math.abs(point.x)<1&&Math.abs(point.y)<1);
       }
@@ -180,4 +257,4 @@ assert(interrupted.combo>0);
 c.hits++;c.drifting=false;
 E.step(interrupted,c,.1);
 assert(!interrupted.combo&&!interrupted.points);
-console.log('Gearbox, nitro, four cameras, reverse, event scoring and collision reset passed');
+console.log('Gearbox, nitro, five cameras, reverse, event scoring and collision reset passed');

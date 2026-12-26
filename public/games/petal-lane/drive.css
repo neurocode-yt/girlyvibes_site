@@ -118,6 +118,9 @@
 .gt-head h2 {font-size:clamp(23px,4vmin,32px)}
 .gt-menu p {color:#ffe1a2;font-size:14px}
 .gt-events,.gt-prefs,.road-trips {display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.road-trips,.gt-prefs {grid-template-columns:repeat(3,minmax(0,1fr))}
+#drive-hud .gt-menu .road-trips button {font-size:13px;padding:5px}
+#drive-hud .gt-prefs [data-cmd=steering],#drive-hud .gt-prefs [data-cmd=angle] {color:var(--mint)}
 #drive-hud .gt-menu button {background:#ffffff0b;font-size:14px;touch-action:pan-y;line-height:1.18}
 #drive-hud .gt-events button {flex-direction:column;align-items:flex-start;text-align:start;gap:5px;padding:12px 10px}
 .gt-events small {color:#c3cede;font-size:12px}
@@ -150,6 +153,7 @@
   .road-guide,.gt-combo {top:calc(var(--top) + 55px);max-width:53vw;width:max-content;font-size:12px;padding:6px 10px}
   .drive-pad,.drive-pedals {display:flex;gap:7px;bottom:var(--bottom);align-items:flex-end}
   .drive-pad {left:var(--left)}
+  #drive-hud .drive-pad [data-key] {width:clamp(54px,16vw,94px);height:calc(var(--control)*1.1)}
   .drive-pedals {right:var(--right)}
   #drive-hud [data-key],#drive-hud [data-cmd=drift] {width:var(--control);padding:0;border-radius:19px;font-size:clamp(11px,2.7vmin,16px);background:#161d39cd}
   #drive-hud [data-key] {height:var(--control)}
@@ -190,6 +194,9 @@
   #drive-hud .gt-events button {padding:6px 5px;font-size:12px}
   .gt-events small {font-size:10px}
   .gt-prefs {grid-column:span 2}
+  .gt-prefs,.road-trips {gap:4px}
+  #drive-hud .gt-menu .gt-prefs button,#drive-hud .gt-menu .road-trips button {padding:4px;font-size:11px;min-height:36px}
+  .gt-prefs {grid-template-columns:repeat(6,minmax(0,1fr))}
   .gt-paint {gap:2px;align-items:center}
   .gt-combo,.road-guide {top:calc(var(--top) + 52px);max-width:48vw}
 }

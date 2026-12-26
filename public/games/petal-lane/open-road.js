@@ -57,7 +57,10 @@ function createOpenRoad(renderer,canvas,input){
   const title=id=>text(...events[id].name);
   const colours=[0xff6409,0xec195d,0x1ba8e6,0x95cd27,0xeeece6,0x292937];
   const names=ar?['برتقالي','وردي','أزرق','أخضر','لؤلؤي','فحمي']:['Tangerine','Rose','Azure','Lime','Pearl','Graphite'];
-  const views=ar?['متابعة','بعيدة','غطاء المحرك','علوية']:['Chase','Wide','Hood','Overhead'];
+  const views=ar?['قريبة','بعيدة','غطاء المحرك','علوية','من الداخل']:['Near','Far','Hood','Overhead','Cockpit'];
+  const viewOrder=[0,1,4,2,3];
+  const steeringNames=ar?['سلس','سريع','حاد']:['Smooth','Quick','Sharp'];
+  const steeringRates=[.72,1,1.28];
   const read=(key,fallback)=>{
     try{return localStorage.getItem('petal.'+key)??fallback;}catch{return fallback;}
   };
@@ -97,10 +100,12 @@ function createOpenRoad(renderer,canvas,input){
     '<div class="gt-head"><div><small>PETAL LANE &nbsp; / &nbsp; GT</small><h2 id="gt-title">'+text('Open Road','الطريق المفتوح')+'</h2></div>',
     '<button data-cmd="resume">'+text('Resume','متابعة')+'</button></div><p></p>',
     '<div class="gt-events">'+Object.keys(events).map(id=>'<button data-event="'+id+'">'+title(id)+'<small></small></button>').join('')+'</div>',
-    '<div class="road-trips"><button data-site="stunts">'+text('Stunt park','ساحة القفز')+'</button><button data-site="coast">'+text('Coast','الساحل')+'</button><button data-site="garage">'+text('Garage','المواقف')+'</button></div>',
+    '<div class="road-trips"><button data-site="stunts">'+text('Stunt park','ساحة القفز')+'</button><button data-site="coast">'+text('Coast','الساحل')+'</button><button data-site="garage">'+text('Garage','المواقف')+'</button>',
+    '<button data-site="sky">'+text('Rooftop jump','قفزة السطح')+'</button><button data-site="fields">'+text('Open fields','الحقول')+'</button><button data-site="road">'+text('Bridge','الجسر')+'</button></div>',
     '<div class="gt-paint">'+colours.map((v,i)=>'<button data-colour="'+i+'" aria-label="'+names[i]+'" style="--swatch:#'+v.toString(16).padStart(6,'0')+'"></button>').join('')+'</div>',
-    '<div class="gt-prefs"><button data-cmd="pace"></button><button data-cmd="assist"></button><button data-cmd="exit">'+text('Back to valley','عودة للوادي')+'</button></div>',
-    '<small class="gt-help">'+text('WASD / arrows to drive · Hold brake to reverse · Space to drift · Shift to boost · V to switch view · B to look back · R to retry · Esc to pause','استخدمي الأسهم للقيادة واضغطي باستمرار على الفرامل للرجوع. اضغطي على انزلاق ثم انعطفي للتفحيط.')+'</small>',
+    '<div class="gt-prefs"><button data-cmd="steering"></button><button data-cmd="angle"></button><button data-cmd="jumpCam"></button>',
+    '<button data-cmd="pace"></button><button data-cmd="assist"></button><button data-cmd="exit">'+text('Back to valley','عودة للوادي')+'</button></div>',
+    '<small class="gt-help">'+text('WASD / arrows to drive · Hold brake to reverse · Space to drift · Shift to boost · V or 1–5 for cameras · B to look back · R to restart · Esc to pause','استخدمي الأسهم للقيادة والفرامل للرجوع. اضغطي على انزلاق ثم انعطفي للتفحيط. غيّري الكاميرا بالأرقام ١–٥.')+'</small>',
     '</section></div>'
   ].join('');
   document.body.append(overlay);
@@ -112,10 +117,13 @@ function createOpenRoad(renderer,canvas,input){
   const keys=new Set(),touch=new Map(),fingers=new Map();
   const cam=new T.PerspectiveCamera(50,1,.055,670);
   const chase=roadCamera(cam),engine=roadEngine(),radar=roadRadar(el('.gt-map canvas'));
-  let world,car,model,landscape,markers,run,locationId;
+  let world,car,model,cockpit,landscape,markers,run,locationId;
   let active=false,paused=false,reverse=false,driftMode=false,audible=false,reverseHold=0;
   let mode=0,orbit=0,elevation=0,zoom=1,flash=0,elapsed=0,milestone=0,jumps=0,slides=0;
   let sport=read('gt.sport','1')==='1',assist=read('gt.assist','1')==='1';
+  let jumpCam=read('gt.jumpCam',reduced?'0':'1')==='1';
+  let steering=Number(read('gt.steering','1'));
+  if(!steeringRates[steering])steering=1;
   let colour=Number(read('gt.paint',0));
   if(!Number.isInteger(colour)||!colours[colour])colour=0;
   const record='petal-lane.open-road.v1';
@@ -133,6 +141,9 @@ function createOpenRoad(renderer,canvas,input){
     cmd('motor').setAttribute('aria-pressed',String(audible));
     cmd('drift').setAttribute('aria-pressed',String(driftMode));
     set(cmd('pace'),sport?text('Sport','رياضي'):text('Cruise','هادئ'));
+    set(cmd('steering'),text('Steering · ','التوجيه · ')+steeringNames[steering]);
+    set(cmd('angle'),text('View · ','الكاميرا · ')+views[mode]);
+    set(cmd('jumpCam'),jumpCam?text('Jump cam on','كاميرا القفز مفعّلة'):text('Jump cam off','كاميرا القفز معطّلة'));
     set(cmd('assist'),assist?text('Bend assist on','مساعدة المنعطفات مفعّلة'):text('Bend assist off','مساعدة المنعطفات معطّلة'));
     for(const b of overlay.querySelectorAll('[data-colour]'))b.setAttribute('aria-pressed',String(+b.dataset.colour===colour));
   }
@@ -141,11 +152,10 @@ function createOpenRoad(renderer,canvas,input){
     if(audible)engine.start();else engine.stop();
   }
   function resetCamera(){fingers.clear();orbit=elevation=0;zoom=1;}
-  function view(){
-    if(paused)return;
-    if(orbit||elevation||zoom!==1)resetCamera();
-    else mode=(mode+1)%views.length;
-    note(views[mode],1.4);
+  function view(next=viewOrder[(viewOrder.indexOf(mode)+1)%viewOrder.length]){
+    resetCamera();mode=next;
+    if(paused){syncButtons();draw(0);}
+    else note(views[mode],1.4);
   }
   function controlsOff(){
     keys.clear();touch.clear();fingers.clear();engine.stop();input.reset();reverseHold=0;
@@ -163,6 +173,8 @@ function createOpenRoad(renderer,canvas,input){
     if(id==='speed')note(text('Hit the speed trap 400 m ahead','بوابة السرعة بعد ٤٠٠ متر'),5);
     if(site==='stunts')note(text('Launch from the pink ramp','انطلقي من المنحدر الوردي'),4);
     if(site==='garage')note(text('Climb the spiral to the roof','اصعدي المنحدر الحلزوني للسطح'),5);
+    if(site==='sky')note(text('Follow the arrows and drive off the roof','اتبعي الأسهم واقفزي من السطح'),4);
+    if(site==='fields')note(text('Follow the dirt trails or explore freely','اتبعي مسارات التراب أو استكشفي بحرية'),4);
     if(id==='road'&&site==='road'&&matchMedia('(pointer:coarse)').matches)
       note(text('Ⅱ Events · Tap Drift to slide · Hold Brake to reverse','Ⅱ التحديات · اضغطي انزلاق للتفحيط والفرامل باستمرار للرجوع'),5);
   }
@@ -208,6 +220,9 @@ function createOpenRoad(renderer,canvas,input){
   function toggle(){if(paused&&run.result!==null)retry();else pause();}
   function drift(){driftMode=!driftMode;syncButtons();}
   const commands={leave:exit,exit,pause:toggle,resume:toggle,view,motor,drift,reset:retry,
+    angle:view,
+    steering:()=>{steering=(steering+1)%steeringRates.length;save('gt.steering',steering);syncButtons();},
+    jumpCam:()=>{jumpCam=!jumpCam;save('gt.jumpCam',+jumpCam);syncButtons();},
     pace:()=>{sport=!sport;save('gt.sport',+sport);syncButtons();},
     assist:()=>{assist=!assist;save('gt.assist',+assist);syncButtons();}};
   for(const [id,fn] of Object.entries(commands))cmd(id).onclick=e=>{e.currentTarget.blur();fn();};
@@ -220,7 +235,7 @@ function createOpenRoad(renderer,canvas,input){
     const [a,b]=fingers.values();return Math.max(12,Math.hypot(a.x-b.x,a.y-b.y));
   };
   overlay.onpointerdown=e=>{
-    if(!active||paused||fingers.size>=2||e.target.closest('button')||e.button!==0||mode===2)return;
+    if(!active||paused||fingers.size>=2||e.target.closest('button')||e.button!==0||mode===2||mode===4)return;
     overlay.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   };
   overlay.onpointermove=e=>{
@@ -233,9 +248,13 @@ function createOpenRoad(renderer,canvas,input){
   };
   overlay.onpointercancel=overlay.onpointerup=overlay.onlostpointercapture=e=>fingers.delete(e.pointerId);
   overlay.onwheel=e=>{
-    if(paused||!active||e.ctrlKey||mode===2)return;
+    if(paused||!active||e.ctrlKey||mode===2||mode===4)return;
     e.preventDefault();zoom=clamp(zoom*Math.exp(.001*e.deltaY),.82,1.64);
   };
+  const pad=el('.drive-pad'),directions=controls.filter(b=>['left','right'].includes(b.dataset.key));
+  function showSteering(){
+    for(const b of directions)b.classList.toggle('held',!!pressed(b.dataset.key));
+  }
   for(const b of controls){
     b.onpointerdown=e=>{
       if(paused||e.button!==0)return;
@@ -244,9 +263,17 @@ function createOpenRoad(renderer,canvas,input){
       e.preventDefault();b.setPointerCapture(e.pointerId);touch.set(e.pointerId,b.dataset.key);
       b.classList.add('held');
     };
+    if(directions.includes(b))b.onpointermove=e=>{
+      if(!touch.has(e.pointerId))return;
+      const bounds=pad.getBoundingClientRect();
+      const dx=e.clientX-bounds.left-bounds.width*.5;
+      touch.set(e.pointerId,Math.abs(dx)<3?'':dx<0?'left':'right');
+      showSteering();
+    };
     b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{
       touch.delete(e.pointerId);
-      if(!pressed(b.dataset.key))b.classList.remove('held');
+      if(directions.includes(b))showSteering();
+      else if(!pressed(b.dataset.key))b.classList.remove('held');
     };
   }
   const map={KeyW:'gas',ArrowUp:'gas',KeyS:'back',ArrowDown:'back',Space:'drift',KeyB:'rear',
@@ -259,6 +286,7 @@ function createOpenRoad(renderer,canvas,input){
     if(paused)return;
     if(map[e.code]||['KeyR','KeyV','KeyC','KeyM'].includes(e.code))e.preventDefault();
     if(e.repeat)return;
+    if(/^Digit[1-5]$/.test(e.code)){e.preventDefault();return view(viewOrder[+e.code.at(-1)-1]);}
     if(e.code==='KeyV'||e.code==='KeyC')return view();
     if(e.code==='KeyM')return motor();
     if(e.code==='KeyR')return retry();
@@ -278,7 +306,12 @@ function createOpenRoad(renderer,canvas,input){
   }
   function draw(dt){
     const aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight);
-    const angle=chase(car,dt,aspect,mode,orbit,elevation,zoom,pressed('rear'),reduced);
+    const rear=pressed('rear'),inside=mode===4&&!rear;
+    const angle=chase(car,dt,aspect,mode,orbit,elevation,zoom,rear,reduced,jumpCam);
+    if(inside&&!cockpit)cockpit=buildRoadCockpit(world);
+    if(cockpit)cockpit.cabin.visible=inside;
+    model.root.visible=!inside;
+    if(inside)cockpit.update(car,cam,colours[colour]);
     model.update(car);landscape(car,cam,dt);markers(run,car);
     renderer.render(world,cam);
     const speed=Math.abs(car.speed);
@@ -288,18 +321,21 @@ function createOpenRoad(renderer,canvas,input){
     set(dial,String(Math.round(speed*3.6)).padStart(3,'0'));
     set(gear,reverse?'R':String(car.gear));
     set(brakeButton,reverse?text('Reverse','رجوع'):text('Brake','فرامل'));
-    engine.update(car,mode===2);
+    engine.update(car,inside);
     rev.style.transform='scaleX('+car.rpm/8500+')';
     charge.style.transform='scaleX('+car.boost+')';
     set(distance,(car.travel/1000).toFixed(2)+' km');
     const t=car.d-ScenicDrive.base(car.d), x=car.x-ScenicDrive.center(car.d);
+    const offRoad=!ScenicDrive.paved(car.x,car.d);
     const district=car.ramp?text('Spiral','المنحدر')+' '+Math.round(car.y/ScenicDrive.garage.top*100)+'%':
-      car.deck?text('Sky garage','موقف السطح'):t>=10&&t<=270&&Math.abs(x)>40?
+      car.deck?text('Sky garage','موقف السطح'):offRoad?
+      text('Open fields','الحقول'):t>=10&&t<=270&&Math.abs(x)>ScenicDrive.edge(car.d)?
       x<0?text('Stunt park','ساحة القفز'):text('Sky garage','موقف السطح'):
       t>395&&t<850?text('Coral Coast','ساحل المرجان'):t>850||t<-180?text('Valley Hills','تلال الوادي'):
       t<0?text('Sunset Bridge','جسر الغروب'):text('Petal Boulevard','شارع الزهور');
     set(place,run.id==='road'?district:title(run.id));
     let label=sport?'SPORT':'CRUISE';
+    if(offRoad&&run.id==='road')label=text('Road · ','الطريق · ')+Math.round(Math.abs(x)-ScenicDrive.edge(car.d))+' m';
     if(run.id==='sprint')label=run.index+'/9  ·  '+(run.time+run.penalty).toFixed(1)+' s';
     if(run.id==='drift')label=Math.ceil(45-run.time)+' s  ·  '+(run.points+Math.round(run.combo))+' pts';
     if(run.id==='speed')label=Math.round(Math.max(0,250-car.d))+' m';
@@ -315,7 +351,7 @@ function createOpenRoad(renderer,canvas,input){
     set(combo,run.combo?'×'+run.multiplier+'   '+Math.round(run.combo)+' pts':
       car.air?text('Air  ','طيران  ')+car.airDistance.toFixed(1)+' m':'');
     guide.hidden=flash<=0||!!combo.textContent;
-    keysHint.hidden=run.id!=='road'||car.travel>8||elapsed>10;
+    keysHint.hidden=inside||run.id!=='road'||car.travel>8||elapsed>10;
   }
   return (dt,needsRender=false)=>{
     if(!active){
@@ -340,7 +376,8 @@ function createOpenRoad(renderer,canvas,input){
     if(!back)reverseHold=0;
     const brake=(forward&&back)||(forward&&!back&&reverse)||(back&&!forward&&!reverse);
     const control={gas:brake?0:forward||back,brake,reverse,sport,assist,boost,
-      drift:driftMode||pressed('drift'),turn:(pressed('right')-pressed('left'))*clamp(s.sensitivity/75,.5,1.5)};
+      steering:steeringRates[steering],obstacles:landscape.obstacles,
+      drift:driftMode||pressed('drift'),turn:pressed('right')-pressed('left')};
     elapsed+=dt;flash-=dt;
     if(car.travel>5&&run.id==='road')flash=Math.min(flash,.7);
     if(control.gas&&!fingers.size&&Math.abs(car.speed)>3){
