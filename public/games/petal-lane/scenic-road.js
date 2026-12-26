@@ -1,7 +1,7 @@
 // Fixed-size ring of reusable road sections. Position each tile relative to
 // the car, and seed scenery from the section number so reversing retraces it.
 function buildScenicRoad(scene){
-  const T=THREE, {center,level,length,heading}=ScenicDrive;
+  const T=THREE, {center,level,length,lanes,laneWidth,edgeLine,asphalt}=ScenicDrive;
   const sky=new T.Mesh(new T.SphereGeometry(560,32,18),new T.ShaderMaterial({
     side:T.BackSide,depthWrite:false,
     vertexShader:`varying vec3 dir;
@@ -28,10 +28,11 @@ function buildScenicRoad(scene){
       c.fillStyle=j%2?'#41434329':'#7c81931a';
       c.fillRect(seed()*512,seed()*512,seed()*2+1,seed()*2+1);
     }
-    for(const x of [58,166,346,454]){
-      const grad=c.createLinearGradient(x-24,0,x+24,0);
+    for(let lane=0;lane<lanes;lane++)for(const tire of [-.83,.83]){
+      const x=256+256*((lane-(lanes-1)/2)*laneWidth+tire)/asphalt;
+      const grad=c.createLinearGradient(x-12,0,x+12,0);
       grad.addColorStop(0,'#42415100');grad.addColorStop(.5,'#42415126');grad.addColorStop(1,'#42415100');
-      c.fillStyle=grad;c.fillRect(x-24,0,48,512);
+      c.fillStyle=grad;c.fillRect(x-12,0,24,512);
     }
   });
   texture.wrapT=texture.wrapS=T.RepeatWrapping;
@@ -63,8 +64,8 @@ function buildScenicRoad(scene){
       root.add(m);
     }
     const g=new T.BufferGeometry();
-    // Each ribbon uses 24 independent quads, including the dashed centre.
-    const max=24*12*6;
+    // Grass, pavement, three strips per shoulder and dashed lane dividers.
+    const max=(length/2)*(8+lanes-1)*6;
     const pos=new T.BufferAttribute(new Float32Array(max*3),3);
     const colors=new T.BufferAttribute(new Float32Array(max*3),3);
     const uv=new T.BufferAttribute(new Float32Array(max*2),2);
@@ -98,12 +99,15 @@ function buildScenicRoad(scene){
       }
       for(let t=0;t<length;t+=2){
         strip(-120,120,t,-.047,0x91c664);
-        strip(-5.4,5.4,t,0,0x686476);
-        if(t%12<6)strip(-.065,.065,t,.014,0xffe6a2);
+        strip(-asphalt,asphalt,t,0,0x686476);
+        if(t%12<6)for(let i=1;i<lanes;i++){
+          const x=i*laneWidth-edgeLine;
+          strip(x-.08,x+.08,t,.014,0xfff7e5);
+        }
         for(const k of [-1,1]){
-          strip(k*4.96,k*5.11,t,.012,0xfff7e5);
-          strip(k*5.39,k*5.76,t,-.006,0xd4b692);
-          strip(k*5.75,k*7.35,t,-.019,0xa9cd60);
+          strip(k*(edgeLine-.09),k*(edgeLine+.09),t,.012,0xffe6a2);
+          strip(k*(asphalt-.01),k*(asphalt+.36),t,-.006,0xd4b692);
+          strip(k*(asphalt+.35),k*(asphalt+1.95),t,-.019,0xa9cd60);
         }
       }
       g.setDrawRange(0,cursor);
@@ -112,7 +116,7 @@ function buildScenicRoad(scene){
       for(const k of [-1,1]){
         // Painted timber fence and reflectors conform to the road grade.
         for(let t=0;t<length;t+=6){
-          const d=a+t, x=center(d)+k*8.55,y=level(d);
+          const d=a+t, x=center(d)+k*(asphalt+3.15),y=level(d);
           item('block',0xfff3d2,x,y+.51,-t,.16,1.09,.16);
           item('block',0xd85855,x,y+.88,-t,.18,.15,.18);
           const dx=center(d+6)-center(d),dy=level(d+6)-y;
@@ -123,7 +127,7 @@ function buildScenicRoad(scene){
         for(let j=0;j<14;j++){
           const near=j<6,t=near?j*8+rand()*3:rand()*length,d=a+t;
           // Leave the cottage plots clear of trunks and overhanging branches.
-          const x=center(d)+k*(near?11+rand()*3:38+rand()*23),y=level(d),z=-t;
+          const x=center(d)+k*(asphalt+(near?5.6+rand()*3:32.6+rand()*23)),y=level(d),z=-t;
           const h=(near?5:7)+rand()*4;
           item('pole',0x83533b,x,y+.21*h,z,.29,.53*h,.29);
           item('shade',0x775845,x+1,y+.026,z,11,7,1,-Math.PI/2+Math.atan((level(d+1)-level(d-1))*.5));
@@ -141,11 +145,11 @@ function buildScenicRoad(scene){
           }
         }
         for(let j=0;j<22;j++){
-          const t=rand()*length,d=a+t,x=center(d)+k*(8.97+rand()*2.4);
+          const t=rand()*length,d=a+t,x=center(d)+k*(asphalt+3.57+rand()*2.4);
           item('leaf',j%3?0x78ae47:0x458852,x,level(d)+.42,-t,1.84,.65+rand()*.83,1.75,0,t);
         }
         for(let j=0;j<25;j++){
-          const t=rand()*length,d=a+t,x=center(d)+k*(6.8+rand()*1.49),y=level(d);
+          const t=rand()*length,d=a+t,x=center(d)+k*(asphalt+1.4+rand()*1.49),y=level(d);
           item('petal',0x609e3d,x,y+.093,-t,.49,.24,.46);
           for(let p=0;p<4;p++)item('petal',palette[3+p%2],x+rand()*.55-.26,y+.244+.15*rand(),
             -t+rand()*.54,.079,.092,.085);
@@ -157,7 +161,7 @@ function buildScenicRoad(scene){
             45,28+rand()*39,42,0,rand());
         }
         if(rand()<.58){
-          const t=11+rand()*26,d=a+t,x=center(d)+k*25,y=level(d);
+          const t=11+rand()*26,d=a+t,x=center(d)+k*(asphalt+19.6),y=level(d);
           item('block',0xffe1ab,x,y+2,-t,7,5,6);
           for(const side of [-1,1]){
             item('block',0xb85143,x+side*1.88,y+5.18,-t,4.82,.37,7,0,0,-side*.431);

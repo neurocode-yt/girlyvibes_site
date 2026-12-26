@@ -13,12 +13,14 @@ for(const name of ['vendor/three.min','art','drive','roadster','scenic-road']){
 const {THREE,ScenicDrive:D,buildScenicRoad,buildRoadster}=vm.runInContext(
   '({THREE,ScenicDrive,buildScenicRoad,buildRoadster})',context);
 const car=D.start();
+assert.equal(D.lanes,5);
+assert.equal(car.x,D.center(0));
 const go={gas:1,turn:0};
 let peak=0;
 for(let i=0;i<108000;i++){
   D.step(car,1/120,go);
   peak=Math.max(peak,car.speed);
-  assert(Math.abs(car.x-D.center(car.d))<4.9);
+  assert(Math.abs(car.x-D.center(car.d))<D.laneWidth/2);
 }
 assert(peak===42&&car.travel>35000);
 const distance=car.travel;
@@ -32,13 +34,15 @@ for(let i=0;i<120;i++)D.step(start,1/120,{...go,reverse:true});
 assert.equal(start.x,D.start().x);
 for(const turn of [-1,1]){
   const test=D.start();
-  let grass=false;
+  let grass=false,outer=false;
   for(let j=0;j<3600;j++){
     D.step(test,1/120,{...go,turn});
+    const lateral=turn*(test.x-D.center(test.d));
+    if(Math.abs(lateral-2*D.laneWidth)<.1 && !test.off)outer=true;
     grass ||= test.off;
-    assert(Math.abs(test.x-D.center(test.d))<6.721);
+    assert(Math.abs(test.x-D.center(test.d))<=D.limit+.001);
   }
-  assert(grass);
+  assert(outer && grass);
 }
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();
 const stream=buildScenicRoad(scene),model=buildRoadster(scene);
