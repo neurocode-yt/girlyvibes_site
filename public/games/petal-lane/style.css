@@ -253,6 +253,12 @@ dialog {
   color: #324275;
   text-shadow: none;
 }
+#swim-controls #dive-again {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  background: linear-gradient(#d73777, #98245d);
+  font-size: 14px;
+}
 #swim-controls #rise {
   background: linear-gradient(#31c8cb, #097b99);
 }

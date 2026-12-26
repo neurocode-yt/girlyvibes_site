@@ -682,27 +682,30 @@ function createCharacter(scene) {
       const blend = 1 - smoothstep(a, 1.25, 2.48);
       const tuck = tower.style === 1 ? smoothstep(p, 0.1, 0.29) * (1 - smoothstep(p, 0.58, 0.81)) : 0;
       const turn = tower.style === 1 ? 2 * pi * smoothstep(p, 0.12, 0.84) : 0;
+      const coil = tower.coil;
       const spin = tower.style === 2 ? 2 * pi * smoothstep(p, 0.11, 0.87) : 0;
       const streamline = smoothstep(p, 0.42, 0.87);
       const angle = pi - Math.atan2(HighDive.styles[tower.style].speed, tower.impact || 15);
       const pitch = angle * smoothstep(p, 0.07, 0.94) - 1.49 * smoothstep(a, 0.19, 1.8);
-      base.rotation.set(lerp(base.rotation.x, pitch, blend) + turn, -pi/2, spin, 'YXZ');
+      base.rotation.set(lerp(base.rotation.x, pitch, blend) + turn, -pi/2, 0, 'YXZ');
+      // Twist about her own spine as she pitches into the water.
+      if (spin) base.rotateY(spin);
       body.position.set(0, 0, 0);
       chest.position.set(0, 0, 0);
-      chest.rotation.set(0.48 * tuck, 0, 0);
+      chest.rotation.set(0.48 * tuck + 0.39 * coil, 0, 0);
       head.rotation.x = lerp(head.rotation.x, 0.37 * tuck - 0.12, blend);
       shadow.visible = cast.visible = false;
       for (const { side, arm, elbow, hip, knee, foot } of limbs) {
         const spread = tower.style === 0 ? 1.52 : 0.68;
         const reach = lerp(spread, pi - 0.09, streamline) * (1 - 0.88 * tuck);
-        arm.rotation.set(lerp(arm.rotation.x, -0.43 * tuck, blend), 0,
-          lerp(arm.rotation.z, side * reach, blend));
+        arm.rotation.set(lerp(arm.rotation.x, -0.43 * tuck + 0.84 * coil, blend), 0,
+          lerp(arm.rotation.z, side * reach * (1 - 0.83 * coil), blend));
         elbow.scale.y = 1;
         elbow.rotation.set(lerp(elbow.rotation.x, -0.08 - tuck, blend), 0,
           lerp(elbow.rotation.z, side * 0.19, blend));
-        hip.rotation.set(lerp(hip.rotation.x, -1.97 * tuck, blend), 0, side * 0.04);
-        knee.rotation.x = lerp(knee.rotation.x, 0.08 + 2.17 * tuck, blend);
-        foot.rotation.x = lerp(foot.rotation.x, 1.1, blend);
+        hip.rotation.set(lerp(hip.rotation.x, -1.97 * tuck - 0.72 * coil, blend), 0, side * 0.04);
+        knee.rotation.x = lerp(knee.rotation.x, 0.08 + 2.17 * tuck + 1.32 * coil, blend);
+        foot.rotation.x = lerp(foot.rotation.x, 1.1 * smoothstep(p, 0, 0.16) - 0.68 * coil, blend);
       }
     } else if (tower && tower.distance < HighDive.run) {
       // The planted shoe stays on a tread while its partner clears the nosing.

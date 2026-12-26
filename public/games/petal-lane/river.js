@@ -67,6 +67,33 @@ function riverSandHeight(x, z) {
   return -Swimming.floorDepth(z) - 0.27 + 0.13 * Math.sin(x * 2 + z) + 0.19 * Math.cos(z * 0.43);
 }
 
+// Both clouds drift vertically, so a single Z sort lets each frame
+// submit one contiguous slice without moving particle data on the GPU.
+function riverCloudRange(geometry, radius) {
+  const pos = geometry.attributes.position;
+  const order = Array.from({ length: pos.count }, (_, i) => i)
+    .sort((a, b) => pos.getZ(a) - pos.getZ(b));
+  for (const { array, itemSize } of Object.values(geometry.attributes)) {
+    const source = array.slice();
+    for (let i = 0; i < order.length; i++)
+      for (let k = 0; k < itemSize; k++)
+        array[i * itemSize + k] = source[order[i] * itemSize + k];
+  }
+  function lowerBound(z) {
+    let lo = 0, hi = pos.count;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (pos.getZ(mid) < z) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  }
+  return z => {
+    const start = lowerBound(z - radius);
+    geometry.setDrawRange(start, lowerBound(z + radius) - start);
+  };
+}
+
 function riverBed(root, clock) {
   const rand = Art.random(4242),
     art = Art.scenery(root);
@@ -277,7 +304,7 @@ function riverBed(root, clock) {
         i % 2 ? cream : 0xf1b6ac,
       );
   });
-  riverLights(root, art, clock, lighting);
+  const lights = riverLights(root, art, clock, lighting);
   art.finish();
   const points = [];
   const heights = [];
@@ -301,12 +328,14 @@ function riverBed(root, clock) {
      vec3 p=position;p.y=mod(p.y+clock*(.26+.13*sin(p.x)),height)-height;
      p.x+=.24*sin(p.z+clock);vec4 e=modelViewMatrix*vec4(p,1.);
      gl_Position=projectionMatrix*e;gl_PointSize=clamp(56./max(.1,-e.z),1.,18.);
-     glow=smoothstep(1.,3.,-e.z)*(1.-smoothstep(10.,26.,-e.z));
+     glow=smoothstep(1.,3.,-e.z)*(1.-smoothstep(10.,26.,-e.z))*(1.-smoothstep(28.,39.,length(e.xyz)));
    }`,
         fragmentShader: `varying float glow;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(.6,1.,1.,glow*.6*(1.-smoothstep(.01,.11,abs(d-.36))));}`,
       }),
     ),
   );
+  const bubbles = riverCloudRange(g, 40);
+  const glints = riverCloudRange(lights.geometry, 50);
   // Only submit submerged batches within the underwater fog range.
   const statics = root.children.filter((m) => m.isMesh);
   for (const m of statics) {
@@ -323,6 +352,14 @@ function riverBed(root, clock) {
     nettles = seaNettles(root, clock);
   return (s, eye) => {
     viewer.copy(eye).sub(root.parent.position);
+    bubbles(viewer.z);
+    glints(viewer.z);
+    // One metre per indexed row. At 80 m the fog hides over 99.9% of the sand.
+    const row = viewer.z - pos.getZ(0);
+    const stride = geo.parameters.widthSegments * 6;
+    const start = Math.max(0, Math.floor(row - 80));
+    const end = Math.min(geo.parameters.heightSegments, Math.ceil(row + 80));
+    geo.setDrawRange(start * stride, Math.max(0, end - start) * stride);
     for (const m of statics) {
       const sphere = m.isInstancedMesh ? m.boundingSphere : m.geometry.boundingSphere;
       const d = viewer.distanceToSquared(sphere.center);

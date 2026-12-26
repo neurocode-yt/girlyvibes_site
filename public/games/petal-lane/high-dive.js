@@ -101,7 +101,8 @@ const HighDive = (() => {
       s.stride = Math.PI * (n + Math.max(0, t.distance - run) / 0.72);
       if (jump && t.distance >= lip - 0.05) {
         t.phase = 'air';
-        t.time = t.progress = 0;
+        t.time = -0.22;
+        t.coil = t.progress = 0;
         t.duration = (spec.lift + Math.sqrt(spec.lift ** 2 + 19.62 * (height + 0.86 - b.y))) / 9.81;
         t.entryX = x - lip - spec.speed * t.duration;
         s.x = x - lip;
@@ -112,6 +113,12 @@ const HighDive = (() => {
     }
     t.time += dt;
     if (t.phase === 'air') {
+      // Load the knees before takeoff, then extend into the ballistic arc.
+      t.coil = Math.sin(Math.PI * clamp(-t.time / 0.22, 0, 1)) ** 2;
+      if (t.time < 0) {
+        s.y = height + 0.86 - 0.19 * t.coil;
+        return;
+      }
       const a = Math.min(t.time, t.duration);
       t.progress = a / t.duration;
       s.x = x - lip - spec.speed * a;
@@ -119,7 +126,7 @@ const HighDive = (() => {
       s.vy = spec.lift - 9.81 * a;
       if (t.time < t.duration) return;
       t.impact = -s.vy;
-      t.time = 0;
+      t.time -= t.duration;
       t.phase = 'glide';
       Swimming.enter(s, b);
       s.y = s.ground = b.y;
@@ -136,6 +143,7 @@ const HighDive = (() => {
     s.swim.pace = 1 - smoothstep(a, 1.15, 2.5);
     s.speed = spec.speed * Math.exp(-1.35 * a);
     if (a >= 2.5) {
+      s.swim.retryUntil = s.time + 12;
       s.vx = -s.speed;
       s.swim.rate = t.impact * Math.exp(-drag * a);
       cancel(s);

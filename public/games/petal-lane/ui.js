@@ -192,6 +192,11 @@ function createUI(canvas, view) {
     el('retry').blur();
   }
   for (const [id, button] of Object.entries(chart.buttons)) button.onclick = () => visit(id);
+  const canRetryDive = () => s.running && !s.swim?.climb && s.time < s.swim?.retryUntil;
+  bindTap('dive-again', () => {
+    if (canRetryDive()) visit('tower');
+    el('dive-again').blur();
+  });
   el('retry').onclick = () => visit('park');
   atlas.oncancel = (e) => {
     e.preventDefault();
@@ -397,6 +402,7 @@ function createUI(canvas, view) {
     if (event.code === 'KeyF' && (s.swim || Swimming.nearby(s))) return toggleSwim();
     if (event.code === 'KeyB') return toggleBike();
     if (event.code === 'KeyV') return toggleView();
+    if (event.code === 'KeyR' && canRetryDive()) return visit('tower');
     if (event.code === 'KeyR' && StarPark.inside(s.x, s.z)) return visit('park');
     keys.add(event.code);
     if (event.code === 'Space' && !s.ride && !s.swim) input.jump = true;
@@ -507,6 +513,8 @@ function createUI(canvas, view) {
       const depth = s.swim.depth < 0.07 ? 'Surface' : s.swim.depth.toFixed(1) + ' m';
       if (el('depth').textContent !== depth) el('depth').textContent = depth;
     }
+    const again = el('dive-again');
+    if (again.hidden === canRetryDive()) again.hidden = !again.hidden;
     if (lastTower === s.tower && lastRide === s.ride && lastSwim === s.swim && lastClimb === climbing) return;
     lastTower = s.tower;
     lastClimb = climbing;

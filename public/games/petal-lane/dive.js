@@ -112,6 +112,7 @@ function createDive(renderer, scene, exterior, view) {
   noise.wrapS = noise.wrapT = THREE.RepeatWrapping;
   noise.colorSpace = THREE.NoColorSpace;
   const uniforms = {
+    velocity: { value: new THREE.Vector2() },
     impact: { value: new THREE.Vector4(0, 0, 0, 0) },
     channel: { value: 0 },
     riverShape: { value: Swimming.riverShape },
@@ -179,15 +180,37 @@ function createDive(renderer, scene, exterior, view) {
       vec3 ripple=texture2D(noise,(p*vec2(8.4,14.27)+chop.yx*2.2+t*1.24)/256.).rgb-.5;
       return wave*1.89+chop*1.28+ripple*.73;
     }`;
+  const riverGrid = new THREE.PlaneGeometry(2, 2, 48, 300);
   const surface = new THREE.Mesh(
     plane,
     new THREE.ShaderMaterial({
       uniforms,
-      vertexShader,
+      vertexShader: waterline + `
+        uniform float clock,channel;
+        varying vec3 world;
+        varying vec2 coords,slope;
+        void main(){
+          coords=position.xy;
+          world=(modelMatrix*vec4(position,1.)).xyz;
+          slope=vec2(0.);
+          if(channel>.5){
+            // Fade displacement at the shore and camera crossing. Keep
+            // the troughs above the static distant-water layer.
+            float amount=smoothstep(0.,3.,distanceToBank(coords))*
+              smoothstep(.04,.48,abs(cameraPosition.y-world.y));
+            vec2 k=vec2(.47,.68), l=vec2(-.73,.39);
+            float a=dot(world.xz,k)-clock*1.27;
+            float b=dot(world.xz,l)-clock*.87;
+            world.y+=amount*(.012*sin(a)+.007*sin(b));
+            slope=amount*(.012*k*cos(a)+.007*l*cos(b));
+          }
+          gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
+        }`,
       transparent: true,
       fragmentShader:
         waves +
         `
+      varying vec2 slope;uniform vec2 velocity;
       uniform sampler2D frame,reflectionMap;uniform vec2 size;uniform float channel;uniform vec4 impact;
       void main(){
         float r=length(coords);
@@ -205,12 +228,27 @@ function createDive(renderer, scene, exterior, view) {
           vec2 flow=vec2(p.x+.17*sin(p.y*.64+clock*.53),p.y-clock*1.13);
           vec2 detail=texture2D(noise,(flow*vec2(15.,4.2)+ripple.xy*2.)/256.).rg-.5;
           ripple.xy+=detail*(.46+.48*(1.-smoothstep(.1,4.,bank)));
+          ripple.xy-=11.5*slope;
+          // A pair of diverging crests trails the swimmer's measured velocity.
+          vec2 offset=p-swimmer.xy;
+          float speed=length(velocity);
+          if(swimmer.w>0. && speed>.12 && dot(offset,offset)<36.){
+            vec2 dir=velocity/speed;
+            float aft=-dot(offset,dir);
+            float side=dot(offset,vec2(-dir.y,dir.x));
+            float ridge=abs(side)-.28-.34*aft+.055*ripple.y;
+            float trail=smoothstep(.12,2.3,speed)*swimmer.w*
+              smoothstep(-.15,.6,aft)*(1.-smoothstep(.8,5.3,aft));
+            float line=trail*exp(-4.7*abs(ridge));
+            ripple.xy+=vec2(-dir.y,dir.x)*sign(side)*sin(16.*ridge)*line*2.;
+            splashFoam+=line*(.19+.53*smoothstep(-.21,.41,detail.x));
+          }
           vec2 delta=p-impact.xy;
           float dist=length(delta);
           float front=dist-3.25*impact.z;
           float envelope=exp(-abs(front)*1.5)*impact.w;
           ripple.xy+=delta/max(.02,dist)*sin(front*12.)*envelope*2.6;
-          splashFoam=envelope*(.58+.42*cos(12.*front))+
+          splashFoam+=envelope*(.58+.42*cos(12.*front))+
             impact.w*exp(-dist*1.45-impact.z*1.8)*1.6;
           ripple.x+=.42*sin(p.y*3.8-clock*2.3+sin(p.x*2.));
           ripple.y+=.39*sin(p.x*5.7+p.y*2.2-clock*1.83);
@@ -260,12 +298,17 @@ function createDive(renderer, scene, exterior, view) {
       fragmentShader:
         waves +
         `
+      uniform vec4 impact;
       void main(){
         vec3 v=normalize(world-cameraPosition);
         vec3 n=swell(world.xz);
+        float ring=length(world.xz-impact.xy)-3.25*impact.z;
+        float crest=impact.w*exp(-abs(ring)*1.5);
+        n.y+=crest*sin(12.*ring);
         float windowLight=smoothstep(.48,.72,v.y-.055*n.y);
         vec3 c=mix(vec3(.011,.21,.35),vec3(.31,.95,.94),windowLight);
         c+=vec3(.25,.35,.32)*smoothstep(.57,1.59,n.z+n.x*.45);
+        c+=vec3(.32,.63,.68)*crest*(.58+.42*cos(12.*ring));
         c*=.79+.27*n.x+.18*cos(world.x*.72+world.z*.84+clock*.47);
         gl_FragColor=vec4(mix(c,vec3(.003,.018,.071)+c*.056,twilight),1.);
         #include <colorspace_fragment>
@@ -327,6 +370,8 @@ function createDive(renderer, scene, exterior, view) {
     uniforms.channel.value = b.channel ? 1 : 0;
     roof.scale.set(b.channel ? 80 : 42, b.channel ? b.h + 64 : 42, 1);
     fish(s, b, view.position);
+    surface.geometry = b.channel ? riverGrid : plane;
+    uniforms.velocity.value.set(s.swim?.travelX ?? 0, s.swim?.travelZ ?? 0);
     surface.position.copy(water.position);
     surface.scale.set(b.channel ? width : b.w, b.h, 1);
     uniforms.shape.value.set(b.w, b.h, b.inner / b.w, Number(!!b.rect));

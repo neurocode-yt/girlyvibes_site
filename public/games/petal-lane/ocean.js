@@ -564,4 +564,5 @@ function riverLights(root, art, clock, lighting) {
   points.onBeforeRender = (renderer, scene, camera, geo, material) => {
     material.uniforms.height.value = renderer.getRenderTarget()?.height || renderer.domElement.height;
   };
+  return points;
 }
