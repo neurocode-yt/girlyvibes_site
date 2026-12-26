@@ -122,7 +122,8 @@ function buildScenicRoad(scene){
         }
         for(let j=0;j<14;j++){
           const near=j<6,t=near?j*8+rand()*3:rand()*length,d=a+t;
-          const x=center(d)+k*(near?11+rand()*3:18+rand()*43),y=level(d),z=-t;
+          // Leave the cottage plots clear of trunks and overhanging branches.
+          const x=center(d)+k*(near?11+rand()*3:38+rand()*23),y=level(d),z=-t;
           const h=(near?5:7)+rand()*4;
           item('pole',0x83533b,x,y+.21*h,z,.29,.53*h,.29);
           item('shade',0x775845,x+1,y+.026,z,11,7,1,-Math.PI/2+Math.atan((level(d+1)-level(d-1))*.5));
@@ -161,6 +162,19 @@ function buildScenicRoad(scene){
           for(const side of [-1,1]){
             item('block',0xb85143,x+side*1.88,y+5.18,-t,4.82,.37,7,0,0,-side*.431);
             for(let j=-1;j<=1;j++)item('block',0x437383,x+side*3.53,y+2.6,-t+j*1.7,.15,1.3,.93);
+          }
+          for(let row=0;row<8;row++)
+            item('block',0xffe1ab,x,y+4.57+row*.18,-t,6.74-row*.82,.2,6);
+          for(const side of [-1,1]){
+            const face=-t+side*3.05;
+            item('block',0xb66950,x,y+1.26,face,1.36,2.65,.16);
+            item('block',0x724244,x,y+2.72,face,1.83,.18,.83);
+            item('block',0x437383,x,y+4.8,face,.84,.84,.14);
+            for(const dx of [-2.17,2.17]){
+              item('block',0xfff6dc,x+dx,y+2.23,face,1.51,1.82,.13);
+              for(const w of [-.32,.32])item('block',0x477789,x+dx+w,y+2.23,face+side*.08,.54,1.5,.09);
+              item('block',0xb66950,x+dx,y+1.32,face,1.74,.19,.56);
+            }
           }
           item('block',0xc98768,x+2,y+5.66,-t,.77,2.4,.92);
         }
