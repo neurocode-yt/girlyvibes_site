@@ -153,6 +153,7 @@ async function startGame() {
   let last = performance.now();
   let sampleTime = 0,
     sampleFrames = 0;
+  const updateCat = createCompanion(scene, exterior, camera.view, canvas, ui.input);
   // Limit fill cost on slower devices. Use long samples and separate thresholds
   // so one long frame or a single camera turn can't cause repeated resizes.
   function adjustResolution(dt) {
@@ -188,6 +189,7 @@ async function startGame() {
       ui.updateLook(dt);
       const steps = Math.ceil(dt * 90);
       for (let i = 0; i < steps; i++) Town.update(dt / steps, ui.input, onCoin);
+      updateCat(dt);
       pose(dt);
       ui.updatePlace();
     }

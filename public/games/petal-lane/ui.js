@@ -469,6 +469,7 @@ function createUI(canvas, view) {
     if (vertical) tiltView(1.35 * vertical * dt);
   }
   const input = {
+    reset: clear,
     jump: false,
     motion() {
       const forward = down('KeyW', 'ArrowUp') - down('KeyS', 'ArrowDown');
