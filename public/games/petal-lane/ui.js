@@ -20,40 +20,20 @@ function createUI(canvas, view) {
       if (!touchRelease || e.detail === 0) action();
     };
   }
-  function towerStart() {
-    if (!s.running || !HighDive.near(s) || s.tower) return;
-    clear();
-    HighDive.begin(s);
-    el('tower-start').blur();
-  }
   function style(index) {
     if (!s.running || s.tower?.phase !== 'stairs') return;
     s.tower.style = index ?? (s.tower.style + 1) % HighDive.styles.length;
     el('tower-style').blur();
   }
-  bindTap('tower-start', towerStart);
   bindTap('tower-style', () => style());
-  bindTap('tower-go', () => {
-    if (s.running && s.tower?.phase === 'stairs') input.jump = true;
-    el('tower-go').blur();
-  });
   function showTower() {
-    const t = s.tower, near = !t && HighDive.near(s);
-    el('tower-panel').hidden = !t && !near;
-    if (!t && !near) return;
-    el('tower-start').hidden = !near;
-    el('tower-note').hidden = !t;
-    const ready = t?.phase === 'stairs' && t.distance >= HighDive.lip - 0.05;
-    el('tower-actions').hidden = !ready;
-    if (!t) return;
-    const name = HighDive.styles[t.style].name;
-    const label = ready ? 'Choose your dive'
-      : t.phase === 'stairs' ? (t.distance < HighDive.run
-        ? 'Move forward to climb · ' + s.y.toFixed(1) + ' / 10 m' : 'Walk to the end of the board')
-      : t.phase === 'air' ? name : name + ' · ' + s.swim.depth.toFixed(1) + ' m';
-    if (el('tower-note').textContent !== label) el('tower-note').textContent = label;
-    if (ready && el('tower-style').textContent !== name + '  ›')
-      el('tower-style').textContent = name + '  ›';
+    const t = s.tower;
+    const button = el('tower-style');
+    const hidden = t?.phase !== 'stairs';
+    if (button.hidden !== hidden) button.hidden = hidden;
+    if (hidden) return;
+    const label = HighDive.styles[t.style].name + '  ›';
+    if (button.textContent !== label) button.textContent = label;
   }
   function bikeIcon() {
     const action = s.riding ? 'Get off bicycle' : 'Ride bicycle';
@@ -396,7 +376,6 @@ function createUI(canvas, view) {
       event.preventDefault();
     if (event.repeat) return;
     readySound();
-    if (event.code === 'KeyE' && HighDive.near(s)) return towerStart();
     if (s.tower && /^Digit[123]$/.test(event.code)) return style(Number(event.code.at(-1)) - 1);
     if (event.code === 'KeyE') return toggleRides();
     if (event.code === 'KeyF' && (s.swim || Swimming.nearby(s))) return toggleSwim();
@@ -520,7 +499,10 @@ function createUI(canvas, view) {
     lastClimb = climbing;
     lastSwim = s.swim;
     lastRide = s.ride;
-    if (!s.ride && !swimming) clear();
+    if (s.tower) {
+      drag = null;
+      s.looking = false;
+    } else if (!s.ride && !swimming) clear();
     el('swim-controls').hidden = !!s.tower || !swimming || climbing;
     stick.hidden = climbing;
     el('lagoon-swim').hidden = swimming;

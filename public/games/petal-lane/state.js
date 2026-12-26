@@ -371,6 +371,12 @@ const Town = (() => {
       dz = s.vz * dt;
     s.x += dx;
     s.z += dz;
+    // Check the open end of the staircase before its collision wall
+    // stops the player. Passing alongside it must leave movement alone.
+    if (HighDive.approach(s, targetX, targetZ, forward, right)) {
+      input.jump = false;
+      return;
+    }
     const resolved = separate();
     if (s.radius > previousRadius && !resolved) {
       s.radius = previousRadius;

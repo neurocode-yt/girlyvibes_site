@@ -63,13 +63,22 @@ const HighDive = (() => {
         beam(x + 1 + 0.59*i, 0.075, z, x + 1.36 + 0.59*i, 0.075, z + k*0.55, 0.062, jade);
     }
   }
-  function near(s) {
-    return !s.swim && !s.ride && s.x >= x - 0.5 && s.x < x + 4 && Math.abs(s.z - z) < 1.65;
+  function approach(s, targetX, targetZ, forward, right) {
+    if (s.x < x - 0.1 || s.x > x + s.radius || Math.abs(s.z - z) > 1.06 ||
+        s.y > s.ground + 0.05 || s.stunt.launch || targetX >= -0.12 ||
+        -targetX < Math.abs(targetZ) * 0.8 || s.vx >= 0) return false;
+    begin(s);
+    // Keep the original stick direction working as the camera turns to face
+    // the steps. Once released, forward and back follow the new camera.
+    const length = Math.hypot(forward, right);
+    s.tower.entry = { forward: forward / length, right: right / length };
+    return true;
   }
   function begin(s) {
-    if (!near(s) || s.tower) return;
-    s.tower = { distance: 0, first: s.firstPerson, phase: 'stairs', style: 0, time: 0 };
-    Object.assign(s, { x, z, y: 0, ground: 0, yaw: Math.PI / 2, facing: -Math.PI / 2,
+    if (s.swim || s.ride || s.tower) return;
+    s.tower = { distance: 0, first: s.firstPerson, phase: 'stairs', style: 0, time: 0,
+      apron: Math.max(0, s.x - x), offset: s.z - z };
+    Object.assign(s, { y: 0, ground: 0, yaw: Math.PI / 2, facing: -Math.PI / 2,
       firstPerson: false, riding: false, radius: 0.39, vx: 0, vy: 0, vz: 0,
       moveYaw: null, speed: 0, turn: 0, stride: 0, dash: 0, gait: 0, landing: 0 });
   }
@@ -78,13 +87,20 @@ const HighDive = (() => {
     s.tower = null;
   }
   function step(s, dt, input) {
-    const t = s.tower, jump = input.jump;
+    const t = s.tower;
     input.jump = false;
     s.yaw = Math.PI / 2;
     s.pitch = 0.13;
     const spec = styles[t.style];
     if (t.phase === 'stairs') {
-      const m = input.motion(), f = clamp(m.forward, -1, 1);
+      const m = input.motion();
+      let f = m.forward;
+      if (t.entry) {
+        const along = m.forward * t.entry.forward + m.right * t.entry.right;
+        if (along > 0.1) f = Math.max(f, along);
+        else t.entry = null;
+      }
+      f = clamp(f, -1, 1);
       const old = t.distance;
       if (old <= 0 && f < -0.2) {
         cancel(s);
@@ -92,14 +108,18 @@ const HighDive = (() => {
         s.y = s.ground = 0;
         return;
       }
-      t.distance = clamp(old + dt * f * (m.sprint ? 3.45 : 2.16), 0, lip);
+      const travel = dt * f * (m.sprint ? 3.45 : 2.16);
+      const approach = Math.min(t.apron, Math.max(0, travel));
+      t.apron -= approach;
+      t.distance = clamp(old + travel - approach, 0, lip);
       const n = Math.min(count, t.distance / tread);
-      s.x = x - t.distance;
+      s.x = x + t.apron - t.distance;
+      s.z = z + t.offset * (1 - smoothstep(t.distance, 0, 2.4));
       s.y = s.ground = rise * (Math.floor(n) + smoothstep(n % 1, 0, 1));
-      s.speed = Math.abs(t.distance - old) / dt;
+      s.speed = (approach + Math.abs(t.distance - old)) / dt;
       s.gait = damp(s.gait, Math.min(1, s.speed / 2), 17, dt);
       s.stride = Math.PI * (n + Math.max(0, t.distance - run) / 0.72);
-      if (jump && t.distance >= lip - 0.05) {
+      if (t.distance >= lip) {
         t.phase = 'air';
         t.time = -0.22;
         t.coil = t.progress = 0;
@@ -149,5 +169,5 @@ const HighDive = (() => {
       cancel(s);
     }
   }
-  return { build, begin, near, cancel, step, styles, lip, run, height, tread };
+  return { build, begin, approach, cancel, step, styles, lip, run, height, tread };
 })();
