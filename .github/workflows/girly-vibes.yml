@@ -1,0 +1,57 @@
+name: Girly Vibes production
+
+on:
+  push:
+    branches: [main, ci/vercel-production]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: node .github/scripts/check-site.mjs dist/client
+
+  publish:
+    if: github.repository == 'neurocode-yt/girlyvibes_site' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    concurrency:
+      group: girlyvibesyt-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm install --global --ignore-scripts --no-audit --no-fund vercel@69.10.0
+      - name: Check target and load production settings
+        run: bash .github/scripts/release.sh prepare
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      - name: Build and verify production files without the deployment token
+        run: |
+          vercel build --prod
+          node .github/scripts/check-site.mjs .vercel/output/static
+          test -s .vercel/output/functions/api/youtube.func/.vc-config.json
+      - name: Stage, verify and promote the same build
+        run: bash .github/scripts/release.sh publish
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
