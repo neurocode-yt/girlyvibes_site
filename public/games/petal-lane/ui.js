@@ -167,6 +167,7 @@ function createUI(canvas, view) {
   function visit(place) {
     clear();
     Town.travel(place);
+    if (place === "road") input.driveRequested = true;
     bikeIcon();
     if (atlas.open) toggleMap();
     el('retry').blur();
@@ -470,6 +471,8 @@ function createUI(canvas, view) {
   }
   const input = {
     reset: clear,
+    syncSound,
+    driveRequested: false,
     jump: false,
     motion() {
       const forward = down('KeyW', 'ArrowUp') - down('KeyS', 'ArrowDown');

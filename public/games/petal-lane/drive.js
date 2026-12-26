@@ -1,20 +1,26 @@
 // The same dimensions drive the road mesh, ramp and tyre contact.
 const ScenicDrive=(()=>{
   const {clamp,damp}=THREE.MathUtils;
-  const spacing=960, wheelbase=2.62, radius=.357, lanes=20, width=4;
+  const spacing=1440, wheelbase=2.70, radius=.357, lanes=20, width=4;
   const base=d=>Math.floor((d+340)/spacing)*spacing;
   const center=d=>{
     const t=d-base(d);
-    return t<=280 && t>=0?0:54*Math.sin(((t<0?t+spacing:t)-280)*Math.PI/340)**3;
+    const u=t<0?t+spacing:t;
+    return u<=280||u>=spacing-180?0:62*Math.sin((u-280)*2*Math.PI/(spacing-460))**3;
   };
   const heading=d=>Math.atan((center(d+.5)-center(d-.5)));
   const garage={x:110,d:150,r:26,half:7,top:18,end:4*Math.PI,bridge:194,
     left:56,right:164,back:266};
   const pads=[[0,-87,82],[1,-142,82],[2,-93,191],[3,-153,192]];
-  const sites={road:[2,0],stunts:[-87,22],garage:[84,72]};
+  const sites={road:[2,-150],stunts:[-87,22],garage:[84,72],drift:[-142,57],coast:[center(475)+2,475]};
+  // The six-lane coast flares out into the original twenty-lane festival grounds.
+  function edge(d){
+    const t=d-base(d);
+    return 12+28*THREE.MathUtils.smoothstep(Math.min(t+58,338-t),0,68);
+  }
   function paved(x,d){
     const t=d-base(d);
-    return Math.abs(x-center(d))<=43 || (t>=10&&t<=270&&x>=-188&&x<=172);
+    return Math.abs(x-center(d))<=edge(d)+1 || (t>=10&&t<=270&&x>=-188&&x<=172);
   }
   // Shared by the mesh and suspension. All obstacles taper to level ground
   // on every side so a sideways approach never hits a vertical wall.
@@ -46,7 +52,7 @@ const ScenicDrive=(()=>{
     const facing=Math.cos(c.yaw)<0?Math.PI:0;
     c.ramp={s:down?total:0,level,facing,offset:clamp(c.x-(g.x-g.r),-4,4)};
     c.speed=clamp(c.speed,-6,10);
-    c.air=c.vy=c.slide=c.rate=0;c.drifting=false;c.deck=false;
+    c.air=c.vy=c.slide=c.rate=c.slip=c.hand=0;c.drifting=false;c.deck=false;
   }
   function climb(c,dt,input){
     const r=c.ramp,sign=input.reverse?-1:1,old=c.speed;
@@ -69,7 +75,7 @@ const ScenicDrive=(()=>{
       c.throttle=0;c.d+=Math.sign(ds)*.02;
     }
   }
-  const columns=[];
+  const columns=[[-51,12],[51,12]];
   for(const x of [g.left+1,g.right-1])
     for(let d=g.bridge+1;d<g.back;d+=17)columns.push([x,d]);
   for(const k of [-1,1]){
@@ -87,72 +93,131 @@ const ScenicDrive=(()=>{
       if(inGate&&t<=g.bridge&&north<0){join(c,level,true);return;}
       const x=clamp(c.x,g.left+1.7,g.right-1.7);
       const d=level+clamp(t,inGate?g.bridge:g.bridge+1.7,g.back-1.7);
-      if(x!==c.x||Math.abs(d-c.d)>1e-7)c.speed*=.85;
+      if(x!==c.x||Math.abs(d-c.d)>1e-7)impact(c,.72);
       c.x=x;c.d=d;return;
     }
     if(inGate&&t>=g.d&&t<g.d+1&&north>0&&!c.air){join(c,level,false);return;}
-    if(t>105&&t<274&&c.x>50){
+    if(t>8&&t<274&&Math.abs(c.x)>45){
       for(const [u,v] of columns){
         const dx=c.x-u,dd=c.d-level-v;
         const r=Math.hypot(dx,dd);
         if(r<2.15){
-          c.x=u+2.15*dx/(r||1);c.d=level+v+2.15*dd/(r||1);
-          c.speed*=.65;
+          c.x=u+2.15*(r?dx/r:1);c.d=level+v+2.15*dd/(r||1);
+          impact(c,.55);
         }
       }
     }
     // Keep cars outside the planted verges while allowing wide plaza entrances.
     const plaza=t>=10&&t<=270;
-    const x=clamp(c.x,plaza?-189:center(c.d)-45,plaza?173:center(c.d)+45);
-    if(Math.abs(c.x-x)>1&&Math.abs(c.x-center(c.d))>46){
-      c.d=level+(t<10?10.01:269.99);c.speed*=.8;
-    }else if(x!==c.x){c.x=x;c.speed*=.94;}
+    const half=edge(c.d)+1;
+    const x=clamp(c.x,plaza?-187:center(c.d)-half,plaza?171:center(c.d)+half);
+    if(!plaza && Math.abs(c.x-x)>1.5 && t>=8 && t<=272){
+      c.d=level+(t<10?10.01:269.99);
+      impact(c,.64);
+    }else if(x!==c.x){
+      c.x=x;
+      const angle=heading(c.d);
+      const dot=Math.abs(Math.sin(c.course-angle));
+      impact(c,1-.63*dot);
+      if(!plaza&&dot<.88){
+        const diff=angle-c.yaw;
+        const steer=Math.atan2(Math.sin(diff*2),Math.cos(diff*2))/2;
+        c.yaw+=steer*.18;c.course=c.yaw;
+      }
+    }
+  }
+  function impact(c,scale){
+    if(!c.cooldown&&Math.abs(c.speed)>4&&scale<.98){
+      c.hits++;c.cooldown=.45;c.hit=Math.min(1,Math.abs(c.speed)/25);
+      c.speed*=scale;
+    }else if(scale<.98)c.speed*=.98;
+  }
+  // Motor, dash and sound all use this gearbox. Values are road speeds in m/s
+  // at the shift point. A separate downshift threshold avoids gear hunting.
+  const gears=[15.8,25.2,35.1,45,55.6,66.2,87];
+  function transmission(c,dt){
+    const v=Math.abs(c.speed),old=c.gear;
+    c.shift=Math.max(0,c.shift-dt);
+    if(c.speed<0||v<1)c.gear=1;
+    else if(!c.shift){
+      if(c.gear<gears.length&&v>gears[c.gear-1])c.gear++;
+      else if(c.gear>1&&v<gears[c.gear-2]*.77)c.gear--;
+    }
+    if(old!==c.gear){c.shift=old<c.gear?.145:.105;c.shifts++;}
+    const clutch=Math.max(950+2050*c.throttle,v*8180/gears[c.gear-1]);
+    const goal=clamp(clutch+c.throttle*210+(c.drifting?970:0)+c.air*2300,950,8500);
+    c.rpm=damp(c.rpm,goal,c.shift?22:12,dt);
   }
   function start(site="road"){
     const [x,d]=sites[site];
-    return {x,d,deck:false,ramp:null,y:0,vy:0,speed:0,throttle:0,yaw:0,course:0,steer:0,rate:0,wheel:0,
+    return {x,d,gear:1,shift:0,shifts:0,rpm:950,boost:1,boosting:false,lockout:false,
+      slip:0,hand:0,hit:0,hits:0,cooldown:0,deck:false,ramp:null,y:0,vy:0,speed:0,throttle:0,yaw:heading(d),course:heading(d),steer:0,rate:0,wheel:0,
       tilt:0,bank:0,pitch:0,roll:0,travel:0,braking:false,drifting:false,
       air:0,airDistance:0,jumps:0,lastJump:0,slide:0,lastSlide:0,slides:0,impact:0};
   }
   function step(c,dt,input){
-    if(c.ramp)return climb(c,dt,input);
-    const old=c.speed, speed=Math.abs(old), grounded=!c.air;
-    const dir=input.reverse?-1:1;
-    const turn=clamp(input.turn,-1,1);
-    const drift=grounded&&!!input.drift&&speed>4;
+    if(!(dt>0))return;
+    c.hit=damp(c.hit,0,8,dt);
+    c.cooldown=Math.max(0,c.cooldown-dt);
+    c.boosting=false;
+    if(c.ramp){
+      climb(c,dt,input);transmission(c,dt);return;
+    }
+    const old=c.speed,speed=Math.abs(old),grounded=!c.air;
+    const dir=input.reverse?-1:1,turn=clamp(input.turn,-1,1);
     const brake=!!input.brake||old*dir<-.15;
-    c.braking=brake||drift;
+    const hand=grounded&&!!input.drift&&old>3&&!brake;
+    c.hand=damp(c.hand,+hand,hand?12:5,dt);
+    c.braking=brake||hand;
     const sx=Math.sin(c.course),sd=Math.cos(c.course);
+    if(c.boost>.24)c.lockout=false;
     if(grounded){
       const grade=c.deck?0:height(c.x+.5*sx,c.d+.5*sd)-height(c.x-.5*sx,c.d-.5*sd);
-      c.throttle=damp(c.throttle,brake?0:input.gas,8,dt);
-      const push=brake?0:c.throttle*(input.sport?6.2:4.6)/(1+.011*speed);
-      const drag=(paved(c.x,c.d)?0:2+.015*speed*speed)+.31+.00218*speed*speed+(brake?10:0)+(drift?1.1+2.05*Math.abs(turn):0);
-      c.speed=dir*clamp(speed+(push-drag-(speed>.15||push?dir*9.81*grade:0))*dt,0,dir<0?6:input.sport?42:Math.max(26,speed-4*dt));
+      c.throttle=damp(c.throttle,brake?0:input.gas,input.gas?12:16,dt);
+      c.boosting=!!(input.boost&&!c.lockout&&c.boost>0&&input.gas&&!brake&&!hand&&dir>0);
+      c.boost=clamp(c.boost+dt*(c.boosting?-.28:c.drifting?.19:.042),0,1);
+      if(!c.boost)c.lockout=true;
+      const limit=dir<0?9:c.boosting?86:input.sport?74:42;
+      const torque=dir<0?6:input.sport?11.9:8;
+      const push=brake?0:c.throttle*(c.shift>.062?.23:1)*torque/(1+.010*speed)+(c.boosting?10:0);
+      const scrub=c.hand*(1.1+speed*(.17+.095*Math.abs(turn)));
+      const drag=(paved(c.x,c.d)?0:1.6)+.42+.0011*speed*speed+scrub+(brake?16:0)+(1-c.throttle)*.58;
+      const dv=push-drag-(speed>.15||push?dir*9.81*grade:0);
+      c.speed=(brake?Math.sign(old):dir)*clamp(speed+dv*dt,0,Math.max(limit,speed-6*dt));
+      if((brake||!input.gas)&&speed<.18){c.speed=0;c.throttle=0;}
     }
-    // Heading and tyre travel direction separate during a powerslide.
-    const lock=.36/(1+.006*speed*speed);
-    c.steer=damp(c.steer,turn*lock,5,dt);
-    const grip=drift?19:11;
-    const maxRate=Math.min(drift?.88:.48,grip/Math.max(speed,1));
-    const target=clamp(c.speed*Math.tan(c.steer)/wheelbase*(drift?1.85:1),-maxRate,maxRate);
-    c.rate=damp(c.rate,grounded?target:0,grounded?5:2,dt);
-    // Retain steering authority at the edge when the bumper is against a rail.
+    // Rate-limited steering. On handbrake, decouple chassis yaw from tyre
+    // travel and let countersteering catch the slide before grip comes back.
+    const lock=.52/(1+.0068*speed*speed);
+    const steering=turn*(.58+.42*Math.abs(turn));
+    c.steer=damp(c.steer,steering*lock,turn?8.5:12,dt);
+    const lateral=14.5+10*c.hand;
+    const maxRate=Math.min(.92+.55*c.hand,lateral/Math.max(1,speed));
+    const target=clamp(c.speed*Math.tan(c.steer)/wheelbase*(1+1.45*c.hand),-maxRate,maxRate);
+    c.rate=damp(c.rate,grounded?target:0,grounded?8.5:2,dt);
     if(grounded&&turn&&input.gas&&!brake&&speed<1.25)c.rate+=dir*turn*.32*dt;
-    // Match a bend only when already aligned and the steering is released.
     const road=heading(c.d),delta=Math.atan2(Math.sin(road-c.yaw),Math.cos(road-c.yaw));
-    if(!turn&&!drift&&!c.deck&&grounded&&Math.abs(c.x-center(c.d))<42&&Math.abs(delta)<.23){
+    const guide=!turn&&c.hand<.04&&!c.deck&&grounded&&Math.abs(c.x-center(c.d))<edge(c.d)&&
+      Math.abs(delta)<.26&&input.assist!==false&&!c.hit;
+    if(guide){
       const bend=heading(c.d+c.speed*dt*Math.cos(c.course))-road;
-      c.yaw+=bend+delta*Math.min(1,dt*3)*Math.min(1,speed/4);
+      c.yaw+=bend+delta*Math.min(1,dt*4)*Math.min(1,speed/3);
     }
     c.yaw+=c.rate*dt;
-    if(grounded)c.course=damp(c.course,c.yaw,drift?1.3:9,dt);
-    c.course=c.yaw-clamp(c.yaw-c.course,-1.12,1.12);
-    const dist=c.speed*dt;
+    if(grounded){
+      const slip=clamp(c.rate*speed*.002+c.hand*c.rate*.65,-.92,.92);
+      c.course=damp(c.course,c.yaw-slip,c.hand>.12?4.5:12,dt);
+      if(guide&&Math.abs(delta)<.012)c.course=c.yaw;
+    }
+    c.course=c.yaw-clamp(c.yaw-c.course,-1.08,1.08);
+    c.slip=c.yaw-c.course;
+    const dist=c.speed*dt,px=c.x,pd=c.d;
     c.x+=Math.sin(c.course)*dist;c.d+=Math.cos(c.course)*dist;
-    c.travel+=Math.abs(dist);c.wheel=(c.wheel-dist/radius)%(2*Math.PI);
     contact(c);
-    if(c.ramp)return climb(c,0,input);
+    c.travel+=Math.min(Math.abs(dist),Math.hypot(c.x-px,c.d-pd));
+    c.wheel=(c.wheel-dist/radius)%(2*Math.PI);
+    transmission(c,dt);
+    if(c.ramp)return;
     const ground=c.deck?g.top:height(c.x,c.d);
     const predicted=c.y+(c.vy-4.905*dt)*dt;
     c.impact=damp(c.impact,0,10,dt);
@@ -171,14 +236,14 @@ const ScenicDrive=(()=>{
       c.tilt=damp(c.tilt,slope(x,d),22,dt);
       c.bank=damp(c.bank,slope(d,-x),22,dt);
     }
-    c.drifting=drift&&Math.abs(c.yaw-c.course)>.14&&!c.air;
+    c.drifting=c.hand>.08&&Math.abs(c.slip)>.16&&!c.air&&c.speed>4&&!c.cooldown;
     if(c.drifting)c.slide+=Math.abs(dist);
     else if(c.slide){
       if(c.slide>3){c.lastSlide=c.slide;c.slides++;}
       c.slide=0;
     }
-    c.roll=damp(c.roll,clamp(c.speed*c.rate*.007,-.105,.105),6,dt);
+    c.roll=damp(c.roll,clamp(c.speed*c.rate*.003,-.06,.06),6,dt);
     c.pitch=damp(c.pitch,clamp((c.speed-old)/dt*.005,-.055,.035),7,dt);
   }
-  return {start,step,height,profile,base,center,heading,garage,path,pads,sites,spacing,wheelbase,radius,lanes,width,arc,total};
+  return {start,step,edge,gears,height,profile,base,center,heading,garage,path,pads,sites,spacing,wheelbase,radius,lanes,width,arc,total};
 })();

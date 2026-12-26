@@ -154,12 +154,14 @@ async function startGame() {
   let last = performance.now();
   let sampleTime = 0,
     sampleFrames = 0;
+  let driving = false;
+  let directDrive = new URLSearchParams(location.search).get('drive') === '1';
   const driveRoad = createOpenRoad(renderer, canvas, ui.input);
   const updateCat = createCompanion(scene, exterior, camera.view, canvas, ui.input);
   // Limit fill cost on slower devices. Use long samples and separate thresholds
   // so one long frame or a single camera turn can't cause repeated resizes.
   function adjustResolution(dt) {
-    if (!s.running || document.hidden || dt <= 0) return;
+    if ((!s.running && !driving) || document.hidden || dt <= 0) return;
     sampleTime += dt;
     sampleFrames++;
     if (sampleTime < 2) return;
@@ -187,7 +189,13 @@ async function startGame() {
       resize();
       sizeChanged = false;
     }
-    if (driveRoad(dt)) {
+    driving = driveRoad(dt, needsRender);
+    if (driving) {
+      if (needsRender) {
+        canvas.style.visibility = 'visible';
+        loading.hidden = true;
+        needsRender = false;
+      }
       requestAnimationFrame(frame);
       return;
     }
@@ -208,6 +216,10 @@ async function startGame() {
       canvas.style.visibility = 'visible';
       loading.hidden = true;
       document.getElementById('hud').hidden = false;
+      if (directDrive) {
+        ui.input.driveRequested = true;
+        directDrive = false;
+      }
     }
     needsRender = false;
     requestAnimationFrame(frame);

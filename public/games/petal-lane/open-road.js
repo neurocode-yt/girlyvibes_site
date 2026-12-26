@@ -48,185 +48,223 @@ function roadGate(art) {
 }
 
 function createOpenRoad(renderer,canvas,input){
-  const T=THREE, s=Town.state, {damp,clamp}=T.MathUtils;
+  const T=THREE,s=Town.state,{clamp}=T.MathUtils;
   const ar=new URLSearchParams(location.search).get('lang')==='ar';
   const text=(en,arabic)=>ar?arabic:en;
-  const hud=document.getElementById('hud'), overlay=document.createElement('section');
-  overlay.id='drive-hud';
-  overlay.lang=ar?'ar':'en';
-  overlay.hidden=true;
-  overlay.innerHTML=`
-    <div class="road-options">
-      <button data-cmd="leave">${text('← Valley','العودة للوادي')}</button>
-      <button data-cmd="view">${text('View','الكاميرا')}</button>
-      <button data-cmd="pause">${text('Pause','إيقاف')}</button>
-    </div>
-    <div class="speed-readout"><b>0</b> ${text('km/h','كم/س')}<small></small><div class="rev-track"><div class="rev-fill"></div></div></div>
-    <div class="route-name"></div>
-    <div class="drive-pad">
-      <button data-key="left" aria-label="${text('Left','يسار')}">◀</button>
-      <button data-key="right" aria-label="${text('Right','يمين')}">▶</button>
-    </div>
-    <div class="drive-pedals">
-      <button data-cmd="drift" aria-pressed="false">${text('Drift','تفحيط')}</button>
-      <button data-cmd="motor">♪</button>
-      <button data-key="back">${text('Reverse','رجوع')}</button>
-      <button data-key="gas">${text('Go','انطلاق')}</button>
-    </div>
-    <div class="road-guide" dir="auto"></div>
-    <div class="drive-pause" hidden>
-      <h2>${text('Open Road','الطريق المفتوح')}</h2><p></p>
-      <div class="road-trips">
-        <button data-cmd="road">${text('Highway','الطريق')}</button>
-        <button data-cmd="stunts">${text('Stunts','الحركات')}</button>
-        <button data-cmd="garage">${text('Garage','المواقف')}</button>
-      </div>
-      <button data-cmd="pace"></button>
-      <button data-cmd="resume">${text('Resume','متابعة')}</button>
-      <button data-cmd="exit">${text('Back to Petal Lane','عودة إلى درب الزهور')}</button>
-    </div>`;
+  const hud=document.getElementById('hud'),overlay=document.createElement('section');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const E=RoadEvents, events=E.events;
+  const title=id=>text(...events[id].name);
+  const colours=[0xff6409,0xec195d,0x1ba8e6,0x95cd27,0xeeece6,0x292937];
+  const names=ar?['برتقالي','وردي','أزرق','أخضر','لؤلؤي','فحمي']:['Tangerine','Rose','Azure','Lime','Pearl','Graphite'];
+  const views=ar?['متابعة','بعيدة','غطاء المحرك','علوية']:['Chase','Wide','Hood','Overhead'];
+  const read=(key,fallback)=>{
+    try{return localStorage.getItem('petal.'+key)??fallback;}catch{return fallback;}
+  };
+  function save(key,value){try{localStorage.setItem('petal.'+key,String(value));}catch{}}
+  const best=id=>Math.max(0,Number(read('gt.record.'+id,0))||0);
+  const icons={
+    leave:'M20 12H4 m7-7-7 7 7 7',
+    view:'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+    motor:'M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8 M19 5q7 7 0 14',
+    quiet:'M3 9h4l5-5v16l-5-5H3z M16 9l6 6 M22 9l-6 6',
+    pause:'M6 5v14h3V5z M15 5v14h3V5z',
+    reset:'M4 10a8 8 0 1 1 2 8 M4 4v6h6',
+    left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',
+    boost:'M14 2 4 14h7l-1 8 10-12h-7z',
+    rear:'M2 12q10-14 20 0-10 14-20 0 M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0'
+  };
+  const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[k]+'"/></svg>';
+  const button=(id,label,show=false)=>'<button data-cmd="'+id+'" title="'+label+'" aria-label="'+label+'">'+icon(id)+(show?'<span>'+label+'</span>':'')+'</button>';
+  overlay.id='drive-hud';overlay.lang=ar?'ar':'en';overlay.hidden=true;
+  overlay.innerHTML=[
+    '<div class="gt-home">'+button('leave',text('Valley','الوادي'),true)+'</div>',
+    '<div class="road-options">'+button('reset',text('Restart','إعادة'))+button('motor',text('Engine audio','صوت المحرك'))+
+      button('view',text('Camera','الكاميرا'))+button('pause',text('Events','التحديات'),true)+'</div>',
+    '<div class="gt-status"><div class="gt-place"></div><div class="gt-event"></div></div>',
+    '<div class="gt-map"><canvas width="240" height="240" aria-hidden="true"></canvas><small></small></div>',
+    '<div class="speed-readout"><div class="gt-instruments"><em></em><b>0</b><small>KM/H</small></div>',
+    '<div class="rev-track"><i></i></div><div class="gt-boost">'+icon('boost')+'<div><i></i></div></div></div>',
+    '<div class="gt-combo"></div><div class="road-guide" role="status"></div>',
+    '<div class="gt-keys">WASD&nbsp; '+text('Drive','قيادة')+' &nbsp;·&nbsp; Space&nbsp; '+text('Drift','انزلاق')+' &nbsp;·&nbsp; Shift&nbsp; '+text('Boost','تسارع')+' &nbsp;·&nbsp; V&nbsp; '+text('View','كاميرا')+'</div>',
+    '<div class="drive-pad"><button data-key="left" aria-label="'+text('Left','يسار')+'">'+icon('left')+'</button>',
+    '<button data-key="right" aria-label="'+text('Right','يمين')+'">'+icon('right')+'</button></div>',
+    '<div class="drive-pedals"><button data-cmd="drift" aria-pressed="false">'+text('Drift','انزلاق')+'</button>',
+    '<button data-key="boost" aria-label="'+text('Boost','تسارع')+'">'+icon('boost')+'</button>',
+    '<button data-key="back">'+text('Brake','فرامل')+'</button><button data-key="gas">'+text('Go','انطلاق')+'</button></div>',
+    '<button data-key="rear" aria-label="'+text('Look back','نظر للخلف')+'">'+icon('rear')+'</button>',
+    '<div class="drive-pause" hidden><section class="gt-menu" role="dialog" aria-modal="true" aria-labelledby="gt-title" dir="'+(ar?'rtl':'ltr')+'">',
+    '<div class="gt-head"><div><small>PETAL LANE &nbsp; / &nbsp; GT</small><h2 id="gt-title">'+text('Open Road','الطريق المفتوح')+'</h2></div>',
+    '<button data-cmd="resume">'+text('Resume','متابعة')+'</button></div><p></p>',
+    '<div class="gt-events">'+Object.keys(events).map(id=>'<button data-event="'+id+'">'+title(id)+'<small></small></button>').join('')+'</div>',
+    '<div class="road-trips"><button data-site="stunts">'+text('Stunt park','ساحة القفز')+'</button><button data-site="coast">'+text('Coast','الساحل')+'</button><button data-site="garage">'+text('Garage','المواقف')+'</button></div>',
+    '<div class="gt-paint">'+colours.map((v,i)=>'<button data-colour="'+i+'" aria-label="'+names[i]+'" style="--swatch:#'+v.toString(16).padStart(6,'0')+'"></button>').join('')+'</div>',
+    '<div class="gt-prefs"><button data-cmd="pace"></button><button data-cmd="assist"></button><button data-cmd="exit">'+text('Back to valley','عودة للوادي')+'</button></div>',
+    '<small class="gt-help">'+text('WASD / arrows to drive · Hold brake to reverse · Space to drift · Shift to boost · V to switch view · B to look back · R to retry · Esc to pause','استخدمي الأسهم للقيادة واضغطي باستمرار على الفرامل للرجوع. اضغطي على انزلاق ثم انعطفي للتفحيط.')+'</small>',
+    '</section></div>'
+  ].join('');
   document.body.append(overlay);
-  const el=q=>overlay.querySelector(q);
-  const command=id=>el('[data-cmd="'+id+'"]');
-  const guide=el('.road-guide'), panel=el('.drive-pause');
-  const dial=el('b'),distance=el('small'),place=el('.route-name');
-  const keys=new Set(),touch=new Map(),cam=new T.PerspectiveCamera(59,1,.06,670);
-  let world, car, model, landscape, active=false, paused=false, follow=false, sport=false, lift=0, reverse=false;
-  let yaw=0, flash=0, elapsed=0, best=0, milestone=0;
-  const engine=roadEngine(),rev=el('.rev-fill');
-  let audible=s.sound,orbit=0,elevation=0,zoom=1;
-  function soundLabel(){
-    command('motor').textContent=audible?text('Sound','صوت'):text('Muted','صامت');
-    command('motor').setAttribute('aria-pressed',String(audible));
+  const el=q=>overlay.querySelector(q),cmd=id=>el('[data-cmd="'+id+'"]');
+  const guide=el('.road-guide'),panel=el('.drive-pause'),combo=el('.gt-combo'),keysHint=el('.gt-keys');
+  const dial=el('b'),gear=el('em'),rev=el('.rev-track i'),charge=el('.gt-boost i');
+  const place=el('.gt-place'),status=el('.gt-event'),distance=el('.gt-map small'),brakeButton=el('[data-key=back]');
+  const controls=[...overlay.querySelectorAll('[data-key]')];
+  const keys=new Set(),touch=new Map(),fingers=new Map();
+  const cam=new T.PerspectiveCamera(50,1,.055,670);
+  const chase=roadCamera(cam),engine=roadEngine(),radar=roadRadar(el('.gt-map canvas'));
+  let world,car,model,landscape,markers,run,locationId;
+  let active=false,paused=false,reverse=false,driftMode=false,audible=false;
+  let mode=0,orbit=0,elevation=0,zoom=1,flash=0,elapsed=0,milestone=0,jumps=0,slides=0;
+  let sport=read('gt.sport','1')==='1',assist=read('gt.assist','1')==='1';
+  let colour=Number(read('gt.paint',0));
+  if(!Number.isInteger(colour)||!colours[colour])colour=0;
+  const record='petal-lane.open-road.v1';
+  let longest=0;
+  try{longest=Number(localStorage.getItem(record))||0;}catch{}
+  const set=(node,v)=>{if(node.textContent!==v)node.textContent=v;};
+  function note(v,seconds=2.25){set(guide,v);flash=seconds;}
+  function storeTrip(){
+    if(!car||car.travel<=longest)return;
+    longest=car.travel;
+    try{localStorage.setItem(record,String(longest));}catch{}
+  }
+  function syncButtons(){
+    cmd('motor').innerHTML=icon(audible?'motor':'quiet');
+    cmd('motor').setAttribute('aria-pressed',String(audible));
+    cmd('drift').setAttribute('aria-pressed',String(driftMode));
+    set(cmd('pace'),sport?text('Sport','رياضي'):text('Cruise','هادئ'));
+    set(cmd('assist'),assist?text('Bend assist on','مساعدة المنعطفات مفعّلة'):text('Bend assist off','مساعدة المنعطفات معطّلة'));
+    for(const b of overlay.querySelectorAll('[data-colour]'))b.setAttribute('aria-pressed',String(+b.dataset.colour===colour));
   }
   function motor(){
-    audible=!audible;soundLabel();
-    try{localStorage.setItem("petal.motor",audible?"1":"0");}catch{}
+    audible=!audible;save('motor',+audible);syncButtons();
     if(audible)engine.start();else engine.stop();
   }
-  soundLabel();
-  const fingers=new Map();
-  const span=()=>{
-    const [a,b]=fingers.values();
-    return Math.max(12,Math.hypot(a.x-b.x,a.y-b.y));
-  };
   function resetCamera(){fingers.clear();orbit=elevation=0;zoom=1;}
-  overlay.onpointerdown=e=>{
-    if(!active||paused||fingers.size>=2||e.target.closest('button')||e.button!==0)return;
-    overlay.setPointerCapture(e.pointerId);
-    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  };
-  overlay.onpointermove=e=>{
-    const last=fingers.get(e.pointerId);
-    if(!last)return;
-    const before=fingers.size===2?span():0;
-    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(before){zoom=clamp(zoom*before/span(),.58,1.48);return;}
-    orbit-=(e.clientX-last.x)*4.8/Math.max(320,canvas.clientWidth);
-    elevation=clamp(elevation+(e.clientY-last.y)*1.6/Math.max(240,canvas.clientHeight),-.32,.68);
-  };
-  overlay.onpointercancel=overlay.onpointerup=overlay.onlostpointercapture=e=>fingers.delete(e.pointerId);
-  overlay.onwheel=e=>{
-    if(paused||!active||e.ctrlKey)return;
-    e.preventDefault();zoom=clamp(zoom*Math.exp(.001*e.deltaY),.58,1.48);
-  };
-  const record='petal-lane.open-road.v1';
-  try{best=Number(localStorage.getItem(record))||0;}catch{}
-  function storeTrip(){
-    if(car.travel<=best)return;
-    best=car.travel;
-    try{localStorage.setItem(record,String(best));}catch{}
+  function view(){
+    if(paused)return;
+    if(orbit||elevation||zoom!==1)resetCamera();
+    else mode=(mode+1)%views.length;
+    note(views[mode],1.4);
   }
-  let driftMode=false,jumps=0,slides=0;
-  function drift(){
-    driftMode=!driftMode;
-    command('drift').setAttribute('aria-pressed',String(driftMode));
+  function controlsOff(){
+    keys.clear();touch.clear();fingers.clear();engine.stop();input.reset();
+    for(const b of controls)b.classList.remove('held');
+    driftMode=false;syncButtons();
   }
-  function controlsOff(){fingers.clear();engine.stop();landscape?.save();if(driftMode)drift();keys.clear();touch.clear();input.reset();}
-  const instructions=text('Drag to look around · Pinch to zoom · View resets',
-    'اسحبي لتدوير الكاميرا واضغطي على الكاميرا لإعادتها');
-  function visit(site){
-    if(!paused)return;
-    controlsOff();
-    car=ScenicDrive.start(site);
-    lift=yaw=jumps=slides=milestone=elapsed=0;
+  function launch(id='road',site=events[id].site){
+    storeTrip();landscape.save();controlsOff();
+    locationId=site;car=ScenicDrive.start(site);run=E.start(id);
+    elapsed=milestone=jumps=slides=flash=0;
     paused=reverse=false;panel.hidden=true;
-    resetCamera();
-    note(site==='garage'?text('Hold Go up the spiral · Release to slow','اضغطي على انطلاق للصعود واتركيها للإبطاء'):
-      site==='stunts'?text('Straight ahead · Jump ramp','منحدر القفز أمامك'):instructions,6);
+    overlay.classList.remove('is-paused');resetCamera();model.colour(colours[colour]);
+    if(id==='drift')note(text('Turn with Drift held to build a combo','انعطفي مع الانزلاق لمضاعفة النقاط'),5);
+    if(id==='sprint')note(text('Pass the green gates · Miss adds 3 s','اعبري البوابات الخضراء لتجنب إضافة ٣ ثوانٍ'),5);
+    if(id==='speed')note(text('Hit the speed trap 400 m ahead','بوابة السرعة بعد ٤٠٠ متر'),5);
+    if(site==='stunts')note(text('Launch from the pink ramp','انطلقي من المنحدر الوردي'),4);
+    if(site==='garage')note(text('Climb the spiral to the roof','اصعدي المنحدر الحلزوني للسطح'),5);
+    if(id==='road'&&site==='road'&&matchMedia('(pointer:coarse)').matches)
+      note(text('Tap Drift to slide · Hold Brake to reverse','اضغطي انزلاق للتفحيط والفرامل باستمرار للرجوع'),5);
   }
-  const paceLabel=()=>command('pace').textContent=sport?text('Speed · Sport','السرعة · رياضية'):text('Speed · Easy','السرعة · هادئة');
-  function pace(){
-    if(!paused)return;
-    sport=!sport;paceLabel();
-  }
-  paceLabel();
-  function note(label,seconds=2.5){guide.textContent=label;flash=seconds;}
   function enter(){
-    controlsOff();audible=s.sound;
-    try{audible=audible&&localStorage.getItem('petal.motor')!=='0';}catch{}
-    soundLabel();s.running=false;active=true;
+    audible=s.sound&&read('motor','1')!=='0';
+    s.running=false;input.syncSound?.();active=true;
     hud.hidden=true;overlay.hidden=false;
     if(!world){
-      world=new T.Scene();
-      landscape=buildScenicRoad(world,ar);
-      model=buildRoadster(world);
+      world=new T.Scene();landscape=buildScenicRoad(world,ar);
+      model=buildRoadster(world);markers=roadMarkers(world);
     }
-    car=ScenicDrive.start();
-    elapsed=milestone=jumps=slides=0;
-    paused=reverse=false;lift=0;
-    panel.hidden=true;resetCamera();
-    yaw=car.yaw;
-    note(instructions,9);
-    draw(0);
+    launch();draw(0);
   }
   function exit(){
     if(!active)return;
-    storeTrip();controlsOff();
-    active=false;overlay.hidden=true;hud.hidden=false;
+    storeTrip();controlsOff();landscape.save();active=false;
+    overlay.hidden=true;hud.hidden=false;
     const riding=s.riding,first=s.firstPerson;
-    Town.travel('road');
-    s.riding=riding;s.firstPerson=first;s.yaw=0;s.facing=Math.PI;
-    s.running=true;
+    Town.travel('road');s.riding=riding;s.firstPerson=first;s.yaw=0;s.facing=Math.PI;
+    s.running=true;input.syncSound?.();
   }
-  function pause(){
+  const descriptions={
+    road:text('Explore at your pace','استكشفي بحرية'),sprint:text('9 gates','٩ بوابات'),
+    drift:text('45 seconds','٤٥ ثانية'),jump:text('Best distance','أبعد مسافة'),
+    speed:text('400 m','٤٠٠ متر'),parking:text('Stop in the bay','توقفي في الموقف')
+  };
+  function pause(result){
     if(!active)return;
-    controlsOff();paused=!paused;panel.hidden=!paused;
-    if(paused){
-      storeTrip();
-      el('.drive-pause p').textContent=text('Longest trip · ','أطول رحلة · ')+(best/1000).toFixed(2)+' km';
+    paused=!paused;panel.hidden=!paused;overlay.classList.toggle('is-paused',paused);
+    if(!paused)return;
+    controlsOff();storeTrip();landscape.save();
+    set(el('.gt-head h2'),result?title(run.id):text('Open Road','الطريق المفتوح'));
+    set(el('.gt-menu p'),result||text('Longest drive · ','أطول رحلة · ')+(longest/1000).toFixed(2)+' km');
+    for(const b of overlay.querySelectorAll('[data-event]')){
+      const id=b.dataset.event,n=best(id);
+      set(b.querySelector('small'),n?text('Best ','الأفضل ')+E.format(id,n):descriptions[id]);
+      b.classList.toggle('selected',id===run.id);
     }
+    set(cmd('resume'),run.result!==null?text('Retry','إعادة'):text('Resume','متابعة'));
+    cmd('resume').focus({preventScroll:true});
   }
-  function view(){
-    if(paused)return;
-    if(orbit||elevation||zoom!==1){resetCamera();return;}
-    follow=!follow;
-    if(follow)yaw=car.course;
-    note(follow?text('Follow camera','كاميرا متابعة'):text('Steady camera','كاميرا ثابتة'));
-  }
-  const commands={leave:exit,exit,pause,resume:pause,view,motor,drift,pace,
-    garage:()=>visit('garage'),road:()=>visit('road'),stunts:()=>visit('stunts')};
-  for(const [id,fn] of Object.entries(commands))command(id).onclick=e=>{e.currentTarget.blur();fn();};
-  for(const b of overlay.querySelectorAll('[data-key]')){
+  function retry(){launch(run.id,locationId);}
+  function toggle(){if(paused&&run.result!==null)retry();else pause();}
+  function drift(){driftMode=!driftMode;syncButtons();}
+  const commands={leave:exit,exit,pause:toggle,resume:toggle,view,motor,drift,reset:retry,
+    pace:()=>{sport=!sport;save('gt.sport',+sport);syncButtons();},
+    assist:()=>{assist=!assist;save('gt.assist',+assist);syncButtons();}};
+  for(const [id,fn] of Object.entries(commands))cmd(id).onclick=e=>{e.currentTarget.blur();fn();};
+  for(const b of overlay.querySelectorAll('[data-site]'))b.onclick=()=>launch('road',b.dataset.site);
+  for(const b of overlay.querySelectorAll('[data-event]'))b.onclick=()=>launch(b.dataset.event);
+  for(const b of overlay.querySelectorAll('[data-colour]'))b.onclick=()=>{
+    colour=+b.dataset.colour;model.colour(colours[colour]);save('gt.paint',colour);syncButtons();draw(0);
+  };
+  const span=()=>{
+    const [a,b]=fingers.values();return Math.max(12,Math.hypot(a.x-b.x,a.y-b.y));
+  };
+  overlay.onpointerdown=e=>{
+    if(!active||paused||fingers.size>=2||e.target.closest('button')||e.button!==0||mode===2)return;
+    overlay.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  };
+  overlay.onpointermove=e=>{
+    const last=fingers.get(e.pointerId);if(!last)return;
+    const before=fingers.size===2?span():0;
+    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(before){zoom=clamp(zoom*before/span(),.82,1.64);return;}
+    orbit-=(e.clientX-last.x)*5.2/Math.max(320,canvas.clientWidth);
+    elevation=clamp(elevation+(e.clientY-last.y)*1.6/Math.max(240,canvas.clientHeight),-.17,.78);
+  };
+  overlay.onpointercancel=overlay.onpointerup=overlay.onlostpointercapture=e=>fingers.delete(e.pointerId);
+  overlay.onwheel=e=>{
+    if(paused||!active||e.ctrlKey||mode===2)return;
+    e.preventDefault();zoom=clamp(zoom*Math.exp(.001*e.deltaY),.82,1.64);
+  };
+  for(const b of controls){
     b.onpointerdown=e=>{
-      if(paused)return;
+      if(paused||e.button!==0)return;
       if(audible)engine.start();
       e.preventDefault();b.setPointerCapture(e.pointerId);touch.set(e.pointerId,b.dataset.key);
+      b.classList.add('held');
     };
-    b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>touch.delete(e.pointerId);
+    b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{
+      touch.delete(e.pointerId);
+      if(!pressed(b.dataset.key))b.classList.remove('held');
+    };
   }
-  const map={KeyW:'gas',ArrowUp:'gas',KeyS:'back',ArrowDown:'back',KeyR:'back',Space:'drift',
-    KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'};
+  const map={KeyW:'gas',ArrowUp:'gas',KeyS:'back',ArrowDown:'back',Space:'drift',KeyB:'rear',
+    ShiftLeft:'boost',ShiftRight:'boost',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'};
   function keyboard(e){
     if(!active||e.ctrlKey||e.altKey||e.metaKey)return;
     e.stopImmediatePropagation();
-    if(map[e.code]||['Escape','KeyR','KeyV','KeyP'].includes(e.code))e.preventDefault();
     if(e.type==='keyup'){keys.delete(e.code);return;}
+    if(e.code==='Escape'||e.code==='KeyP'){if(!e.repeat)toggle();e.preventDefault();return;}
+    if(paused)return;
+    if(map[e.code]||['KeyR','KeyV','KeyC','KeyM'].includes(e.code))e.preventDefault();
     if(e.repeat)return;
-    if(e.code==='Escape'||e.code==='KeyP')return pause();
-    if(audible&&!paused&&map[e.code])engine.start();
-    if(e.code==='KeyV')return view();
-    if(!paused&&map[e.code])keys.add(e.code);
+    if(e.code==='KeyV'||e.code==='KeyC')return view();
+    if(e.code==='KeyM')return motor();
+    if(e.code==='KeyR')return retry();
+    if(map[e.code]){
+      if(audible)engine.start();
+      keys.add(e.code);
+    }
   }
   window.addEventListener('keydown',keyboard,true);
   window.addEventListener('keyup',keyboard,true);
@@ -237,147 +275,82 @@ function createOpenRoad(renderer,canvas,input){
     for(const cmd of touch.values())if(cmd===action)return 1;
     return 0;
   }
-  const bearings=ar?['شمال','شمال شرق','شرق','جنوب شرق','جنوب','جنوب غرب','غرب','شمال غرب']:
-    ['N','NE','E','SE','S','SW','W','NW'];
   function draw(dt){
     const aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight);
-    const speed=Math.abs(car.speed);
-    // Steady view stays north-up for full turns, slides and gear changes.
-    // Follow is opt-in. Follow travel direction, never the swinging rear.
-    const tick=paused?0:dt;
-    if(follow){
-      const delta=car.course-yaw;
-      const error=Math.atan2(Math.sin(delta),Math.cos(delta));
-      yaw+=clamp(damp(0,error,4,tick),-.9*tick,.9*tick);
-    }
-    const angle=(follow?yaw:0)+orbit;
-    const x=Math.sin(angle),z=Math.cos(angle);
-    const pitch=Math.atan2(follow?5.4:6.3,follow?9.5:10.8)+elevation;
-    const range=(follow?10.9:12.5)*zoom;
-    const behind=Math.cos(pitch)*range, high=.8+Math.sin(pitch)*range;
-    lift=damp(lift,car.y*(car.ramp||car.deck?1:.77),5,tick);
-    cam.aspect=aspect;
-    cam.fov=53+clamp(1.22-aspect,0,1)*12;
-    const floor=ScenicDrive.height(car.x-x*behind,car.d-z*behind);
-    cam.position.set(-x*behind,Math.max(high+lift,floor+1.3),z*behind);
-    const lead=clamp((pitch-.17)*7,0,2.9)*zoom;
-    cam.lookAt(x*lead,1.3+lift,-z*lead);
-    cam.updateProjectionMatrix();
-    model.update(car);landscape(car,cam,tick);
+    const angle=chase(car,dt,aspect,mode,orbit,elevation,zoom,pressed('rear'),reduced);
+    model.update(car);landscape(car,cam,dt);markers(run,car);
     renderer.render(world,cam);
+    const speed=Math.abs(car.speed);
+    radar(car,angle,E.target(run),dt);
     const km=Math.floor(car.travel/1000);
-    if(km>milestone){milestone=km;note('✦ '+km+' km ✦');storeTrip();}
-    const set=(node,str)=>{if(node.textContent!==str)node.textContent=str;};
-    set(dial,String(Math.round(speed*3.6)));
-    const power=engine.update(car,tick);
-    rev.style.transform='scaleX('+Math.min(1,power.rpm/8400)+')';
-    set(distance,(reverse?'R':'D'+power.gear)+' · '+(car.travel/1000).toFixed(2)+' km');
-    if(car.jumps>jumps){
-      jumps=car.jumps;
-      note(text('Jump · ','قفزة · ')+car.lastJump.toFixed(1)+' m');
+    if(km>milestone){milestone=km;storeTrip();}
+    set(dial,String(Math.round(speed*3.6)).padStart(3,'0'));
+    set(gear,reverse?'R':String(car.gear));
+    set(brakeButton,reverse?text('Reverse','رجوع'):text('Brake','فرامل'));
+    engine.update(car,mode===2);
+    rev.style.transform='scaleX('+car.rpm/8500+')';
+    charge.style.transform='scaleX('+car.boost+')';
+    set(distance,(car.travel/1000).toFixed(2)+' km');
+    const t=car.d-ScenicDrive.base(car.d), x=car.x-ScenicDrive.center(car.d);
+    const district=car.ramp?text('Spiral','المنحدر')+' '+Math.round(car.y/ScenicDrive.garage.top*100)+'%':
+      car.deck?text('Sky garage','موقف السطح'):t>=10&&t<=270&&Math.abs(x)>40?
+      x<0?text('Stunt park','ساحة القفز'):text('Sky garage','موقف السطح'):
+      t>395&&t<850?text('Coral Coast','ساحل المرجان'):t>850||t<-180?text('Valley Hills','تلال الوادي'):
+      t<0?text('Sunset Bridge','جسر الغروب'):text('Petal Boulevard','شارع الزهور');
+    set(place,run.id==='road'?district:title(run.id));
+    let label=sport?'SPORT':'CRUISE';
+    if(run.id==='sprint')label=run.index+'/9  ·  '+(run.time+run.penalty).toFixed(1)+' s';
+    if(run.id==='drift')label=Math.ceil(45-run.time)+' s  ·  '+(run.points+Math.round(run.combo))+' pts';
+    if(run.id==='speed')label=Math.round(Math.max(0,250-car.d))+' m';
+    if(run.id==='jump')label=car.airDistance.toFixed(1)+' m';
+    if(run.id==='parking')label=car.deck?text('Stop in the bay','توقفي في الموقف'):run.time.toFixed(1)+' s';
+    set(status,label);
+    if(car.jumps>jumps){jumps=car.jumps;note(text('Jump · ','قفزة · ')+car.lastJump.toFixed(1)+' m');}
+    if(car.slides>slides){slides=car.slides;note(text('Drift · ','انزلاق · ')+car.lastSlide.toFixed(1)+' m',1);}
+    if(run.message){
+      const messages={gate:text('Checkpoint','بوابة'),miss:text('Missed gate · +3 s','بوابة فائتة · +٣ ث'),lost:text('Combo lost','خسرت المضاعفة'),retry:text('Missed · Restart to retry','أعيدي المحاولة')};
+      note(messages[run.message]||run.message,1.15);run.message='';
     }
-    if(car.slides>slides){
-      slides=car.slides;
-      note(text('Drift · ','انزلاق · ')+car.lastSlide.toFixed(1)+' m');
-    }
-    const along=car.d-ScenicDrive.base(car.d);
-    const lateral=car.x-ScenicDrive.center(car.d);
-    set(place,car.ramp?text('Spiral · ','المنحدر · ')+Math.round(car.y/ScenicDrive.garage.top*100)+'%':
-      car.deck?text('Rooftop · Exit south','السطح · المخرج جنوباً'):
-      car.air?text('Air · ','طيران · ')+car.air.toFixed(1)+' s':
-      car.drifting?text('Drift · ','انزلاق · ')+Math.round(car.slide)+' m':
-      (Math.abs(lateral)<40?text('Lane ','مسار ')+(1+Math.floor((lateral+40)/4))+' · ':
-        along>=9&&along<=271?(lateral<0?text('Stunts · ','قفز · '):text('Garage · ','مواقف · ')):'')+bearings[(Math.round(car.yaw*4/Math.PI)%8+8)%8]);
-    guide.hidden=flash<=0;
+    set(combo,run.combo?'×'+run.multiplier+'   '+Math.round(run.combo)+' pts':
+      car.air?text('Air  ','طيران  ')+car.airDistance.toFixed(1)+' m':'');
+    guide.hidden=flash<=0||!!combo.textContent;
+    keysHint.hidden=run.id!=='road'||car.travel>8||elapsed>10;
   }
-  return dt=>{
+  return (dt,needsRender=false)=>{
     if(!active){
-      if(s.running&&!s.tower&&!s.swim&&!s.ride&&Math.abs(s.x)<2.96&&s.z>=227.6&&s.vz>0){
+      const requested=input.driveRequested;
+      input.driveRequested=false;
+      if(s.running&&!s.tower&&!s.swim&&!s.ride&&(requested||(Math.abs(s.x)<2.96&&s.z>=227.6&&s.vz>0))){
         enter();return true;
       }
       return false;
     }
-    if(!paused){
-      const forward=pressed('gas'),back=pressed('back');
-      // Change direction only at rest, including on the garage spiral.
-      const changing=forward!==back&&Boolean(back)!==reverse;
-      if(changing&&Math.abs(car.speed)<.12&&!car.air)reverse=!!back;
-      const brake=(forward&&back)||(forward&&!back&&reverse)||(back&&!forward&&!reverse);
-      const gas=brake?0:forward||back;
-      const control={gas,brake,reverse,sport,drift:driftMode||pressed('drift'),turn:(pressed('right')-pressed('left'))*s.sensitivity/100};
-      elapsed+=dt;flash-=dt;
-      if(gas&&elapsed<9&&guide.textContent===instructions)flash=Math.min(flash,4);
-      const n=Math.ceil(dt*120);
-      for(let i=0;i<n;i++)ScenicDrive.step(car,dt/n,control);
+    if(paused){if(needsRender)draw(0);return true;}
+    const forward=pressed('gas'),back=pressed('back');
+    const changing=forward!==back&&Boolean(back)!==reverse;
+    if(changing&&Math.abs(car.speed)<.12&&!car.air)reverse=!!back;
+    const brake=(forward&&back)||(forward&&!back&&reverse)||(back&&!forward&&!reverse);
+    const control={gas:brake?0:forward||back,brake,reverse,sport,assist,boost:pressed('boost'),
+      drift:driftMode||pressed('drift'),turn:(pressed('right')-pressed('left'))*clamp(s.sensitivity/75,.5,1.5)};
+    elapsed+=dt;flash-=dt;
+    if(car.travel>5&&run.id==='road')flash=Math.min(flash,.7);
+    if(control.gas&&!fingers.size&&Math.abs(car.speed)>3){
+      orbit=T.MathUtils.damp(orbit,0,3,dt);elevation=T.MathUtils.damp(elevation,0,3,dt);
+      if(Math.abs(orbit)+Math.abs(elevation)<.002)orbit=elevation=0;
+    }
+    const n=Math.ceil(dt*120);
+    for(let j=0;j<n;j++){
+      ScenicDrive.step(car,dt/n,control);
+      E.step(run,car,dt/n);
+      if(run.result!==null)break;
     }
     draw(dt);
+    if(run.result!==null){
+      const pb=E.record(run.id,run.result,best(run.id));
+      if(pb)save('gt.record.'+run.id,run.result);
+      pause((pb?text('New best · ','رقم جديد · '):text('Result · ','النتيجة · '))+E.format(run.id,run.result)+
+        (run.penalty?'  (+'+run.penalty+' s)':''));
+    }
     return true;
   };
-}
-
-// Synthesize the engine from crankshaft harmonics. A four-stroke ten-cylinder
-// engine has ten combustion pulses per two crankshaft revolutions.
-function roadEngine(){
-  let ctx,master,crank,exhaust,air,skid,tyres,filter,whine;
-  let gear=0,shift=0,rpm=950;
-  const ratios=[10,17,24,31,38,45];
-  function start(){
-    if(!window.AudioContext)return;
-    if(ctx){if(ctx.state==='suspended')ctx.resume().catch(()=>{});return;}
-    try{
-      ctx=new window.AudioContext();
-      const gain=(target,value=0)=>{
-        const node=ctx.createGain();node.gain.value=value;node.connect(target);return node;
-      };
-      master=gain(ctx.destination,.52);
-      const tone=(type,frequency)=>{
-        const node=ctx.createBiquadFilter();
-        node.type=type;node.frequency.value=frequency;node.Q.value=.8;
-        return node;
-      };
-      filter=tone('lowpass',850);filter.connect(master);
-      exhaust=gain(filter);
-      const real=new Float32Array(41),imag=new Float32Array(41);
-      for(const [i,w] of [[2,.12],[4,.16],[5,.51],[7,.12],[9,.14],[10,1],[11,.19],[15,.28],[20,.44],[30,.22],[40,.13]])imag[i]=w;
-      crank=ctx.createOscillator();crank.setPeriodicWave(ctx.createPeriodicWave(real,imag));
-      crank.frequency.value=8;crank.connect(exhaust);crank.start();
-      const noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),samples=noise.getChannelData(0);
-      for(let j=0;j<samples.length;j++)samples[j]=Math.random()*2-1;
-      const src=ctx.createBufferSource();src.buffer=noise;src.loop=true;
-      const wind=tone('lowpass',680);air=gain(master);src.connect(wind).connect(air);
-      tyres=tone('bandpass',1390);tyres.Q.value=6;
-      skid=gain(master);src.connect(tyres).connect(skid);
-      whine=ctx.createOscillator();whine.frequency.value=970;
-      whine.connect(gain(skid,.085));whine.start();src.start();
-      if(ctx.state==='suspended')ctx.resume().catch(()=>{});
-    }catch{if(ctx)ctx.close().catch(()=>{});ctx=null;}
-  }
-  function stop(){
-    if(!ctx)return;
-    const old=ctx;ctx=null;
-    master.gain.setTargetAtTime(0,old.currentTime,.012);
-    setTimeout(()=>old.close().catch(()=>{}),100);
-  }
-  function update(c,dt){
-    const v=Math.abs(c.speed),load=c.braking?0:c.throttle;
-    if(v<.2||c.speed<0)gear=0;
-    else if(gear<5&&v>ratios[gear]){gear++;shift=.16;}
-    else if(gear>0&&v<ratios[gear-1]-2){gear--;shift=.08;}
-    shift=Math.max(0,shift-dt);
-    const goal=Math.min(8400,920+v/ratios[gear]*6450+load*720+(c.drifting?900:0));
-    rpm=THREE.MathUtils.damp(rpm,goal,10,dt);
-    if(ctx){
-      const t=ctx.currentTime;
-      const set=(p,value)=>p.setTargetAtTime(value,t,.047);
-      set(crank.frequency,rpm/120);
-      set(exhaust.gain,(.088+.105*load+.045*v/42)*(shift>.055?.4:1));
-      set(filter.frequency,420+rpm*.21+load*820);
-      set(air.gain,.22*(v/42)**2);
-      set(skid.gain,c.drifting?.39:c.braking&&v>15?.09:0);
-      set(tyres.frequency,1150+v*15);
-      set(whine.frequency,840+v*8+Math.sin(t*21)*19);
-    }
-    return {rpm,gear:gear+1};
-  }
-  return {start,stop,update};
 }

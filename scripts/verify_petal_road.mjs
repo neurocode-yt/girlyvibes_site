@@ -7,7 +7,7 @@ const gradient=()=>({addColorStop(){}});
 const context=vm.createContext({AbortController,document:{createElement:()=>({
   getContext:()=>({fillRect(){},fillText(){},translate(){},scale(){},rotate(){},beginPath(){},moveTo(){},lineTo(){},arc(){},stroke(){},createRadialGradient:gradient,createLinearGradient:gradient}),
 })}});
-for(const name of ['vendor/three.min','art','drive','roadster','scenic-road']){
+for(const name of ['vendor/three.min','art','drive','roadster','scenic-road','road-camera','road-events','motor']){
   vm.runInContext(readFileSync(new URL(name+'.js',dir),'utf8'),context,{filename:name});
 }
 const {THREE,ScenicDrive:D,buildScenicRoad,buildRoadster}=vm.runInContext(
@@ -28,7 +28,7 @@ function drive(c,seconds,input=go){
   for(let i=0;i<seconds*120;i++){
     D.step(c,1/120,input);
     assert(Number.isFinite(c.y+c.x+c.d+c.yaw));
-    assert(Math.abs(c.speed)<=42);
+    assert(Math.abs(c.speed)<=86);
     assert(c.y>=D.height(c.x,c.d)-1e-5);
   }
 }
@@ -95,3 +95,76 @@ restore(roof,1/30);roof.d++;restore(roof,1/30);
 const last=reloaded.getObjectByName('Rear tyre marks').children.at(-1).geometry;
 assert(last.attributes.position.getY(last.drawRange.count-1)>17.99);
 console.log('Smoke, 1999 paired marks, location changes, reload and rooftop passed');
+
+// Keep acceleration, boost, the dashboard and the audio in the same gear.
+const E=vm.runInContext('RoadEvents',context);
+const chase=vm.runInContext('roadCamera',context)(camera);
+const step=1/120;
+const sport={...go,sport:true};
+const testCar=D.start();
+const gears=new Set();
+for(let j=0;j<2400;j++){
+  D.step(testCar,step,sport);
+  gears.add(testCar.gear);
+  assert(testCar.rpm>=949&&testCar.rpm<=8501);
+  assert(testCar.speed<=74);
+  if(j===360)assert(testCar.speed>26&&testCar.speed<32);
+}
+assert.equal(gears.size,7);
+drive(testCar,2,{...sport,boost:true});
+assert(testCar.speed>74&&testCar.speed<=86&&testCar.boost<.5);
+drive(testCar,2,{...sport,boost:true});
+assert(!testCar.boosting&&testCar.lockout);
+drive(testCar,7,stop);
+assert.equal(testCar.speed,0);
+drive(testCar,2,{...go,reverse:true});
+assert(testCar.speed<0&&testCar.speed>=-9&&testCar.gear===1);
+for(const aspect of [.46,1,1.78,2.26]){
+  for(let mode=0;mode<4;mode++){
+    for(const back of [true,false]){
+      const theta=chase(testCar,step,aspect,mode,0,0,1,back,false);
+      camera.updateMatrixWorld();
+      assert(Number.isFinite(theta)&&camera.matrixWorld.elements.every(Number.isFinite));
+      assert(camera.position.y>testCar.y);
+      if(mode!==2||back){
+        const point=new THREE.Vector3(0,.65,0).project(camera);
+        assert(Math.abs(point.x)<1&&Math.abs(point.y)<1);
+      }
+    }
+  }
+}
+const driftRun=E.start('drift'),dcar=D.start('drift');
+for(let j=0;j<46*120;j++){
+  const hand=j>=180;
+  D.step(dcar,step,{...sport,turn:hand?1:0,drift:hand});
+  E.step(driftRun,dcar,step);
+}
+assert(driftRun.result>500&&driftRun.points===driftRun.result);
+assert(E.record('drift',500,300)&&!E.record('drift',200,300));
+assert(E.record('sprint',12,13)&&!E.record('sprint',14,13));
+const markers=vm.runInContext('roadMarkers',context)(scene);
+for(const id of ['speed','jump','sprint','parking']){
+  const run=E.start(id),c=D.start(E.events[id].site);
+  E.step(run,c,1);
+  assert.equal(run.time,0);
+  const prevCount=scene.children.length;
+  for(let j=0;j<120*65&&run.result===null;j++){
+    const brake=id==='parking'&&c.deck&&c.d+c.speed*c.speed/32>238;
+    D.step(c,step,brake?stop:sport);
+    E.step(run,c,step);
+    if(j%10===0)markers(run,c);
+  }
+  assert(run.result>0,id+' did not finish');
+  if(id==='sprint')assert(run.penalty>0&&run.index===E.gates.length);
+  if(id==='parking')assert(c.deck&&Math.abs(c.speed)<.4);
+  assert.equal(scene.children.length,prevCount);
+  console.log(id,E.format(id,run.result));
+}
+const interrupted=E.start('drift'),c=D.start('drift');
+Object.assign(c,{speed:12,drifting:true,slip:.6,travel:4});
+E.step(interrupted,c,.1);
+assert(interrupted.combo>0);
+c.hits++;c.drifting=false;
+E.step(interrupted,c,.1);
+assert(!interrupted.combo&&!interrupted.points);
+console.log('Gearbox, nitro, four cameras, reverse, event scoring and collision reset passed');

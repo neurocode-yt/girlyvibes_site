@@ -7,21 +7,22 @@ function buildScenicRoad(scene,ar=false){
     fragmentShader:`varying vec3 dir;
     void main(){
       vec3 d=normalize(dir);
-      float sun=length(d-normalize(vec3(-.43,.29,-1.)));
-      vec3 c=mix(vec3(1.,.815,.688),vec3(.115,.57,.995),smoothstep(.01,.49,d.y));
-      c+=vec3(1.,.65,.26)*(.58*exp(-sun*5.)+1.-smoothstep(.044,.047,sun));
+      float sun=length(d-normalize(vec3(-.32,.175,-1.)));
+      vec3 c=mix(vec3(1.,.485,.30),vec3(.54,.43,.77),smoothstep(.03,.29,d.y));
+      c=mix(c,vec3(.064,.31,.82),smoothstep(.15,.57,d.y));
+      c+=vec3(1.,.65,.26)*(1.15*exp(-sun*6.)+1.-smoothstep(.044,.047,sun));
       gl_FragColor=vec4(c,1.);
       #include <colorspace_fragment>
     }`
   }));
   scene.add(sky);
-  scene.fog=new T.FogExp2(0xffe9d5,.0059);
-  const sun=new T.DirectionalLight(0xffeacf,2.04);
+  scene.fog=new T.FogExp2(0xffc7b9,.00435);
+  const sun=new T.DirectionalLight(0xffeacf,2.38);
   sun.position.set(-4,7,2);
-  scene.add(new T.HemisphereLight(0xfffaff,0xe3b69e,1.62),sun);
+  scene.add(new T.HemisphereLight(0xfffaff,0xe3b69e,1.48),sun);
   const seed=Art.random(2299);
   // Bake one repeating section. Use local coordinates even on long trips.
-  const asphalt=0x74717f,ivory=0xfff4da,teal=0x27777b,gold=0xf7ba58,pink=0xd95680;
+  const asphalt=0x505063,ivory=0xfff4da,teal=0x224367,gold=0xf7ba58,pink=0xd95680;
   const block=new T.BoxGeometry(),tree=new T.DodecahedronGeometry(1,0);
   const batches=new Map(),dummy=new T.Object3D();
   function item(geo,color,x,y,d,w,h,l,yaw=0){
@@ -56,60 +57,172 @@ function buildScenicRoad(scene,ar=false){
   }
   const template=new T.Group(),deck=new T.Group(),spiral=new T.Group();
   template.add(deck,spiral);
-  const edge=lanes*width/2;
-  box(0x9dc776,0,-.32,140,980,.4,spacing);
-  for(let begin=-340;begin<620;begin+=120){
+  const edge=ScenicDrive.edge;
+  const coast=d=>d>=398&&d<=844;
+  const verge=(side,d)=>center(d)+side*(edge(d)+2.2);
+  const water=0x3ea9b8;
+  const shore=0xe6b785;
+  // Road UVs come from world coordinates. Fine stone, seams, painted curbs
+  // and slight rubber darkening make speed readable from the hood camera.
+  const grain=Art.texture(512,512,c=>{
+    c.fillStyle='#f2f1fa';c.fillRect(0,0,512,512);
+    for(let i=0;i<22000;i++){
+      c.fillStyle=i%2?'#25203520':'#ffffff54';
+      c.fillRect(Math.floor(seed()*512),Math.floor(seed()*512),1+seed()*2,1+seed()*3);
+    }
+    for(const x of [72,184,328,440]){
+      const g=c.createLinearGradient(x-36,0,x+36,0);
+      g.addColorStop(0,'#17182800');g.addColorStop(.5,'#17182813');g.addColorStop(1,'#17182800');
+      c.fillStyle=g;c.fillRect(x-36,0,72,512);
+    }
+  });
+  grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.anisotropy=4;
+  const pavement=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,map:grain});
+  for(let begin=-340;begin<spacing-340;begin+=120){
     ribbons(template,quad=>{
       for(let d=begin;d<begin+120;d+=2){
         const a=center(d),b=center(d+2),entry=d>=10&&d<270;
-        function strip(l,r,y,c){
-          quad([a+l,y,d],[a+r,y,d],[b+l,y,d+2],[b+r,y,d+2],c);
+        const w=edge(d),w2=edge(d+2);
+        function strip(l,r,y,c,u=l,v=r){
+          quad([a+l,y,d],[a+r,y,d],[b+u,y,d+2],[b+v,y,d+2],c);
         }
-        strip(-43,43,0,asphalt);
+        strip(-w-2,w+2,0,asphalt,-w2-2,w2+2);
+        strip(-.135,-.025,.011,gold);
+        strip(.025,.135,.011,gold);
         if(((d%12)+12)%12<6){
-          for(let i=1;i<lanes;i++){
-            const x=i*width-edge;
-            strip(x-.074,x+.074,.016,i===10?0xffd584:0xe3dfe0);
-          }
+          for(let i=4;i<Math.min(w,w2)-.2;i+=width)for(const k of [-1,1])
+            strip(i*k-.07,i*k+.07,.013,ivory);
         }
-        for(const side of [-1,1]){
-          if(!entry||d%12<6)strip(side*(edge-.1),side*(edge+.1),.019,ivory);
-          if(!entry){
-            strip(side*43,side*43.6,0,0xe9cfa7);
-            strip(side*43.6,side*46,-.018,0xb4d884);
+        for(const k of [-1,1]){
+          const band=(l,r,y,c)=>strip(k*(w+l),k*(w+r),y,c,k*(w2+l),k*(w2+r));
+          if(!entry||d%12<6)band(-.1,.1,.016,ivory);
+          if(entry){
+            strip(k*(w+2),k<0?-188:172,0,asphalt);
+            strip(k<0?-188:172,k*550,-.18,0x79ab86);
+          }else{
+            band(.24,1.4,.008,0x434054);
+            band(1.48,2,.018,d%4?0xed5472:ivory);
+            if(coast(d)&&k<0){
+              band(2,4,-.2,shore);band(4,560,-.88,water);
+              for(let i=0;i<4;i++){
+                const p=6+seed()*130;
+                band(p,p+seed()*6,-.865,0x8be6d8);
+              }
+            }else band(2,560,-.18,0x79ab86);
           }
-        }
-        if(entry){
-          strip(-188,-43,0,asphalt);strip(43,172,0,asphalt);
         }
       }
     });
+    const slab=template.children.at(-1),geo=slab.geometry,pos=geo.attributes.position;
+    const uv=new Float32Array(pos.count*2);
+    for(let j=0;j<pos.count;j++){
+      uv[j*2]=(pos.getX(j)-center(-pos.getZ(j)))/8;
+      uv[j*2+1]=pos.getZ(j)/8;
+    }
+    geo.setAttribute('uv',new T.BufferAttribute(uv,2));slab.material=pavement;
   }
   function plant(x,d,i){
-    box(0x946849,x,2,d,.61,4.4,.61);
-    const leaf=i%5===0?0xf998ac:i%3?0x529868:0x80af56;
+    box(0x83554b,x,2,d,.48,4.3,.48);
+    const leaf=i%5===0?0xff89ad:i%3?0x327665:0x6ba176;
     item(tree,leaf,x,5.8,d,3.3,3.7,3.3);
     item(tree,leaf,x+1.6,5.1,d+.6,2.4,2.7,2.4);
-    item(tree,0x679d50,x,.48,d,3.3,.77,3.3);
+    item(tree,0x579465,x,.48,d,3.3,.77,3.3);
     for(let j=-1;j<=1;j++)item(tree,j?ivory:pink,x-1+j*1.3,1.1,d-1,.61,.58,.68);
   }
+  // A single frond mesh is shared across every palm.
+  const leaf=new T.BufferGeometry(),fronds=[];
+  function frond(t,k){return [t*4,1.05*Math.sin(t*Math.PI)-t*t-.26*Math.abs(k),k*.59*Math.sin(Math.PI*t)];}
+  for(let j=0;j<5;j++)for(const k of [-1,1]){
+    const u=j/5,v=(j+1)/5;
+    fronds.push(...frond(u,0),...frond(u,k),...frond(v,k),...frond(u,0),...frond(v,k),...frond(v,0));
+  }
+  leaf.setAttribute('position',new T.Float32BufferAttribute(fronds,3));leaf.computeVertexNormals();
+  const trunk=new T.CylinderGeometry(.135,.31,1,7);
+  function palm(x,d,h){
+    item(trunk,0x88514b,x,h/2-.1,d,1,h,1);
+    for(let j=0;j<9;j++){
+      const r=.79+seed()*.44;
+      item(leaf,[0x19645a,0x29755b,0x419768][j%3],x,h-.16,d,r,j%2?1.1:.66,1,j*2.399);
+    }
+    item(tree,0x436961,x,.26,d,1.7,.56,1.9);
+  }
+  // Glazed towers with irregular setbacks, balconies and illuminated penthouses.
+  function tower(x,d,h,w,i){
+    const tint=[0x506387,0x616991,0x53799b,0x635881,0x60889f][i%5];
+    box(tint,x,h/2-.2,d,w,h,w*.84);
+    for(let j=2;j<h;j+=3.4)box(j%7<3?0xadc2ce:0x8595b4,x,j,d,w+.22,.26,w*.84+.2);
+    for(const k of [-1,1]){
+      box(0xc5bcdc,x+k*w*.42,h/2,d,.42,h+.6,w*.86);
+      box(0x9acbd4,x,h/2,d+k*w*.32,w*1.022,h,.59);
+    }
+    box(i%3===0?pink:ivory,x,h,d,w+.42,.83,w*.84+.38);
+    box(0x475677,x,h+1.42,d,w*.68,2.8,w*.52);
+    if(i%3===1)box(gold,x,h+4,d,.19,6.5,.19);
+  }
   for(const k of [-1,1]){
-    for(let d=-340;d<620;d+=12){
+    for(let d=-340;d<spacing-340;d+=12){
       const entry=d>=4&&d<=276;
-      const x=entry?(k<0?-195:179):center(d)+k*51;
-      plant(x,d,Math.floor(d/12));
+      const x=entry?(k<0?-195:179):verge(k,d)+k*3.6;
+      if(!(coast(d)&&k<0)){
+        if(d<390||d>970||k<0)palm(x,d,6+seed()*5);
+        else plant(x,d,Math.floor(d/12));
+      }
       if(entry)continue;
-      const u=center(d)+k*47;
-      box(teal,u,3.2,d,.21,6.4,.21);
-      box(gold,u-k*.91,6.4,d,2.1,.18,.33);
-      box(ivory,u-k*1.72,6.21,d,.88,.28,.54);
-      if(d+12<10||d>=270){
-        const dx=center(d+12)-center(d);
-        box(ivory,u+dx/2,.77,d+6,.19,.34,Math.hypot(12,dx),Math.atan2(dx,12));
+      const u=verge(k,d);
+      if(d%24===8||d%24===-16){
+        box(0x304966,u,3.8,d,.15,7.6,.15);
+        box(0x263555,u-k*1.14,7.6,d,2.4,.15,.34);
+        box(0xffe3a4,u-k*1.75,7.46,d,1.09,.12,.31);
+        box(k<0?0xe63c73:0x159da0,u+k*.82,4.53,d,1.42,3.04,.07);
+        box(ivory,u+k*.82,5.58,d,1.44,.12,.085);
       }
     }
-    for(let d of [5,276])for(let j=55;j<182;j+=12)plant(k*j,d,j);
+    for(let d=-340;d<spacing-340;d+=4){
+      if(d>=8&&d<270)continue;
+      const u=verge(k,d),dx=verge(k,d+4)-u,ang=Math.atan2(dx,4);
+      box(0x343952,u,.43,d,.14,.9,.19);
+      box(0x9eb3c9,u+dx/2,.62,d+2,.15,.18,Math.hypot(4,dx)+.03,ang);
+      if(d%12===0)box(0xffbc63,u,.81,d,.25,.23,.15);
+    }
+    for(const d of [5,276])for(let j=55;j<182;j+=12)plant(k*j,d,j);
+    for(let i=0;i<23;i++){
+      const d=-227+i*29;
+      const x=center(d)+k*(d>0&&d<290?217+seed()*45:30+seed()*54);
+      tower(x,d,12+seed()*61,10+seed()*14,i);
+    }
+    for(let i=0;i<11;i++){
+      const d=324+i*22;
+      tower(center(d)+k*(66+seed()*72),d,17+seed()*78,13+seed()*15,i);
+    }
+    for(let i=0;i<21;i++){
+      const d=455+i*29;
+      if(k<0&&coast(d))continue;
+      item(tree,0x608688,center(d)+k*(58+seed()*27),-6,d,40,23+seed()*39,37);
+    }
   }
+  // Two open pylons at the start of the coastal expressway.
+  for(const d of [-121,-69]){
+    for(const k of [-1,1]){
+      const x=k*14.8;
+      box(0x313e63,x,10.6,d,1.17,21.6,1.38);
+      box(pink,x,10.6,d-.72,.54,21.6,.08);
+      box(0x435785,x,20.8,d,1.66,1.22,1.66);
+      for(let n=1;n<=5;n++){
+        const end=20-n*2.16;
+        for(const sign of [-1,1]){
+          const length=sign*(4+n*3);
+          const line=new T.Object3D();
+          line.position.set(x,end/2,-d-length/2);
+          line.scale.set(.11,Math.hypot(end,length),.11);
+          line.rotation.x=Math.atan2(length,end);line.updateMatrix();
+          batches.get(block).push([line.matrix.clone(),new T.Color(ivory)]);
+        }
+      }
+    }
+    box(0x415176,0,15,d,30.4,1.12,1.41);
+    box(0xff637f,0,14.6,d-.746,30,.16,.07);
+  }
+  label(template,ar?'درب الزهور':'P E T A L   /   G T',0,15,-121.8,'#17243c');
   // Paint and terrain are generated from the same ramp profile.
   for(const [type,u,v] of pads){
     const g=new T.PlaneGeometry(66,66,66,66);g.rotateX(-Math.PI/2);
@@ -117,7 +230,7 @@ function buildScenicRoad(scene,ar=false){
     for(let i=0;i<p.count;i++)p.setY(i,profile(type,p.getX(i),-p.getZ(i))+.026);
     g.computeVertexNormals();
     const map=Art.texture(512,512,c=>{
-      c.fillStyle='#777581';c.fillRect(0,0,512,512);
+      c.fillStyle='#575369';c.fillRect(0,0,512,512);
       c.translate(256,256);c.strokeStyle=['#ff859b','#65d7be','#c7a8ff','#ffc36c'][type];c.lineWidth=6;
       if(type===1||type===2){
         for(const r of [100,217]){
@@ -197,7 +310,7 @@ function buildScenicRoad(scene,ar=false){
     });
     spiral.children[lap].userData.floor=path(start,0).y;
   }
-  const leafMat=new T.MeshLambertMaterial();
+  const leafMat=new T.MeshLambertMaterial({side:T.DoubleSide});
   for(const [geo,parts] of batches){
     // Split by distance so the renderer can cull trees behind the car.
     const bins=new Map();
@@ -217,8 +330,8 @@ function buildScenicRoad(scene,ar=false){
   // Distant skyline stays beyond the fogged edge of the driving surface.
   const horizon=new T.Group();scene.add(horizon);
   const peak=new T.DodecahedronGeometry(1,0);
-  const mountains=new T.MeshBasicMaterial({color:0x8ab6bc,fog:false});
-  const clouds=new T.MeshBasicMaterial({color:0xfff6eb,fog:false});
+  const mountains=new T.MeshBasicMaterial({color:0x958daa,fog:false});
+  const clouds=new T.MeshBasicMaterial({color:0xffd3c5,fog:false});
   for(let i=0;i<52;i++){
     const a=i*Math.PI/26;
     const hill=new T.Mesh(peak,mountains);
@@ -226,8 +339,8 @@ function buildScenicRoad(scene,ar=false){
     hill.scale.set(54,44+seed()*31,53);horizon.add(hill);
     if(i%3===0){
       const cloud=new T.Mesh(peak,clouds);
-      cloud.position.set(225*Math.sin(a),42+seed()*35,225*Math.cos(a));
-      cloud.scale.set(32,7,29);horizon.add(cloud);
+      cloud.position.set(225*Math.sin(a),54+seed()*35,225*Math.cos(a));
+      cloud.scale.set(27,3,19);horizon.add(cloud);
     }
   }
   // Fixed bearings on the skyline make north and west easy to distinguish.
@@ -248,7 +361,7 @@ function buildScenicRoad(scene,ar=false){
     for(let i=-1;i<=1;i++){
       const part=sections[i+1],level=current+i*spacing,d=car.d-level;
       part.position.set(-car.x,0,d);
-      part.visible=d>=-830&&d<=1110;
+      part.visible=d>=-850&&d<=spacing+170;
       if(!part.visible)continue;
       const inside=car.x>44&&car.x<180&&d>110&&d<284;
       // Cut away overhead surfaces while inside, leaving the lane visible.
