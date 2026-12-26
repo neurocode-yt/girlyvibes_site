@@ -180,7 +180,7 @@
   #drive-hud .gt-menu button {font-size:12px}
   .gt-events small {font-size:10px}
 }
-@media (max-height:480px) {
+@media (max-height:480px) and (min-width:545px) {
   #drive-hud {--top:max(7px,env(safe-area-inset-top));--bottom:max(9px,env(safe-area-inset-bottom))}
   .gt-menu {gap:6px;padding:10px 14px;grid-template-columns:1fr 1fr;width:min(720px,100%)}
   .gt-head,.gt-menu p,.gt-events {grid-column:span 2}
@@ -200,7 +200,13 @@
 }
 @media (max-width:370px) {
   .road-options {gap:2px}
-  .gt-status {max-width:calc(100vw - 250px)}
+  .gt-status {max-width:calc(100vw - 259px);overflow-wrap:anywhere}
   .gt-place {font-size:10px}
   #drive-hud .gt-menu button {font-size:11px}
+}
+@media (max-width:544px) and (max-height:480px) {
+  .gt-map,.gt-boost,.gt-menu .gt-help {display:none}
+  .gt-menu {padding:10px;gap:6px}
+  .gt-combo,.road-guide {top:calc(var(--top) + 54px);max-width:45vw}
+  .speed-readout {left:var(--left);right:auto}
 }

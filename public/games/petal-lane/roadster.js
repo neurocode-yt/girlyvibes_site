@@ -56,7 +56,7 @@ function buildRoadster(scene) {
       for(let j=1;j<a.length;j++)panel(m,a[j-1],a[j],b[j],b[j-1]);
     }
   }
-  const spokes=rim.clone(),spin=mat(0x878797,26);
+  const spokes=mat(0xadb0c0,84),spin=mat(0x878797,26);
   for(const m of [spokes,spin]){m.transparent=true;m.depthWrite=false;}
   const wheels=[],wing=group(coach,0,.41,2.035);
   part(wing,cube,paint,0,0,0,1.55,.042,.238,-.04);
@@ -120,11 +120,20 @@ function buildRoadster(scene) {
     face(carbon,[.42,.17,-2.428],[.636,.36,-2.402],[.865,.402,-2.319],[.918,.157,-2.317]);
     face(trim,[0,.301,-2.433],[.322,.31,-2.433],[.483,.138,-2.443],[0,.126,-2.445]);
     line(paint,.027,[.441,.189,-2.433],[.817,.222,-2.365]);
-    line(trim,.009,[.102,.47,-2.295],[.554,.738,-1.178]);
+    // Trace the crease over the curved bonnet, following each panel join.
+    let last;
+    for(const [z,w,h] of body.slice(1,9)){
+      const x=.14+.405*(z+2.19),p=[x,h+.026*x/(w*.71)+.002,z];
+      if(last)line(trim,.008,last,p);
+      last=p;
+    }
     // Rear light cluster, reversing lamps and sculpted diffuser.
     part(wing,cube,trim,k*.503,-.12,0,.038,.232,.076,-.18);
-    face(paint,[.986,.434,2.314],[.446,.362,2.348],[0,.381,2.351],[0,.427,2.348],[.984,.536,2.316]);
-    face(paint,[.903,.22,2.313],[.956,.173,2.314],[.995,.696,2.313],[.938,.702,2.339]);
+    face(paint,[0,.366,2.369],[.687,.323,2.377],[.619,.432,2.372],[0,.46,2.364]);
+    face(paint,[.687,.323,2.377],[.954,.215,2.318],[.966,.435,2.345],[.619,.432,2.372]);
+    face(paint,[.912,.416,2.35],[.967,.426,2.345],[.982,.707,2.313],[.928,.683,2.345]);
+    face(carbon,[.193,.152,2.352],[.905,.166,2.329],[.687,.323,2.377],[.18,.342,2.383]);
+    line(paint,.022,[.486,.445,2.37],[.913,.456,2.362]);
     face(lens,[.397,.778,2.347],[.929,.746,2.349],[.912,.656,2.35],[.478,.659,2.351]);
     for(let i=0;i<3;i++){
       const x=.47+i*.146;
@@ -134,8 +143,8 @@ function buildRoadster(scene) {
     }
     line(reverseLamp,.015,[.36,.701,2.359],[.409,.701,2.359]);
     face(carbon,[.42,.622,2.361],[.904,.623,2.362],[.915,.472,2.359],[.488,.458,2.36]);
-    for(let j=0;j<4;j++)box(trim,k*.70,.493+j*.034,2.362,.404,.01,.012);
-    for(let j=0;j<3;j++)box(carbon,k*(.35+j*.172),.164,2.228,.032,.18,.398,.19);
+    for(let j=0;j<4;j++)box(rim,k*.70,.493+j*.034,2.362,.404,.006,.012);
+    for(let j=0;j<3;j++)box(carbon,k*(.35+j*.157),.193,2.228,.028,.15,.386,.108);
     line(rim,.026,[.267,.308,2.388],[.683,.31,2.389]);
     line(rim,.026,[.683,.31,2.389],[.913,.167,2.329]);
     for(const axle of [-1,1]){
@@ -166,10 +175,14 @@ function buildRoadster(scene) {
     }
   }
   box(carbon,0,.123,-2.259,1.888,.05,.435);
-  box(trim,0,.524,2.302,1.925,.516,.073);
-  box(carbon,0,.19,2.14,1.78,.115,.4);
+  box(trim,0,.59,2.294,1.864,.398,.073);
+  box(carbon,0,.20,2.14,1.73,.115,.4);
   box(red,0,.826,2.308,.368,.013,.021);
-  for(let i=0;i<6;i++)box(carbon,0,1.104-i*.046,.732+i*.203,.976-i*.013,.026,.165,.223);
+  for(let i=0;i<6;i++){
+    const h=1.104-i*.046,z=.732+i*.203,w=.976-i*.013;
+    box(trim,0,h,z,w,.026,.165,.223);
+    box(rim,0,h+.004,z+.062,w,.008,.021,.223);
+  }
   for(let i=0;i<3;i++)box(trim,0,.864,1.836+i*.074,.996,.023,.039);
   // Centre hexagonal exhaust surround and three polished outlets.
   for(const [m,r,z] of [[rim,.155,2.395],[carbon,.133,2.407]]){
@@ -187,7 +200,7 @@ function buildRoadster(scene) {
   }
   const plate=Art.texture(384,96,c=>{
     c.fillStyle='#101327';c.fillRect(0,0,384,96);
-    c.fillStyle='#ffdb80';c.textAlign='center';c.font='1000 68px Nunito,sans-serif';c.fillText('P E T A L',192,73);
+    c.fillStyle='#ffdb80';c.textAlign='center';c.font='bold 68px Nunito, sans-serif';c.fillText('P E T A L',192,73,357);
   });
   box(rim,0,.543,2.347,.554,.156,.041);
   part(shell,new T.PlaneGeometry(.526,.132),new T.MeshBasicMaterial({map:plate}),0,.543,2.371);

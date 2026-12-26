@@ -1,5 +1,5 @@
 function buildScenicRoad(scene,ar=false){
-  const T=THREE, {height,profile,spacing,base,center,lanes,width,pads,garage:g,arc,total,path}=ScenicDrive;
+  const T=THREE, {profile,spacing,base,center,width,pads,garage:g,arc,total,path}=ScenicDrive;
   const sky=new T.Mesh(new T.SphereGeometry(560,32,18),new T.ShaderMaterial({
     side:T.BackSide,depthWrite:false,
     vertexShader:`varying vec3 dir;
@@ -114,6 +114,7 @@ function buildScenicRoad(scene,ar=false){
       }
     });
     const slab=template.children.at(-1),geo=slab.geometry,pos=geo.attributes.position;
+    slab.userData.midpoint=begin+60;
     const uv=new Float32Array(pos.count*2);
     for(let j=0;j<pos.count;j++){
       uv[j*2]=(pos.getX(j)-center(-pos.getZ(j)))/8;
@@ -187,7 +188,7 @@ function buildScenicRoad(scene,ar=false){
     for(const d of [5,276])for(let j=55;j<182;j+=12)plant(k*j,d,j);
     for(let i=0;i<23;i++){
       const d=-227+i*29;
-      const x=center(d)+k*(d>0&&d<290?217+seed()*45:30+seed()*54);
+      const x=center(d)+k*(d>-4&&d<288?217+seed()*45:edge(d)+21+seed()*54);
       tower(x,d,12+seed()*61,10+seed()*14,i);
     }
     for(let i=0;i<11;i++){
@@ -222,7 +223,8 @@ function buildScenicRoad(scene,ar=false){
     box(0x415176,0,15,d,30.4,1.12,1.41);
     box(0xff637f,0,14.6,d-.746,30,.16,.07);
   }
-  label(template,ar?'درب الزهور':'P E T A L   /   G T',0,15,-121.8,'#17243c');
+  for(const k of [-1,1])box(0x313e63,k*5.3,11.6,-121.65,.13,6.3,.14);
+  label(template,ar?'درب الزهور':'P E T A L   /   G T',0,7.46,-121.8,'#17243c');
   // Paint and terrain are generated from the same ramp profile.
   for(const [type,u,v] of pads){
     const g=new T.PlaneGeometry(66,66,66,66);g.rotateX(-Math.PI/2);
@@ -319,13 +321,15 @@ function buildScenicRoad(scene,ar=false){
       if(!bins.has(id))bins.set(id,[]);
       bins.get(id).push(entry);
     }
-    for(const bin of bins.values()){
+    for(const [id,bin] of bins){
       const batch=new T.InstancedMesh(geo,leafMat,bin.length);
+      batch.userData.midpoint=-id*120-60;
       bin.forEach(([m,c],i)=>{batch.setMatrixAt(i,m);batch.setColorAt(i,c);});
       template.add(batch);
     }
   }
   const sections=[template,template.clone(),template.clone()];
+  const ranges=sections.map(part=>part.children.filter(child=>child.userData.midpoint!==undefined));
   for(const part of sections)scene.add(part);
   // Distant skyline stays beyond the fogged edge of the driving surface.
   const horizon=new T.Group();scene.add(horizon);
@@ -363,6 +367,8 @@ function buildScenicRoad(scene,ar=false){
       part.position.set(-car.x,0,d);
       part.visible=d>=-850&&d<=spacing+170;
       if(!part.visible)continue;
+      // Skip full 120 m batches beyond the fog, including on repeating sections.
+      for(const child of ranges[i+1])child.visible=Math.abs(d-camera.position.z-child.userData.midpoint)<610;
       const inside=car.x>44&&car.x<180&&d>110&&d<284;
       // Cut away overhead surfaces while inside, leaving the lane visible.
       part.children[entranceIndex].visible=!inside||d<138;

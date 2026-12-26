@@ -101,6 +101,19 @@ const E=vm.runInContext('RoadEvents',context);
 const chase=vm.runInContext('roadCamera',context)(camera);
 const step=1/120;
 const sport={...go,sport:true};
+// A collision cancels assistance briefly, then the next bend is still assisted.
+const recovering=Object.assign(D.start(),{hit:1,cooldown:.45,speed:25,course:.097,yaw:.097});
+drive(recovering,.25,sport);assert(recovering.yaw>.09);
+drive(recovering,1.75,sport);assert(Math.abs(recovering.yaw)<.001);
+for(const aspect of [.46,1,1.78,2.26]){
+  const car=D.start();
+  chase(car,step,aspect,0,0,0,1,false,false);camera.updateMatrixWorld();
+  const bumper=new THREE.Vector3(.96,.075,2.465).project(camera);
+  assert(bumper.y>-.75&&Math.abs(bumper.x)<.7);
+  car.yaw=car.course=1.86;
+  for(let j=0;j<120;j++)chase(car,step,aspect,3,0,0,1,false,false);
+  assert(Math.abs(chase(car,step,aspect,0,0,0,1,false,false)-car.yaw)<.01);
+}
 const testCar=D.start();
 const gears=new Set();
 for(let j=0;j<2400;j++){

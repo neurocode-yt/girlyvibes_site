@@ -113,7 +113,7 @@ function createOpenRoad(renderer,canvas,input){
   const cam=new T.PerspectiveCamera(50,1,.055,670);
   const chase=roadCamera(cam),engine=roadEngine(),radar=roadRadar(el('.gt-map canvas'));
   let world,car,model,landscape,markers,run,locationId;
-  let active=false,paused=false,reverse=false,driftMode=false,audible=false;
+  let active=false,paused=false,reverse=false,driftMode=false,audible=false,reverseHold=0;
   let mode=0,orbit=0,elevation=0,zoom=1,flash=0,elapsed=0,milestone=0,jumps=0,slides=0;
   let sport=read('gt.sport','1')==='1',assist=read('gt.assist','1')==='1';
   let colour=Number(read('gt.paint',0));
@@ -148,7 +148,7 @@ function createOpenRoad(renderer,canvas,input){
     note(views[mode],1.4);
   }
   function controlsOff(){
-    keys.clear();touch.clear();fingers.clear();engine.stop();input.reset();
+    keys.clear();touch.clear();fingers.clear();engine.stop();input.reset();reverseHold=0;
     for(const b of controls)b.classList.remove('held');
     driftMode=false;syncButtons();
   }
@@ -158,13 +158,13 @@ function createOpenRoad(renderer,canvas,input){
     elapsed=milestone=jumps=slides=flash=0;
     paused=reverse=false;panel.hidden=true;
     overlay.classList.remove('is-paused');resetCamera();model.colour(colours[colour]);
-    if(id==='drift')note(text('Turn with Drift held to build a combo','انعطفي مع الانزلاق لمضاعفة النقاط'),5);
+    if(id==='drift')note(text('Steer with Drift active to build a combo','انعطفي مع الانزلاق لمضاعفة النقاط'),5);
     if(id==='sprint')note(text('Pass the green gates · Miss adds 3 s','اعبري البوابات الخضراء لتجنب إضافة ٣ ثوانٍ'),5);
     if(id==='speed')note(text('Hit the speed trap 400 m ahead','بوابة السرعة بعد ٤٠٠ متر'),5);
     if(site==='stunts')note(text('Launch from the pink ramp','انطلقي من المنحدر الوردي'),4);
     if(site==='garage')note(text('Climb the spiral to the roof','اصعدي المنحدر الحلزوني للسطح'),5);
     if(id==='road'&&site==='road'&&matchMedia('(pointer:coarse)').matches)
-      note(text('Tap Drift to slide · Hold Brake to reverse','اضغطي انزلاق للتفحيط والفرامل باستمرار للرجوع'),5);
+      note(text('Ⅱ Events · Tap Drift to slide · Hold Brake to reverse','Ⅱ التحديات · اضغطي انزلاق للتفحيط والفرامل باستمرار للرجوع'),5);
   }
   function enter(){
     audible=s.sound&&read('motor','1')!=='0';
@@ -240,6 +240,7 @@ function createOpenRoad(renderer,canvas,input){
     b.onpointerdown=e=>{
       if(paused||e.button!==0)return;
       if(audible)engine.start();
+      if(b.dataset.key==='boost'&&driftMode)drift();
       e.preventDefault();b.setPointerCapture(e.pointerId);touch.set(e.pointerId,b.dataset.key);
       b.classList.add('held');
     };
@@ -326,11 +327,19 @@ function createOpenRoad(renderer,canvas,input){
       return false;
     }
     if(paused){if(needsRender)draw(0);return true;}
-    const forward=pressed('gas'),back=pressed('back');
-    const changing=forward!==back&&Boolean(back)!==reverse;
-    if(changing&&Math.abs(car.speed)<.12&&!car.air)reverse=!!back;
+    // Touch boost doubles as a pedal so the other thumb stays on steering.
+    const boost=pressed('boost'),back=pressed('back');
+    const forward=pressed('gas')||+(boost&&Array.from(touch.values()).includes('boost'));
+    // Leave a moment to release the brake at a standstill. A steady brake
+    // in the marked bay should complete parking without rolling back out.
+    if(Math.abs(car.speed)<.12&&!car.air&&forward!==back){
+      if(forward)reverse=false;
+      else if(!reverse)reverseHold+=dt;
+      if(reverseHold>=.42&&!run.parked)reverse=true;
+    }else reverseHold=0;
+    if(!back)reverseHold=0;
     const brake=(forward&&back)||(forward&&!back&&reverse)||(back&&!forward&&!reverse);
-    const control={gas:brake?0:forward||back,brake,reverse,sport,assist,boost:pressed('boost'),
+    const control={gas:brake?0:forward||back,brake,reverse,sport,assist,boost,
       drift:driftMode||pressed('drift'),turn:(pressed('right')-pressed('left'))*clamp(s.sensitivity/75,.5,1.5)};
     elapsed+=dt;flash-=dt;
     if(car.travel>5&&run.id==='road')flash=Math.min(flash,.7);

@@ -198,7 +198,7 @@ const ScenicDrive=(()=>{
     if(grounded&&turn&&input.gas&&!brake&&speed<1.25)c.rate+=dir*turn*.32*dt;
     const road=heading(c.d),delta=Math.atan2(Math.sin(road-c.yaw),Math.cos(road-c.yaw));
     const guide=!turn&&c.hand<.04&&!c.deck&&grounded&&Math.abs(c.x-center(c.d))<edge(c.d)&&
-      Math.abs(delta)<.26&&input.assist!==false&&!c.hit;
+      Math.abs(delta)<.26&&input.assist!==false&&!c.cooldown;
     if(guide){
       const bend=heading(c.d+c.speed*dt*Math.cos(c.course))-road;
       c.yaw+=bend+delta*Math.min(1,dt*4)*Math.min(1,speed/3);
