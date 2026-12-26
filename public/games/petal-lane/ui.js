@@ -308,6 +308,19 @@ function createUI(canvas, view) {
     s.running = true;
     readySound();
   }
+  const sensitivity = el('sensitivity');
+  function showSensitivity() {
+    const label = s.sensitivity + '%';
+    el('turn-value').textContent = label;
+    sensitivity.setAttribute('aria-valuetext', label);
+  }
+  sensitivity.value = String(s.sensitivity);
+  showSensitivity();
+  sensitivity.oninput = () => {
+    s.sensitivity = Number(sensitivity.value);
+    showSensitivity();
+  };
+  sensitivity.onchange = () => Town.save();
   bindTap('pause', pause);
   el('resume').onclick = resume;
   menu.oncancel = (e) => {
@@ -409,7 +422,7 @@ function createUI(canvas, view) {
       dx = Math.sign(dx) * Math.max(0, Math.abs(dx) - slop);
     }
     if (dx && !s.ride) {
-      const turn = dx * scale;
+      const turn = dx * scale * (s.sensitivity / 100);
       drag.turning = true;
       drag.x = e.clientX;
       s.looking = true;
@@ -460,16 +473,29 @@ function createUI(canvas, view) {
     motion() {
       const forward = down('KeyW', 'ArrowUp') - down('KeyS', 'ArrowDown');
       const side = down('KeyD', 'ArrowRight') - down('KeyA', 'ArrowLeft');
-      // Steer while moving forward. A single side key and the touch stick
-      // still choose a travel direction relative to the view.
+      const gain = s.sensitivity / 100;
+      const reach = Math.hypot(touchX, touchZ);
+      let x = touchX, z = touchZ;
+      if (s.swim || s.ride) {
+        // In water the horizontal axis steers independently of propulsion.
+        x *= gain;
+      } else if (!s.tower && reach > 0 && gain !== 1) {
+        // Change the stick angle without changing its length or sprint trigger.
+        // Near vertical, soften thumb drift at lower settings.
+        const precision = Math.max(0, 1 - gain) * Math.abs(z) * 0.16;
+        x = Math.sign(x) * Math.max(0, Math.abs(x) - precision) * gain;
+        const normalize = reach / Math.hypot(x, z);
+        x *= normalize;
+        z *= normalize;
+      }
       return {
-        steer: forward > 0 ? side : 0,
-        right: (forward > 0 ? 0 : side) + touchX,
-        forward: forward - touchZ,
+        steer: forward > 0 ? side * gain : 0,
+        right: (forward > 0 ? 0 : side) + x,
+        forward: forward - z,
         vertical:
           Number(divePointer !== null || keys.has('KeyC') || keys.has('KeyQ')) -
           Number(risePointer !== null || keys.has('Space')),
-        sprint: down('ShiftLeft', 'ShiftRight') || Math.hypot(touchX, touchZ) > 0.92,
+        sprint: down('ShiftLeft', 'ShiftRight') || reach > 0.92,
       };
     },
   };

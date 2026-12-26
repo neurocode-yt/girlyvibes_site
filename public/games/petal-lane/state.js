@@ -120,6 +120,8 @@ const Town = (() => {
     get amount() {
       return collected.size + opened.size * Valley.reward;
     },
+    sensitivity: Number.isFinite(saved.sensitivity)
+      ? THREE.MathUtils.clamp(saved.sensitivity, 35, 150) : 75,
     sound: saved.sound !== false,
     music: saved.music !== false,
     collected,
@@ -131,6 +133,7 @@ const Town = (() => {
         JSON.stringify({
           coins: [...collected],
           opened: [...opened],
+          sensitivity: state.sensitivity,
           sound: state.sound,
           music: state.music,
         }),
@@ -403,7 +406,7 @@ const Town = (() => {
       if (distance > dt * 0.14) {
         const delta = Math.atan2(s.vx, s.vz) - s.facing;
         spin = clamp(Math.atan2(Math.sin(delta), Math.cos(delta)) * 13, -11, 11);
-        s.facing += spin * dt;
+        s.facing += spin * dt * (s.sensitivity / 100);
       }
       s.turn = THREE.MathUtils.damp(s.turn, spin / 11, 8, dt);
     }

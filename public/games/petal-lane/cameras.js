@@ -383,8 +383,9 @@ function createCamera() {
     if (following) {
       const delta = s.facing - Math.PI - s.yaw;
       const error = Math.atan2(Math.sin(delta), Math.cos(delta));
-      const step = damp(0, error, s.riding ? 10 : 12, dt);
-      const limit = (s.riding ? 5.8 : 7.2) * dt;
+      const turnTime = dt * (s.sensitivity / 100);
+      const step = damp(0, error, s.riding ? 10 : 12, turnTime);
+      const limit = (s.riding ? 5.8 : 7.2) * turnTime;
       s.yaw += clamp(step, -limit, limit) * smoothstep(s.time - s.lastLook, 0.16, 0.56);
     }
     pace = reset ? speed : damp(pace, speed, 4, dt);
