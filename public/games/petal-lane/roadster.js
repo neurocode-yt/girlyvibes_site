@@ -247,9 +247,9 @@ function buildRoadster(scene) {
     coach.rotation.set(car.pitch,0,car.roll);
     coach.position.y=.46-Math.min(.072,car.impact);
     const h=ScenicDrive.height, {x,d}=car;
-    const floor=car.beast||car.ramp||car.deck?car.y:h(x,d), gap=car.y-floor;
+    const floor=car.highway||car.ramp||car.deck?car.y:h(x,d), gap=car.y-floor;
     shade.position.set(0,floor+.065,0);
-    if(car.beast)shade.rotation.set(0,0,0);
+    if(car.highway)shade.rotation.set(0,0,0);
     else shade.rotation.set(Math.atan(h(x,d+.5)-h(x,d-.5)),
       0,Math.atan(h(x+.5,d)-h(x-.5,d)),'XYZ');
     shade.rotateY(-car.yaw);

@@ -1,8 +1,8 @@
 // Two six-cylinder banks. One complete waveform spans 720 degrees, with
 // the second bank firing 60 crank degrees after the first. No audio assets.
 function roadEngine() {
-  let ctx, master, banks, intake, air, slip, tyre, dump, boost, knock, volume;
-  let lastCar, shifts, hits, jumps, throttle = 0, lastPop = 0;
+  let ctx, master, banks, intake, air, slip, tyre, dump, boost, knock, volume,echo;
+  let lastCar, shifts, hits, jumps, throttle = 0, lastPop = 0, passing, panPass, passes=0;
   function start() {
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) return;
@@ -26,6 +26,17 @@ function roadEngine() {
       master = gain(limiter);
       master.gain.setTargetAtTime(.68,ctx.currentTime,.04);
       volume = gain(master,1);
+      // Two filtered wall reflections, with no feedback loop.
+      echo=null;
+      if(ctx.createDelay){
+        echo=gain(master);
+        const wall=filter(echo,'lowpass',2250);
+        for(const seconds of [.049,.113]){
+          const delay=ctx.createDelay(.2);
+          delay.delayTime.value=seconds;
+          volume.connect(delay);delay.connect(wall);
+        }
+      }
       banks = [-1,1].map(side=>{
         const pan = ctx.createStereoPanner?.() || gain(volume,1);
         if (pan.pan) { pan.pan.value = side*.46; pan.connect(volume); }
@@ -48,8 +59,8 @@ function roadEngine() {
       for(let i=0;i<data.length;i++)data[i]=2*Math.random()-1;
       const noise = ctx.createBufferSource();
       noise.buffer=buffer; noise.loop=true;
-      function band(type,hz,q){
-        const g=gain(volume),f=filter(g,type,hz,q);
+      function band(type,hz,q,to=volume){
+        const g=gain(to),f=filter(g,type,hz,q);
         noise.connect(f); return {g:g.gain,hz:f.frequency};
       }
       intake=band('bandpass',390,1.8);
@@ -59,6 +70,9 @@ function roadEngine() {
       boost=band('bandpass',2400,1.2);
       dump=band('bandpass',300,.78);
       knock=band('lowpass',160,1.9);
+      panPass=ctx.createStereoPanner?.();
+      panPass?.connect(volume);
+      passing=band('bandpass',780,1.2,panPass);
       noise.start();
       if(ctx.state==='suspended')ctx.resume().catch(()=>{});
       lastCar=null; lastPop=0;
@@ -71,7 +85,7 @@ function roadEngine() {
     setTimeout(()=>old.close().catch(()=>{}),110);
     master=null;
   }
-  function update(c,inside=false){
+  function update(c,inside=false,traffic=null,cover=0){
     if(!ctx)return;
     const now=ctx.currentTime, v=Math.abs(c.speed);
     const set=(param,value,tau=.038)=>param.setTargetAtTime(value,now,tau);
@@ -84,10 +98,11 @@ function roadEngine() {
       set(pipe.frequency,(inside?.67:1)*(410+rev*2150+load*1750));
     }
     set(volume.gain,inside?.77:1);
+    if(echo)set(echo.gain,cover*.2,.09);
     set(intake.g,.085*rev+.16*load);set(intake.hz,125+rpm*.093);
-    const wind=c.beast?Math.min(1,v/ScenicDrive.beastLimit):v/86;
-    set(air.g,c.beast?.5*wind**.76:.38*wind**1.7);
-    if(c.beast)set(air.hz,545+wind*720);
+    const wind=c.highway?Math.min(1,v/(c.rush?ScenicDrive.rushLimit:ScenicDrive.beastLimit)):v/86;
+    set(air.g,c.highway?.5*wind**.76:.38*wind**1.7);
+    if(c.highway)set(air.hz,545+wind*720);
     set(boost.g,c.boosting?.19:0);
     const scrub=v*Math.abs(Math.sin(c.slip))+c.hand*load*4;
     const slide=c.air?0:Math.min(1,scrub*c.hand/14+(c.braking&&v>14?.18:0));
@@ -103,7 +118,15 @@ function roadEngine() {
         impulse(dump.g,.82,.17);lastPop=now;
       }
       if(hits!==c.hits||jumps!==c.jumps)impulse(knock.g,1.35,.32);
+      if(traffic&&traffic.passes!==passes){
+        if(panPass)set(panPass.pan,traffic.side*.82,.01);
+        passing.hz.cancelScheduledValues(now);
+        passing.hz.setValueAtTime(800+v*8,now);
+        passing.hz.exponentialRampToValueAtTime(230,now+.34);
+        impulse(passing.g,.69,.42);
+      }
     }
+    passes=traffic?.passes||0;
     lastCar=c; shifts=c.shifts; hits=c.hits; jumps=c.jumps; throttle=load;
   }
   return {start,stop,update};

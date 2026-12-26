@@ -3,6 +3,7 @@ const ScenicDrive=(()=>{
   const {clamp,damp}=THREE.MathUtils;
   const spacing=1440, wheelbase=2.70, radius=.357, lanes=26, coastLanes=12, width=4;
   const beastLanes=32,beastEdge=beastLanes*width/2,beastLimit=2000/3.6;
+  const rushLanes=8,rushEdge=rushLanes*width/2,rushLimit=400/3.6;
   const fieldStart=300,fieldSize=240;
   const base=d=>Math.floor((d+340)/spacing)*spacing;
   const center=d=>{
@@ -15,7 +16,7 @@ const ScenicDrive=(()=>{
     left:56,right:164,back:266,launch:132,opening:12};
   const pads=[[0,-87,82],[1,-142,82],[2,-93,191],[3,-153,192]];
   const sites={road:[2,-150],stunts:[-87,22],garage:[84,72],drift:[-142,82],coast:[center(475)+2,475],
-    fields:[fieldStart+60,0],sky:[garage.launch,201],beast:[width/2,0]};
+    fields:[fieldStart+60,0],sky:[garage.launch,201],beast:[width/2,0],rush:[width/2,0]};
   // Use the same lane counts for the asphalt, markings, gantries and assist.
   function edge(d){
     const t=d-base(d);
@@ -152,9 +153,10 @@ const ScenicDrive=(()=>{
   // at the shift point. A separate downshift threshold avoids gear hunting.
   const gears=[15.8,25.2,35.1,45,55.6,66.2,87];
   const beastGears=[190,330,505,710,940,1190,1450,1720,2000].map(kmh=>kmh/3.6);
+  const rushGears=[65,110,157,205,260,325,400].map(kmh=>kmh/3.6);
   function transmission(c,dt){
     const v=Math.abs(c.speed),old=c.gear;
-    const ratios=c.beast?beastGears:gears;
+    const ratios=c.beast?beastGears:c.rush?rushGears:gears;
     c.shift=Math.max(0,c.shift-dt);
     if(c.speed<0||v<1)c.gear=1;
     else if(!c.shift){
@@ -168,8 +170,9 @@ const ScenicDrive=(()=>{
   }
   function start(site="road"){
     const [x,d]=sites[site];
-    const deck=site==='sky';
-    return {x,d,beast:site==='beast',lateral:0,gear:1,shift:0,shifts:0,rpm:950,boost:1,boosting:false,lockout:false,
+    const deck=site==='sky',rush=site==='rush',beast=site==='beast';
+    return {x,d,beast,rush,highway:beast||rush,lateral:0,tapSide:0,tapTime:0,tapLane:null,
+      gear:1,shift:0,shifts:0,rpm:950,boost:1,boosting:false,lockout:false,
       slip:0,hand:0,spin:0,hit:0,hits:0,cooldown:0,deck,ramp:null,y:deck?g.top:height(x,d),vy:0,speed:0,throttle:0,yaw:heading(d),course:heading(d),steer:0,rate:0,wheel:0,
       tilt:0,bank:0,pitch:0,roll:0,travel:0,braking:false,drifting:false,
       air:0,airDistance:0,jumps:0,lastJump:0,slide:0,lastSlide:0,slides:0,impact:0};
@@ -183,25 +186,29 @@ const ScenicDrive=(()=>{
   }
   function speedKmh(c){
     const kmh=Math.abs(c.speed)*3.6;
-    return c.beast?Math.floor(kmh):Math.round(kmh);
+    return c.highway?Math.floor(kmh):Math.round(kmh);
   }
-  // The expressway has its own flat surface and nine forward ratios. Keep
-  // speed in m/s throughout, including distance, wheel rotation and nitro.
-  function beastStep(c,dt,input){
-    const old=c.speed,speed=Math.abs(old),fraction=speed/beastLimit;
+  // The two expressways share a flat surface and lateral motion. Traffic
+  // Rush has shorter gearing and reserves its last 80 km/h for nitro.
+  function highwayStep(c,dt,input){
+    const limit=c.rush?rushLimit:beastLimit;
+    const old=c.speed,speed=Math.abs(old),fraction=speed/limit;
+    c.cooldown=Math.max(0,c.cooldown-dt);
+    c.hit=damp(c.hit,0,7,dt);
     const dir=input.reverse?-1:1,brake=!!input.brake||old*dir<-.15;
     const gas=!!input.gas&&!brake;
     c.braking=brake;
     c.throttle=damp(c.throttle,+gas,gas?14:18,dt);
     if(c.boost>.24)c.lockout=false;
-    c.boosting=!!(input.boost&&gas&&dir>0&&!c.lockout&&c.boost>0&&speed<beastLimit);
+    c.boosting=!!(input.boost&&gas&&dir>0&&!c.lockout&&c.boost>0&&(speed<limit||c.rush)&&!c.cooldown);
     c.boost=clamp(c.boost+dt*(c.boosting?-.28:.06),0,1);
     if(!c.boost)c.lockout=true;
-    // Keep positive thrust through shifts. Nitro shortens the run-up but
-    // the accelerator alone always reaches the same hard speed limit.
-    const thrust=dir<0?7:(34-12*fraction**1.3)*(c.boosting?1.65:1)*(c.shift>.07?.48:1);
-    const accel=brake?-38-142*fraction:gas?thrust*c.throttle:-4-24*fraction;
-    c.speed=(brake?Math.sign(old):dir)*clamp(speed+accel*dt,0,brake||dir>0?beastLimit:9);
+    const power=c.rush?17-9*fraction:34-12*fraction**1.3;
+    const thrust=dir<0?7:power*(c.boosting?1.65:1)*(c.shift>.07?.48:1);
+    const drag=c.rush?3+8*fraction:4+24*fraction;
+    const accel=brake?-(c.rush?29+18*fraction:38+142*fraction):gas?thrust*c.throttle:-drag;
+    const cap=c.rush&&!c.boosting?Math.max(320/3.6,speed-13*dt):limit;
+    c.speed=(brake?Math.sign(old):dir)*clamp(speed+accel*dt,0,brake||dir>0?cap:9);
     if(!c.speed)c.throttle=0;
 
     // At 2,000 km/h a fixed steering angle would cross the entire road in
@@ -209,11 +216,21 @@ const ScenicDrive=(()=>{
     const v=Math.abs(c.speed),turn=clamp(input.turn,-1,1),response=input.steering??1;
     const drift=!!input.drift&&!!turn&&c.speed>5&&!brake;
     c.hand=damp(c.hand,drift?Math.abs(turn):0,drift?10:8,dt);
-    const maxSide=Math.min(.58*v,(14+8*fraction)*response*(1+.32*c.hand));
-    const bound=beastEdge-width/2;
+    const maxSide=Math.min(.58*v,(c.rush?11+5*fraction:14+8*fraction)*response*(1+.32*c.hand));
+    const bound=(c.rush?rushEdge:beastEdge)-width/2;
+    // Capture a short tap before the finger lifts. A held turn, braking
+    // or a slide hands control back immediately, even midway through a tap.
+    if(turn&&turn!==c.tapSide){
+      const lane=(Math.floor(c.x/width)+.5)*width;
+      c.tapLane=clamp(lane+turn*width,-bound,bound);
+      c.tapTime=0;
+    }
+    if(turn)c.tapTime+=dt;
+    c.tapSide=turn;
+    if(c.tapTime>.19||brake||c.speed<12||c.hand>.1||input.assist===false)c.tapLane=null;
     let target=turn*maxSide*Math.sign(c.speed);
     if(!turn&&input.assist!==false){
-      const lane=(Math.floor((c.x+c.lateral*.08)/width)+.5)*width;
+      const lane=c.tapLane??(Math.floor((c.x+c.lateral*.08)/width)+.5)*width;
       target=clamp(5*(lane-c.x),-maxSide,maxSide);
     }
     if(target)target*=clamp((bound-Math.sign(target)*c.x)/3,0,1);
@@ -239,7 +256,7 @@ const ScenicDrive=(()=>{
   }
   function step(c,dt,input){
     if(!(dt>0))return;
-    if(c.beast)return beastStep(c,dt,input);
+    if(c.highway)return highwayStep(c,dt,input);
     c.hit=damp(c.hit,0,8,dt);
     c.cooldown=Math.max(0,c.cooldown-dt);
     c.boosting=false;
@@ -349,5 +366,5 @@ const ScenicDrive=(()=>{
     const counter=clamp(Math.atan2(wheelbase*c.rate,Math.max(1,c.speed))-c.slip,-.55,.55);
     return c.steer+(counter-c.steer)*c.hand;
   }
-  return {start,step,frontAngle,speedKmh,edge,paved,gears,height,profile,base,center,heading,garage,path,pads,sites,spacing,wheelbase,radius,lanes,coastLanes,width,arc,total,fieldStart,fieldSize,signX,beastLanes,beastEdge,beastLimit};
+  return {start,step,frontAngle,speedKmh,edge,paved,gears,height,profile,base,center,heading,garage,path,pads,sites,spacing,wheelbase,radius,lanes,coastLanes,width,arc,total,fieldStart,fieldSize,signX,beastLanes,beastEdge,beastLimit,rushLanes,rushEdge,rushLimit};
 })();

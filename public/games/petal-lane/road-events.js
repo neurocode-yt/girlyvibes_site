@@ -6,6 +6,7 @@ const RoadEvents=(()=>{
   const events={
     road:{site:'road',name:['Free drive','قيادة حرة']},
     beast:{site:'beast',name:['Beast Mode','وضع الوحش'],unit:'s',timed:true},
+    rush:{site:'rush',name:['Traffic Rush','تحدي المرور'],unit:'pts'},
     sprint:{site:'road',name:['Coast sprint','سباق الساحل'],unit:'s',timed:true},
     drift:{site:'drift',name:['Drift attack','تحدي الانزلاق'],unit:'pts'},
     jump:{site:'stunts',name:['Long jump','القفزة الطويلة'],unit:'m'},
@@ -17,7 +18,8 @@ const RoadEvents=(()=>{
   function start(id){
     return {id,time:0,penalty:0,index:0,combo:0,multiplier:1,chain:0,grace:0,points:0,
       previousD:ScenicDrive.sites[events[id].site][1],hits:0,parked:0,result:null,message:'',
-      donuts:0,arc:0,lastCourse:null,startX:0,startD:0,flash:0,maxAt:0};
+      donuts:0,arc:0,lastCourse:null,startX:0,startD:0,flash:0,maxAt:0,
+      traffic:id==='rush'?TrafficRush.start():null};
   }
   function target(r){
     if(r.result!==null)return null;
@@ -48,6 +50,7 @@ const RoadEvents=(()=>{
   function step(r,c,dt){
     if(r.result!==null||(!r.time&&c.travel===0))return;
     r.time+=dt;
+    if(r.traffic)return TrafficRush.step(r,c,dt);
     // Record the first 0–2,000 split without ending the endless drive.
     if(c.beast&&!r.maxAt&&c.speed>=ScenicDrive.beastLimit)r.maxAt=r.time;
     r.flash=Math.max(0,r.flash-dt);
@@ -88,7 +91,7 @@ const RoadEvents=(()=>{
     r.previousD=c.d;
   }
   function format(id,value){
-    return value.toFixed(id==='drift'?0:events[id].timed?2:1)+' '+events[id].unit;
+    return value.toFixed(events[id].unit==='pts'?0:events[id].timed?2:1)+' '+events[id].unit;
   }
   function record(id,value,previous){
     return value>0&&(!previous||(events[id].timed?value<previous:value>previous));
@@ -98,8 +101,9 @@ const RoadEvents=(()=>{
 
 function roadMarkers(scene){
   const T=THREE;
-  const gate=new T.Group(),bay=new T.Group();
-  scene.add(gate,bay);
+  const gate=new T.Group(),bay=new T.Group(),traffic=new T.Group();
+  scene.add(gate,bay,traffic);
+  let drawCars;
   const teal=new T.MeshBasicMaterial({color:0x58ffdc});
   const white=new T.MeshBasicMaterial({color:0xfff6d6});
   const black=new T.MeshBasicMaterial({color:0x16243b});
@@ -118,7 +122,12 @@ function roadMarkers(scene){
   bar(gate,teal,0,5.56,0,2,.25,.25);
   bar(gate,white,0,.05,0,2,.03,.29);
   for(const k of [-1,1])bar(gate,white,k*.07,4.74,0,.023,1.3,.12).rotation.z=-k*.9;
-  return (r,c)=>{
+  return (r,c,camera)=>{
+    traffic.visible=!!r.traffic;
+    if(r.traffic){
+      drawCars??=buildTraffic(traffic);
+      drawCars(r.traffic,c,camera);
+    }
     const t=RoadEvents.target(r);
     gate.visible=!!t&&!t.y;bay.visible=!!t&&!!t.y;
     if(!t)return;
@@ -132,14 +141,28 @@ function roadMarkers(scene){
 function roadRadar(canvas){
   const ctx=canvas.getContext('2d'),D=ScenicDrive;
   let last,delay=0;
-  return (c,a,t,dt)=>{
+  return (c,a,t,dt,traffic)=>{
     delay-=dt;
     if(last===c&&delay>0)return;
     last=c;delay=1/12;
-    const scale=c.beast?1.4-.53*Math.abs(c.speed)/D.beastLimit:.82-Math.abs(c.speed)*.003;
+    const scale=c.rush?1:c.beast?1.4-.53*Math.abs(c.speed)/D.beastLimit:.82-Math.abs(c.speed)*.003;
     ctx.clearRect(0,0,240,240);
     ctx.save();ctx.translate(120,120);ctx.rotate(-a);ctx.scale(scale,scale);
-    if(c.beast){
+    if(traffic){
+      // Stretch the lane spacing to keep adjacent traffic legible on phones.
+      ctx.translate(-c.x*4,52);
+      ctx.fillStyle='#22304b';ctx.fillRect(-D.rushEdge*4,-200,D.rushEdge*8,400);
+      for(let x=-D.rushEdge;x<=D.rushEdge;x+=D.width){
+        ctx.fillStyle=Math.abs(x)===D.rushEdge?'#69ffed':'#526080';
+        ctx.fillRect(x*4-1,-200,2,400);
+      }
+      for(const o of traffic.cars){
+        const d=o.d-c.d;
+        if(d< -80||d>185)continue;
+        ctx.fillStyle=d>0&&Math.abs(o.x-c.x)<2?'#ff654c':'#ffd56d';
+        ctx.fillRect(o.x*4-4,-d-6,8,12);
+      }
+    }else if(c.beast){
       ctx.translate(-c.x,0);
       ctx.fillStyle='#263654';ctx.fillRect(-D.beastEdge,-190,2*D.beastEdge,380);
       for(let x=-D.beastEdge;x<=D.beastEdge;x+=D.width*4){
@@ -151,7 +174,9 @@ function roadRadar(canvas){
         for(const side of [-1,1])ctx.fillRect(side*D.beastEdge-3,d,6,8);
       }
     }else drawValley(c,t,scale);
-    ctx.restore();ctx.save();ctx.translate(120,120);ctx.rotate(c.yaw-a);
+    ctx.restore();ctx.save();ctx.translate(120,120);ctx.rotate(-a);
+    if(traffic){ctx.translate(0,52);ctx.scale(.55,.55);}
+    ctx.rotate(c.yaw);
     ctx.beginPath();ctx.moveTo(0,-20);ctx.lineTo(13,13);ctx.lineTo(0,8);ctx.lineTo(-13,13);ctx.closePath();
     ctx.lineWidth=5;ctx.strokeStyle='#191f37';ctx.stroke();ctx.fillStyle='white';ctx.fill();ctx.restore();
   };

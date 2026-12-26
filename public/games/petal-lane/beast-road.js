@@ -1,10 +1,11 @@
 // A straight causeway in its own coordinate space. Only the tiles within
 // the camera's far plane move, even after thousands of kilometres.
-function buildBeastRoad(parent,pavement,ar){
-  const T=THREE,{beastEdge:edge,width,beastLimit}=ScenicDrive;
+function buildBeastRoad(parent,pavement,ar,traffic=false){
+  const T=THREE,{width,beastLimit,rushLimit}=ScenicDrive;
+  const edge=traffic?ScenicDrive.rushEdge:ScenicDrive.beastEdge;
   const length=250,ink=0x152441,steel=0x506486,white=0xe1f0fe,cyan=0x57f7f4,gold=0xffb847;
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const highway=new T.Group();highway.name='Beast expressway';parent.add(highway);
+  const highway=new T.Group();highway.name=traffic?'Rush expressway':'Beast expressway';parent.add(highway);
   const lit=new T.MeshLambertMaterial(),light=new T.MeshBasicMaterial();
   const cube=new T.BoxGeometry(),dummy=new T.Object3D();
   const solid=[],glowing=[];
@@ -31,9 +32,10 @@ function buildBeastRoad(parent,pavement,ar){
     }
   }
   strip(-edge-3,2*edge+6,0,length,0,0x42475e);
+  const dash=traffic?12.5:50;
   for(let x=width;x<edge;x+=width)for(const k of [-1,1]){
     if(x===edge/2)strip(k*x-.11,.22,0,length,.014,0x76d7de);
-    else for(let i=0;i<length;i+=50)strip(k*x-.086,.172,i,i+24,.014,white);
+    else for(let i=0;i<length;i+=dash)strip(k*x-.086,.172,i,i+dash*.48,.014,white);
   }
   for(const k of [-1,1]){
     strip(k*.16-.085,.17,0,length,.017,gold);
@@ -86,13 +88,14 @@ function buildBeastRoad(parent,pavement,ar){
     beam(ink,x,14,0,4,30,5);
     beam(steel,x+k*2,15,0,2.7,33,6,k*.15);
     beam(cyan,x-k*1.6,14,-2.6,.55,28,.35,0,true);
-    beam(steel,x-k*8,11,0,20,2.4,3.5,k*.49);
-    beam(gold,x-k*8,10.2,-1.9,20,.34,.46,k*.49,true);
-    for(let i=0;i<7;i++){
+    const arm=traffic?4:8;
+    beam(steel,x-k*arm,12,0,arm*2.5,2.4,3.5,k*.49);
+    beam(gold,x-k*arm,11.2,-1.9,arm*2.5,.34,.46,k*.49,true);
+    for(let i=0;i<(traffic?3:7);i++){
       const offset=7+i*7.2,h=13-i*1.8;
       beam(white,x-k*offset/2,16+h/2,0,Math.hypot(offset,h),.17,.25,k*Math.atan(h/offset));
     }
-    for(let i=1;i<4;i++){
+    for(let i=1;i<edge/16;i++){
       const u=k*(8+16*i);
       for(const side of [-1,1])beam(cyan,u+side*.73,13.9,-1.35,1.95,.36,.31,side*.66,true);
     }
@@ -105,11 +108,45 @@ function buildBeastRoad(parent,pavement,ar){
     ctx.fillStyle='#10213c';ctx.fillRect(0,0,1024,192);
     ctx.fillStyle='#60f3ed';ctx.fillRect(0,0,1024,7);ctx.fillRect(0,185,1024,7);
     ctx.textAlign='center';ctx.fillStyle='#fff4d6';ctx.font='italic 900 109px Nunito,sans-serif';
-    ctx.fillText(ar?'وضع الوحش':'BEAST MODE',512,134,880);
+    const title=traffic?(ar?'تحدي المرور':'TRAFFIC RUSH'):(ar?'وضع الوحش':'BEAST MODE');
+    ctx.fillText(title,512,134,880);
   });
   const panel=new T.Mesh(new T.PlaneGeometry(23,4.31),new T.MeshBasicMaterial({map:sign}));
   panel.position.set(0,15,1.45);arch.add(panel);
   const back=panel.clone();back.position.z=-1.45;back.rotation.y=Math.PI;arch.add(back);
+
+  // A continuous band of light reads at high speed without flashing a
+  // succession of short lamps past the windscreen. Leave the lanes open.
+  const tunnel=new T.Group(),roof=new T.Group();
+  const span=traffic?348:804,period=traffic?2000:3000,centre=traffic?850:1100;
+  tunnel.name='Harbour tunnel';tunnel.add(roof);parent.add(tunnel);
+  const half=span/2,wall=edge+3.5;
+  for(const k of [-1,1]){
+    beam(ink,k*wall,5,0,1.1,16,span);
+    beam(steel,k*(wall-.5),4.7,0,.4,5.8,span);
+    beam(0x295583,k*(wall-.74),3.4,0,.12,1.48,span);
+    beam(cyan,k*(wall-.84),2.54,0,.08,.22,span,0,true);
+    beam(gold,k*(wall-.84),7.45,0,.25,.14,span,0,true);
+    for(let d=14;d<span;d+=traffic?28:64){
+      beam(0x364766,k*(wall-.82),5,d-half,.44,9.5,3.7);
+      beam(0x61e9ef,k*(wall-1.1),4.55,d-half,.08,2.9,.26,0,true);
+    }
+  }
+  batch(tunnel);
+  beam(0x212b4a,0,13,0,2*wall+1.2,1.55,span);
+  for(const k of [-1,1]){
+    beam(steel,k*(wall-2),11,0,6,.78,span,k*.68);
+    for(let x=4;x<edge;x+=8){
+      beam(0x101732,k*x,12.13,0,1.39,.36,span);
+      beam(x===4?0x93fff6:0x89acff,k*x,11.9,0,.55,.14,span,0,true);
+    }
+    beam(cyan,0,12.74,k*(half+.03),2*wall,.27,.12,0,true);
+    beam(ink,0,13.98,k*(half-2),2*wall+1.23,.43,4);
+  }
+  batch(roof);
+  const shade=new T.Mesh(new T.PlaneGeometry(edge*2+5,span),
+    new T.MeshBasicMaterial({color:0x111936,transparent:true,opacity:.33,depthWrite:false}));
+  shade.rotation.x=-Math.PI/2;shade.position.y=.025;tunnel.add(shade);
 
   // Use a fixed pool. Both the wrapping tiles and the camera stay near
   // the origin, so lane lines never shake from float precision loss.
@@ -128,14 +165,20 @@ function buildBeastRoad(parent,pavement,ar){
       tile.position.z=car.d-n*length;
       tile.visible=Math.abs(tile.position.z-length/2-camera.position.z)<735;
     }
+    const z0=car.d-centre-Math.round((car.d-centre)/period)*period;
+    const inset=half-Math.abs(z0);
+    tunnel.position.set(-car.x,0,z0);
+    tunnel.visible=inset> -610;
+    roof.visible=camera.position.y<10.9;
     const nearby=Math.round((car.d-96)/500);
     for(let i=0;i<arches.length;i++){
       const a=arches[i],z=car.d-96-(nearby+i-1)*500;
       a.position.z=z;
-      a.visible=Math.abs(z)<605&&(camera.position.y<11||Math.abs(z)>32);
+      a.visible=Math.abs(z)<605&&Math.abs(z0-z)>half&&(camera.position.y<11||Math.abs(z)>32);
     }
     trails(car,dt);
-    if(rush)rush(camera,car.speed/beastLimit,dt);
+    if(rush)rush(camera,car.speed/(traffic?rushLimit:beastLimit),dt);
+    return T.MathUtils.smoothstep(inset,-8,traffic?18:64);
   };
 }
 

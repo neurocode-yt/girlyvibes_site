@@ -49,6 +49,13 @@
 .road-options {right:var(--right);top:var(--top)}
 #drive-hud :is([data-cmd=leave],[data-cmd=pause]) {padding-inline:13px}
 #drive-hud [data-cmd=pause] {background:#fff;color:#1d2440}
+#drive-hud [data-cmd=auto] {
+  position:absolute;right:var(--right);bottom:calc(var(--bottom) + 151px);
+  padding:5px 12px;font-size:13px;color:#86f7dc;border-color:#65d7be99;
+}
+#drive-hud [data-cmd=auto][aria-pressed=true] {
+  color:#142340;background:var(--mint);box-shadow:0 0 16px #62edc85e;
+}
 .gt-status {
   left:50%;translate:-50% 0;top:var(--top);
   text-align:center;min-width:164px;
@@ -59,11 +66,14 @@
 .gt-place {font-size:16px;font-weight:950}
 .gt-event {font-size:11px;margin-top:4px;color:var(--mint);letter-spacing:1.25px}
 .gt-limit {display:none}
-#drive-hud.is-beast .gt-status {overflow:hidden;border-color:#63f9ed8c}
-#drive-hud.is-beast .gt-limit {
+#drive-hud:is(.is-beast,.is-rush) .gt-status {overflow:hidden;border-color:#63f9ed8c}
+#drive-hud:is(.is-beast,.is-rush) .gt-limit {
   display:block;position:absolute;inset:auto 0 0;height:3px;transform-origin:left;
   background:linear-gradient(90deg,#67fff3,#fff4bb 70%,#ff9a36);
 }
+#drive-hud.is-rush .gt-combo {color:#8afce3;font-size:clamp(13px,2.3vmin,21px)}
+#drive-hud.is-rush.is-blocked .gt-combo {color:#fff4dd;background:#a83232ef}
+#drive-hud.is-rush.is-blocked .gt-status {border-color:#ffac79}
 #drive-hud.is-beast.at-limit .gt-instruments b {color:#ffe3a3}
 #drive-hud.is-beast.at-limit .speed-readout {border-color:#ffcb77;box-shadow:0 0 23px #ffaa3738}
 .gt-map {bottom:var(--bottom);left:var(--left);width:clamp(116px,15vmin,168px);text-align:center}
@@ -134,13 +144,19 @@
 #drive-hud .gt-events button {flex-direction:column;align-items:flex-start;text-align:start;gap:5px;padding:12px 10px}
 .gt-events small {color:#c3cede;font-size:12px}
 #drive-hud .gt-events button.selected {border-color:#72ebcc;background:#2471695e}
-#drive-hud .gt-events button[data-event=beast] {
-  grid-column:1/-1;grid-row:1;flex-direction:row;justify-content:space-between;align-items:center;
-  color:#fff4d4;border-color:#ffbd6e99;font-style:italic;font-size:16px;padding:9px 14px;
+.gt-events {grid-template-columns:repeat(6,minmax(0,1fr))}
+#drive-hud .gt-events button {grid-column:span 2}
+#drive-hud .gt-events button:is([data-event=beast],[data-event=rush]) {
+  grid-column:1/4;grid-row:1;gap:3px;
+  color:#fff4d4;border-color:#ffbd6e99;font-style:italic;font-size:16px;padding:9px 12px;
   background:linear-gradient(116deg,#843d23 0%,#542b42 42%,#252b47 64%,#14384b 100%);
 }
-#drive-hud .gt-events [data-event=beast] small {color:#8df8ed;font-style:normal}
-#drive-hud .gt-events [data-event=beast].selected {border-color:#7affde}
+#drive-hud .gt-events button[data-event=rush] {
+  grid-column:4/-1;color:#ecffff;border-color:#78ddf5a6;
+  background:linear-gradient(120deg,#124c60,#253d6a 54%,#593374);
+}
+#drive-hud .gt-events :is([data-event=beast],[data-event=rush]) small {color:#8df8ed;font-style:normal}
+#drive-hud .gt-events button[data-event].selected {border-color:#7affde;box-shadow:inset 0 0 0 1px #7affde}
 #drive-hud .gt-prefs button:disabled {color:#ffcd80;cursor:default}
 #drive-hud .gt-menu [data-cmd=resume] {padding:9px 24px;background:var(--mint);color:#111631}
 #drive-hud .gt-prefs button {font-size:12px;color:#c4d6ee;min-width:0}
@@ -182,6 +198,12 @@
   #drive-hud [data-cmd=drift] {position:absolute;left:0;bottom:calc(100% + 8px);height:clamp(48px,12vmin,68px);border-color:#ff86acaa;-webkit-touch-callout:none}
   #drive-hud [data-cmd=drift][aria-pressed=true] {background:#e2286b}
   #drive-hud [data-key=rear] {display:flex;pointer-events:auto;left:var(--left);bottom:calc(var(--bottom) + var(--control) + 10px)}
+  #drive-hud [data-cmd=auto] {
+    right:auto;left:calc(var(--left) + clamp(54px,16vw,94px) + 7px);
+    bottom:calc(var(--bottom) + var(--control) + 10px);width:clamp(54px,16vw,94px);
+    height:44px;font-size:11px;padding:2px;gap:2px;flex-direction:column;
+  }
+  #drive-hud [data-cmd=auto] svg {width:18px;height:18px}
   .speed-readout {top:calc(var(--top) + 52px);bottom:auto;min-width:0;border-radius:14px;padding:6px 9px}
   .gt-instruments {gap:5px}
   .gt-instruments b {font-size:28px;letter-spacing:-1px}
@@ -208,7 +230,10 @@
   .gt-head h2 {font-size:21px}
   .gt-head small,.gt-help,.gt-map small {display:none}
   .gt-events {grid-template-columns:repeat(6,1fr);gap:5px}
-  #drive-hud .gt-events button {padding:6px 5px;font-size:12px}
+  #drive-hud .gt-events button {grid-column:span 1;padding:6px 5px;font-size:12px}
+  #drive-hud .gt-events button:is([data-event=beast],[data-event=rush]) {
+    flex-direction:row;align-items:center;justify-content:space-between;font-size:14px;padding:4px 9px;
+  }
   .gt-events small {font-size:10px}
   .gt-prefs {grid-column:span 2}
   .gt-prefs,.road-trips {gap:4px}
@@ -218,7 +243,7 @@
   .gt-combo,.road-guide {top:calc(var(--top) + 52px);max-width:48vw}
 }
 @media (max-height:365px) {
-  #drive-hud [data-key=rear] {left:calc(var(--left) + var(--control) + 6px)}
+  #drive-hud [data-key=rear] {left:var(--left)}
   .gt-map {width:64px}
   .speed-readout {padding:5px}
 }
@@ -226,8 +251,8 @@
   .road-options {gap:2px}
   .gt-status {max-width:calc(100vw - 259px);overflow-wrap:anywhere}
   .gt-place {font-size:10px}
-  #drive-hud.is-beast .gt-event {font-size:8px;line-height:1.1}
-  #drive-hud .gt-events button[data-event=beast] {padding-inline:8px;font-size:13px}
+  #drive-hud:is(.is-beast,.is-rush) .gt-event {font-size:8px;line-height:1.1}
+  #drive-hud .gt-events button:is([data-event=beast],[data-event=rush]) {padding-inline:8px;font-size:13px}
   #drive-hud .gt-menu button {font-size:11px}
 }
 @media (max-width:544px) and (max-height:480px) {

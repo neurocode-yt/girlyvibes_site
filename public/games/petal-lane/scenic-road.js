@@ -348,9 +348,9 @@ function buildScenicRoad(scene,ar=false){
   }
   const sections=[template,template.clone(),template.clone()];
   const ranges=sections.map(part=>part.children.filter(child=>child.userData.midpoint!==undefined));
-  const valley=new T.Group(),highway=new T.Group();
-  valley.add(...sections);scene.add(valley,highway);
-  let beastRoad;
+  const valley=new T.Group(),highway=new T.Group(),city=new T.Group();
+  valley.add(...sections);scene.add(valley,highway,city);
+  let beastRoad,rushRoad;
   // Distant skyline stays beyond the fogged edge of the driving surface.
   const horizon=new T.Group();scene.add(horizon);
   const peak=new T.DodecahedronGeometry(1,0);
@@ -380,11 +380,14 @@ function buildScenicRoad(scene,ar=false){
   const trails=buildTyreTrails(valley);
   const fields=buildDriveFields(valley,grain);
   function update(car,camera,dt=0){
-    valley.visible=!car.beast;highway.visible=!!car.beast;
+    valley.visible=!car.highway;highway.visible=car.beast;city.visible=car.rush;
+    if(car.rush){
+      rushRoad??=buildBeastRoad(city,pavement,ar,true);
+      return rushRoad(car,camera,dt);
+    }
     if(car.beast){
       beastRoad??=buildBeastRoad(highway,pavement,ar);
-      beastRoad(car,camera,dt);
-      return;
+      return beastRoad(car,camera,dt);
     }
     fields(car);
 

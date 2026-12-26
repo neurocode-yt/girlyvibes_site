@@ -7,7 +7,7 @@ const gradient=()=>({addColorStop(){}});
 const context=vm.createContext({AbortController,document:{createElement:()=>({
   getContext:()=>({fillRect(){},fillText(){},translate(){},scale(){},rotate(){},beginPath(){},moveTo(){},lineTo(){},arc(){},stroke(){},createRadialGradient:gradient,createLinearGradient:gradient}),
 })}});
-for(const name of ['vendor/three.min','art','drive','roadster','scenic-road','beast-road','road-camera','road-events','motor']){
+for(const name of ['vendor/three.min','art','drive','roadster','scenic-road','beast-road','traffic','road-camera','road-events','motor']){
   vm.runInContext(readFileSync(new URL(name+'.js',dir),'utf8'),context,{filename:name});
 }
 const {THREE,ScenicDrive:D,buildScenicRoad,buildRoadster}=vm.runInContext(
@@ -340,7 +340,56 @@ for(const d of [-300,-.01,0,249.99,250,2000000,2000249.99]){
 render(D.start('drift'));assert(!expressway.parent.visible);
 console.log('Beast Mode reached and held 2,000 km/h. Normal and boosted times',splits.map(t=>t.toFixed(2)));
 
+// Short taps must select one lane on either highway at every steering rate.
+for(const site of ['rush','beast']){
+  for(const steering of [.72,1,1.28])for(const turn of [-1,1]){
+    const c=Object.assign(D.start(site),{speed:site==='rush'?80:D.beastLimit});
+    const x=c.x;
+    for(let n=0;n<132;n++)D.step(c,step,{...go,steering,turn:n<6?turn:0});
+    assert(Math.abs(c.x-x-D.width*turn)<.03);
+  }
+  const inside=Object.assign(D.start(site),{d:site==='rush'?850:1100});
+  assert.equal(scenery(inside,camera),1);
+  assert.equal(scenery(D.start(site),camera),0);
+}
+
 const markers=vm.runInContext('roadMarkers',context)(scene);
+const challenge=E.start('rush'),runner=D.start('rush');
+assert.equal(challenge.traffic.cars.length,64);
+E.step(challenge,runner,5);assert.equal(challenge.time,0);
+let warned=false,slipstream=false;
+for(let n=0;n<61*120&&challenge.result===null;n++){
+  const tap=n%180<12?(Math.floor(n/180)%2?1:-1):0;
+  D.step(runner,step,{...go,turn:tap,boost:n>3000});
+  E.step(challenge,runner,step);
+  warned||=challenge.traffic.warning;slipstream||=challenge.traffic.draft;
+  assert(Math.abs(runner.x)<=D.rushEdge-2&&runner.speed<=D.rushLimit);
+  if(n%120===0){
+    markers(challenge,runner,camera);
+    const vehicles=scene.getObjectByName('Rush traffic');
+    assert(vehicles.visible&&vehicles.children.length===12);
+    for(const mesh of vehicles.children)assert(mesh.count<=mesh.instanceMatrix.count);
+  }
+}
+assert(warned&&slipstream&&runner.hits>0);
+assert(challenge.result>0&&challenge.traffic.passes>0&&challenge.time===60);
+assert(E.record('rush',500,400)&&!E.record('rush',400,500));
+markers(E.start('beast'),D.start('beast'),camera);
+assert(!scene.getObjectByName('Rush traffic').visible);
+// Isolate a single car. Count a clean near miss just once and reset the
+// multiplier on impact without losing points earned before the collision.
+const passes=E.start('rush'),player=Object.assign(D.start('rush'),{speed:70,travel:1,boost:0});
+const lane=passes.traffic.lanes[4],other=lane.cars[4];
+passes.traffic.lanes=[lane];lane.cars=[other];
+player.x=lane.x+2.7;player.d=6;other.d=0;
+E.step(passes,player,step);
+assert.equal(passes.traffic.tight,1);
+assert(passes.points===200&&player.boost>0);
+passes.previousD=0;E.step(passes,player,step);assert.equal(passes.points,200);
+player.x=lane.x;other.d=20;player.d=16;E.step(passes,player,step);
+assert(player.hits===1&&!passes.chain&&passes.points===200&&player.speed<lane.speed);
+console.log('Traffic Rush, precision taps, tunnels, radar warnings, passes, impacts and retry state passed');
+
 for(const id of ['speed','jump','sprint','parking']){
   const run=E.start(id),c=D.start(E.events[id].site);
   E.step(run,c,1);

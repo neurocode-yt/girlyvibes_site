@@ -348,7 +348,8 @@ function createValleySky(scene, street, { fill, sun, road = false }, clouds = va
   let lastWeather,
     afterRain = 0,
     movement = 0;
-  function update(clock, eye, dt, preview = false) {
+  const tunnelLight = new THREE.Color(0xaccfff);
+  function update(clock, eye, dt, preview = false, cover = 0) {
     const t = clock.minute;
     const weather = ValleyClock.condition(clock);
     if (weather === 'clear' && lastWeather === 'rain') afterRain = 24;
@@ -378,6 +379,11 @@ function createValleySky(scene, street, { fill, sun, road = false }, clouds = va
       colours[key].copy(a[i]).lerp(b[i], f).lerp(grey[i], overcast);
       i++;
     }
+    if (road && cover > 0) {
+      fill.color.lerp(tunnelLight, cover * 0.73);
+      sun.color.lerp(tunnelLight, cover * 0.45).multiplyScalar(1 - 0.56 * cover);
+      scene.fog.color.lerp(tunnelLight, cover * 0.62);
+    }
     scene.fog.density = 0.0155 + 0.002 * cloud + 0.005 * (rain + snow);
     if (road) scene.fog.density *= 0.28;
     sun.shadow.intensity = lerp(0.84, 0.36, Math.max(night, cloud));
@@ -396,7 +402,7 @@ function createValleySky(scene, street, { fill, sun, road = false }, clouds = va
     const depth = road ? -1 : Cavern.depth(eye.z);
     sky.visible = depth < 54;
     stars.visible = night > 0.01;
-    particles.visible = depth < 0 && rain + snow + uniforms.fireflies.value > 0.01;
+    particles.visible = cover < 0.5 && depth < 0 && rain + snow + uniforms.fireflies.value > 0.01;
     scene.background = sky.visible ? null : scene.fog.color;
   }
   return { update, uniforms };
