@@ -862,3 +862,42 @@ dialog button {
   height: 14px;
   accent-color: var(--pink);
 }
+
+#trips button[data-place='tower'] {
+  background: linear-gradient(135deg, #12798a, #3648a1);
+  color: white;
+  box-shadow: 0 2px 0 #154878;
+}
+#tower-panel {
+  bottom: calc(var(--bottom) + 56px);
+  right: var(--right);
+  display: grid;
+  justify-items: end;
+  gap: 7px;
+  color: white;
+  font-size: clamp(13px, 1.6vw, 16px);
+  font-weight: 900;
+}
+#tower-note {
+  background: #153459dd;
+  border-radius: 18px;
+  padding: 6px 12px;
+  text-align: center;
+  max-width: min(52vw, 300px);
+}
+#tower-actions { display: flex; gap: 8px; }
+#tower-panel button {
+  background: linear-gradient(#108695, #2157a6);
+  border: 2px solid white;
+  border-radius: 24px;
+  padding: 8px 13px;
+  min-height: 44px;
+  box-shadow: 0 3px 0 #17496d;
+  font-weight: 900;
+}
+#tower-panel #tower-go { background: linear-gradient(#e33e79, #aa2563); }
+#tower-panel kbd { margin-left: 5px; }
+@media (max-width: 480px) {
+  #tower-actions { flex-direction: column; }
+  #tower-panel { bottom: calc(var(--bottom) + 48px); }
+}

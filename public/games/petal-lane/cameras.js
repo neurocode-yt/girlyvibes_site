@@ -282,6 +282,34 @@ function createCamera() {
   function positionCamera(s, dt) {
     const portrait = Math.max(0, 1.28 - view.aspect) * 15;
     if (!s.swim || s.firstPerson) lastSwim = null;
+    if (s.tower) {
+      lastX = undefined;
+      const t = s.tower;
+      const water = t.phase === 'glide';
+      const a = water ? t.time : 0;
+      const launch = smoothstep(t.distance, HighDive.run - 2, HighDive.lip);
+      const arc = smoothstep(t.progress || 0, 0, 0.6);
+      const offset = launch * (1 - smoothstep(a, 0.28, 2.3));
+      const follow = smoothstep(a, 1.3, 2.5);
+      const targetY = s.y + (t.phase === 'stairs' ? 1.08 : 0);
+      const dx = lerp(5.4, 1.7, offset) + 0.04 * portrait;
+      const dz = (1.35 + 5.75 * launch + 0.6 * arc) * (1 - smoothstep(a, 0.3, 2.4));
+      // Hold the impact in frame for a beat before passing through the foam.
+      const lag = 2.05 * smoothstep(t.progress || 0, 0.73, 1) * (1 - smoothstep(a, 0.14, 0.73));
+      const y = targetY + 2.85 + 1.55 * launch - 2.4 * arc - smoothstep(a, 0, 0.6) + lag;
+      view.position.set(s.x + dx, y, s.z + dz);
+      view.lookAt(s.x - 1.2, targetY + (1 - launch) * 0.95 - 0.82 * arc, s.z);
+      projection(59 + 8 * launch + portrait);
+      if (follow > 0) {
+        const eye = view.position.clone(), rotation = view.quaternion.clone(), fov = view.fov;
+        const end = Swimming.camera(s, view, portrait, waterArm, dt);
+        view.position.lerp(eye, 1 - follow);
+        view.quaternion.slerp(rotation, 1 - follow);
+        projection(lerp(fov, end, follow));
+      }
+      return;
+    }
+
     if (s.swim) {
       lastX = undefined;
       projection(Swimming.camera(s, view, portrait, waterArm, dt));

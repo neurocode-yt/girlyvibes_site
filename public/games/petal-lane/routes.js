@@ -11,6 +11,7 @@ const Valley = (() => {
     park: { name: 'Star Jump Park', x: 0, z: 125 },
     pines: { name: 'Pine Hollow', x: -194, z: -175 },
     orchard: { name: 'Peach Orchard', x: 194, z: -175 },
+    tower: { name: 'Dive Tower', x: -266, z: -107, yaw: Math.PI / 2 },
     pearl: { name: 'Mermaid River', x: -284, z: -24, yaw: Math.PI / 2 },
     lavender: { name: 'Lavender Fields', x: -179, z: -22 },
     lakes: { name: 'Lotus Lakes', x: 179, z: -22 },

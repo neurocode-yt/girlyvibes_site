@@ -36,7 +36,7 @@ function riverBanks(art, meadow) {
     }
     for (let j = -16; j <= 16; j++) {
       const z = 11.9 * j;
-      if (Math.abs(j) < 1) continue;
+      if (Math.abs(j) < 1 || (j === -7 && side === 1)) continue;
       const x = b.x + Swimming.bend(z) + side * (b.w + 4.8 + rand() * 2);
       meadow.tree(x, b.z + z, 1.13 + 0.37 * rand(), j % 3 === 0);
       for (let k = 0; k < 6; k++) meadow.plant(k % 3, x - side * 2, 0, b.z + z + k - 3, 1.29, 0.85);

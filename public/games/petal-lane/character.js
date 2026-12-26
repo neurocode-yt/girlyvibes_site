@@ -471,9 +471,14 @@ function createCharacter(scene) {
     foot.rotation.x = lerp(p, foot.rotation.x, blend);
   }
   return function animate(s) {
-    dress.visible = !s.swim;
-    for (const item of gear) item.visible = !!s.swim;
-    for (const shoe of shoes) shoe.visible = !s.swim;
+    const inGear = !!s.swim || !!s.tower;
+    dress.visible = !inGear;
+    for (const item of gear) item.visible = inGear;
+    for (const shoe of shoes) shoe.visible = !inGear;
+    if (s.tower?.phase === 'stairs') {
+      for (const fin of fins) fin.visible = false;
+      for (const shoe of shoes) shoe.visible = true;
+    }
     base.visible = cast.visible = shadow.visible = !s.firstPerson;
     for (const { patch } of contacts) patch.visible = s.riding && !s.firstPerson;
     if (s.firstPerson) return;
@@ -669,6 +674,50 @@ function createCharacter(scene) {
       const forward = walk * reach + side * (0.031 * (1 - gait) + air * 0.173);
       const height = body.position.y - 0.104 - lift * walk - air * (side < 0 ? 0.265 : 0.088);
       poseLeg(hip, knee, foot, forward, height, lift * walk * 1.45 + air * 0.32);
+    }
+    const tower = s.tower;
+    if (tower && tower.phase !== 'stairs') {
+      const flying = tower.phase === 'air';
+      const p = tower.progress, a = flying ? 0 : tower.time;
+      const blend = 1 - smoothstep(a, 1.25, 2.48);
+      const tuck = tower.style === 1 ? smoothstep(p, 0.1, 0.29) * (1 - smoothstep(p, 0.58, 0.81)) : 0;
+      const turn = tower.style === 1 ? 2 * pi * smoothstep(p, 0.12, 0.84) : 0;
+      const spin = tower.style === 2 ? 2 * pi * smoothstep(p, 0.11, 0.87) : 0;
+      const streamline = smoothstep(p, 0.42, 0.87);
+      const angle = pi - Math.atan2(HighDive.styles[tower.style].speed, tower.impact || 15);
+      const pitch = angle * smoothstep(p, 0.07, 0.94) - 1.49 * smoothstep(a, 0.19, 1.8);
+      base.rotation.set(lerp(base.rotation.x, pitch, blend) + turn, -pi/2, spin, 'YXZ');
+      body.position.set(0, 0, 0);
+      chest.position.set(0, 0, 0);
+      chest.rotation.set(0.48 * tuck, 0, 0);
+      head.rotation.x = lerp(head.rotation.x, 0.37 * tuck - 0.12, blend);
+      shadow.visible = cast.visible = false;
+      for (const { side, arm, elbow, hip, knee, foot } of limbs) {
+        const spread = tower.style === 0 ? 1.52 : 0.68;
+        const reach = lerp(spread, pi - 0.09, streamline) * (1 - 0.88 * tuck);
+        arm.rotation.set(lerp(arm.rotation.x, -0.43 * tuck, blend), 0,
+          lerp(arm.rotation.z, side * reach, blend));
+        elbow.scale.y = 1;
+        elbow.rotation.set(lerp(elbow.rotation.x, -0.08 - tuck, blend), 0,
+          lerp(elbow.rotation.z, side * 0.19, blend));
+        hip.rotation.set(lerp(hip.rotation.x, -1.97 * tuck, blend), 0, side * 0.04);
+        knee.rotation.x = lerp(knee.rotation.x, 0.08 + 2.17 * tuck, blend);
+        foot.rotation.x = lerp(foot.rotation.x, 1.1, blend);
+      }
+    } else if (tower && tower.distance < HighDive.run) {
+      // The planted shoe stays on a tread while its partner clears the nosing.
+      const step = tower.distance / HighDive.tread;
+      const phase = step % 1;
+      const lift = Math.sin(pi * phase);
+      body.position.y = 0.83 - 0.05 * lift;
+      chest.rotation.x = 0.17;
+      for (const { side, hip, knee, foot } of limbs) {
+        const moving = side === (Math.floor(step) % 2 ? 1 : -1);
+        const offset = moving ? smoothstep(phase, 0, 1) : 1 - smoothstep(phase, 0, 1);
+        const forward = (offset - 0.5) * HighDive.tread;
+        poseLeg(hip, knee, foot, forward,
+          body.position.y - 0.105 - forward * 0.5 - (moving ? 0.18 * lift : 0), 0);
+      }
     }
   };
 }

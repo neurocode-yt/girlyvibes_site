@@ -20,6 +20,41 @@ function createUI(canvas, view) {
       if (!touchRelease || e.detail === 0) action();
     };
   }
+  function towerStart() {
+    if (!s.running || !HighDive.near(s) || s.tower) return;
+    clear();
+    HighDive.begin(s);
+    el('tower-start').blur();
+  }
+  function style(index) {
+    if (!s.running || s.tower?.phase !== 'stairs') return;
+    s.tower.style = index ?? (s.tower.style + 1) % HighDive.styles.length;
+    el('tower-style').blur();
+  }
+  bindTap('tower-start', towerStart);
+  bindTap('tower-style', () => style());
+  bindTap('tower-go', () => {
+    if (s.running && s.tower?.phase === 'stairs') input.jump = true;
+    el('tower-go').blur();
+  });
+  function showTower() {
+    const t = s.tower, near = !t && HighDive.near(s);
+    el('tower-panel').hidden = !t && !near;
+    if (!t && !near) return;
+    el('tower-start').hidden = !near;
+    el('tower-note').hidden = !t;
+    const ready = t?.phase === 'stairs' && t.distance >= HighDive.lip - 0.05;
+    el('tower-actions').hidden = !ready;
+    if (!t) return;
+    const name = HighDive.styles[t.style].name;
+    const label = ready ? 'Choose your dive'
+      : t.phase === 'stairs' ? (t.distance < HighDive.run
+        ? 'Move forward to climb · ' + s.y.toFixed(1) + ' / 10 m' : 'Walk to the end of the board')
+      : t.phase === 'air' ? name : name + ' · ' + s.swim.depth.toFixed(1) + ' m';
+    if (el('tower-note').textContent !== label) el('tower-note').textContent = label;
+    if (ready && el('tower-style').textContent !== name + '  ›')
+      el('tower-style').textContent = name + '  ›';
+  }
   function bikeIcon() {
     const action = s.riding ? 'Get off bicycle' : 'Ride bicycle';
     el('bike').setAttribute('aria-pressed', String(s.riding));
@@ -28,7 +63,7 @@ function createUI(canvas, view) {
     el('bike-action').textContent = s.riding ? 'Walk' : 'Ride';
   }
   function toggleBike() {
-    if (!s.running || s.stunt.launch || s.ride || s.swim) return;
+    if (s.tower || !s.running || s.stunt.launch || s.ride || s.swim) return;
     s.riding = !s.riding;
     if (s.riding) {
       s.bike = Cycling.create(s.speed);
@@ -56,7 +91,7 @@ function createUI(canvas, view) {
     );
   }
   function toggleView() {
-    if (!s.running || s.ride || s.swim?.climb) return;
+    if (s.tower || !s.running || s.ride || s.swim?.climb) return;
     s.firstPerson = !s.firstPerson;
     if (!s.swim) s.yaw = view.rotation.y;
     tiltView(0);
@@ -89,7 +124,7 @@ function createUI(canvas, view) {
   let divePointer = null,
     risePointer = null;
   function toggleSwim() {
-    if (!s.running || s.ride || s.swim?.climb) return;
+    if (s.tower || !s.running || s.ride || s.swim?.climb) return;
     clear();
     if (s.swim) Swimming.exit(s);
     else Swimming.enter(s);
@@ -167,6 +202,41 @@ function createUI(canvas, view) {
     stickId = null,
     drag = null;
   let audio, music, winTimer;
+  let lastPlunge;
+  function waterSound() {
+    const t = s.tower;
+    if (t?.phase !== 'glide' || lastPlunge === t) return;
+    lastPlunge = t;
+    if (!audio || !s.sound) return;
+    // Brief broadband impact gives way to a low, muffled rush and bubbles.
+    const now = audio.currentTime;
+    const noise = audio.createBuffer(1, Math.floor(audio.sampleRate * 1.8), audio.sampleRate);
+    const samples = noise.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) samples[i] = 2 * Math.random() - 1;
+    const source = audio.createBufferSource(), filter = audio.createBiquadFilter();
+    const volume = audio.createGain();
+    source.buffer = noise;
+    filter.frequency.setValueAtTime(5800, now);
+    filter.frequency.exponentialRampToValueAtTime(320, now + 0.56);
+    volume.gain.setValueAtTime(0, now);
+    volume.gain.linearRampToValueAtTime(0.27, now + 0.023);
+    volume.gain.exponentialRampToValueAtTime(0.001, now + 1.74);
+    source.connect(filter).connect(volume).connect(audio.destination);
+    source.start();
+    for (let i = 0; i < 12; i++) {
+      const start = now + 0.18 + i * 0.098 + Math.random() * 0.06;
+      const bubble = audio.createOscillator(), gain = audio.createGain();
+      const frequency = 270 + Math.random() * 430;
+      bubble.frequency.setValueAtTime(frequency, start);
+      bubble.frequency.exponentialRampToValueAtTime(frequency * 1.56, start + 0.073);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(0.028, start + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.09);
+      bubble.connect(gain).connect(audio.destination);
+      bubble.start(start);
+      bubble.stop(start + 0.1);
+    }
+  }
   function syncSound() {
     if (!audio) return;
     const active = s.sound && s.running && !document.hidden;
@@ -321,6 +391,8 @@ function createUI(canvas, view) {
       event.preventDefault();
     if (event.repeat) return;
     readySound();
+    if (event.code === 'KeyE' && HighDive.near(s)) return towerStart();
+    if (s.tower && /^Digit[123]$/.test(event.code)) return style(Number(event.code.at(-1)) - 1);
     if (event.code === 'KeyE') return toggleRides();
     if (event.code === 'KeyF' && (s.swim || Swimming.nearby(s))) return toggleSwim();
     if (event.code === 'KeyB') return toggleBike();
@@ -336,7 +408,7 @@ function createUI(canvas, view) {
     syncSound();
   });
   canvas.addEventListener('pointerdown', (e) => {
-    if (drag || !s.running || s.swim?.climb || e.button !== 0) return;
+    if (s.tower || drag || !s.running || s.swim?.climb || e.button !== 0) return;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, turning: false };
     canvas.setPointerCapture(e.pointerId);
   });
@@ -419,7 +491,7 @@ function createUI(canvas, view) {
   count();
   soundIcon();
   const district = el('district');
-  let lastRide = null,
+  let lastTower = null, lastRide = null,
     lastClimb = false,
     lastSwim = null;
   function rideControls() {
@@ -427,18 +499,21 @@ function createUI(canvas, view) {
     if (el('ride-tools').hidden === show) el('ride-tools').hidden = !show;
     const swimming = !!s.swim;
     const climbing = !!s.swim?.climb;
-    const canSwim = swimming || !!Swimming.nearby(s);
+    showTower();
+    waterSound();
+    const canSwim = !s.tower && (swimming || !!Swimming.nearby(s));
     if (el('swim-button').hidden === canSwim) el('swim-button').hidden = !canSwim;
     if (swimming) {
       const depth = s.swim.depth < 0.07 ? 'Surface' : s.swim.depth.toFixed(1) + ' m';
       if (el('depth').textContent !== depth) el('depth').textContent = depth;
     }
-    if (lastRide === s.ride && lastSwim === s.swim && lastClimb === climbing) return;
+    if (lastTower === s.tower && lastRide === s.ride && lastSwim === s.swim && lastClimb === climbing) return;
+    lastTower = s.tower;
     lastClimb = climbing;
     lastSwim = s.swim;
     lastRide = s.ride;
     if (!s.ride && !swimming) clear();
-    el('swim-controls').hidden = !swimming || climbing;
+    el('swim-controls').hidden = !!s.tower || !swimming || climbing;
     stick.hidden = climbing;
     el('lagoon-swim').hidden = swimming;
     el('swim-button').disabled = climbing;
@@ -448,8 +523,8 @@ function createUI(canvas, view) {
         ? 'Climb out'
         : 'Swim';
     const spec = s.ride?.spec;
-    for (const key of ['bike', 'jump', 'keys']) el(key).hidden = !!spec || swimming;
-    el('view').hidden = !!spec || climbing;
+    for (const key of ['bike', 'jump', 'keys']) el(key).hidden = !!s.tower || !!spec || swimming;
+    el('view').hidden = !!s.tower || !!spec || climbing;
     viewIcon();
     bikeIcon();
     el('ride-button').querySelector('span').textContent = spec ? 'Exit ride' : 'Rides';
@@ -472,7 +547,7 @@ function createUI(canvas, view) {
     chart.update();
     rideControls();
     const next =
-      s.ride?.spec.title || (s.swim?.b.channel ? Swimming.area(s) : Valley.district(s.x, s.z));
+      (s.tower && 'Dive Tower') || s.ride?.spec.title || (s.swim?.b.channel ? Swimming.area(s) : Valley.district(s.x, s.z));
     if (district.textContent !== next) district.textContent = next;
     const park = StarPark.inside(s.x, s.z);
     const hud = el('stunts');

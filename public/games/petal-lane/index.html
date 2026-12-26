@@ -28,6 +28,7 @@
     <script defer src="cavern-route.js"></script>
     <script defer src="wave-rides.js"></script>
     <script defer src="swimming.js"></script>
+    <script defer src="high-dive.js"></script>
     <script defer src="shore.js"></script>
     <script defer src="cycling.js"></script>
     <script defer src="park.js"></script>
@@ -203,6 +204,14 @@
         </svg>
         <span>Swim</span><kbd class="desktop">F</kbd>
       </button>
+      <div id="tower-panel" hidden>
+        <button id="tower-start" hidden>Climb tower <kbd class="desktop">E</kbd></button>
+        <output id="tower-note"></output>
+        <div id="tower-actions" hidden>
+          <button id="tower-style" aria-label="Change dive style"></button>
+          <button id="tower-go">Jump <kbd class="desktop">Space</kbd></button>
+        </div>
+      </div>
       <div id="swim-controls" hidden>
         <output id="depth">Surface</output>
         <button id="rise" aria-label="Swim up">
@@ -260,7 +269,7 @@
       <p class="desktop">
         Use WASD or the arrow keys to move. Press B to ride or walk, hold Shift to go faster and press
         Space to jump. Drag to look around or use Page Up and Page Down to tilt the camera as you move.
-        Press M to travel. Choose Mermaid River and dive by the pearl arch to meet the family. Follow the
+        Press M to travel. At Dive Tower, use W/S on the stairs, 1–3 to choose a dive and Space to jump. Choose Mermaid River and dive by the pearl arch to meet the family. Follow the
         gold pearls north or south along the riverbed to explore six caves. At Moonwave Waterpark, press
         E to choose or leave a ride. Press F near water to swim. Press F again to climb out at the
         nearest bank. Hold C to dive and Space to swim up. Press V to switch views on land or in the
@@ -268,7 +277,7 @@
       </p>
       <p class="touch">
         Tap the bicycle to ride or walk. Move with the joystick and drag with a second finger to look
-        around. Swipe up to look up. Tap the arrow to jump or the map to travel. Choose Mermaid River and
+        around. Swipe up to look up. Tap the arrow to jump or the map to travel. At Dive Tower, push the stick up to climb. Tap the dive name to switch styles, then Jump. Choose Mermaid River and
         dive by the pearl arch to meet the family. Follow the gold pearls north or south along the
         riverbed to explore six caves. At Moonwave Waterpark, tap Rides to board and Exit ride to leave.
         Tap Swim at the water’s edge. Hold Dive or Up to change depth. Tap Climb out to pull up onto the

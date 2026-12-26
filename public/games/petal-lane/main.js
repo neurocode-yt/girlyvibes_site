@@ -54,6 +54,7 @@ async function startGame() {
   const countryside = buildCountryside(street, gardenArt, meadow);
   const treasures = createTreasures(street, gardenArt, meadow);
   riverBanks(gardenArt, meadow);
+  HighDive.build(gardenArt);
   gardenArt.finish();
   const world = buildWorld(street, meadow);
   meadow.finish();

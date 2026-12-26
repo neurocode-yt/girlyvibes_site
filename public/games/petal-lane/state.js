@@ -150,6 +150,7 @@ const Town = (() => {
     save();
   }
   function travel(lane) {
+    HighDive.cancel(state);
     if (state.swim) Swimming.cancel(state);
     state.approach = 0;
     const target = Valley.destinations[lane];
@@ -185,6 +186,7 @@ const Town = (() => {
       stunt: { ...StarPark.create(), record: state.stunt.record },
       radius: state.riding ? bikeRadius : 0.39,
     });
+    if (lane === 'tower') HighDive.begin(state);
   }
 
   // Each obstacle is a rounded rectangle. A circle uses zero half-extents.
@@ -323,6 +325,10 @@ const Town = (() => {
   function update(dt, input, onCollect) {
     const s = state;
     s.time += dt;
+    if (s.tower) {
+      HighDive.step(s, dt, input);
+      return;
+    }
     if (s.swim) {
       Swimming.step(s, dt, input);
       return;

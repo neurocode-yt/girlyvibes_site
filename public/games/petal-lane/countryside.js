@@ -17,6 +17,7 @@ function buildCountryside(scene, art, meadow) {
     noPlant.push({ x, z, r });
   }
   for (const { x, z } of [...Valley.secrets, ...Object.values(Valley.destinations)]) reserve(x, z, 5);
+  reserve(-276, -107, 11);
   const clear = (x, z, d = 0) =>
     (x > -278 || Swimming.bank(x, z).gap > d + 3) &&
     !meadow.isPath(x, z) &&

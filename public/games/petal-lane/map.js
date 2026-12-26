@@ -261,7 +261,8 @@ function createMap(view) {
     cavern: [-89, -254, 'Cavern'],
     waterpark: [80, -254, 'Waterpark'],
     garden: [0, -165, 'Garden'],
-    pearl: [-225, -83, 'River'],
+    tower: [-246, -126, 'Dive'],
+    pearl: [-225, -63, 'River'],
     lavender: [-193, 12, 'Lavender'],
     lakes: [195, 12, 'Lakes'],
     sun: [-192, 184, 'Farm'],
@@ -352,6 +353,7 @@ function createMap(view) {
               .map(([key, [x, z]]) =>
                 key === 'pearl'
                   ? ['Mermaid River', river.x, river.z - 10]
+                  : key === 'tower' ? ['Dive Tower', Valley.destinations.tower.x, Valley.destinations.tower.z]
                   : [Valley.destinations[key].name, x, z],
               ),
           ]) {

@@ -1,3 +1,85 @@
+// One batch per side of the waterline. Airborne spray follows gravity,
+// while entrained bubbles are released along the diver's decelerating path.
+function divePlume(exterior, water, impact) {
+  const rand = Art.random(79132);
+  const phase = Array.from({ length: 380 }, (_, i) => ({
+    a: i * 2.39996, size: 0.022 + 0.068 * rand() ** 2, seed: rand(), speed: rand(),
+  }));
+  const dummy = new THREE.Object3D();
+  const spray = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 4),
+    new THREE.MeshBasicMaterial({ color: 0xc6faff, transparent: true, opacity: 0.78, depthWrite: false }), 156);
+  const bubbles = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6),
+    new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      vertexShader: `
+        varying vec3 N;
+        void main(){
+          N=normalize(normalMatrix*normal);
+          gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+        }`,
+      fragmentShader: `
+        varying vec3 N;
+        void main(){
+          vec3 n=normalize(N);
+          float edge=pow(1.-abs(n.z),1.45);
+          float glint=pow(max(0.,dot(n,normalize(vec3(-.45,.56,.7)))),19.);
+          gl_FragColor=vec4(mix(vec3(.28,.78,.98),vec3(1.),glint+edge*.5),.09+.75*edge+.8*glint);
+        }`,
+    }), phase.length);
+  for (const m of [spray, bubbles]) {
+    m.visible = m.frustumCulled = false;
+    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    m.renderOrder = 4;
+  }
+  exterior.add(spray);
+  water.add(bubbles);
+  let hit;
+  return (s) => {
+    const t = s.tower;
+    if (t?.phase === 'glide' && hit?.run !== t)
+      hit = { run: t, start: s.time - t.time, z: s.z };
+    if (!s.swim?.b.channel || s.time - (hit?.start ?? 0) > 4) hit = null;
+    spray.visible = bubbles.visible = false;
+    impact.value.w = 0;
+    if (!hit) return;
+    const a = s.time - hit.start, run = hit.run, spec = HighDive.styles[run.style];
+    const b = Swimming.pearl;
+    impact.value.set(run.entryX, hit.z, a, 1 - THREE.MathUtils.smoothstep(a, 1.2, 3.4));
+    if (a < 1.35) {
+      spray.count = 0;
+      for (let i = 0; i < 156; i++) {
+        const p = phase[i], time = a - p.seed * 0.12;
+        const h = time * (2 + 4.1 * p.speed - 4.905 * time);
+        if (time < 0 || h < 0) continue;
+        const r = 0.18 + time * (1.1 + p.seed * 2.3);
+        dummy.position.set(run.entryX - 0.6 * time + r * Math.cos(p.a),
+          b.y + h, hit.z + r * Math.sin(p.a));
+        dummy.scale.set(p.size, p.size * (1.1 + 2.4 * Math.exp(-4 * time)), p.size);
+        dummy.updateMatrix();
+        spray.setMatrixAt(spray.count++, dummy.matrix);
+      }
+      spray.visible = true;
+      spray.instanceMatrix.needsUpdate = true;
+    }
+    bubbles.count = 0;
+    for (const p of phase) {
+      const birth = p.seed ** 2 * 1.98, age = a - birth;
+      if (age < 0 || age > 2.05) continue;
+      const depth = run.impact * (1 - Math.exp(-birth * spec.drag)) / spec.drag;
+      const y = -depth + age * (0.48 + 0.8 * p.speed);
+      if (y >= -0.03) continue;
+      const r = (0.2 + p.speed * 0.42 + age * 0.39);
+      dummy.position.set(run.entryX - b.x - spec.speed * (1 - Math.exp(-1.35 * birth)) / 1.35 +
+        r * Math.cos(p.a + age), y, hit.z - b.z + r * Math.sin(p.a + age));
+      dummy.scale.setScalar(p.size * (1 - THREE.MathUtils.smoothstep(age, 1.1, 2.05)));
+      dummy.updateMatrix();
+      bubbles.setMatrixAt(bubbles.count++, dummy.matrix);
+    }
+    bubbles.visible = true;
+    bubbles.instanceMatrix.needsUpdate = true;
+  };
+}
+
 // Render the submerged world into a reduced-size refraction texture when
 // looking down from the surface. Underwater the same world renders directly.
 function createDive(renderer, scene, exterior, view) {
@@ -30,6 +112,7 @@ function createDive(renderer, scene, exterior, view) {
   noise.wrapS = noise.wrapT = THREE.RepeatWrapping;
   noise.colorSpace = THREE.NoColorSpace;
   const uniforms = {
+    impact: { value: new THREE.Vector4(0, 0, 0, 0) },
     channel: { value: 0 },
     riverShape: { value: Swimming.riverShape },
     twilight: { value: 0 },
@@ -43,6 +126,7 @@ function createDive(renderer, scene, exterior, view) {
     dusk: { value: 0 },
     opacity: { value: 1 },
   };
+  const plume = divePlume(exterior, water, uniforms.impact);
   const plane = new THREE.PlaneGeometry(2, 2, 4, 16);
   const b = Swimming.pearl;
   const width = b.w + Swimming.riverShape.z + 1;
@@ -104,7 +188,7 @@ function createDive(renderer, scene, exterior, view) {
       fragmentShader:
         waves +
         `
-      uniform sampler2D frame,reflectionMap;uniform vec2 size;uniform float channel;
+      uniform sampler2D frame,reflectionMap;uniform vec2 size;uniform float channel;uniform vec4 impact;
       void main(){
         float r=length(coords);
         float bank=14.;
@@ -113,8 +197,21 @@ function createDive(renderer, scene, exterior, view) {
           if(bank<0.)discard;
         }else if(shape.w<.5&&(r>1.||r<shape.z))discard;
         vec2 p=world.xz;
+        float splashFoam=0.;
         vec3 ripple=swell(p-vec2(.12,.72)*clock*channel);
         if(channel>.5){
+          // Elongated flecks drift in the current. Cross-ripples cut through
+          // the reflections at a shorter wavelength near each bank.
+          vec2 flow=vec2(p.x+.17*sin(p.y*.64+clock*.53),p.y-clock*1.13);
+          vec2 detail=texture2D(noise,(flow*vec2(15.,4.2)+ripple.xy*2.)/256.).rg-.5;
+          ripple.xy+=detail*(.46+.48*(1.-smoothstep(.1,4.,bank)));
+          vec2 delta=p-impact.xy;
+          float dist=length(delta);
+          float front=dist-3.25*impact.z;
+          float envelope=exp(-abs(front)*1.5)*impact.w;
+          ripple.xy+=delta/max(.02,dist)*sin(front*12.)*envelope*2.6;
+          splashFoam=envelope*(.58+.42*cos(12.*front))+
+            impact.w*exp(-dist*1.45-impact.z*1.8)*1.6;
           ripple.x+=.42*sin(p.y*3.8-clock*2.3+sin(p.x*2.));
           ripple.y+=.39*sin(p.x*5.7+p.y*2.2-clock*1.83);
         }
@@ -140,7 +237,10 @@ function createDive(renderer, scene, exterior, view) {
           vec3 clearWater=mix(through*vec3(.76,.98,.94),tint,.33+.17*shallows);
           color=mix(clearWater,reflected,.105+.69*fresnel);
           float spark=pow(max(0.,dot(n,normalize(ray+vec3(-.84,.35,-.1)))),240.);
+          float lace=sin(bank*9.-clock*2.8+1.6*ripple.x+sin(p.y*3.));
           float foam=(1.-smoothstep(.04,.66,bank+.15*ripple.y))*smoothstep(-.6,.42,ripple.x);
+          foam+=.29*(1.-smoothstep(.2,2.4,bank))*smoothstep(.58,.98,lace);
+          color+=vec3(.65,.97,1.)*splashFoam;
           color+=vec3(.89,.99,1.)*(spark*.97+light*.32+foam*.66+.31*wake*max(0.,crest));
         }
         gl_FragColor=vec4(color,opacity);
@@ -209,9 +309,10 @@ function createDive(renderer, scene, exterior, view) {
   function update(s) {
     const nearby = s.swim ? null : Swimming.nearby(s, s.x < -265 ? 22 : 6);
     clock.value = s.time;
+    plume(s);
     underlay.visible = s.x < -185 && Math.abs(s.z - Swimming.pearl.z) < Swimming.pearl.h + 130;
     if (!s.swim || active !== s.swim.b) underwater = false;
-    active = s.swim?.b || nearby;
+    active = s.tower ? Swimming.pearl : s.swim?.b || nearby;
     surface.visible = water.visible = false;
     exterior.visible = true;
     if (!active) return;
