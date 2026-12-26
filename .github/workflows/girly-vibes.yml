@@ -12,6 +12,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      release: ${{ steps.policy.outputs.release }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -24,8 +26,24 @@ jobs:
       - run: npm run build
       - run: node .github/scripts/check-site.mjs dist/client
 
+      - name: Check release protection
+        id: policy
+        if: github.repository == 'neurocode-yt/girlyvibes_site' && github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          # Only read public configuration. No deployment credentials in this job.
+          envs=$(curl -fsS --retry 2 --max-time 20 "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/environments?per_page=100")
+          if jq -e --arg protected "$GITHUB_REF_PROTECTED" '
+            any(.environments[]; .name == "production" and
+              ($protected == "true" or any(.protection_rules[]?;
+                .type == "required_reviewers" and (.reviewers | length) > 0)))' <<<"$envs" >/dev/null; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Build only. Configure production with a required reviewer or protect main, then run this workflow again."
+          fi
+
   publish:
-    if: github.repository == 'neurocode-yt/girlyvibes_site' && github.ref == 'refs/heads/main'
+    if: github.repository == 'neurocode-yt/girlyvibes_site' && github.ref == 'refs/heads/main' && needs.check.outputs.release == 'true'
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 30

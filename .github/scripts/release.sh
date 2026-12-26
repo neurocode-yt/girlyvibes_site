@@ -45,10 +45,13 @@ case "${1:-}" in
   publish)
     require_current_head
     [[ "$(live_deployment)" == "$PREVIOUS_DEPLOYMENT" ]]
-    url=$(vercel deploy --prebuilt --prod --skip-domain --yes --meta "releaseCommit=$GITHUB_SHA")
-    [[ "$url" =~ ^https://[a-z0-9-]+\.vercel\.app/?$ ]]
-    host=${url#https://}
-    staged=$(api "v13/deployments/${host%/}" | jq -er \
+    # CLI output is JSON on non-interactive runners. Accept only a deployment ID or host.
+    result=$(vercel deploy --prebuilt --prod --skip-domain --yes --json --meta "releaseCommit=$GITHUB_SHA")
+    ref=$(jq -er '
+      .deployment.id // .deploymentId // .id // .deployment.url // .url // .deploymentUrl |
+      sub("^https://";"") | sub("/$";"") |
+      select(test("^dpl_[A-Za-z0-9]+$|^[a-zA-Z0-9-]+[.]vercel[.]app$"))' <<<"$result")
+    staged=$(api "v13/deployments/$ref" | jq -er \
       --arg p "$VERCEL_PROJECT_ID" --arg rev "$GITHUB_SHA" '
       select(.projectId == $p and .readyState == "READY" and .target == "production"
         and .meta.releaseCommit == $rev) | .id | select(test("^dpl_[A-Za-z0-9]+$"))')
