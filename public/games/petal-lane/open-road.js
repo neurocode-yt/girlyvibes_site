@@ -76,6 +76,7 @@ function createOpenRoad(renderer,canvas,input){
     <div class="road-guide" dir="auto"></div>
     <div class="drive-pause" hidden>
       <h2>${text('Open Road','الطريق المفتوح')}</h2><p></p>
+      <button data-cmd="pace"></button>
       <button data-cmd="resume">${text('Resume','متابعة')}</button>
       <button data-cmd="exit">${text('Back to Petal Lane','عودة إلى درب الزهور')}</button>
     </div>`;
@@ -85,7 +86,7 @@ function createOpenRoad(renderer,canvas,input){
   const guide=el('.road-guide'), panel=el('.drive-pause');
   const dial=el('b'),distance=el('small'),place=el('.route-name');
   const keys=new Set(),touch=new Map(),cam=new T.PerspectiveCamera(59,1,.06,670);
-  let world, car, model, landscape, active=false, paused=false, hood=false, reverse=false;
+  let world, car, model, landscape, active=false, paused=false, follow=false, sport=false, lift=0, reverse=false;
   let yaw=0, flash=0, elapsed=0, best=0, milestone=0;
   const record='petal-lane.open-road.v1';
   try{best=Number(localStorage.getItem(record))||0;}catch{}
@@ -100,8 +101,14 @@ function createOpenRoad(renderer,canvas,input){
     command('drift').setAttribute('aria-pressed',String(driftMode));
   }
   function controlsOff(){if(driftMode)drift();keys.clear();touch.clear();input.reset();}
-  const instructions=text('Hold Go or W · Tap Drift or hold Space while turning · Aim for the ramps',
-    'اضغطي على انطلاق واختاري تفحيط عند الانعطاف. جرّبي القفز فوق المنحدرات!');
+  const instructions=text('Go / W · Ramp ahead on the right · View to follow the car',
+    'انطلاق · استخدمي السهمين للتوجيه · المنحدر أمامك يميناً · بدّلي الكاميرا');
+  const paceLabel=()=>command('pace').textContent=sport?text('Speed · Sport','السرعة · رياضية'):text('Speed · Easy','السرعة · هادئة');
+  function pace(){
+    if(!paused)return;
+    sport=!sport;paceLabel();
+  }
+  paceLabel();
   function note(label,seconds=2.5){guide.textContent=label;flash=seconds;}
   function enter(){
     controlsOff();s.running=false;active=true;
@@ -113,7 +120,7 @@ function createOpenRoad(renderer,canvas,input){
     }
     car=ScenicDrive.start();
     elapsed=milestone=jumps=slides=0;
-    paused=hood=reverse=false;
+    paused=reverse=false;lift=0;
     panel.hidden=true;command('gear').textContent='D ⇄ R';
     yaw=car.yaw;
     note(instructions,9);
@@ -141,10 +148,15 @@ function createOpenRoad(renderer,canvas,input){
     if(Math.abs(car.speed)>.15)return note(text('Stop to shift gears','توقفي لتغيير الاتجاه'));
     reverse=!reverse;
     command('gear').textContent=reverse?'R ⇄ D':'D ⇄ R';
-    note(reverse?text('Reverse · rear view','رجوع · كاميرا خلفية'):text('Drive','قيادة'));
+    note(reverse?text('Reverse','رجوع'):text('Drive','قيادة'));
   }
-  function view(){if(!paused)hood=!hood;}
-  const commands={leave:exit,exit,pause,resume:pause,view,gear,drift};
+  function view(){
+    if(paused)return;
+    follow=!follow;
+    if(follow)yaw=car.course;
+    note(follow?text('Follow camera','كاميرا متابعة'):text('Steady camera','كاميرا ثابتة'));
+  }
+  const commands={leave:exit,exit,pause,resume:pause,view,gear,drift,pace};
   for(const [id,fn] of Object.entries(commands))command(id).onclick=e=>{e.currentTarget.blur();fn();};
   for(const b of overlay.querySelectorAll('[data-key]')){
     b.onpointerdown=e=>{
@@ -175,19 +187,27 @@ function createOpenRoad(renderer,canvas,input){
     for(const cmd of touch.values())if(cmd===action)return 1;
     return 0;
   }
+  const bearings=ar?['شمال','شمال شرق','شرق','جنوب شرق','جنوب','جنوب غرب','غرب','شمال غرب']:
+    ['N','NE','E','SE','S','SW','W','NW'];
   function draw(dt){
     const aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight);
-    const speed=Math.abs(car.speed), fast=speed/42;
-    yaw=hood&&!reverse?car.yaw:damp(yaw,.65*car.course+.35*car.yaw,9,dt);
-    const dir=reverse?-1:1, behind=hood&&!reverse?-1.19:6.98+fast*.89;
-    const x=Math.sin(yaw)*dir, z=Math.cos(yaw)*dir;
-    const grade=Math.tan(car.tilt)*dir, y=car.y;
-    const floor=ScenicDrive.height(car.x-x*behind,car.d-z*behind);
+    const speed=Math.abs(car.speed);
+    // Steady view stays north-up for full turns, slides and gear changes.
+    // Follow is opt-in. Follow travel direction, never the swinging rear.
+    const tick=paused?0:dt;
+    if(follow){
+      const delta=car.course-yaw;
+      const error=Math.atan2(Math.sin(delta),Math.cos(delta));
+      yaw+=clamp(damp(0,error,4,tick),-.9*tick,.9*tick);
+    }
+    const angle=follow?yaw:0;
+    const x=Math.sin(angle),z=Math.cos(angle);
+    const behind=follow?10:12.5, high=follow?6.2:7.8;
+    lift=damp(lift,car.y*.77,5,tick);
     cam.aspect=aspect;
-    cam.fov=(behind<0?66:55)+fast*7+clamp(1.32-aspect,0,1)*16;
-    cam.position.set(-x*behind,Math.max(floor+1.4,
-      y+(behind<0?1.52:3.64)-grade*behind*(behind<0?1:.33)),z*behind);
-    cam.lookAt(x*10,y+(behind<0?.82:.52)+grade*(behind<0?10:3),-z*10);
+    cam.fov=53+clamp(1.22-aspect,0,1)*12;
+    cam.position.set(-x*behind,high+lift,z*behind);
+    cam.lookAt(x*6,1.8+lift,-z*6);
     cam.updateProjectionMatrix();
     model.update(car);landscape(car,cam);
     renderer.render(world,cam);
@@ -206,7 +226,7 @@ function createOpenRoad(renderer,canvas,input){
     }
     set(place,car.air?text('Air · ','طيران · ')+car.air.toFixed(1)+' s':
       car.drifting?text('Drift · ','انزلاق · ')+Math.round(car.slide)+' m':
-      text('Free drive','قيادة حرة'));
+      text('Free drive · ','قيادة حرة · ')+bearings[(Math.round(car.yaw*4/Math.PI)%8+8)%8]);
     guide.hidden=flash<=0;
   }
   return dt=>{
@@ -218,7 +238,7 @@ function createOpenRoad(renderer,canvas,input){
     }
     if(!paused){
       const gas=pressed('gas'),brake=pressed('brake');
-      const control={gas,brake,reverse,drift:driftMode||pressed('drift'),turn:(pressed('right')-pressed('left'))*s.sensitivity/100};
+      const control={gas,brake,reverse,sport,drift:driftMode||pressed('drift'),turn:(pressed('right')-pressed('left'))*s.sensitivity/100};
       elapsed+=dt;flash-=dt;
       if(gas&&elapsed<9&&guide.textContent===instructions)flash=Math.min(flash,1.25);
       const n=Math.ceil(dt*120);

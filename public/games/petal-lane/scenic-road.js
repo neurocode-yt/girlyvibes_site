@@ -1,5 +1,5 @@
 function buildScenicRoad(scene){
-  const T=THREE, {height,profile,zone,first,spacing}=ScenicDrive;
+  const T=THREE, {height,profile,zone,first,spacing,layouts}=ScenicDrive;
   const sky=new T.Mesh(new T.SphereGeometry(560,32,18),new T.ShaderMaterial({
     side:T.BackSide,depthWrite:false,
     vertexShader:`varying vec3 dir;
@@ -20,64 +20,55 @@ function buildScenicRoad(scene){
   sun.position.set(-4,7,2);
   scene.add(new T.HemisphereLight(0xfffaff,0xe3b69e,1.62),sun);
   const seed=Art.random(2299);
-  const texture=Art.texture(512,512,c=>{
-    c.fillStyle='#faf8f4';c.fillRect(0,0,512,512);
-    for(let j=0;j<32000;j++){
-      c.fillStyle=j%2?'#41434329':'#7c81931a';
-      c.fillRect(seed()*512,seed()*512,seed()*2+1,seed()*2+1);
-    }
-    c.fillStyle='#37324028';c.fillRect(0,0,2,512);c.fillRect(0,0,512,2);
-  });
-  texture.wrapS=texture.wrapT=T.RepeatWrapping;
-  texture.repeat.set(64,64);texture.anisotropy=4;
-  const ground=new T.Mesh(new T.PlaneGeometry(1024,1024),
-    new T.MeshLambertMaterial({map:texture,color:0x716e7b}));
-  ground.rotation.x=-Math.PI/2;scene.add(ground);
-  // Each pad shares its geometry and painted surface across the visible cells.
-  const pads=['#fa6182','#46cfc3','#bf92ff','#ffba50'].map((accent,type)=>{
-    const map=Art.texture(1024,1024,c=>{
-      c.fillStyle='#716e7b';c.fillRect(0,0,1024,1024);
-      for(let i=0;i<48000;i++){
-        c.fillStyle=i%2?'#15122129':'#ffffff1c';
-        c.fillRect(seed()*1024,seed()*1024,2,2);
+  // The asphalt and paint share one UV grid, including the curved parts.
+  // No scrolling texture, overlay planes or depth fighting at pad edges.
+  const palette=['#df8194','#68bfb5','#b095cb','#e4aa68'];
+  const pads=layouts.map(([type,u,v])=>{
+    const map=Art.texture(512,512,c=>{
+      c.scale(.5,.5);
+      c.fillStyle='#777581';c.fillRect(0,0,1024,1024);
+      const noise=Art.random(449);
+      for(let i=0;i<22000;i++){
+        c.fillStyle=i%2?'#211e310e':'#fff7e814';
+        c.fillRect(noise()*1024,noise()*1024,4,4);
       }
-      c.translate(512,512);
-      function ring(r,w,color){
-        c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke();
+      // Occasional curved tyre scuffs give the eye fixed reference points.
+      c.lineWidth=2;c.strokeStyle='#352f421c';
+      for(const r of [104,114]){
+        c.beginPath();c.arc(u>0?260:780,380+v*9,r,.35,2.7);c.stroke();
       }
+      if(type===4)return;
+      const scale=1024/spacing;
+      c.translate(512+u*scale,512-v*scale);
+      c.strokeStyle=palette[type];c.lineWidth=5;
       if(type===1||type===2){
-        for(const r of (type===1?[108,234,362,452]:[156,329,478])){
-          ring(r,10,accent);ring(r+12,3,'#fff5dc');
+        for(const r of type===1?[15,28]:[12,31]){
+          c.beginPath();c.arc(0,0,r*scale,0,Math.PI*2);c.stroke();
         }
-        for(let j=0;j<48;j++){
-          c.rotate(Math.PI/24);c.fillStyle='#fff5dc';c.fillRect(-4,386,8,43);
-        }
-        ring(35,35,accent);
       }else{
         if(type===3)c.rotate(Math.PI/2);
-        for(let j=0;j<2;j++){
+        for(let side=0;side<2;side++){
           c.rotate(Math.PI);
-          for(const x of [-135,135]){
-            c.fillStyle=accent;c.fillRect(x-17,0,34,370);
-            for(let k=0;k<12;k++){
-              c.fillStyle='#fff4dd';c.fillRect(x-17,k*30,34,12);
-            }
-          }
-          for(let i=0;i<5;i++){
-            const y=82+i*74;
-            c.strokeStyle=i%2?accent:'#fff6de';c.lineWidth=18;
-            c.beginPath();c.moveTo(-92,y);c.lineTo(0,y-40);c.lineTo(92,y);c.stroke();
-          }
+          c.fillStyle=palette[type];c.fillRect(59,-124,7,248);
+          c.beginPath();c.moveTo(-33,143);c.lineTo(0,125);c.lineTo(33,143);c.stroke();
         }
       }
     });
-    map.anisotropy=4;
-    const g=new T.PlaneGeometry(68,68,type===1?1:68,type===1?1:68);
+    map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=4;
+    // Extra vertices only where the tarmac curves. Every border is flat.
+    const n=type===1||type===4?1:70;
+    const g=new T.PlaneGeometry(spacing,spacing,n,n);
     g.rotateX(-Math.PI/2);
-    const p=g.attributes.position;
-    for(let i=0;i<p.count;i++)p.setY(i,.018+profile(type,p.getX(i),-p.getZ(i)));
+    const {position:p,uv}=g.attributes;
+    for(let i=0;i<p.count;i++){
+      const col=i%(n+1),row=Math.floor(i/(n+1));
+      const x=col===0||col===n?p.getX(i):u+col-35;
+      const d=row===0||row===n?-p.getZ(i):v+35-row;
+      p.setXYZ(i,x,profile(type,x-u,d-v),-d);
+      uv.setXY(i,.5+x/spacing,.5+d/spacing);
+    }
     g.computeVertexNormals();
-    return [g,new T.MeshLambertMaterial({map,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2})];
+    return [g,new T.MeshLambertMaterial({map})];
   });
   const cells=Array.from({length:49},()=>{
     const mesh=new T.Mesh(...pads[0]);scene.add(mesh);return mesh;
@@ -91,12 +82,22 @@ function buildScenicRoad(scene){
     const a=i*Math.PI/26;
     const hill=new T.Mesh(peak,mountains);
     hill.position.set(370*Math.sin(a),-30,370*Math.cos(a));
-    hill.scale.set(54,49+seed()*59,53);horizon.add(hill);
+    hill.scale.set(54,44+seed()*31,53);horizon.add(hill);
     if(i%3===0){
       const cloud=new T.Mesh(peak,clouds);
       cloud.position.set(225*Math.sin(a),42+seed()*35,225*Math.cos(a));
       cloud.scale.set(32,7,29);horizon.add(cloud);
     }
+  }
+  // Fixed bearings on the skyline make north and west easy to distinguish.
+  const balloon=new T.SphereGeometry(1,18,12);
+  const basket=new T.BoxGeometry();
+  for(const [x,y,z,r,color] of [[-109,40,-310,11,0xd56b84],[-82,30,-321,7,0xffb36a],
+      [-316,27,74,13,0x3f989c],[171,31,270,10,0x956ebb]]){
+    const envelope=new T.Mesh(balloon,new T.MeshLambertMaterial({color,fog:false}));
+    envelope.position.set(x,y,z);envelope.scale.set(r,1.18*r,r);horizon.add(envelope);
+    const gondola=new T.Mesh(basket,new T.MeshBasicMaterial({color:0xa37250,fog:false}));
+    gondola.position.set(x,y-r*1.36,z);gondola.scale.set(r*.38,r*.34,r*.38);horizon.add(gondola);
   }
   const tracks=new T.InstancedMesh(new T.PlaneGeometry(.27,1),
     new T.MeshBasicMaterial({color:0x332e42,transparent:true,opacity:.63,depthWrite:false}),480);
@@ -105,14 +106,14 @@ function buildScenicRoad(scene){
   let previous,head=0,owner;
   return (car,camera)=>{
     sky.position.copy(camera.position);
-    texture.offset.set(car.x/16,-car.d/16);
+
     const i=Math.round(car.x/spacing),j=Math.round((car.d-first)/spacing);
     let index=0;
     for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++){
       const x=i+dx,d=j+dz,cell=cells[index++];
       [cell.geometry,cell.material]=pads[zone(x,d)];
       cell.position.set(x*spacing-car.x,0,car.d-first-d*spacing);
-      cell.visible=cell.position.lengthSq()<430*430;
+      cell.visible=cell.position.lengthSq()<515*515;
     }
     if(owner!==car){owner=car;head=tracks.count=0;previous=null;}
     tracks.position.set(-car.x,0,car.d);
