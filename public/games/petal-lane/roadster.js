@@ -255,9 +255,10 @@ function buildRoadster(scene) {
     if(car.ramp)shade.rotateX(car.tilt);
     shade.rotateX(-pi/2);
     shade.material.opacity=1/(1+gap*.16);
+    const steer=Math.tan(ScenicDrive.frontAngle(car));
     for(const {knuckle,front,hub,side} of wheels){
-      knuckle.rotation.y=front?-Math.atan(Math.tan(car.steer)/(1-side*.35*Math.tan(car.steer))):0;
-      hub.rotation.x=car.wheel;
+      knuckle.rotation.y=front?-Math.atan(steer/(1-side*.35*steer)):0;
+      hub.rotation.x=car.wheel+(front?0:car.spin);
     }
     const blur=T.MathUtils.smoothstep(Math.abs(car.speed),4,15);
     spokes.opacity=1-.94*blur;spin.opacity=.49*blur;
@@ -362,7 +363,8 @@ function buildRoadCockpit(scene){
     dash.scale.set(h*camera.aspect,h,1);
     controls.scale.set(h*Math.min(1,camera.aspect*1.56),h,1);
     accent.color.setHex(colour);
-    wheel.rotation.z=-T.MathUtils.clamp(c.steer*(4+Math.abs(c.speed)*.49),-1.55,1.55);
+    const ratio=4+Math.abs(c.speed)*.49*(1-c.hand);
+    wheel.rotation.z=-T.MathUtils.clamp(ScenicDrive.frontAngle(c)*ratio,-1.55,1.55);
     const speed=Math.round(Math.abs(c.speed)*3.6),gear=c.speed<-.1?'R':c.gear;
     const rev=Math.round(c.rpm/8500*26),charge=Math.round(c.boost*100);
     const key=[speed,gear,rev,charge].join('/');

@@ -229,7 +229,19 @@ function buildScenicRoad(scene,ar=false){
     const map=Art.texture(512,512,c=>{
       c.fillStyle='#575369';c.fillRect(0,0,512,512);
       c.translate(256,256);c.strokeStyle=['#ff859b','#65d7be','#c7a8ff','#ffc36c'][type];c.lineWidth=6;
-      if(type===1||type===2){
+      if(type===1){
+        // Two tangent guides meet at the spawn so the player can link circles.
+        c.lineWidth=2;c.beginPath();c.arc(0,0,222,0,Math.PI*2);c.stroke();
+        for(const side of [-1,1]){
+          c.strokeStyle=side<0?'#74ebce':'#ffcd79';c.lineWidth=2.5;
+          for(let i=0;i<24;i++){
+            c.beginPath();
+            c.arc(side*51,-8,50,i*Math.PI/12,(i+.65)*Math.PI/12);
+            c.stroke();
+          }
+          c.lineWidth=4;c.beginPath();c.arc(side*51,-8,7,0,Math.PI*2);c.stroke();
+        }
+      }else if(type===2){
         for(const r of [100,217]){
           c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke();
         }
@@ -545,7 +557,11 @@ function buildTyreTrails(scene){
         timer=.06;
         for(const k of [-1,1]){
           const puff=puffs[index++%puffs.length];
-          Object.assign(puff,{x:x+k*.95*Math.cos(a),d:d-k*.95*Math.sin(a),y:car.y+.19,age:0});
+          const strength=Math.min(1,Math.abs(car.slip)*car.hand+.18);
+          const driftX=k*.8*Math.cos(a)-Math.sin(a)*.65;
+          const driftD=-k*.8*Math.sin(a)-Math.cos(a)*.65;
+          Object.assign(puff,{x:x+k*.95*Math.cos(a),d:d-k*.95*Math.sin(a),y:car.y+.19,
+            strength,driftX,driftD,age:0});
         }
       }
     }else if(previous){save();previous=null;}
@@ -554,9 +570,9 @@ function buildTyreTrails(scene){
       const s=p.sprite;
       s.visible=p.age<.8;
       if(!s.visible)continue;
-      s.position.set(p.x-car.x,p.y+p.age*1.1,car.d-p.d);
-      s.scale.setScalar(.54+p.age*2.3);
-      s.material.opacity=.35*(1-p.age/.8);
+      s.position.set(p.x-car.x+p.driftX*p.age,p.y+p.age*.93,car.d-p.d-p.driftD*p.age);
+      s.scale.setScalar(.52+p.age*(1.5+1.35*p.strength));
+      s.material.opacity=(.16+.26*p.strength)*(1-p.age/.8);
     }
   }
   update.save=save;

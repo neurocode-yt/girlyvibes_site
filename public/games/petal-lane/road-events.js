@@ -15,7 +15,8 @@ const RoadEvents=(()=>{
   const parking={x:84,d:239,r:2.85,y:18};
   function start(id){
     return {id,time:0,penalty:0,index:0,combo:0,multiplier:1,chain:0,grace:0,points:0,
-      previousD:ScenicDrive.sites[events[id].site][1],hits:0,parked:0,result:null,message:''};
+      previousD:ScenicDrive.sites[events[id].site][1],hits:0,parked:0,result:null,message:'',
+      donuts:0,arc:0,lastCourse:null,startX:0,startD:0,flash:0};
   }
   function target(r){
     if(r.result!==null)return null;
@@ -29,20 +30,40 @@ const RoadEvents=(()=>{
     if(r.combo>=1)r.message='+'+Math.round(r.combo)+' pts';
     r.combo=r.grace=r.chain=0;r.multiplier=1;
   }
+  // Count an actual closed path. Chassis yaw alone can turn through a full
+  // revolution during a spinout without the tyres tracing a circle.
+  function circle(r,c){
+    const delta=r.lastCourse===null?0:c.course-r.lastCourse;
+    r.lastCourse=c.course;
+    if(r.arc*delta<0)r.arc=0;
+    if(!r.arc){r.startX=c.x;r.startD=c.d;}
+    r.arc+=delta;
+    if(Math.abs(r.arc)<2*Math.PI)return;
+    if(Math.hypot(c.x-r.startX,c.d-r.startD)<3.5){
+      r.donuts++;r.combo+=500*r.multiplier;r.flash=.95;
+    }
+    r.arc=0;
+  }
   function step(r,c,dt){
     if(r.result!==null||(!r.time&&c.travel===0))return;
     r.time+=dt;
-    if(c.hits!==r.hits){
+    r.flash=Math.max(0,r.flash-dt);
+    const hit=c.hits!==r.hits;
+    if(hit){
       r.hits=c.hits;
       if(r.combo)r.message='lost';
-      r.combo=r.grace=r.chain=0;r.multiplier=1;
+      r.combo=r.grace=r.chain=r.flash=0;r.multiplier=1;
     }
-    if(c.drifting){
+    if(!hit&&c.drifting&&!c.air&&!c.cooldown&&c.speed>3.5){
       r.chain+=dt;
       r.multiplier=Math.min(5,1+Math.floor(r.chain/1.6));
       r.combo+=Math.abs(c.speed)*Math.abs(c.slip)*r.multiplier*dt*9;
+      circle(r,c);
       r.grace=1.15;
-    }else if(r.combo&&(r.grace-=dt)<=0)bank(r);
+    }else{
+      r.lastCourse=null;r.arc=0;
+      if(r.combo&&(r.grace-=dt)<=0)bank(r);
+    }
     const t=target(r);
     if(r.id==='drift'&&r.time>=45){
       bank(r);r.result=r.points;

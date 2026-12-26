@@ -223,6 +223,52 @@ for(const aspect of [.46,1,1.78,2.26]){
     }
   }
 }
+// A held slide should close around the same centre lap after lap. Check
+// both steering directions and every preset from a standing start.
+for(const turn of [-1,1]){
+  const radii=[];
+  for(const steering of [.72,1,1.28]){
+    const c=D.start('drift'),run=E.start('road');
+    const control={...sport,drift:true,turn,steering};
+    let centre,angle;
+    for(let i=0;i<20*120;i++){
+      D.step(c,step,control);E.step(run,c,step);
+      const bearing=chase(c,step,.46,0,0,0,1,false,false);
+      if(i<4*120)continue;
+      const r=c.speed/c.rate;
+      const x=c.x+Math.cos(c.course)*r,d=c.d-Math.sin(c.course)*r;
+      centre??={x,d};angle??=bearing;
+      assert(Math.hypot(x-centre.x,d-centre.d)<.15);
+      assert(c.drifting&&!c.air&&!c.hits&&turn*c.slip>.5);
+      assert(D.frontAngle(c)*turn<0&&Math.abs(bearing-angle)<.01);
+    }
+    assert(run.donuts>=3&&run.combo>=500*run.donuts);
+    radii.push(Math.abs(c.speed/c.rate));
+  }
+  assert(radii[0]>radii[1]&&radii[1]>radii[2]&&Math.abs(radii[1]-6.4)<.1);
+}
+// Link opposite arcs, then release to regain grip and bank the combo.
+const linked=E.start('road'),eight=D.start('drift');
+function slideFor(seconds,control){
+  for(let i=0;i<seconds*120;i++){
+    D.step(eight,step,control);E.step(linked,eight,step);
+  }
+}
+slideFor(4,{...sport,drift:true,turn:-1});
+const firstCombo=linked.combo;
+assert(linked.donuts===1&&eight.rate<0);
+slideFor(4,{...sport,drift:true,turn:1});
+assert(linked.donuts===2&&eight.rate>0&&linked.combo>firstCombo&&linked.points===0);
+slideFor(1.6,sport);
+assert(!eight.drifting&&!eight.hand&&Math.abs(eight.slip)<.01&&eight.speed>18);
+assert(linked.points>firstCombo&&!linked.combo&&!linked.arc);
+for(const control of [stop,{...go,reverse:true,turn:1,drift:true},{...go,drift:true}]){
+  const c=D.start('drift');
+  drive(c,2,control);
+  assert(!c.hand&&!c.drifting&&!c.slide);
+}
+console.log('Closed circles, countersteering, steady camera, linked turns and release passed');
+
 const driftRun=E.start('drift'),dcar=D.start('drift');
 for(let j=0;j<46*120;j++){
   const hand=j>=180;
@@ -254,7 +300,9 @@ const interrupted=E.start('drift'),c=D.start('drift');
 Object.assign(c,{speed:12,drifting:true,slip:.6,travel:4});
 E.step(interrupted,c,.1);
 assert(interrupted.combo>0);
-c.hits++;c.drifting=false;
+c.course+=.1;E.step(interrupted,c,.1);
+assert(interrupted.arc>0);
+c.hits++;
 E.step(interrupted,c,.1);
-assert(!interrupted.combo&&!interrupted.points);
+assert(!interrupted.combo&&!interrupted.points&&!interrupted.arc&&interrupted.lastCourse===null);
 console.log('Gearbox, nitro, five cameras, reverse, event scoring and collision reset passed');

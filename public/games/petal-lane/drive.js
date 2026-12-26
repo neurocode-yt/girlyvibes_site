@@ -13,7 +13,7 @@ const ScenicDrive=(()=>{
   const garage={x:110,d:150,r:26,half:7,top:18,end:4*Math.PI,bridge:194,
     left:56,right:164,back:266,launch:132,opening:12};
   const pads=[[0,-87,82],[1,-142,82],[2,-93,191],[3,-153,192]];
-  const sites={road:[2,-150],stunts:[-87,22],garage:[84,72],drift:[-142,57],coast:[center(475)+2,475],
+  const sites={road:[2,-150],stunts:[-87,22],garage:[84,72],drift:[-142,82],coast:[center(475)+2,475],
     fields:[fieldStart+60,0],sky:[garage.launch,201]};
   // Use the same lane counts for the asphalt, markings, gantries and assist.
   function edge(d){
@@ -65,7 +65,7 @@ const ScenicDrive=(()=>{
     const facing=Math.cos(c.yaw)<0?Math.PI:0;
     c.ramp={s:down?total:0,level,facing,offset:clamp(c.x-(g.x-g.r),-4,4)};
     c.speed=clamp(c.speed,-6,10);
-    c.air=c.vy=c.slide=c.rate=c.slip=c.hand=0;c.drifting=false;c.deck=false;
+    c.air=c.vy=c.slide=c.rate=c.slip=c.hand=c.spin=0;c.drifting=false;c.deck=false;
   }
   function climb(c,dt,input){
     const r=c.ramp,sign=input.reverse?-1:1,old=c.speed;
@@ -160,14 +160,14 @@ const ScenicDrive=(()=>{
     }
     if(old!==c.gear){c.shift=old<c.gear?.145:.105;c.shifts++;}
     const clutch=Math.max(950+2050*c.throttle,v*8180/gears[c.gear-1]);
-    const goal=clamp(clutch+c.throttle*210+(c.drifting?970:0)+c.air*2300,950,8500);
+    const goal=clamp(Math.max(clutch+c.throttle*210,950+6260*c.hand*c.throttle)+c.air*2300,950,8500);
     c.rpm=damp(c.rpm,goal,c.shift?22:12,dt);
   }
   function start(site="road"){
     const [x,d]=sites[site];
     const deck=site==='sky';
     return {x,d,gear:1,shift:0,shifts:0,rpm:950,boost:1,boosting:false,lockout:false,
-      slip:0,hand:0,hit:0,hits:0,cooldown:0,deck,ramp:null,y:deck?g.top:height(x,d),vy:0,speed:0,throttle:0,yaw:heading(d),course:heading(d),steer:0,rate:0,wheel:0,
+      slip:0,hand:0,spin:0,hit:0,hits:0,cooldown:0,deck,ramp:null,y:deck?g.top:height(x,d),vy:0,speed:0,throttle:0,yaw:heading(d),course:heading(d),steer:0,rate:0,wheel:0,
       tilt:0,bank:0,pitch:0,roll:0,travel:0,braking:false,drifting:false,
       air:0,airDistance:0,jumps:0,lastJump:0,slide:0,lastSlide:0,slides:0,impact:0};
   }
@@ -182,9 +182,11 @@ const ScenicDrive=(()=>{
     const old=c.speed,speed=Math.abs(old),grounded=!c.air;
     const dir=input.reverse?-1:1,turn=clamp(input.turn,-1,1);
     const brake=!!input.brake||old*dir<-.15;
-    const hand=grounded&&!!input.drift&&old>3&&!brake;
-    c.hand=damp(c.hand,+hand,hand?12:5,dt);
-    c.braking=brake||hand;
+    const magnitude=Math.abs(turn),response=input.steering??1;
+    const hand=grounded&&input.drift&&magnitude>.03&&old>1&&dir>0&&!brake&&!c.cooldown;
+    c.hand=damp(c.hand,hand?magnitude:0,hand?12:brake?14:7.8,dt);
+    if(c.hand<.005)c.hand=0;
+    c.braking=brake||!!(hand&&!input.gas);
     const sx=Math.sin(c.course),sd=Math.cos(c.course);
     if(c.boost>.24)c.lockout=false;
     if(grounded){
@@ -196,33 +198,52 @@ const ScenicDrive=(()=>{
       const limit=dir<0?9:c.boosting?86:input.sport?74:42;
       const torque=dir<0?6:input.sport?11.9:8;
       const push=brake?0:c.throttle*(c.shift>.062?.23:1)*torque/(1+.010*speed)+(c.boosting?10:0);
-      const scrub=c.hand*(1.1+speed*(.17+.095*Math.abs(turn)));
-      const drag=(paved(c.x,c.d)?0:1.6)+.42+.0011*speed*speed+scrub+(brake?16:0)+(1-c.throttle)*.58;
-      const dv=push-drag-(speed>.15||push?dir*9.81*grade:0);
+      const drag=(paved(c.x,c.d)?0:1.6)+.42+.0011*speed*speed+(brake?16:0)+(1-c.throttle)*.58;
+      let dv=push-drag;
+      // Rear wheelspin sustains a tight arc from rest. At speed, enter a
+      // broader slide and tighten it progressively under sustained steering.
+      if(hand){
+        const driftSpeed=(input.sport?12.8:10.8)+12*(1-magnitude);
+        const drive=input.gas?clamp((driftSpeed-speed)*3.6,-18,11.5):-(6+speed*.17);
+        dv+=(drive-dv)*c.hand;
+      }
+      if(speed>.15||push)dv-=dir*9.81*grade;
       c.speed=(brake?Math.sign(old):dir)*clamp(speed+dv*dt,0,Math.max(limit,speed-6*dt));
       if((brake||!input.gas)&&speed<.18){c.speed=0;c.throttle=0;}
     }
     // Map full lock to a turn rate instead of cutting steering twice at speed.
     // Quick taps change lanes, sustained pressure carves a much tighter arc.
-    const maxRate=(1.58/(1+.013*speed))*(input.steering??1)+.43*c.hand;
+    const maxRate=(1.58/(1+.013*speed))*response;
     const lock=Math.min(.56,Math.atan(wheelbase*maxRate/Math.max(1,speed)));
     const steering=turn*(.7+.3*Math.abs(turn));
     c.steer=damp(c.steer,steering*lock,turn?15:21,dt);
-    const target=clamp(c.speed*Math.tan(c.steer)/wheelbase,-maxRate,maxRate);
-    c.rate=damp(c.rate,grounded?target:0,grounded?(turn?16:21):3,dt);
+    const grip=clamp(c.speed*Math.tan(c.steer)/wheelbase,-maxRate,maxRate);
+    // Curve the tyre path independently of the body's slip angle.
+    const turnRadius=6.4/(1+.72*(response-1));
+    const slideRate=turn*Math.min(speed/turnRadius,2.55*response/(1+.017*speed));
+    const target=grip+(slideRate-grip)*c.hand;
+    c.rate=damp(c.rate,grounded?target:0,grounded?(c.hand?11:turn?16:21):3,dt);
     const road=heading(c.d),delta=Math.atan2(Math.sin(road-c.yaw),Math.cos(road-c.yaw));
-    const guide=!turn&&c.hand<.04&&!c.deck&&grounded&&Math.abs(c.x-center(c.d))<edge(c.d)&&
+    const guide=!turn&&!c.hand&&!c.deck&&grounded&&Math.abs(c.x-center(c.d))<edge(c.d)&&
       Math.abs(delta)<.48&&input.assist!==false&&!c.cooldown;
     if(guide){
       const weight=1-THREE.MathUtils.smoothstep(Math.abs(delta),.18,.48);
       const bend=heading(c.d+c.speed*dt*Math.cos(c.course))-road;
       c.yaw+=weight*(bend+delta*Math.min(1,dt*4)*Math.min(1,speed/3));
     }
-    c.yaw+=c.rate*dt;
-    if(grounded){
-      const slip=clamp(c.rate*(speed*.0004+c.hand*.67),-.92,.92);
-      c.course=damp(c.course,c.yaw-slip,c.hand>.12?4.5:21,dt);
-      if(guide&&Math.abs(delta)<.012)c.course=c.yaw;
+    if(grounded&&c.hand>0){
+      const angle=(.83-.36*THREE.MathUtils.smoothstep(speed,15,75))*c.hand;
+      const sideways=angle*clamp(c.rate/.95,-1,1)*THREE.MathUtils.smoothstep(speed,1,8);
+      const catching=sideways*c.slip<0;
+      const slip=damp(c.slip,sideways,catching?8:hand?6.8:11,dt);
+      c.course+=c.rate*dt;
+      c.yaw=c.course+slip;
+    }else{
+      c.yaw+=c.rate*dt;
+      if(grounded){
+        c.course=damp(c.course,c.yaw-c.rate*speed*.0004,21,dt);
+        if(guide&&Math.abs(delta)<.012)c.course=c.yaw;
+      }
     }
     c.course=c.yaw-clamp(c.yaw-c.course,-1.08,1.08);
     c.slip=c.yaw-c.course;
@@ -231,6 +252,7 @@ const ScenicDrive=(()=>{
     contact(c,input.obstacles);
     c.travel+=Math.min(Math.abs(dist),Math.hypot(c.x-px,c.d-pd));
     c.wheel=(c.wheel-dist/radius)%(2*Math.PI);
+    c.spin=(c.spin-11*c.hand*c.throttle*dt/radius)%(2*Math.PI);
     transmission(c,dt);
     if(c.ramp)return;
     const ground=c.deck?g.top:height(c.x,c.d);
@@ -251,7 +273,7 @@ const ScenicDrive=(()=>{
       c.tilt=damp(c.tilt,slope(x,d),22,dt);
       c.bank=damp(c.bank,slope(d,-x),22,dt);
     }
-    c.drifting=c.hand>.08&&Math.abs(c.slip)>.16&&!c.air&&c.speed>4&&!c.cooldown;
+    c.drifting=!brake&&c.hand>.08&&Math.abs(c.slip)>.16&&!c.air&&c.speed>3.5&&!c.cooldown;
     if(c.drifting)c.slide+=Math.abs(dist);
     else if(c.slide){
       if(c.slide>3){c.lastSlide=c.slide;c.slides++;}
@@ -260,5 +282,9 @@ const ScenicDrive=(()=>{
     c.roll=damp(c.roll,clamp(c.speed*c.rate*.003,-.06,.06),6,dt);
     c.pitch=damp(c.pitch,clamp((c.speed-old)/dt*.005,-.055,.035),7,dt);
   }
-  return {start,step,edge,paved,gears,height,profile,base,center,heading,garage,path,pads,sites,spacing,wheelbase,radius,lanes,coastLanes,width,arc,total,fieldStart,fieldSize,signX};
+  function frontAngle(c){
+    const counter=clamp(Math.atan2(wheelbase*c.rate,Math.max(1,c.speed))-c.slip,-.55,.55);
+    return c.steer+(counter-c.steer)*c.hand;
+  }
+  return {start,step,frontAngle,edge,paved,gears,height,profile,base,center,heading,garage,path,pads,sites,spacing,wheelbase,radius,lanes,coastLanes,width,arc,total,fieldStart,fieldSize,signX};
 })();

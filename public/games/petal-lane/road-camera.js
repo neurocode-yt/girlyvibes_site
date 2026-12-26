@@ -3,17 +3,41 @@
 function roadCamera(camera){
   const {clamp,damp,smoothstep}=THREE.MathUtils;
   let yaw=0,lift=0,velocity=0,boost=0,was=null,reverse=0,tilt=0;
-  let side=0,sideSign=1;
+  let side=0,sideSign=1,ring=0,centreX=0,centreD=0,ringSize=0;
   function update(c,dt,aspect,mode,orbit,elevation,zoom,lookBack,reduced,jumpCam=!reduced){
     const hood=mode===2&&!lookBack, high=mode===3,inside=mode===4&&!lookBack;
     // Keep tracking behind the scenes in overhead view for an instant cut back.
     const target=c.course+.22*c.slip;
     const speed=Math.abs(c.speed);
     if(c!==was){
-      yaw=target;lift=c.y;velocity=speed;boost=reverse=tilt=side=0;was=c;
+      yaw=target;lift=c.y;velocity=speed;boost=reverse=tilt=side=ring=0;was=c;
     }
+    // On a sustained donut, frame the whole circle from a stable bearing.
+    // Wait for a settled turn so a quick flick never moves the camera away.
+    const radius=speed/Math.max(.01,Math.abs(c.rate));
+    const circling=c.drifting&&c.hand>.85&&Math.abs(c.slip)>.58&&
+      speed<15.5&&radius>4&&radius<10&&!c.air;
+    const canFrame=(mode<2||high)&&!lookBack&&!orbit&&!elevation;
+    if(!canFrame||c.air)ring=0;
+    // Hold the wide framing while crossing through zero slip in a figure eight.
+    const linking=ring>.1&&c.hand>.8&&speed<16&&!c.cooldown;
+    if(circling&&canFrame){
+      const r=speed/c.rate;
+      const x=c.x+Math.cos(c.course)*r,d=c.d-Math.sin(c.course)*r;
+      centreX=ring?damp(centreX,x,7,dt):x;
+      centreD=ring?damp(centreD,d,7,dt):d;
+      ringSize=ring?damp(ringSize,radius,5,dt):radius;
+      ring=damp(ring,1,3.1,dt);
+    }else if(linking){
+      centreX=damp(centreX,c.x,5,dt);
+      centreD=damp(centreD,c.d,5,dt);
+    }else ring=damp(ring,0,6,dt);
+    if(ring<.001)ring=0;
     const angle=target-yaw;
-    yaw+=damp(0,Math.atan2(Math.sin(angle),Math.cos(angle)),10,dt);
+    if((!circling||!canFrame)&&!linking){
+      const correction=damp(0,Math.atan2(Math.sin(angle),Math.cos(angle)),ring?5:10,dt);
+      yaw+=clamp(correction,-3.8*dt,3.8*dt);
+    }
     // Reverse only pivots the view after the car starts backing up.
     reverse=damp(reverse,(c.speed<-1.2&&!reduced)?Math.PI:0,5.3,dt);
     velocity=damp(velocity,speed,4,dt);
@@ -54,18 +78,22 @@ function roadCamera(camera){
       camera.lookAt(x*24,h-1.66+24*tilt,-z*24);
     }else{
       const far=mode===1||high;
-      camera.fov=(high?49:far?56:47)+push*7+motion*4+13*narrow;
-      const range=((high?14.6:far?10.8:7.08)+push*.6+motion*.27+2*narrow+side*narrow*3)*zoom;
-      const pitch=clamp((high?.86:far?.364:.212)+elevation-side*.10,.055,1.43);
+      camera.fov=(high?49:far?56:47)+push*7+motion*4+13*narrow+ring*5;
+      const chaseRange=(high?14.6:far?10.8:7.08)+push*.6+motion*.27+2*narrow+side*narrow*3;
+      const fit=(ringSize+3.7)*(far?2.13:1.91)*Math.max(1,.9/Math.max(.32,aspect));
+      const range=(chaseRange+(fit-chaseRange)*ring)*zoom;
+      const usual=(high?.86:far?.364:.212)+elevation-side*.10;
+      const pitch=clamp(usual+((high?1.34:far?1.05:.86)-usual)*ring,.055,1.43);
+      const focusX=clamp(centreX-c.x,-10,10)*ring,focusZ=clamp(c.d-centreD,-10,10)*ring;
       const behind=Math.cos(pitch)*range;
-      const floor=ScenicDrive.height(c.x-x*behind,c.d-z*behind);
+      const floor=ScenicDrive.height(c.x+focusX-x*behind,c.d-focusZ-z*behind);
       const rise=(reduced?0:c.hit*.10-c.impact*.73);
       const h=Math.max(base+.69+Math.sin(pitch)*range+rise,floor+.8,c.y+.84);
-      camera.position.set(-x*behind,h,z*behind);
-      const lead=high?0:(far?3.8:2.62)*zoom*(1-side*.92);
+      camera.position.set(focusX-x*behind,h,focusZ+z*behind);
+      const lead=high?0:(far?3.8:2.62)*zoom*(1-side*.92)*(1-ring);
       const ahead=side*.72*(1-narrow*.8);
-      camera.lookAt(x*lead+Math.sin(c.course)*ahead,base+(high?.5:far?.82:.90)+tilt*.44,
-        -z*lead-Math.cos(c.course)*ahead);
+      camera.lookAt(focusX+x*lead+Math.sin(c.course)*ahead,base+(high?.5:far?.82:.90)+tilt*.44,
+        focusZ-z*lead-Math.cos(c.course)*ahead);
     }
     camera.updateProjectionMatrix();
     return a;

@@ -87,10 +87,11 @@ function roadEngine() {
     set(intake.g,.085*rev+.16*load);set(intake.hz,125+rpm*.093);
     set(air.g,.38*(v/86)**1.7);
     set(boost.g,c.boosting?.19:0);
-    const slide=c.air?0:Math.min(1,Math.abs(c.slip)*1.4*c.hand+(c.braking&&v>14?.18:0));
-    set(slip.g,slide*.56);set(tyre.g,slide*.32);
-    set(slip.hz,960+v*11+Math.sin(now*24)*44);
-    set(tyre.hz,650+slide*214+Math.sin(now*12)*29);
+    const scrub=v*Math.abs(Math.sin(c.slip))+c.hand*load*4;
+    const slide=c.air?0:Math.min(1,scrub*c.hand/14+(c.braking&&v>14?.18:0));
+    set(slip.g,slide*.44);set(tyre.g,slide*.25);
+    set(slip.hz,900+v*9+slide*155+Math.sin(now*24)*44);
+    set(tyre.hz,650+slide*214+Math.sin(now*12)*29+Math.sin(now*3)*45);
     function impulse(p,peak,decay){
       p.cancelScheduledValues(now);p.setValueAtTime(peak,now);
       p.exponentialRampToValueAtTime(.0001,now+decay);
