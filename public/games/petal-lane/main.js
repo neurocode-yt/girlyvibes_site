@@ -55,6 +55,7 @@ async function startGame() {
   const treasures = createTreasures(street, gardenArt, meadow);
   riverBanks(gardenArt, meadow);
   HighDive.build(gardenArt);
+  roadGate(gardenArt);
   gardenArt.finish();
   const world = buildWorld(street, meadow);
   meadow.finish();
@@ -153,6 +154,7 @@ async function startGame() {
   let last = performance.now();
   let sampleTime = 0,
     sampleFrames = 0;
+  const driveRoad = createOpenRoad(renderer, canvas, ui.input);
   const updateCat = createCompanion(scene, exterior, camera.view, canvas, ui.input);
   // Limit fill cost on slower devices. Use long samples and separate thresholds
   // so one long frame or a single camera turn can't cause repeated resizes.
@@ -184,6 +186,10 @@ async function startGame() {
     if (sizeChanged) {
       resize();
       sizeChanged = false;
+    }
+    if (driveRoad(dt)) {
+      requestAnimationFrame(frame);
+      return;
     }
     if (s.running) {
       ui.updateLook(dt);

@@ -17,6 +17,7 @@ const Valley = (() => {
     lakes: { name: 'Lotus Lakes', x: 179, z: -22 },
     sun: { name: 'Sunflower Farm', x: -174, z: 149 },
     meadow: { name: 'Butterfly Meadow', x: 0, z: 200 },
+    road: { name: 'Open Road', x: 0, z: 212, yaw: Math.PI },
     race: { name: 'Ribbon Run', x: 174, z: 149 },
   };
   const ponds = [
@@ -459,6 +460,8 @@ const Valley = (() => {
     [-275, -21],
     [-285, -24],
   ]);
+  // Gate approach, without changing the existing treasure trail.
+  road(7, [[0, 200], [0, 215], [0, 231]]);
   const secrets = [
     { x: -81, z: -47, turn: 1.1, hint: 'Follow the wheat beyond the windmill.' },
     { x: 81, z: -54, turn: -0.8, hint: 'Look behind the rocks northeast of the lighthouse.' },

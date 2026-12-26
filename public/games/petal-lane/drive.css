@@ -1,0 +1,82 @@
+#trips button[data-place=road] {
+  background: linear-gradient(135deg,#145668,#237566);
+  color:#fff;
+  box-shadow:0 2px #094347;
+}
+#drive-hud {
+  position:fixed;
+  inset:0;
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:none;
+  color:white;
+  pointer-events:auto;
+  --teal:#13384bea;
+  --control:clamp(56px,16vmin,88px);
+}
+#drive-hud button {
+  border:2px solid #fff9ed;
+  box-shadow:0 3px 0 #27233455;
+  background:var(--teal);
+  border-radius:32px;
+  min-height:44px;
+  font-weight:950;
+  padding:8px clamp(9px,2vw,18px);
+  touch-action:none;
+}
+#drive-hud button:active { background:#cb357b; }
+.road-options,.drive-pad,.drive-pedals {
+  position:absolute;
+  display:flex;
+  align-items:center;
+  gap:clamp(5px,1.5vw,14px);
+}
+.road-options {top:var(--top);left:var(--left);font-size:clamp(12px,2.2vw,16px)}
+.drive-pad {bottom:calc(var(--bottom) + 6px);left:var(--left)}
+.drive-pedals {bottom:calc(var(--bottom) + 6px);right:var(--right)}
+#drive-hud [data-key] {
+  width:var(--control);
+  height:var(--control);
+  font-size:clamp(16px,3.5vmin,24px);
+  padding:2px;
+  border-radius:35%;
+  background:#17354fc9;
+}
+#drive-hud [data-key=gas] {background:linear-gradient(#28ac92,#116c67);height:calc(var(--control)*1.28)}
+#drive-hud [data-key=brake] {background:linear-gradient(#ee6286,#ae2d55);font-size:clamp(14px,3vmin,20px)}
+#drive-hud [data-cmd=gear] {position:absolute;right:0;bottom:calc(100% + 10px);padding:6px 13px}
+.speed-readout,.route-name,.road-guide {
+  position:absolute;
+  background:var(--teal);
+  border:1px solid #fff8;
+  padding:7px 14px;
+  border-radius:19px;
+  text-align:center;
+  font-variant-numeric:tabular-nums;
+}
+.speed-readout {right:var(--right);top:var(--top);font-size:12px;min-width:95px}
+.speed-readout b {font-size:clamp(21px,4vmin,32px);color:#fff3cc}
+.speed-readout small {display:block;color:#aefce3;font-size:12px}
+.route-name {top:calc(var(--top) + 52px);left:var(--left);font-size:14px}
+.road-guide {left:50%;translate:-50% 0;bottom:calc(var(--bottom) + 12px);max-width:45vw;font-size:14px}
+.drive-pause {
+  position:absolute;
+  inset:0;
+  background:#24233c99;
+  display:grid;
+  place-content:center;
+  justify-items:center;
+  gap:10px;
+  backdrop-filter:blur(6px);
+}
+.drive-pause h2,.drive-pause p {margin:0;}
+#drive-hud .drive-pause button {min-width:180px;}
+@media (max-width:800px) {
+  .road-guide {bottom:calc(var(--bottom) + var(--control)*1.35);width:60%;max-width:60%;font-size:12px}
+  .speed-readout {padding:6px;min-width:80px;}
+}
+@media(max-width:365px){
+  .road-options {gap:3px}
+  #drive-hud .road-options button {padding-inline:6px;}
+  .speed-readout {top:calc(var(--top) + 51px)}
+}

@@ -270,6 +270,7 @@ function createMap(view) {
     pines: [-192, -184, 'Pines'],
     race: [195, 184, 'Circuit'],
     meadow: [0, 165, 'Meadow'],
+    road: [0, 241, 'Drive'],
   };
   const buttons = {};
   for (const [key, [x, z, short]] of Object.entries(positions)) {
