@@ -1,7 +1,7 @@
 // The map, path texture and coin trails share world coordinates.
 const Valley = (() => {
   // Keep the old town at its original scale. 575 × 512 is ten times 184 × 160.
-  const bounds = { west: -329, east: 287.5, north: -280, south: 232 };
+  const bounds = { west: -349, east: 287.5, north: -280, south: 232 };
   const centerZ = (bounds.north + bounds.south) / 2;
   const destinations = {
     home: { name: 'Rose Garden', x: 0, z: -5.4 },

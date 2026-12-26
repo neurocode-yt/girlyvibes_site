@@ -6,7 +6,7 @@ function createMap(view) {
   const full = document.getElementById('chart');
   const map = document.createElement('canvas');
   const units = 4;
-  const width = 680,
+  const width = 716,
     height = (536 * width) / 600,
     top = Valley.centerZ - height / 2;
   map.width = width * units;
@@ -97,7 +97,7 @@ function createMap(view) {
         dot(
           river.x + Swimming.axis(c, z),
           river.z + z,
-          radius,
+          radius > 4 ? Swimming.vault(c, z) + 1 : radius,
           radius > 4 ? ['#336795', '#384279', '#3c2a67'][c.tier] : '#63dded',
         );
       }

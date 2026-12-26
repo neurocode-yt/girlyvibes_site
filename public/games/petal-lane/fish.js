@@ -14,15 +14,16 @@ function reefFish(root, clock) {
   const shoals = [{ mid: 0, reach: 7 }];
   for (const side of [-1, 1])
     for (const [mid, reach] of [
-      [20, 11],
-      [81, 11],
-      [147, 12],
-      [205, 6],
+      [17, 9],
+      [83, 5],
+      [148, 5],
+      [216, 5],
     ])
       shoals.push({ mid: side * mid, reach });
   for (const cave of Swimming.tunnels) {
     const mid = cave.side * (cave.from + cave.to) * 0.5;
-    shoals.push({ mid, reach: 10, cave }, { mid, reach: 10, high: true });
+    const reach = (cave.to - cave.from) * 0.43;
+    shoals.push({ mid, reach, cave }, { mid, reach, high: true });
   }
   const schoolSize = 3;
 
@@ -248,9 +249,9 @@ function reefFish(root, clock) {
             const h = c
               ? bed - 2.8 - level * (c.radius - 2)
               : zone.high
-                ? Math.max(0.82, bed - 15) * level
+                ? Math.max(0.82, bed - 21) * level
                 : bed * level;
-            const rx = c ? c.radius * 0.58 : zone.reach === 6 ? 11 : 14;
+            const rx = c ? c.radius * 0.58 : Math.abs(zone.mid) > 210 ? 13 : 21;
             const axis = c ? Swimming.axis(c, z) : Swimming.bend(z);
             target.set(axis + rx * f.radius * Math.sin(a), -Math.max(0.85, h + bob), z);
             return;

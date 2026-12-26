@@ -248,18 +248,18 @@ function riverPods(root, clock) {
   // A calf follows the same pod a little later on the inside of each turn.
   for (const side of [-1, 1]) {
     for (const [mid, reach, depth, heave, speed, kind] of [
-      [19, 12.9, 4.2, 1.48, 0.278, 0],
-      [81, 10, 6.6, 2.7, 0.266, 0],
-      [81, 10, 21.2, 2.7, 0.18, 1],
-      [147, 10, 30, 3.8, 0.253, 0],
-      [147, 10, 46, 3.4, 0.158, 1],
-      [204, 4, 64, 3.6, 0.185, 1],
+      [16, 9.5, 4.2, 1.48, 0.278, 0],
+      [83, 4.1, 6.6, 2.7, 0.266, 0],
+      [83, 4.1, 21.2, 2.7, 0.18, 1],
+      [148, 4.1, 30, 3.8, 0.253, 0],
+      [148, 4.1, 46, 3.4, 0.158, 1],
+      [216, 4, 96, 3.6, 0.185, 1],
     ]) {
       const start = side * (mid * 0.51 + depth);
       for (let j = 0; j < (kind ? 2 : 3); j++) {
         const phase = start + j * 1.95;
         const shift = j === 1 ? -0.39 : j === 2 ? 0.53 : 0;
-        const rx = (j === 0 ? 10.1 : j === 1 ? 7.4 : 11.6) * (mid === 204 ? 0.89 : 1);
+        const rx = (j === 0 ? 10.1 : j === 1 ? 7.4 : 11.6) * (mid === 216 ? 1.07 : 1.6);
         const rz = reach * (j === 1 ? 0.82 : 1);
         animal(kind, kind ? (j ? 0.73 : 1.08) : [1.07, 0.69, 0.93][j], phase, (t, p) => {
           const a = start + t * speed + shift;
@@ -336,10 +336,10 @@ function seaNettles(root, clock) {
   const blooms = [];
   for (const side of [-1, 1]) {
     for (const [d, depth, n] of [
-      [82, 12, 3],
-      [146, 36, 5],
-      [205, 38, 6],
-      [205, 68, 9],
+      [83, 18, 3],
+      [148, 56, 5],
+      [216, 54, 6],
+      [216, 98, 9],
     ]) {
       for (let j = 0; j < n; j++) {
         const phase = j * 2.399 + side * d;
@@ -396,7 +396,7 @@ function seaNettles(root, clock) {
     viewer.set(eye.x - b.x, eye.y - b.y, eye.z - b.z);
     for (const { m, side, d, depth, j, phase } of blooms) {
       const a = s.time * 0.148 + phase;
-      const z = side * (d + sin(a) * (d > 200 ? 4 : 7)),
+      const z = side * (d + sin(a) * (4)),
         x = Swimming.bend(z) + (7 + 2 * cos(j * 4.5)) * cos(a);
       const y = -depth + 1.72 * sin(a * 3) + 0.28 * sin(s.time * 2.56 + phase) + 0.64 * (j % 4);
       m.position.set(x, y, z);

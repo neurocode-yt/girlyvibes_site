@@ -20,8 +20,8 @@ const Swimming = (() => {
   // The same curved centreline and rounded ends drive rendering, the map,
   // land collisions, swimmer bounds, camera clearance and hand placement.
   const span = 200,
-    halfWidth = 18;
-  const pearl = lake(-304, -24, halfWidth, span + halfWidth, 0.12, { deep: 74, channel: true, span });
+    halfWidth = 27;
+  const pearl = lake(-313, -24, halfWidth, span + halfWidth, 0.12, { deep: 108, channel: true, span });
   const meander = 4,
     frequency = Math.PI / 80;
   // Share the same dimensions with both water shaders.
@@ -39,33 +39,49 @@ const Swimming = (() => {
   const tunnels = [];
   for (const side of [-1, 1]) {
     for (const [tier, from, to, radius, names] of [
-      [0, 38, 64, 6.6, ['Pearl Passage', 'Coral Arcade']],
-      [1, 99, 129, 7.7, ['Sapphire Grotto', 'Sunset Caverns']],
-      [2, 165, 194, 8.8, ['Starlight Vault', 'Moon Jelly Hall']],
+      [0, 29, 76, 7.1, ['Pearl Passage', 'Coral Arcade']],
+      [1, 90, 141, 8.4, ['Sapphire Grotto', 'Sunset Caverns']],
+      [2, 155, 207, 9.6, ['Starlight Vault', 'Moon Jelly Hall']],
     ])
-      tunnels.push({ side, tier, from, to, radius, wall: 3.3, name: names[side === 1 ? 1 : 0] });
+      tunnels.push({ side, tier, from, to, radius, wall: 4.1, name: names[side === 1 ? 1 : 0] });
   }
   function tunnelAt(z, pad = 0) {
+    let nearest = null, gap = Infinity;
     for (const c of tunnels) {
       const d = z * c.side;
-      if (d >= c.from - pad && d <= c.to + pad) return c;
+      const distance = Math.max(c.from - d, d - c.to);
+      if (distance <= pad && distance < gap) {
+        nearest = c;
+        gap = distance;
+      }
     }
-    return null;
+    return nearest;
   }
   function axis(c, z) {
-    return bend(z) + 1.45 * Math.sin((Math.PI * (z * c.side - c.from)) / (c.to - c.from)) * c.side;
+    const t = clamp((z * c.side - c.from) / (c.to - c.from), 0, 1);
+    const turn = Math.PI * t;
+    return bend(z) + c.side * Math.sin(turn) ** 2 *
+      (2.7 * Math.sin(2 * turn + c.tier) + 1.1 * Math.cos(5 * turn));
+  }
+  // Ribbed narrows open into chambers. Ease back to the portal profile at both ends.
+  function vault(c, z) {
+    const t = clamp((z * c.side - c.from) / (c.to - c.from), 0, 1);
+    const phase = c.tier * 1.73 + c.side;
+    const swell = Math.sin(Math.PI * t) ** 2;
+    return c.radius + swell * (2.3 + 1.48 * Math.cos(t * 10 + phase)
+      + 0.62 * Math.sin(t * 21 - phase) + 0.23 * Math.cos(t * 42));
   }
   function section(c, x, z, depth) {
     const d = c.side * z;
     const dx = x - axis(c, z),
       up = Math.max(0, floorDepth(z) - depth - 2);
-    const radius = Math.hypot(dx, up);
+    const radius = Math.hypot(dx, up), bore = vault(c, z);
     return {
       dx,
       up,
       radius,
-      inner: c.radius - radius,
-      outer: radius - c.radius - c.wall,
+      inner: bore - radius,
+      outer: radius - bore - c.wall,
       end: Math.max(c.from - d, d - c.to),
     };
   }
@@ -434,6 +450,7 @@ const Swimming = (() => {
     tunnelAt,
     section,
     axis,
+    vault,
     waterRoom,
     area,
     bend,

@@ -63,33 +63,38 @@ function riverBanks(art, meadow) {
   art.heart(x + 0.4, 5.94, b.z, 1.22, 0xff4c7a, Math.PI / 2);
 }
 
+function riverSandHeight(x, z) {
+  return -Swimming.floorDepth(z) - 0.27 + 0.13 * Math.sin(x * 2 + z) + 0.19 * Math.cos(z * 0.43);
+}
+
 function riverBed(root, clock) {
   const rand = Art.random(4242),
     art = Art.scenery(root);
   const { ball, clump, post, beam, put } = art;
   const b = Swimming.pearl;
-  riverStone(root, clock);
-  const geo = new THREE.PlaneGeometry(54, 2 * b.h + 10, 68, 2 * b.h + 10);
+  const lighting = grottoLighting();
+  riverStone(root, clock, lighting);
+  const geo = new THREE.PlaneGeometry(2 * (b.w + 6), 2 * b.h + 10, 96, 2 * b.h + 10);
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i),
       z = pos.getZ(i);
-    const depth = Swimming.floorDepth(z);
-    pos.setY(i, -depth - 0.27 + 0.13 * Math.sin(x * 2 + z) + 0.19 * Math.cos(z * 0.43));
+    pos.setY(i, riverSandHeight(x, z));
   }
   geo.computeVertexNormals();
+  lighting.bake(geo, true);
   const sand = new THREE.MeshLambertMaterial({ color: 0xffe0a4, side: THREE.DoubleSide });
   sand.onBeforeCompile = (shader) => {
     shader.uniforms.clock = clock;
     shader.vertexShader =
-      'varying vec3 sandPos;\n' +
+      'attribute vec4 glowMap; varying vec4 spill; varying vec3 sandPos;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\nsandPos=position;',
+        '#include <begin_vertex>\nsandPos=position;spill=glowMap;',
       );
     shader.fragmentShader =
-      'varying vec3 sandPos;uniform float clock;\n' +
+      'varying vec4 spill; varying vec3 sandPos;uniform float clock;\n' +
       shader.fragmentShader.replace(
         '#include <color_fragment>',
         `
@@ -98,21 +103,14 @@ function riverBed(root, clock) {
    float a=sin(p.x*2.+sin(p.y*2.4+clock))+cos(p.y*2.8+.8*sin(p.x*1.7-clock*.83));
    float c=sin(p.x*4.2-clock*.68)+cos(p.y*4.7+clock*.78);
    float light=pow(max(0.,1.-abs(a+.38*c)),6.);
-   float shadow=0.;
-   ${Swimming.tunnels
-     .map(
-       (c) => `{
-     float d=sandPos.z*${c.side}.;
-     float edge=min(d-${c.from}.,${c.to}.-d);
-     float x=abs(sandPos.x-${Swimming.riverShape.z}.*sin(sandPos.z*${Swimming.riverShape.w}));
-     shadow+=smoothstep(-1.8,2.7,edge)*(1.-smoothstep(${c.radius},${c.radius + 4},x));
-   }`,
-     )
-     .join('\n')}
-   float dark=smoothstep(8.,64.,-sandPos.y);
+   float shadow=spill.a;
+   float dark=smoothstep(8.,95.,-sandPos.y);
    vec3 hue=mix(vec3(.37,.84,.88),vec3(.034,.079,.24),dark);
    diffuseColor.rgb*=hue*(.78+.12*sin(p.x*14.+sin(p.y*4.)))+light*vec3(.52,1.1,1.)*(1.-.93*dark);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.005,.038,.10)+diffuseColor.rgb*vec3(.095,.13,.39),shadow);
+   float dunes=sin(6.5*p.x+1.3*sin(p.y*1.4)+.65*sin(p.x*2.+p.y));
+   totalEmissiveRadiance+=spill.rgb*(.73+.13*dunes+.18*light);
+   totalEmissiveRadiance+=shadow*vec3(.006,.028,.06)*(.8+.2*dunes);
    diffuseColor.rgb*=.94+.12*fract(sin(dot(floor(sandPos.xz*74.),vec2(12.753,7.94)))*1923.7);
    `,
       );
@@ -122,7 +120,7 @@ function riverBed(root, clock) {
     const z = (2 * rand() - 1) * b.span,
       floor = -Swimming.floorDepth(z),
       side = j % 2 ? 1 : -1;
-    const x = Swimming.bend(z) + side * (Swimming.tunnelAt(z, 1) ? 14 + rand() * 2 : 4.8 + rand() * 11);
+    const x = Swimming.bend(z) + side * (Swimming.tunnelAt(z, 1) ? b.w - 7 + rand() * 5 : 4.8 + rand() * (b.w - 7));
     clump(x, floor, z, 0.46 + rand(), 0.62 + rand(), 0.97, j % 2 ? 0x6a6699 : 0x547fa3);
     for (let i = -2; i <= 2; i++) {
       const h = 0.46 + rand() * 1.4;
@@ -279,14 +277,14 @@ function riverBed(root, clock) {
         i % 2 ? cream : 0xf1b6ac,
       );
   });
-  riverLights(root, art, clock);
+  riverLights(root, art, clock, lighting);
   art.finish();
   const points = [];
   const heights = [];
   for (let i = 0; i < 18000; i++) {
     const z = (rand() * 2 - 1) * (b.h - 3),
       h = Swimming.floorDepth(z);
-    points.push(Swimming.bend(z) + rand() * 32 - 16, -rand() * h, z);
+    points.push(Swimming.bend(z) + (rand() * 2 - 1) * (b.w - 1), -rand() * h, z);
     heights.push(h);
   }
   const g = new THREE.BufferGeometry();
