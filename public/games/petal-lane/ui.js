@@ -321,6 +321,15 @@ function createUI(canvas, view) {
     showSensitivity();
   };
   sensitivity.onchange = () => Town.save();
+  const skyUI = createSkyUI(s.sky, () => {
+    clear();
+    s.running = false;
+    syncSound();
+  }, () => {
+    s.running = true;
+    readySound();
+  });
+  bindTap('sky-button', skyUI.toggle);
   bindTap('pause', pause);
   el('resume').onclick = resume;
   menu.oncancel = (e) => {
@@ -361,6 +370,10 @@ function createUI(canvas, view) {
   });
   window.addEventListener('pointerdown', readySound);
   window.addEventListener('keydown', (event) => {
+    if (event.code === 'KeyT' && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      if (!event.repeat) skyUI.toggle();
+      return;
+    }
     if (rides.open) {
       if (!event.repeat && !event.altKey && !event.ctrlKey && !event.metaKey) {
         if (event.code === 'KeyE') closeRides();
@@ -560,6 +573,7 @@ function createUI(canvas, view) {
     }
   }
   function updatePlace() {
+    skyUI.refresh();
     chart.update();
     rideControls();
     const next =
@@ -585,7 +599,7 @@ function createUI(canvas, view) {
       if (el('trick').textContent !== text) el('trick').textContent = text;
     }
   }
-  return { input, collected, updatePlace, updateLook };
+  return { input, collected, updatePlace, updateLook, skyPanel: skyUI.panel };
 }
 if (new URLSearchParams(location.search).get("lang") === "ar") {
   const arcade = document.getElementById("arcade");

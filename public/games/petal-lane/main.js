@@ -42,7 +42,7 @@ async function startGame() {
   renderer.initTexture(atlas);
   renderer.initTexture(shoots);
   const landscape = Art.scenery(scene);
-  const sky = buildLandscape(scene, landscape);
+  const lights = buildLandscape(scene, landscape);
   landscape.finish();
   const street = new THREE.Group();
   scene.add(street);
@@ -58,14 +58,15 @@ async function startGame() {
   gardenArt.finish();
   const world = buildWorld(street, meadow);
   meadow.finish();
-  const cavern = buildCavern(scene);
+  const sky = createValleySky(scene, street, lights);
+  const cavern = buildCavern(scene, lights);
   const coins = createCollectibles(scene);
   const watercraft = createWatercraft(scene);
   const exterior = new THREE.Group();
   exterior.add(...scene.children.filter((obj) => !obj.isLight));
   scene.add(exterior);
   const character = createCharacter(scene);
-  const dive = createDive(renderer, scene, exterior, camera.view);
+  const dive = createDive(renderer, scene, exterior, camera.view, sky.uniforms);
   const hands = createHands();
 
   const s = Town.state;
@@ -89,17 +90,14 @@ async function startGame() {
     character(s);
     watercraft(s);
     camera.follow(s, dt);
+    sky.update(s.sky, camera.view.position, dt);
     cavern(s, camera.view.position);
     street.visible = Cavern.depth(s.z) < 78;
     coins.update(s, dt, camera.view);
-    sky.position.copy(camera.view.position);
-    sky.children[0].visible = camera.view.position.z > Valley.bounds.north;
-    sky.visible = Cavern.depth(camera.view.position.z) < 54;
-    scene.background = sky.visible ? null : scene.fog.color;
     dive.update(s);
     if (!street.visible) return;
-    world(s.time);
-    pond(s.time);
+    world(s.time, sky.uniforms.night.value);
+    pond(s.time, sky.uniforms.night.value);
     valley(s.time);
     countryside(s);
     treasures(s, dt);
@@ -131,9 +129,8 @@ async function startGame() {
     cell.radius = Math.max(cell.radius, range + sphere.radius + 30);
     cell.items.push({ mesh, sphere, full: mesh.geometry, range });
   }
-  function updateDetail() {
+  function updateDetail(eye) {
     if (!street.visible) return;
-    const eye = camera.view.position;
     for (const { group, x, z, radius, items } of cells.values()) {
       group.visible = (eye.x - x) ** 2 + (eye.z - z) ** 2 < radius ** 2;
       if (!group.visible) continue;
@@ -150,6 +147,28 @@ async function startGame() {
   await renderer.compileAsync(scene, camera.view);
   renderer.render(scene, camera.view);
   const ui = createUI(canvas, camera.view);
+  // A separate lookout above the lane keeps the time slider useful even
+  // inside a cave. Never teleport the player or overwrite their chase camera.
+  const lookout = new THREE.PerspectiveCamera(50, 1, .1, 190);
+  lookout.position.set(0, 9, 18);
+  lookout.rotation.x = .102;
+  function previewSky(dt) {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    const box = ui.skyPanel.getBoundingClientRect();
+    const side = box.left > (w - box.width) * .75;
+    const width = side ? box.left : w, height = side ? h : box.top;
+    const focal = Math.max(1, Math.min(width / .96, height / .78));
+    lookout.fov = 360 / Math.PI * Math.atan(h / (2 * focal));
+    lookout.setViewOffset(w, h, (w - width) / 2, (h - height) / 2, w, h);
+    sky.update(s.sky, lookout.position, dt, true);
+    street.visible = true;
+    world(s.time, sky.uniforms.night.value);
+    pond(s.time, sky.uniforms.night.value);
+    meadow.update(s.time, lookout);
+    updateDetail(lookout.position);
+    renderer.render(scene, lookout);
+  }
   let last = performance.now();
   let sampleTime = 0,
     sampleFrames = 0;
@@ -171,7 +190,9 @@ async function startGame() {
   }
   document.addEventListener('visibilitychange', () => {
     last = performance.now();
+    if (document.hidden) Town.save();
   });
+  window.addEventListener('pagehide', Town.save);
   function frame(now) {
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
     last = now;
@@ -185,14 +206,16 @@ async function startGame() {
       sizeChanged = false;
     }
     if (s.running) {
+      if (!document.hidden) ValleyClock.advance(s.sky, dt);
       ui.updateLook(dt);
       const steps = Math.ceil(dt * 90);
       for (let i = 0; i < steps; i++) Town.update(dt / steps, ui.input, onCoin);
       pose(dt);
       ui.updatePlace();
     }
-    if (s.running || needsRender) {
-      updateDetail();
+    if (ui.skyPanel.open) previewSky(dt);
+    else if (s.running || needsRender) {
+      updateDetail(camera.view.position);
       dive.render(s);
       if (s.firstPerson) hands.draw(renderer, s, camera.view);
     }

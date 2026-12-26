@@ -3,30 +3,8 @@ function buildLandscape(scene, art) {
   const pi = Math.PI;
   const rng = Art.random(587);
   scene.fog = new THREE.FogExp2(0xffefec, 0.0155);
-  const sky = new THREE.Mesh(
-    new THREE.SphereGeometry(150, 36, 24),
-    new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      depthWrite: false,
-      vertexShader: `
-      varying vec3 direction;
-      void main(){
-        direction = position;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
-      }`,
-      fragmentShader: `
-      varying vec3 direction;
-      void main(){
-        float up = normalize(direction).y;
-        vec3 sky = mix(vec3(1.,.837,.84),vec3(.215,.565,1.),smoothstep(-.08,.26,up));
-        sky = mix(sky,vec3(.10,.46,.98),smoothstep(.23,.75,up));
-        gl_FragColor=vec4(sky,1.);
-        #include <colorspace_fragment>
-      }`,
-    }),
-  );
-  scene.add(sky);
-  scene.add(new THREE.HemisphereLight(0xe3efff, 0xffdbbf, 1.86));
+  const fill = new THREE.HemisphereLight(0xe3efff, 0xffdbbf, 1.86);
+  scene.add(fill);
   const sun = new THREE.DirectionalLight(0xffefd2, 2.19);
   sun.position.set(-62, 119, 22);
   sun.target.position.set(0, 0, -24);
@@ -131,7 +109,7 @@ function buildLandscape(scene, art) {
       rng() * pi,
     );
   }
-  // Hills and distant cloud clusters surround the walking area.
+  // Hills surround the walking area.
   const { east, north, south } = Valley.bounds;
   for (const sign of [-1, 1]) {
     for (let i = -23; i <= 23; i++) {
@@ -150,39 +128,6 @@ function buildLandscape(scene, art) {
         hill(i * 14, Valley.centerZ + sign * ((south - north) / 2 + 26 + rng() * 16));
     }
   }
-  const cloud = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
-  // These distant puffs cover only a small area, but all 130 draw together.
-  const puff = new THREE.SphereGeometry(1, 16, 10);
-  const shades = [];
-  const white = new THREE.Color(0xfffdf7),
-    haze = new THREE.Color(0xc5d6f5);
-  for (let i = 0; i < puff.attributes.position.count; i++) {
-    const altitude = puff.attributes.position.getY(i);
-    const light = THREE.MathUtils.smoothstep(altitude, -1, 0.22);
-    shades.push(...haze.clone().lerp(white, light).toArray());
-  }
-  puff.setAttribute('color', new THREE.Float32BufferAttribute(shades, 3));
-  const clouds = new THREE.InstancedMesh(puff, cloud, 26 * 5);
-  const transform = new THREE.Object3D();
-  for (let i = 0; i < 26; i++) {
-    const a = (i * 2 * pi) / 26 + 0.06,
-      r = 66 + rng() * 9;
-    const h = 10 + rng() * 18;
-    for (let j = -2; j <= 2; j++) {
-      const radius = 2 + rng() * 2;
-      transform.position.set(
-        Math.sin(a) * r + j * 2.8 * Math.cos(a),
-        h,
-        Math.cos(a) * r - j * 2.8 * Math.sin(a),
-      );
-      transform.scale.set(radius, radius * (1 - 0.32 * Math.abs(j)), radius);
-      transform.updateMatrix();
-      clouds.setMatrixAt(i * 5 + j + 2, transform.matrix);
-    }
-  }
-
-  sky.add(clouds);
-
   function balloon(x, y, z, c) {
     local(x, y, z, 0, () => {
       post(0, 0, 0, 0.61, 0.85, 0xc87f49);
@@ -201,5 +146,5 @@ function buildLandscape(scene, art) {
   balloon(-32, 14, 39, 0xef6d54);
   balloon(74, 17, 36, 0xff738a);
   balloon(-68, 20, -88, 0xffa03c);
-  return sky;
+  return { fill, sun };
 }

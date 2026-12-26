@@ -118,7 +118,6 @@ function createCollectibles(scene) {
   petals.frustumCulled = false;
   scene.add(petals);
   const transform = new THREE.Object3D();
-  transform.scale.set(0.046, 0.014, 0.086);
   function update(s, dt, camera) {
     const t = s.time;
     for (const mesh of parts) mesh.count = 0;
@@ -176,6 +175,8 @@ function createCollectibles(scene) {
         8 - ((t * rate + h) % 8),
         z + 0.73 * Math.cos(t + i),
       );
+      const size = THREE.MathUtils.smoothstep(transform.position.distanceToSquared(camera.position), 0.25, 3);
+      transform.scale.set(0.046, 0.014, 0.086).multiplyScalar(size);
       transform.rotation.set(t * rate + i, t * 1.2 + i, t * 0.8 + i);
       transform.updateMatrix();
       petals.setMatrixAt(i, transform.matrix);

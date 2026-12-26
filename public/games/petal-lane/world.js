@@ -1,7 +1,10 @@
 function buildWorld(scene, meadow) {
   const art = Art.scenery(scene);
   const { ball, box, beam, cone, post, heart, ring, local, shade, detail } = art;
-  scene.add(buildShops(art, meadow));
+  const windows = buildShops(art, meadow);
+  scene.add(windows);
+  const lamps = [];
+  const warmGlass = new THREE.Color(2.9, .84, .27);
   const pi = Math.PI;
   const rng = Art.random(972);
   const gold = 0xffba56,
@@ -31,6 +34,7 @@ function buildWorld(scene, meadow) {
     Town.barrier(x, z, turn ? length - 0.23 : 1, turn ? 1 : length - 0.23, 0.2, 1.4);
   }
   function lamp(x, z, side) {
+    lamps.push(x, 3.56, z);
     shade(x, z, 1.45, 1.45);
     local(x, 0, z, 0, () => {
       post(0, 0.15, 0, 0.27, 0.3, iron);
@@ -171,10 +175,40 @@ function buildWorld(scene, meadow) {
     detail(new THREE.TubeGeometry(jet, 18, 0.031, 5, false), stream, 0, 0, 0);
     splashes.push(jet);
   }
+  // The lanterns share a single glow pass. Extra point lights would affect
+  // every tree, shop and flower in the scene even when the street is hidden.
+  const halos = new THREE.BufferGeometry();
+  halos.setAttribute('position', new THREE.Float32BufferAttribute(lamps, 3));
+  const glow = new THREE.ShaderMaterial({
+    uniforms: { night: { value: 0 } },
+    depthWrite: false,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    vertexShader: `
+      varying float fade;
+      void main(){
+        vec4 eye=modelViewMatrix*vec4(position,1.);
+        fade=1.-smoothstep(28.,60.,-eye.z);
+        gl_PointSize=clamp(1250./max(.1,-eye.z),1.,220.);
+        gl_Position=projectionMatrix*eye;
+      }`,
+    fragmentShader: `
+      uniform float night;
+      varying float fade;
+      void main(){
+        float radius=length(gl_PointCoord-.5)*2.;
+        gl_FragColor=vec4(1.,.67,.25,night*fade*pow(max(0.,1.-radius),2.3));
+      }`,
+  });
+  const lanterns = new THREE.Points(halos, glow);
+  scene.add(lanterns);
   art.finish();
   const drop = new THREE.Vector3(),
     matrix = new THREE.Matrix4();
-  return (t) => {
+  return (t, night) => {
+    windows.material.color.set(0xffffff).lerp(warmGlass, night);
+    lanterns.visible = night > .01;
+    glow.uniforms.night.value = night;
     splashes.forEach((jet, j) => {
       for (let i = 0; i < 6; i++) {
         jet.getPoint((t * 0.68 + i / 6 + j * 0.31) % 1, drop);

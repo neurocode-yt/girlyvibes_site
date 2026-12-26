@@ -150,7 +150,7 @@ function buildPond(art, meadow) {
       float wave=sin(75.*p.y+1.5*sin(18.*p.x+waterTime)+waterTime*2.);
       float ripple=sin(61.*p.y-16.*p.x+1.9*sin(9.*p.x+waterTime*.73)-waterTime*1.6);
       float shoreline=smoothstep(.45,1.,length(p));
-      diffuseColor.rgb=mix(vec3(.07,.52,.55),vec3(.035,.24,.20),shoreline)
+      diffuseColor.rgb*=mix(vec3(.07,.52,.55),vec3(.035,.24,.20),shoreline)
           + vec3(.10,.16,.15)*(.5+.25*(ripple+wave))+.43*smoothstep(1.72,2.,wave+ripple);
       `,
       );
@@ -206,5 +206,9 @@ function buildPond(art, meadow) {
     }
     ball(x, 0.181, pz, 0.112, 0.068, 0.112, 0xffbf2d);
   }
-  return (t) => (time.value = t);
+  const moonlight = new THREE.Color(0x8384d8);
+  return (t, night) => {
+    time.value = t;
+    water.color.set(0xffffff).lerp(moonlight, night);
+  };
 }

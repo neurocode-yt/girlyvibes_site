@@ -82,7 +82,7 @@ function divePlume(exterior, water, impact) {
 
 // Render the submerged world into a reduced-size refraction texture when
 // looking down from the surface. Underwater the same world renders directly.
-function createDive(renderer, scene, exterior, view) {
+function createDive(renderer, scene, exterior, view, sky) {
   const water = new THREE.Group(),
     bed = new THREE.Group();
   water.add(bed);
@@ -125,6 +125,9 @@ function createDive(renderer, scene, exterior, view) {
     swimmer: { value: new THREE.Vector4() },
     shape: { value: new THREE.Vector4() },
     dusk: { value: 0 },
+    skyTint: sky.middle,
+    glintDir: { value: new THREE.Vector3() },
+    glintStrength: { value: 1 },
     opacity: { value: 1 },
   };
   const plume = divePlume(exterior, water, uniforms.impact);
@@ -211,6 +214,8 @@ function createDive(renderer, scene, exterior, view) {
         waves +
         `
       varying vec2 slope;uniform vec2 velocity;
+      uniform vec3 skyTint,glintDir;
+      uniform float glintStrength;
       uniform sampler2D frame,reflectionMap;uniform vec2 size;uniform float channel;uniform vec4 impact;
       void main(){
         float r=length(coords);
@@ -263,8 +268,9 @@ function createDive(renderer, scene, exterior, view) {
         float fresnel=pow(1.-max(0.,dot(n,ray)),3.);
         vec2 uv=gl_FragCoord.xy/size;
         vec3 through=texture2D(frame,clamp(uv+.009*ripple.xy,vec2(.001),vec2(.999))).rgb;
-        float light=pow(max(0.,dot(n,normalize(ray+vec3(-.3,.57,-.68)))),49.);
-        vec3 reflection=mix(vec3(.35,.74,.96),vec3(.14,.31,.64),dusk)+vec3(.04,.12,.11)*ripple.z;
+        float spec=max(0.,dot(n,normalize(ray+glintDir)));
+        float light=pow(spec,49.)*glintStrength;
+        vec3 reflection=mix(skyTint,vec3(.14,.31,.64),dusk)+vec3(.04,.12,.11)*ripple.z;
         vec3 color=mix(through*vec3(.72,.97,.97)+vec3(.006,.093,.111),reflection,.14+.62*fresnel);
         color+=vec3(.31,.87,.92)*(.45*light+.33*wake*smoothstep(.5,1.,crest));
         color+=vec3(.77,.96,1.)*(smoothstep(.97,1.68,ripple.z+ripple.x*.29)*.4+smoothstep(.51,1.14,ripple.y)*wake*.42);
@@ -274,7 +280,7 @@ function createDive(renderer, scene, exterior, view) {
           vec3 tint=mix(vec3(.013,.24,.29),vec3(.21,.73,.59),shallows);
           vec3 clearWater=mix(through*vec3(.76,.98,.94),tint,.33+.17*shallows);
           color=mix(clearWater,reflected,.105+.69*fresnel);
-          float spark=pow(max(0.,dot(n,normalize(ray+vec3(-.84,.35,-.1)))),240.);
+          float spark=pow(spec,240.)*glintStrength;
           float lace=sin(bank*9.-clock*2.8+1.6*ripple.x+sin(p.y*3.));
           float foam=(1.-smoothstep(.04,.66,bank+.15*ripple.y))*smoothstep(-.6,.42,ripple.x);
           foam+=.29*(1.-smoothstep(.2,2.4,bank))*smoothstep(.58,.98,lace);
@@ -386,6 +392,17 @@ function createDive(renderer, scene, exterior, view) {
         : 0,
     );
     uniforms.dusk.value = b.y < 0 ? 1 : 0;
+    // The underground pools have their own lights. Outdoors the glint tracks
+    // the sun and moon, fading under cloud cover and around the horizon.
+    const dir = uniforms.glintDir.value;
+    if (b.y < 0) {
+      dir.set(-0.3, 0.57, -0.68);
+      uniforms.glintStrength.value = 1;
+    } else {
+      dir.copy(sky.sunDir.value).lerp(sky.moonDir.value, sky.night.value).normalize();
+      uniforms.glintStrength.value =
+        THREE.MathUtils.smoothstep(dir.y, 0, 0.12) * (1 - 0.8 * sky.cloud.value);
+    }
     const margin = b.rect
       ? Math.max(Math.abs(s.x - b.x) - b.w, Math.abs(s.z - b.z) - b.h)
       : (Math.hypot((s.x - b.x) / b.w, (s.z - b.z) / b.h) - 1) * Math.min(b.w, b.h);

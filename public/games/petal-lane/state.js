@@ -87,7 +87,7 @@ const Town = (() => {
     x: Valley.destinations.home.x,
     z: Valley.destinations.home.z,
     yaw: 0,
-    pitch: 0.108,
+    pitch: -0.34,
   };
   const state = {
     ...entrance,
@@ -101,6 +101,7 @@ const Town = (() => {
     dash: 0,
     landing: 0,
     time: 0,
+    sky: ValleyClock.restore(saved.sky),
     lastLook: -Infinity,
     looking: false,
     moveYaw: null,
@@ -134,6 +135,7 @@ const Town = (() => {
           coins: [...collected],
           opened: [...opened],
           sensitivity: state.sensitivity,
+          sky: state.sky,
           sound: state.sound,
           music: state.music,
         }),

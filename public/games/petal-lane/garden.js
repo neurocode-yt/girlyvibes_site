@@ -136,6 +136,7 @@ function buildGarden(scene, art, meadow) {
       plant(i % 2 ? 0 : 2, x + Math.sin(a) * size * 0.88, 0, z + Math.cos(a) * size * 0.88, 0.95, 0.58);
     }
   }
+  const panes = [];
   function cottage(x, z, turn, tint) {
     local(x, 0, z, turn, () => {
       shade(0, 0, 12, 10);
@@ -149,7 +150,7 @@ function buildGarden(scene, art, meadow) {
           box(side * (0.12 + j * 0.45), 6.37 - j * 0.29, 0, 0.11, 0.085, 6.25, 0xd96f6e, 0, 0, -a);
         const wx = side * 2.47;
         box(wx, 1.96, 2.77, 1.52, 1.92, 0.15, cream);
-        box(wx, 1.97, 2.87, 1.25, 1.68, 0.08, 0x74a6aa);
+        panes.push(new THREE.Matrix4().makeRotationY(turn).setPosition(art.point(wx, 1.97, 2.87)));
         box(wx, 1.97, 2.94, 0.086, 1.72, 0.07, cream);
         box(wx, 2.17, 2.94, 1.37, 0.085, 0.08, cream);
         for (const j of [-1, 1]) box(wx + j * 0.94, 1.93, 2.78, 0.36, 1.9, 0.12, tint);
@@ -246,5 +247,13 @@ function buildGarden(scene, art, meadow) {
   Town.barrier(-13.7, -48.65, 23.8, 0.96, 0.25, 1.9);
   Town.barrier(17.7, -48.65, 16.5, 0.96, 0.25, 1.9);
   buildMarket(art, meadow);
-  return buildPond(art, meadow);
+  const glass = new THREE.MeshLambertMaterial({ color: 0x74a6aa, emissive: 0xffae54 });
+  const windows = new THREE.InstancedMesh(new THREE.BoxGeometry(1.25, 1.68, .08), glass, panes.length);
+  panes.forEach((matrix, i) => windows.setMatrixAt(i, matrix));
+  scene.add(windows);
+  const pond = buildPond(art, meadow);
+  return (t, night) => {
+    glass.emissiveIntensity = night;
+    pond(t, night);
+  };
 }
