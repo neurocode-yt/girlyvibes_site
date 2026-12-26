@@ -32,6 +32,7 @@ function createCatPanel(care,kitten,pause,resume) {
       <div class="kitten-says" role="status"></div>
     </div>
     <section class="kitten-tools">
+      <p class="trial-info" hidden></p>
       <form><label for="cat-input">${t('Her name','اسمها')}</label>
         <input id="cat-input" autocomplete="off" dir="auto" required maxlength="18">
         <button class="primary"></button></form>
@@ -115,7 +116,51 @@ function createCatPanel(care,kitten,pause,resume) {
     parent.append(b);
     return b;
   }
+  const counter=document.getElementById('counter');
+  const wallet=document.createElement('b');
+  wallet.hidden=true;
+  counter.append(wallet);
+  const hunt=counter.querySelectorAll('#amount, span');
+  const info=el('.trial-info');
+  const deadline=new Date(CatCare.trialEnd).toLocaleString(ar?'ar':'en',
+    {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  let displayedBonus=-1;
+  function syncWallet() {
+    const credit=care.bonus();
+    if(displayedBonus!==credit) {
+      displayedBonus=credit;
+      wallet.hidden=!credit;
+      for(const node of hunt)node.hidden=!!credit;
+      counter.setAttribute('aria-label',credit?t('Coin balance including trial coins','الرصيد مع عملات التجربة'):
+        t('Coins collected','العملات المجموعة'));
+      info.hidden=!credit;
+      if(credit)info.textContent=t(credit+' trial coins left until '+deadline+'. Trial coins are used first.',
+        'تبقّت '+credit+' عملة تجريبية حتى '+deadline+'. تُستخدم أولًا.');
+    }
+    if(credit)wallet.textContent=care.balance();
+  }
+  function refreshTrial() {
+    if(displayedBonus===care.bonus())return false;
+    syncWallet();
+    if(box.open) {
+      const name=field.value;
+      draw();
+      if(tab==='name')field.value=name;
+    }
+    return true;
+  }
+  syncWallet();
+  // Refresh open tabs and the paused cottage without restarting the hunt.
+  function scheduleTrial() {
+    refreshTrial();
+    const now=Date.now();
+    const next=now<CatCare.trialStart?CatCare.trialStart:CatCare.trialEnd;
+    if(next>now)setTimeout(scheduleTrial,Math.min(next-now+1,2147483647));
+  }
+  scheduleTrial();
+  document.addEventListener('visibilitychange',refreshTrial);
   function status() {
+    syncWallet();
     el('h2').textContent=data.name||t('Kitten cottage','بيت القطط');
     el('.purse b').textContent=care.balance();
     el('.save-warning').hidden=care.persistent;
@@ -212,6 +257,7 @@ function createCatPanel(care,kitten,pause,resume) {
         care.balance()<cost?t('Need '+(cost-care.balance())+' more coins','تحتاجين إلى '+(cost-care.balance())+' عملة إضافية'):
         t('Buy and wear','شراء وارتداء')+' · '+cost+' 🪙';
       button(body,label,()=>{
+        if(refreshTrial())return;
         if(care.wear(selected)){
           cue('pet',t('A perfect fit!','مناسب تمامًا!'),'✨');
           draw();
@@ -226,6 +272,7 @@ function createCatPanel(care,kitten,pause,resume) {
   form.onsubmit=e=>{
     e.preventDefault();
     if(!field.value.trim()){field.focus();return;}
+    if(refreshTrial())return;
     const first=!data.name;
     if(first?care.adopt(field.value):care.rename(field.value)){
       openTab('care');
@@ -304,6 +351,7 @@ function createCatPanel(care,kitten,pause,resume) {
     if(launch.hidden!==hide)launch.hidden=hide;
     if(s.amount===shown&&s.time<nextCheck)return;
     nextCheck=s.time+20;shown=s.amount;
+    syncWallet();
     const label=data.name||t('Adopt a kitten','تبنّي قطة');
     launch.title=label;
     launch.setAttribute('aria-label',label);

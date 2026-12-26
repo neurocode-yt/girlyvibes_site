@@ -2,6 +2,9 @@
 // The best hunt total earns credit once. Daily care earns repeatable credit.
 const CatCare = (() => {
   const key = 'petal-lane.companion.v1';
+  // One global playtest window. Never add promotional credit to permanent earnings.
+  const trialStart = Date.parse('2026-12-26T15:03:00Z');
+  const trialEnd = trialStart + 24 * 60 * 60 * 1000;
   const price = 100, reward = 15;
   const outfits = [
     ['Rose ribbon','شريطة وردية',0,'🎀'],['Mint cape','عباءة النعناع',25,'🍃'],
@@ -27,7 +30,22 @@ const CatCare = (() => {
       if(total>data.best) { data.best=total; save(); }
     }
     earn(amount);
-    function balance() { return data.best+data.days*reward-data.spent; }
+    function bonus(now=Date.now()) {
+      if(now<trialStart || now>=trialEnd) return 0;
+      return Math.max(0,1000-(data.trialSpent || 0));
+    }
+    function balance() { return data.best+data.days*reward-data.spent+bonus(); }
+    function spend(cost) {
+      const credit=bonus();
+      if(credit) {
+        if(credit<cost) return false;
+        data.trialSpent=(data.trialSpent || 0)+cost;
+      } else {
+        if(data.best+data.days*reward-data.spent<cost) return false;
+        data.spent+=cost;
+      }
+      return true;
+    }
     function rename(name) {
       if(!data.name || !name.trim()) return false;
       data.name=Array.from(name.trim()).slice(0,18).join('');
@@ -35,9 +53,8 @@ const CatCare = (() => {
       return true;
     }
     function adopt(name,ms=Date.now()) {
-      if(data.name || balance()<price || !name.trim()) return false;
+      if(data.name || !name.trim() || !spend(price)) return false;
       data.name=Array.from(name.trim()).slice(0,18).join('');
-      data.spent+=price;
       for(const need of needs) data.last[need]=ms-5*3600000;
       save();
       return true;
@@ -46,8 +63,7 @@ const CatCare = (() => {
       if(!data.name || !Number.isInteger(i) || !outfits[i]) return false;
       if(!data.owned.includes(i)){
         const cost=outfits[i][2];
-        if(balance()<cost) return false;
-        data.spent+=cost;
+        if(!spend(cost)) return false;
         data.owned.push(i);
       }
       data.worn=i;
@@ -76,7 +92,7 @@ const CatCare = (() => {
       return needs.map((k,i)=>Math.round(Math.max(30,100-
         Math.max(0,ms-(data.last[k]??ms))/3600000*[2.1,2.4,1.7,1.25,1.65][i])));
     }
-    return {data,earn,balance,adopt,wear,rename,care,today,health,get persistent(){return persistent}};
+    return {data,earn,bonus,balance,adopt,wear,rename,care,today,health,get persistent(){return persistent}};
   }
-  return {start,outfits,price,reward,needs};
+  return {trialStart,trialEnd,start,outfits,price,reward,needs};
 })();

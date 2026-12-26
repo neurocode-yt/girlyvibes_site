@@ -4,7 +4,9 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const dir = new URL('../public/games/petal-lane/', import.meta.url);
 const store = new Map();
-const context = vm.createContext({ AbortController,
+let now=Date.UTC(2026,11,28);
+class GameDate extends Date { static now(){return now;} }
+const context = vm.createContext({ AbortController,Date:GameDate,
   localStorage: {getItem:k=>store.get(k)??null, setItem:(k,v)=>store.set(k,v)},
   document: {createElement:()=>({getContext:()=>({
     fillRect(){},createRadialGradient:()=>({addColorStop(){}}),
@@ -60,3 +62,30 @@ for(let i=0;i<CatCare.outfits.length;i++){
   }
 }
 console.log('Kitten ownership, calendar, wardrobe, restart and pose checks passed.');
+
+// Trial credit is independent of the hunt and permanent purchases.
+const {trialStart,trialEnd}=CatCare;
+assert.equal(trialEnd-trialStart,86400000);
+now=trialStart-1;
+assert.equal(reload.balance(),30);
+now++;
+assert.equal(reload.balance(),1030);
+assert(reload.wear(5));
+assert.equal(CatCare.start(0).balance(),955);
+now=trialEnd;
+assert.equal(CatCare.start(0).balance(),30);
+assert(!reload.wear(3));
+store.clear();
+now=trialStart;
+const newcomer=CatCare.start(0);
+assert.equal(newcomer.balance(),1000);
+assert(newcomer.adopt('Mochi'));
+assert(newcomer.wear(2));
+newcomer.earn(15);
+now=trialEnd-1;
+assert.equal(CatCare.start(0).balance(),880);
+now++;
+assert.equal(newcomer.balance(),15);
+assert.equal(CatCare.start(0).balance(),15);
+assert.equal(newcomer.data.spent,0);
+console.log('Trial wallet, reload, purchase and expiry checks passed.');
