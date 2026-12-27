@@ -1,0 +1,90 @@
+// Start the same localhost server as check_maryam_chromium.mjs.
+// Use the actual valley input, linked renderer and character through the arch
+// and back. The only initial position is the public preview's ?start=path.
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+const out=process.env.HOUSE_PICTURES||'test-results/maryam';
+await mkdir(out,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
+  args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']});
+try{
+  const page=await browser.newPage({viewport:{width:900,height:540},hasTouch:true});
+  const errors=[];
+  page.on('pageerror',e=>{console.error(e.message);errors.push(e.message)});
+  page.on('console',e=>{if(e.type()==='error'){
+    console.error(e.text().slice(0,200));
+    if(/WebGLProgram|Shader Error|GL_INVALID/.test(e.text()))errors.push(e.text().slice(0,180));
+  }});
+  // Keep this test offline. Suppress intermediate paints on software WebGL.
+  await page.route(/^https:/,r=>r.abort());
+  const patch=async(pattern,change)=>page.route(pattern,async route=>{
+    const src=await (await route.fetch()).text();
+    const body=change(src);
+    await route.fulfill({contentType:'text/javascript',body});
+  });
+  await patch('**/petal-lane/main.js',src=>src
+    .replaceAll('requestAnimationFrame(frame);','')
+    .replace('function frame(now) {',`
+      window.valleyTest={
+        tick(dt=.05){frame(last+dt*1000)},
+        render(){window.paint=true;this.tick(.016);window.paint=false},
+        state:s,site:Valley.house
+      };
+      function frame(now) {`)
+    .replace('dive.render(s);','if(window.paint)dive.render(s);'));
+  await patch('**/house/main.mjs',src=>src
+    .replace('home.rooms.salon.reflect({','if(window.paint)home.rooms.salon.reflect({')
+    .replace('spots.garden=[0,0,35.9];','window.hallTest={p,avatar,sky,ui,book,home};spots.garden=[0,0,35.9];'));
+  await patch('**/house/visit.mjs',src=>src
+    .replace('renderer.render(scene,camera);','if(window.paint)renderer.render(scene,camera);'));
+  await page.addInitScript(()=>{
+    localStorage.setItem('petal-lane.street.v1',JSON.stringify({coins:[1,3,5],style:{look:'lilac',hat:'flowers'}}));
+    localStorage.setItem('petal-lane.companion.v1',JSON.stringify({name:'Coco',worn:2}));
+  });
+  const shot=async name=>{
+    await page.evaluate(()=>valleyTest.render());
+    await page.screenshot({type:'jpeg',quality:80,path:out+'/'+name+'.jpg'});
+    console.log('Rendered '+name);
+  };
+  const tick=(n=1)=>page.evaluate(n=>{for(let i=0;i<n;i++)valleyTest.tick()},n);
+  async function walk(...points){
+    await page.keyboard.down('w');await page.keyboard.down('Shift');
+    await page.evaluate(points=>{
+      const {p}=hallTest;
+      for(const [x,z] of points){
+        const d=Math.hypot(x-p.x,z-p.z),n=Math.ceil(d/.238),yaw=Math.atan2(p.x-x,p.z-z);
+        for(let j=0;j<n;j++){p.yaw=yaw;valleyTest.tick(d/n/(.92*6.6))}
+        if(Math.hypot(x-p.x,z-p.z)>.063)throw Error('Blocked at '+[p.x,p.z]+' toward '+[x,z]);
+      }
+    },points);
+    await page.keyboard.up('Shift');await page.keyboard.up('w');await tick(2);
+  }
+  await page.goto('http://127.0.0.1:4173/games/petal-lane/?house=1&start=path',{timeout:120000});
+  await page.waitForFunction(()=>window.valleyTest&&window.hallTest,null,{timeout:90000});
+  await tick();await shot('path');
+  await page.keyboard.down('w');
+  const entry=await page.evaluate(()=>{
+    const {state:s,site}=valleyTest;
+    for(let j=0;j<360&&!s.inHouse;j++)valleyTest.tick();
+    return [s.inHouse,s.z-site.gate,hallTest.sky===s.sky,hallTest.avatar.style.look,hallTest.avatar.style.hat];
+  });
+  await page.keyboard.up('w');console.log('Gate',entry);
+  assert(entry[0]&&Math.abs(entry[1])<.25&&entry[2]);assert.deepEqual(entry.slice(3),['lilac','flowers']);
+  await walk([0,12],[6.25,12],[6.25,-4.36],[11.7,-4.36],[11.7,11.69],[14.41,11.69],[16.43,12.43]);
+  await page.keyboard.press('e');await tick(12);await shot('linkedMirror');
+  const host=page.locator('#house-controls');
+  await host.getByRole('button',{name:'Turn the frame',exact:true}).tap();await tick(25);
+  await host.getByRole('button',{name:'It’s okay to pause and start again.',exact:true}).tap();await tick();
+  await host.getByRole('button',{name:'Walk to pinboard',exact:true}).tap();await tick();
+  await walk([21.24,12.43]);await page.keyboard.press('e');await tick();
+  await host.getByRole('button',{name:'Pin my message',exact:true}).tap();await tick(24);await shot('linkedPin');
+  assert(await page.evaluate(()=>hallTest.book.data.salon.courage));
+  await page.keyboard.press('Escape');await tick();
+  await walk([19.3,14.76],[11.7,14.76],[11.7,-4.36],[6.25,-4.36],[6.25,12],[0,12],[0,37.14]);
+  assert(await page.evaluate(()=>!valleyTest.state.inHouse&&document.getElementById('house-controls').hidden));
+  const player=await page.evaluate(()=>JSON.parse(localStorage.getItem('petal-lane.street.v1')));
+  assert.equal(player.style.hat,'flowers');assert([1,3,5].every(id=>player.coins.includes(id)));
+  await shot('backOutside');assert.deepEqual(errors,[]);
+  console.log('Petal Lane gate, connected avatar and sky, salon visit, garden return and existing coin IDs passed.');
+}finally{await browser.close()}
