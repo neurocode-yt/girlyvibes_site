@@ -1,3 +1,4 @@
+import {pantry,eastWall} from './pantry-plan.mjs';
 import {guardPavilion,swing} from './pavilion-plan.mjs';
 import {tables} from './placement.mjs';
 import {terraceWalls,walkTerrace} from './terrace.mjs';
@@ -14,7 +15,7 @@ export const levels = [
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export const lift = { x: 15.2, z: -8.5, stop: -5.45 };
 export const spots = {
-  swing,...tables,
+  swing,pantry,...tables,
   bridge:[3,0,23.9], lanterns:[3,-11.7,26.54],
   fountain: [0, 6.6, 26], desk: [0, -3.69, 10.7], school: [1, -14.6, 2],
   bed: [2, -5.75, 1.62], suite: [2, -6, 9.3], telescope: [3, 0, scopeZ], guest: [1, -3.4, -4.5],
@@ -65,6 +66,7 @@ export function makePlan(connected=false) {
     const [w,d] = id==='fountain' ? [5.15,5.15] : id==='telescope' ? [1.5,1.5] : [3.3,1.35];
     block(x,z,w,d,f*rise-(id==='fountain'?1:0),id==='fountain'?2.2:1.4,false);
   }
+  block(eastWall-.51,0,1.02,3.76,0,1.19);
   for(const [f,x,z] of Object.values(tables))block(x,z,2.46,1.26,f*rise,1.05,false);
   block(spots.bed[1],spots.bed[2],4.21,4.57,2*rise,4.15);
   for(const s of [-1,1])block(spots.bed[1]+s*2.88,spots.bed[2]-1.7,1.1,1,2*rise,2.1);
