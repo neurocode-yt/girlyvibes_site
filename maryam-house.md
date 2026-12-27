@@ -266,6 +266,7 @@ These are original letters for the local activity. The two-way secret shelf and 
 | 27 Dec 2026 | `house/R15-salon-8895a74` · Scope | R15a and R15b. Confidence Salon in the first-floor gallery beyond the post office. Mirror, player outfit, message slips, guest saves, route and Courage petal. | Check room clearance, both languages, avatar changes, keyboard and touch, repeat visits and connected entry. |
 | 27 Dec 2026 | `house/R05-stair-f6fa8686` · Active claim | R05b, R14b and G05. Two-way stair behind the library and archive shelves, bridge album and winding model. Changes to house layout, rooms, interaction, guide and guest saves. | Verify both ends on foot, safe reversals, kitten, guest changes and the original routes. |
 | 27 Dec 2026 | `codex/maryam-house` · [Confidence Salon](https://github.com/neurocode-yt/girlyvibes_site/commit/16a6a561eec71eb2b463405d69ddac23fc441395) | R15a and R15b passed. Walked through both arches, tested the live mirror, lamps, frame, all nine replies, guest drafts, board, keepsake, Courage and the garden return. | Continue R05b, R14b and G05. The separate G02, R17 and R18 claim remains open. |
+| 27 Dec 2026 | `house/R05-stair-f6fa8686` · Active claim | R08b. Hall writing desk only. Paper floor directory, destination stamp and eight petal symbols in a separate module with journal and guest hooks. | Check the stamp and reload, keyboard and touch, both languages and all eight earned states in an isolated test. Leave the other contributor’s welcome choices alone. |
 
 ### A · Prove the walk
 
