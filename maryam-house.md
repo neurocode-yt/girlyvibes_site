@@ -66,7 +66,7 @@ Pack a schoolbag, make a film with Maryam or climb to the observatory. Open the 
 
 **First playable preview · 27 December 2026** · [Start in the hall](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/) · [Start by the fountain](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court) · [ابدئي بالعربية](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?lang=ar) · [Source](https://github.com/neurocode-yt/girlyvibes_site/tree/codex/maryam-house/public/games/petal-lane/house/) · [Acceptance walk](#roomplan-23)
 
-**58 of 138 checklist items verified** through [the Friend Post Office](https://github.com/neurocode-yt/girlyvibes_site/commit/8895a74b91b83378da9552651fe3a5c5648b09f1). This counts checks of different sizes. Several of the 30 destinations are still open shells. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
+**60 of 138 checklist items verified** through [the Confidence Salon](https://github.com/neurocode-yt/girlyvibes_site/commit/16a6a561eec71eb2b463405d69ddac23fc441395). This counts checks of different sizes. Several of the 30 destinations are still open shells. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
 
 ### Walk in from Petal Lane
 
@@ -97,9 +97,19 @@ Follow **1 · My mailbox**. Tap the envelope, lift the flag, then open the red d
 
 Run `node scripts/verify_maryam_post.mjs` for the routes, 27 combinations, loading and guest checks. Use `node scripts/check_maryam_chromium.mjs --post` with the local server for the 3D interactions, both languages and the trip to collect the seal.
 
+### Try the Confidence Salon
+
+On floor 1, walk along the east gallery past the post office and through either flower arch. At **Confidence Salon**, turn a little or adjust the vanity lamps. The gold mirror reflects the current 3D character, including the valley outfit and headwear. Try the drawer before and after your first note. Leave room for it to slide out.
+
+Choose Lina, Noor or Hana. Turn the gold frame and pick a kind reply on a moving slip. Read the answer and Maryam’s words. Follow the arrow on foot to **Courage board**. Tap the loose message to pin it. This lights Courage and leaves a hand-mirror pin in the velvet drawer. Revisit any of the three pinned notes, or replace one by choosing another reply for that friend. The current guest remembers one unfinished note, the pins and the lamps. A Salon reset keeps earned pins.
+
+**صالون الثقة** · من الطابق الأول، مرّي بمكتب البريد وادخلي من أحد القوسين. أديري إطار المرآة واختاري ردًّا لطيفًا. امشي إلى لوحة الشجاعة وثبّتي الرسالة. عودي إلى درج التسريحة لتجدي دبوس المرآة.
+
+Run `node scripts/verify_maryam_salon.mjs`, then `node scripts/check_maryam_chromium.mjs --salon` and `node scripts/check_maryam_connected.mjs` with the local server above. The last walk uses the actual Petal Lane gate, shared character and clock.
+
 ### Follow the rose window to the roof
 
-Open **House guide → Rose window**. Each pane has a symbol and a color. Tap a name to find that symbol in the gallery window. The same eight drawings appear in the floor projection. The map adds a check beside each lit pane. A guest can earn School by packing the bag, Curiosity by finding a star in the court or archive or completing the telescope bow, Calm by arranging eight lights and Friendship by reading a reply. The remaining four show a hint for a future activity.
+Open **House guide → Rose window**. Each pane has a symbol and a color. Tap a name to find that symbol in the gallery window. The same eight drawings appear in the floor projection. The map adds a check beside each lit pane. A guest can earn School by packing the bag, Curiosity by finding a star in the court or archive or completing the telescope bow, Calm by arranging eight lights, Friendship by reading a reply and Courage by pinning a kind message. The remaining three show a hint for a future activity.
 
 1. Follow **R · Telescope**. Open the dome and choose **Aim telescope**. Tap a star, or drag the sight and move the focus slider toward the middle. Link three different stars and choose **Look up**. Hang or take back your charm here.
 2. Follow **R · Skybridge**. Walk over the colored tiles or choose a symbol at the rail. Watch the light travel along the bridge, echo a lit petal or look through the glass at the courtyard fountain. Reduced motion uses a steady color.
@@ -119,7 +129,7 @@ Run `node scripts/verify_maryam_clock.mjs` and `node scripts/check_maryam_chromi
 
 - Choose **R · Sundial Court** and follow the arrow to the west roof. Tap an hour on the dial, drag the ruby slider or use Earlier and Later to match the nearest hour to the shadow. In rain, clouds, snow or darkness, light the brass sun for a 3 pm shadow. Open the drawer and collect the wax rose. Each guest keeps one seal. Walk back by either stair tower.
 - Choose **R · Lantern garden**. Fill eight pots and choose **Rehearse the light show**. Each shade and color changes a petal. Replay, pause, look up from the lawn or look down at the path. A guest's last complete arrangement survives removing one light. Reduced motion shows the finished flower immediately.
-- When all eight theme petals are earned, the same control offers the crowned celebration. Four themes currently have earnable petals. The full version was tested with an isolated eight-petal playback in Chromium. Rehearsal never awards missing progress.
+- When all eight theme petals are earned, the same control offers the crowned celebration. Five themes currently have earnable petals. The full version was tested with an isolated eight-petal playback in Chromium. Rehearsal never awards missing progress.
 - Run `node scripts/verify_maryam_sundial.mjs` and `node scripts/verify_maryam_lights.mjs`. With Chromium and the local server running, use `node scripts/check_maryam_chromium.mjs --sundial` and repeat with `--lights`.
 
 ### Take breakfast to the roof
@@ -172,7 +182,7 @@ These are original letters for the local activity. The two-way secret shelf and 
 
 ### Where to pick up
 
-**Next shared milestone** — Check the latest activity log. G02, Dream Atelier and Calm Room have an active claim. R15a and R15b are reserved for the Confidence Salon beside the post office. A11 and E01 are open for separate work. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. The house origin in Petal Lane is `(−84, 0.98, −298)`.
+**Next shared milestone** — Check the latest activity log. G02, Dream Atelier and Calm Room have an active claim. R05b, R14b and G05 are reserved for the secret stair and bridge model. A11 and E01 are open for separate work. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. The house origin in Petal Lane is `(−84, 0.98, −298)`.
 
 | Work to claim | Starting files | Acceptance check |
 | --- | --- | --- |
@@ -199,7 +209,8 @@ These are original letters for the local activity. The two-way secret shelf and 
 - On 27 Dec, all 11 `scripts/verify_maryam_*.mjs` checks passed. The separate Chromium rooftop walk covered English and Arabic, keyboard focus, touch, reload and a second guest. It checked the guide at 320 × 650, 390 × 810, 844 × 390 and 768 × 1024, and the tower and bridge at 900 × 550. On the 790 × 480 connected route, we walked in from Rose Walk, opened the Arabic window, selected the lantern route and walked back out. The joystick hid during the close-up and returned on dismissal. These are emulated views. Physical phone checks remain open.
 - The rooftop pass ran all 18 Node checks, the regular Chromium route, `--roof`, `--sundial`, `--lights` and `--clock`. In a connected Chromium walk at 752 × 468, entered from Rose Walk, opened the miniature, tried morning and moonlight downstairs, collected the wax seal and played the lantern show. Returned through the front gate with the same held 13:45, rain, sensitivity, muted sound, camera and working joystick. No physical device measurements were made.
 - The Friend Post Office passed all 19 Node checks and the `--post` and `--roof` Chromium walks. In the connected game at 752 × 468, entered on Rose Walk, climbed the east staircase, sent Poppy a card, read the reply and left by the side doorway. The same clock, rain, sound setting, sensitivity, camera and joystick returned outside. Phone sizes were emulated.
-- Four petals now use guest progress. G04 still needs every souvenir and four more activities. The dome replay is ready. The full eight-petal unlock still depends on the remaining G04 activities. M02, the remaining rooms, indoor weather and sound are still open. No channel videos have been approved or embedded.
+- The Confidence Salon passed 20 Node scripts and eight Chromium walks on [the review build](https://github.com/neurocode-yt/girlyvibes_site/actions/runs/52149631857). Checked the default route, roof, lights, sundial, clock, post, salon and connected valley. Compared two outfits in the hall and a third outfit on the connected walk. Checked English and Arabic, 3D taps, keyboard, guest changes, reload, drawer stops and reduced motion. Phone sizes were emulated.
+- Five petals now use guest progress. G04 still needs all souvenirs and three more activities. The dome replay is ready. The full eight-petal unlock still depends on the remaining G04 activities. M02, the remaining rooms, indoor weather and sound are still open. No channel videos have been approved or embedded.
 
 ### How to continue from another account
 
@@ -212,7 +223,7 @@ These are original letters for the local activity. The two-way secret shelf and 
 
 ### Copy into the next chat
 
-> Continue Maryam’s House in neurocode-yt/girlyvibes_site. Fetch the latest codex/maryam-house branch, check main, and read this checklist and the activity log. Respect open claims and preserve other contributors’ edits. Check R15a and R15b for an active claim before editing the Confidence Salon. If taken, consider R05b for the two-way archive shelf. Keep the public valley unchanged and test walking in both directions, Arabic, touch, guest switching, reload and reduced motion. Run the Node checks and the relevant Chromium walks. Push the tested work to the preview branch, sync only maryam-house.md to main and keep production gameplay unchanged. Leave a new handoff with the commit, checks and next available IDs.
+> Continue Maryam’s House in neurocode-yt/girlyvibes_site. Fetch the latest codex/maryam-house branch, check main, and read this checklist and the activity log. Respect open claims and preserve other contributors’ edits. R15a and R15b are complete. Check the active claim for R05b, R14b and G05 before editing the secret stair and bridge model. Consider R08b if available. Keep the public valley unchanged and test walking in both directions, Arabic, touch, guest switching, reload and reduced motion. Run the Node checks and the relevant Chromium walks. Push the tested work to the preview branch, sync only maryam-house.md to main and keep production gameplay unchanged. Leave a new handoff with the commit, checks and next available IDs.
 
 ### Activity log
 
@@ -252,8 +263,9 @@ These are original letters for the local activity. The two-way secret shelf and 
 | 27 Dec 2026 | `codex/maryam-house` · [Lantern show](https://github.com/neurocode-yt/girlyvibes_site/commit/770b54bada262da438ce48a27996db9b8266234c) | R29b passed. Verified the rehearsal and a separate full playback with eight theme flags. Checked the curved dome, night lawn, path, pause, replay, Arabic, guest saves and reduced motion. A connected walk from Rose Walk through the sundial and show preserved rain, held time, controls and the joystick. | G04 still needs the other theme rewards. |
 | 27 Dec 2026 | `codex/maryam-house` · [Clock Room](https://github.com/neurocode-yt/girlyvibes_site/commit/11892ebbb217707031b9f543b8305cd7fbf7851c) | R28a and R28b passed. Turned the gears, tapped the clock face, opened the model and changed the real hall lighting from the preview. Checked the passage behind the glass, sun, moon, drawer clearance, guest reload, keyboard, Arabic touch and reduced motion. | Pick up R16a and R16b if available. G02, R17 and R18 remain with the earlier contributor. |
 | 27 Dec 2026 | `codex/maryam-house` · [Friend Post Office](https://github.com/neurocode-yt/girlyvibes_site/commit/8895a74b91b83378da9552651fe3a5c5648b09f1) | R16a and R16b passed. Checked the two arches, desk, envelope, stamp taps, optional wax rose, hand carry, slot, flag and door. Read illustrated replies after reload, switched guests and verified the Friendship petal in English and Arabic. | Continue with R15a and R15b. The other contributor’s claim on G02, R17 and R18 remains open. |
-| 27 Dec 2026 | `house/R15-salon-8895a74` · Active claim | R15a and R15b. Confidence Salon in the first-floor gallery beyond the post office. Mirror, player outfit, message slips, guest saves, route and Courage petal. | Check room clearance, both languages, avatar changes, keyboard and touch, repeat visits and connected entry. |
+| 27 Dec 2026 | `house/R15-salon-8895a74` · Scope | R15a and R15b. Confidence Salon in the first-floor gallery beyond the post office. Mirror, player outfit, message slips, guest saves, route and Courage petal. | Check room clearance, both languages, avatar changes, keyboard and touch, repeat visits and connected entry. |
 | 27 Dec 2026 | `house/R05-stair-f6fa8686` · Active claim | R05b, R14b and G05. Two-way stair behind the library and archive shelves, bridge album and winding model. Changes to house layout, rooms, interaction, guide and guest saves. | Verify both ends on foot, safe reversals, kitten, guest changes and the original routes. |
+| 27 Dec 2026 | `codex/maryam-house` · [Confidence Salon](https://github.com/neurocode-yt/girlyvibes_site/commit/16a6a561eec71eb2b463405d69ddac23fc441395) | R15a and R15b passed. Walked through both arches, tested the live mirror, lamps, frame, all nine replies, guest drafts, board, keepsake, Courage and the garden return. | Continue R05b, R14b and G05. The separate G02, R17 and R18 claim remains open. |
 
 ### A · Prove the walk
 
@@ -331,8 +343,8 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 - [x] R13b. Unzip a pencil case, use the desk lamp and drawer and leave a first task for tomorrow.
 - [x] R14a. **Rose Bridge** — Connect the stairs and provide protected views over the same hall and rose light.
 - [ ] R14b. Turn an album, wind the music box and point the model stairs toward the hidden archive.
-- [ ] R15a. **Confidence Salon** — Show the chosen avatar in the mirror and turn its frame for three kind replies.
-- [ ] R15b. Select a fictional friend’s reply, pin a message and find it on return.
+- [x] R15a. **Confidence Salon** — Show the chosen avatar in the mirror and turn its frame for three kind replies.
+- [x] R15b. Select a fictional friend’s reply, pin a message and find it on return.
 - [x] R16a. **Friend Post Office** — Fold paper, choose a stamp and post a card to an in-game character.
 - [x] R16b. Raise the flag, deliver a character-specific reply and keep the card in the mailbox.
 - [ ] R17a. **Dream Atelier** — Pull out a mat, cut paper shapes, layer and frame a garden or vision board.
