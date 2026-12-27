@@ -123,7 +123,7 @@ export function createWalker(plan) {
     // Keep feet on the gallery when approaching its open central atrium.
     if (f===1 && z>-2 && Math.abs(x)<10.3)
       z=p.z<=-2 ? -2 : p.z, x=p.z<=-2 ? x : p.x;
-    if (f===0 && Math.abs(z-17)<.45 && Math.abs(x)<3 && open<.65) z=p.z>17?17.46:16.54;
+    if ((f===0||f===2) && Math.abs(z-17)<.45 && Math.abs(x)<3 && open<.65) z=p.z>17?17.46:16.54;
     if (f===0 && z>=17 && Math.abs(ground(x,z)-ground(p.x,p.z))>.16) {
       if (Math.abs(ground(p.x,z)-ground(p.x,p.z))>.16) z=p.z;
       else x=p.x;
@@ -144,11 +144,13 @@ export function createWalker(plan) {
     let reach=1;
     for (const w of plan.walls) {
       if (!w.camera) continue;
+      // Recess the arm an extra half metre for sills and the deep window trim.
+      const pad=w.w>=12||w.d>=12?.58:.1;
       let near=0,far=1;
       for (const [origin,v,min,max] of [
-        [p.x,dx,w.x-w.w/2-.1,w.x+w.w/2+.1],
+        [p.x,dx,w.x-w.w/2-pad,w.x+w.w/2+pad],
         [p.y+1.51,dy,w.y-.07,w.y+w.h+.07],
-        [p.z,dz,w.z-w.d/2-.1,w.z+w.d/2+.1],
+        [p.z,dz,w.z-w.d/2-pad,w.z+w.d/2+pad],
       ]) {
         if (Math.abs(v)<1e-6) {if(origin<min||origin>max) far=-1;}
         else {

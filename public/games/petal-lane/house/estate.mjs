@@ -291,9 +291,9 @@ export function estate(scene,plan) {
   }
   ball(0,7.5,2,.49,.87,.49,0xffe1a2,0,0,0,'light');glow(0,7.68,2.3,3.5);
   const doors=[];
-  for(const side of [-1,1]) {
-    const pivot=group(side*2.8,0,17);
-    doors.push({pivot,side});
+  for(const level of [0,2])for(const side of [-1,1]) {
+    const pivot=group(side*2.8,rise*level,17);
+    doors.push({pivot,side,level});
     inGroup(pivot,()=>{
       const x=-side*1.4;
       box(x,2.14,0,2.78,4.3,.169,oak);
@@ -353,7 +353,7 @@ export function estate(scene,plan) {
     }
     for(const {g,s} of stairGroups)g.visible=s.central?p.y<=rise:
       s.level>=low-1&&s.level<=high;
-    for(const {pivot,side} of doors)pivot.rotation.y=side*open*1.5;
+    for(const {pivot,side,level} of doors)pivot.rotation.y=level===p.floor?side*open*1.5:0;
     petals[0].material.color.set(petal?0xab76ed:0xffded5);
     petals[0].material.emissive.set(petal?0x8336cf:0x000000);
     petals[0].scale.set(petal?.45:.13,.034,petal?.92:.37);

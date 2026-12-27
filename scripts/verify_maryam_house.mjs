@@ -55,7 +55,7 @@ to(-11.68,-4.31);to(-11.68,4.26);to(-14.6,4.26);assert.equal(near(p),'school');
 to(-11.68,4.26);to(-11.68,-4.31);to(6.25,-4.31);to(6.25,12.16);
 assert.equal(p.floor,0);to(0,12.16);to(0,18.49);to(-6.9,18.49);to(-6.9,31);approx(p.y,-.96);
 to(-6.9,18.49);approx(p.y,0);to(0,18.49);to(0,12.1);to(0,-20.1);to(0,12.1);
-place(0,2,15);walk(0,12);assert(p.z>20&&p.z<21.4);walk(16,0);assert(p.x<9);
+place(0,2,15);walk(0,3,0);assert(p.z<17);walk(0,12);assert(p.z>20&&p.z<21.4);walk(16,0);assert(p.x<9);
 place(0,1,-4);walk(0,8);assert(p.z< -2.1);
 place(0,3,15);walk(0,4);assert(p.z<16.6);
 place(-22.8,0,2);assert(boom(p,-3.8,.8,0)<.4);

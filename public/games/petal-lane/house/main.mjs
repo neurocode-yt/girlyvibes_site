@@ -140,7 +140,9 @@ function resize(){
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.65,Math.sqrt(1920000/(innerWidth*innerHeight))));
   renderer.setSize(innerWidth,innerHeight,false);
 }
-resize();addEventListener('resize',resize);
+// Resize and render on the same frame. Updating the WebGL drawing buffer
+// between frames clears it, particularly during a phone rotation.
+let viewWidth=0,viewHeight=0,pixelRatio=0;
 function view(dt) {
   if(['school','pack','won'].includes(ui.step)){
     camera.position.set(-14.52,rise+2.22,5.19);
@@ -149,23 +151,31 @@ function view(dt) {
     return true;
   }
   const length=(p.flight?2.94:4.74)*Math.cos(p.pitch);
-  const dx=Math.sin(p.yaw)*length,dz=Math.cos(p.yaw)*length,dy=Math.min(2.28,1.03-4.4*Math.sin(p.pitch));
+  const dx=Math.sin(p.yaw)*length,dz=Math.cos(p.yaw)*length;
+  const behind=p.flight?Math.max(0,-dz*rise/9):p.floor===0&&p.z>17?-p.y:0;
+  const dy=clamp(1.03-4.4*Math.sin(p.pitch),behind-.91,2.28);
   const reach=walker.boom(p,dx,dy,dz);
   arm=Math.min(reach,T.MathUtils.damp(arm,reach,11,dt));
   const fp=eye||car.active||length*arm<.93;
   const scale=fp?0:arm;
   camera.position.set(p.x+dx*scale,p.y+1.51+dy*scale,p.z+dz*scale);
-  camera.rotation.set(p.pitch-(fp?0:arm<.7?.238:.122),p.yaw,0,'YXZ');
+  const tilt=.122+.116*(1-T.MathUtils.smoothstep(arm,.36,.94));
+  camera.rotation.set(p.pitch-(fp?0:tilt),p.yaw,0,'YXZ');
   return fp;
 }
 function draw(now) {
+  if(viewWidth!==innerWidth||viewHeight!==innerHeight||pixelRatio!==devicePixelRatio){
+    if(!innerWidth||!innerHeight)return;
+    viewWidth=innerWidth;viewHeight=innerHeight;pixelRatio=devicePixelRatio;
+    resize();
+  }
   const dt=last?clamp((now-last)/1000,.001,.086):.016;last=now;
   if(!ui.step) {
     time+=dt;ValleyClock.advance(sky,dt);
     if(car.active){car.tick(dt);avatar.facing=0}
     else move(dt);
   }
-  open=T.MathUtils.damp(open,Math.abs(p.x)<4.4&&Math.abs(p.z-17)<4.09&&p.floor===0?1:0,6,dt);
+  open=T.MathUtils.damp(open,Math.abs(p.x)<4.4&&Math.abs(p.z-17)<4.09&&(p.floor===0||p.floor===2)?1:0,6,dt);
   const day=clamp((Math.sin((sky.minute/720-.5)*pi)+.22)*1.8,0,1);
   const state=book.data;
   lamp.intensity=state.lamp?3.4:0;
