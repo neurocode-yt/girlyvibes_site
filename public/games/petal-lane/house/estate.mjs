@@ -1,3 +1,5 @@
+import {buildPassage} from './secret-stair.mjs';
+import {secretFlight,stairX} from './secret-plan.mjs';
 import {confidenceSalon} from './salon.mjs';
 import {postOffice} from './post-office.mjs';
 import {themes} from './petals.mjs';
@@ -141,6 +143,7 @@ export function estate(scene,plan) {
     });
   }
   for(const s of flights)flightArt(s);
+  flightArt(secretFlight);
   function sideArcade(y,side) {
     for(const z of [-14.7,-8.2,-2,4.3,10.6,16.6])column(10.3*side,y,z,rise,.38);
     for(const z of [-11.45,-5.1,1.15,7.45,13.6]) {
@@ -162,10 +165,12 @@ export function estate(scene,plan) {
       // Partition the slab around actual openings. The void, lift shaft and
       // stair apertures share their dimensions with the walkable plan.
       const xs=[-24,-22.4,-18.8,-10.3,10.3,lift.x-1.76,lift.x+1.76,18.8,22.4,24];
+      if(f===0)xs.splice(3,0,stairX-1.327,stairX+1.327);
       for(let i=1;i<xs.length;i++){
         const l=xs[i-1],r=xs[i],x=(l+r)/2;
         function slab(from,to){floor(x,(from+to)/2,y,r-l,to-from,Math.abs(x)>10.3&&f!==3?'oak':'tile')}
-        if (Math.abs(Math.abs(x)-20.6)<.01) {slab(-17,-13);slab(-4,17)}
+        if(f===0&&Math.abs(x-stairX)<.01){slab(-17,secretFlight.end);slab(secretFlight.start,17)}
+        else if (Math.abs(Math.abs(x)-20.6)<.01) {slab(-17,-13);slab(-4,17)}
         else if(Math.abs(x-lift.x)<.01){slab(-17,-10.4);slab(-6.6,17)}
         else if(f===1 && x===0)slab(-17,-2);
         else slab(-17,17);
@@ -367,6 +372,7 @@ export function estate(scene,plan) {
     bow(lift.x,y+4.23,-6.33,.69);
   }
   const rooms=furnish(kit,tex,floor,plan,floors);
+  rooms.passage=buildPassage(kit,floors,rise,plan);
   rooms.salon=confidenceSalon(kit,floors[2],rise);
   rooms.post=postOffice(kit,floors[2],rise);
   rooms.pantry=makePantry(kit,floors[1]);
@@ -383,7 +389,7 @@ export function estate(scene,plan) {
     const low=Math.floor(p.y/rise),high=Math.ceil(p.y/rise);
     for(let i=0;i<floors.length;i++){
       const f=i-1;
-      floors[i].visible=(setting.visible&&f===1)||!inside||f>=low&&f<=high||
+      floors[i].visible=(f===-1&&p.y<=0&&p.x< -11&&plan.passage.angle>0)||(setting.visible&&f===1)||!inside||f>=low&&f<=high||
         (p.y<=rise&&f===0)||(p.y>=0&&p.y<=rise&&f===1);
       slabs[i].visible=floors[i].visible||f===high+1||f===2&&p.y<=rise;
     }

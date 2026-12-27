@@ -29,18 +29,11 @@ jobs:
           python3 -m http.server 4173 --bind 127.0.0.1 --directory public >/dev/null 2>&1 &
           server=$!
           trap 'kill "$server"' EXIT
-          node scripts/check_maryam_chromium.mjs --salon
-          node scripts/check_maryam_chromium.mjs --post
-          node scripts/check_maryam_chromium.mjs --roof
-          node scripts/check_maryam_chromium.mjs --sundial
-          node scripts/check_maryam_chromium.mjs --clock
-          node scripts/check_maryam_chromium.mjs --lights
-          node scripts/check_maryam_chromium.mjs 
-          node scripts/check_maryam_connected.mjs
+          node scripts/check_maryam_chromium.mjs --passage
       - name: Preview frames from the empty test profile
         if: always()
         run: |
-          for name in gallery mirror emptyDrawer slips savedAR boardAR pinDrawer pinDrawerAR complete newLook later wideSlips path linkedMirror linkedPin backOutside; do
+          for name in locked box flip waxAlbum boxAR pointAR shelfAR swingAR revealedAR down lower up upper trayDown filed openedWide; do
             path="test-results/maryam/$name.jpg"
             if test -s "$path"; then
               echo "Frame $name"

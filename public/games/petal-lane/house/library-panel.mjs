@@ -1,6 +1,6 @@
 import {stories,catalogue} from './stories.mjs';
 
-export function libraryPanel({reader:r,flowers,tr,h,line,button,grid,primary,save,draw,select}){
+export function libraryPanel({reader:r,flowers,passage,tr,h,line,button,grid,primary,save,draw,select}){
   const s=r.book;
   if(!s){
     h('Story Library','مكتبة القصص');
@@ -31,6 +31,7 @@ export function libraryPanel({reader:r,flowers,tr,h,line,button,grid,primary,sav
       button(tr('Show all stories','كلّ القصص'),()=>{r.topic=r.minutes=r.mood=null;draw()});
     }
     primary('Ring the map bell','دقّي جرس الخريطة',()=>{r.ringing=true});
+    button(passage.found?tr('Find the secret shelf','ابحثي عن الرف السرّي'):tr('Three stars opposite the desk','ثلاث نجمات قبالة المكتب'),()=>select('storyShelf'));
     return;
   }
   h(...s.title);

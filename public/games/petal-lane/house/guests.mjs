@@ -1,3 +1,4 @@
+import {restorePassage} from './secret-plan.mjs';
 import {restoreSalon} from './salon-plan.mjs';
 import {restorePost,tidyPost} from './friend-mail.mjs';
 import {restoreArchive} from './letters.mjs';
@@ -13,10 +14,12 @@ export const guests=['rose','moon','butterfly'];
 export const rooms=['hall','kitchen','school','suite','court','pavilion','library','archive','post','salon'];
 
 function profile(saved={}){
+  const archive=restoreArchive(saved.archive);
   return {
+    passage:restorePassage(saved.passage,archive.filed),
     salon:restoreSalon(saved.salon),
     post:restorePost(saved.post,saved.roof?.dial?.seal===true),
-    archive:restoreArchive(saved.archive),
+    archive,
     court:restoreCourt(saved.court),
     bookmarks:restoreFlowers(saved.bookmarks),
     pantry:restorePantry(saved.pantry),

@@ -1,6 +1,6 @@
 import {letters,orders,fileLetter} from './letters.mjs';
 
-export function archivePanel({v,data,tr,h,primary,line,grid,button,explain,save,draw,leave}){
+export function archivePanel({v,data,passage,select,tr,h,primary,line,grid,button,explain,save,draw,leave}){
   h('Lost Letters Archive','أرشيف الرسائل المفقودة');
   const go=stage=>{v.stage=stage;draw()};
   if(v.stage==='ladder'){
@@ -35,7 +35,7 @@ export function archivePanel({v,data,tr,h,primary,line,grid,button,explain,save,
     trays.dir='ltr';
     orders[v.by].forEach((id,i)=>{
       const match=letters[id];
-      const b=button(tr(...match[v.by]),()=>{if(fileLetter(v,data,i))save();draw()},trays);
+      const b=button(tr(...match[v.by]),()=>{if(fileLetter(v,data,i)){passage.found=true;save()}draw()},trays);
       b.dir=tr('ltr','rtl');
       b.style.borderBottom='5px solid #'+match.tint.toString(16);
     });
@@ -45,6 +45,10 @@ export function archivePanel({v,data,tr,h,primary,line,grid,button,explain,save,
       Object.assign(v,{at:data.filed,lift:0,draw:0,file:0,flap:0,hint:false});go('ready');
     });
     else line('All three are safe. The seal matches the mark at the fountain.','الرسائل الثلاث محفوظة. الختم يطابق علامة النافورة.');
+    if(passage.found){
+      line('The brass stars on the west shelf have lit up.','أضاءت النجمات النحاسية على الرف الغربي.');
+      button(tr('Find the secret shelf','ابحثي عن الرف السرّي'),()=>select('vaultShelf'));
+    }
   }else{
     line('Follow the gold bow.','اتبعي الفيونكة الذهبية.');
   }
