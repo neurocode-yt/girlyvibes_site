@@ -146,3 +146,5 @@ dialog.rooftop button:disabled{opacity:.53;cursor:default}
 .moon-numbers{display:grid;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))}
 .moon-numbers button{padding:5px 2px;font-variant-numeric:tabular-nums}
 .moon-numbers button[aria-pressed=true]{background:#d7eeed;color:#214b5b}
+.grid.seeds{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.seeds button{font-size:14px;padding:.45em .22em;overflow-wrap:anywhere}

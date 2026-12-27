@@ -1,3 +1,4 @@
+import {inWinter} from './winter-plan.mjs';
 import {nightView} from './lantern-show.mjs';
 import {startHouse} from './main.mjs';
 import {gateState,parkBike,enterCourt,leaveCourt} from './approach.mjs';
@@ -46,7 +47,7 @@ export async function connectGarden({scene,renderer,ui,sky,character,updateCat,u
     // The movement stick belongs to the valley, outside the house's shadow
     // root. Give the camera its full viewport while a room sheet is open.
     if(stick.hidden!==!!step)stick.hidden=!!step;
-    const sheltered=Math.abs(p.z)<17.2 && p.y<14.35;
+    const sheltered=inWinter(p)||Math.abs(p.z)<17.2 && p.y<14.35;
     const preview=nightView(step)||previewHour!==null;
     const clock=preview?{...s.sky,minute:previewHour??1320,weather:ValleyClock.condition(s.sky)}:s.sky;
     sky.update(clock,camera.position,dt,preview,sheltered?1:0);

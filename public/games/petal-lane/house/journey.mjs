@@ -43,8 +43,9 @@ export function near(p) {
     if(Object.hasOwn(secretSpots,id)&&!nearSecret(p,id))continue;
     if(Object.hasOwn(salonSpots,id)&&!bySalon(p,id))continue;
     if(Object.hasOwn(stations,id)&&!inOffice(p))continue;
+    if(id==='winter'&&(p.z<26.48||Math.abs(p.x-x)>3.4)||id==='sill'&&p.z>15.96)continue;
     const d=Math.hypot(p.x-x,p.z-z);
-    if(f===p.floor&&d<distance&&d<(id==='fountain'?4.42:id==='guest'?2.32:id==='bed'?4.08:3.04)){
+    if(f===p.floor&&d<distance&&d<(id==='winter'?3.94:id==='fountain'?4.42:id==='guest'?2.32:id==='bed'?4.08:3.04)){
       best=id;distance=d;
     }
   }

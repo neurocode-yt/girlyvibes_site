@@ -7,6 +7,7 @@ import {postOffice} from './post-office.mjs';
 import {themes} from './petals.mjs';
 import {makePantry} from './pantry.mjs';
 import {atelier,ink} from './atelier.mjs';
+import {winterGarden} from './winter-garden.mjs';
 import {glass,surfaces} from './glass.mjs';
 import {rise,flights,spots,lift,clamp} from './layout.mjs';
 import {rooftop} from './rooftop.mjs';
@@ -45,11 +46,11 @@ export function estate(scene,plan) {
       }
     }
   }
-  function windowBay(w=3.3,h=3.86,c=0xffe1ba){
+  function windowBay(w=3.3,h=3.86,c=0xffe1ba,clear=false){
     // The upper sash has a fan of radial glazing bars and recessed stone trim.
     const r=w/2,top=h-r;
-    box(0,top/2,.04,w,top,.04,c,0,0,0,'light');
-    mesh(new T.CircleGeometry(r,32,0,pi),pane,0,top,.055);
+    if(!clear)box(0,top/2,.04,w,top,.04,c,0,0,0,'light');
+    if(!clear)mesh(new T.CircleGeometry(r,32,0,pi),pane,0,top,.055);
     arch(0,0,.12,w,h,cream,.24);
     arch(0,0,.18,w-.26,h-.12,brass,.065);
     for(let i=-1;i<=1;i++)box(i*w/4,top/2,.11,.064,top,.07,oak);
@@ -72,7 +73,18 @@ export function estate(scene,plan) {
   function facade(y,z,turn,hasGap,special){
     local(0,y,z,turn,()=>{
       if(hasGap) {
-        for(const s of [-1,1]) panel(s*13.425,0,0,21.15,rise);
+        for(const s of [-1,1]){
+          if(y===rise*2&&s===1&&z>0){
+            // Front facade is rotated by π. Cut through both faces at suite X = −6.5.
+            panel(3.825,0,0,1.95,rise);panel(16.1,0,0,15.8,rise);
+            box(6.5,.435,0,3.4,.87,.28,shell);box(6.5,4.545,0,3.4,.51,.28,shell);
+            const surround=new T.Shape();
+            surround.moveTo(-1.7,0);surround.lineTo(-1.7,1.74);surround.lineTo(1.7,1.74);surround.lineTo(1.7,0);
+            surround.absarc(0,0,1.7,0,pi,false);
+            mesh(new T.ShapeGeometry(surround),new T.MeshLambertMaterial({color:shell,side:T.DoubleSide}),6.5,2.57,0);
+            mesh(new T.PlaneGeometry(3.4,3.4),new T.MeshPhongMaterial({color:0x9bdcd8,transparent:true,opacity:.12,depthWrite:false,side:T.DoubleSide}),6.5,2.6,0);
+          }else panel(s*13.425,0,0,21.15,rise);
+        }
         box(0,4.54,0,5.74,.52,.3,shell);
         for(const s of [-1,1]) {
           local(0,0,.19*s,s<0?pi:0,()=>{
@@ -83,8 +95,15 @@ export function estate(scene,plan) {
         }
       } else panel(0,0,0,48,rise,special?0xf6c7b2:shell);
       for(const side of [-1,1])for(const xx of [6.5,13.3,19.8]) {
-        local(xx*side,.90,.16,0,()=>windowBay(3.4,3.37));
-        local(xx*side,.90,-.16,pi,()=>windowBay(3.4,3.37));
+        const clear=y===rise*2&&z>0&&xx*side===6.5;
+        local(xx*side,.90,.16,0,()=>windowBay(3.4,3.37,undefined,clear));
+        local(xx*side,.90,-.16,pi,()=>windowBay(3.4,3.37,undefined,clear));
+        if(clear){
+          local(xx*side,.18,-.21,pi,()=>curtains(3.52,4.13));
+          // Consume the same seeded samples as the decorative window box.
+          for(let i=0;i<11;i++)random();
+          continue;
+        }
         if(Math.abs(xx)===6.5||y===rise*2) local(xx*side,.18,.21,0,()=>curtains(3.52,4.13));
         if(y>=0){
           box(side*xx,.79,-.47,3.52,.35,.47,cream);
@@ -374,6 +393,7 @@ export function estate(scene,plan) {
     bow(lift.x,y+4.23,-6.33,.69);
   }
   const rooms=furnish(kit,tex,floor,plan,floors);
+  rooms.winter=winterGarden(kit,floors,rise);
   rooms.passage=buildPassage(kit,floors,rise,plan);
   rooms.salon=confidenceSalon(kit,floors[2],rise);
   rooms.post=postOffice(kit,floors[2],rise);

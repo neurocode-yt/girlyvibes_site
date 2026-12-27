@@ -77,6 +77,8 @@ function flash(i){
 const lightHour=()=>sunHour(sky.minute,ValleyClock.condition(sky));
 const ui=journal(p,book,car,{
   get hour(){return lightHour()},
+  get rain(){return ValleyClock.condition(sky)==='rain'},
+  touchRoom:(e,a)=>home.rooms.winter.taps.touch(camera,e,a),
   get cloudy(){return indoorWeather(ValleyClock.condition(sky))},
   touchGlass:e=>home.rooms.grotto.touch(camera,e),
   touchSky:e=>home.rooms.projector.touch(camera,e),
@@ -205,6 +207,9 @@ function indoorSky(){
     (ui.editor.indoor||indoorWeather(ValleyClock.condition(sky)));
 }
 function view(dt) {
+  if(ui.editor.roomView){
+    home.rooms.winter.focus(camera,$('card'),ui.step,ui.editor.roomView);return true;
+  }
   if(ui.step==='grotto'||ui.step==='glassStar'){
     home.rooms.grotto.focus(camera,$('card'),ui.step==='glassStar');return true;
   }
@@ -321,6 +326,7 @@ function draw(now,frameTime) {
   home.rooms.grotto.update(state.grotto,dt,reduced.matches,viewer.y<0&&viewer.z<17.2);
   home.rooms.projector.update(state,p,ui.step,indoorSky());
   home.rooms.constellation.update(state);
+  if(home.rooms.winter.update(state.winter,ui.editor.roomView,dt,reduced.matches,ValleyClock.condition(sky)==='rain',day,viewer))ui.refresh();
   if(home.rooms.archive.update(dt,ui.step==='archive'?ui.editor.archive:null,state,reduced.matches))ui.refresh();
   const fountain=ui.step==='fountain'?ui.editor.court:null;
   if(home.rooms.court.update(state,dt,fountain,reduced.matches,p,time))ui.refresh();
@@ -350,7 +356,7 @@ function draw(now,frameTime) {
   home.rooms.pavilion.update(dt,state.awning,ui.editor.turn,seated,reduced.matches,pose);
   home.rooms.salon.reflect({renderer,scene,camera,animate,pose,p,step:ui.step,v:ui.editor.salon,dt,reduced:reduced.matches});
   animate(pose);
-  if(ui.editor.passage||ui.editor.salon||clockPages.includes(ui.step)||['grotto','glassStar','kittenSky','socket','ceiling','sundial','rose','post','mailbox','archive','fountain','library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
+  if(ui.editor.roomView||ui.editor.passage||ui.editor.salon||clockPages.includes(ui.step)||['grotto','glassStar','kittenSky','socket','ceiling','sundial','rose','post','mailbox','archive','fountain','library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
   // The outdoor character casts a long directional decal at valley height.
   // Leave the small contact shadow on the actual landing.
   for(const o of actor.children)if(o.isMesh&&o.position.y===.06)o.visible=false;
@@ -386,6 +392,7 @@ if(link){
     },
     outside(t,day){
       home.rooms.projector.star.visible=false;
+      home.rooms.winter.update(book.data.winter,null,0,true,ValleyClock.condition(sky)==='rain',day,{z:38});
       home.rooms.court.update(book.data,0,null,reduced.matches,null,t);
       home.update({x:0,y:-.96,z:38,floor:0},reduced.matches?0:t,0,petalMask(book.data),day);
     },
