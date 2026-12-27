@@ -1,3 +1,4 @@
+import {guestPages,guestPanel} from './guest-panel.mjs';
 import {studyPanel} from './study-panel.mjs';
 import {pavilionPages} from './pavilion.mjs';
 import {pavilionPanel,postcard} from './pavilion-panel.mjs';
@@ -97,7 +98,12 @@ export function journal(p,book,car,controls,plan,root=document) {
       if(!round.zip(guided)){notes='needs';draw();return}
       save();show('won');
     };
-    if(pavilion){
+    if(guestPages.includes(step)){
+      guestPanel({book,step,editor,tr,h,grid,button,primary,line,explain,show,changed(){
+        trail='';tour=false;round=null;promptUntil=0;
+        save();show('guests');
+      }});
+    }else if(pavilion){
       pavilionPanel({step,editor,page,data,tr,button,element,h,grid,primary,show,leave,save,draw,controls,select});
     }else if(table||step==='inspect'||step==='belongings'||step==='returnItem'){
       servingPanel({step,editor,items:data.items,page,title,tr,button,element,grid,show,leave,save,draw,select});
@@ -106,7 +112,9 @@ export function journal(p,book,car,controls,plan,root=document) {
       line('Move with WASD, arrows or the stick. Drag to look, or use Q and R to turn. E interacts. C changes view.','تحركي بالأسهم أو عصا التحكم واسحبي لتغيير اتجاه النظر. زر العين يغيّر الكاميرا.');
       explain(trail?('Heading to '+title(trail)):'The bag is upstairs on the left. Find the brass lift behind the right staircase.',
         trail?('الوجهة هي '+title(trail)):'الحقيبة في الأعلى على اليسار. المصعد النحاسي خلف السلم الأيمن.');
-      button(tr('Tray & flowers','الصينية والورد'),()=>show('belongings'));
+      const actions=grid();
+      button(tr('Tray & flowers','الصينية والورد'),()=>show('belongings'),actions);
+      button(tr('Guest saves','ملفات الضيفات'),()=>show('guests'),actions);
       const g=grid();
       for(const id of ['desk','school','guest','suite','telescope','fountain','bridge','lanterns','swing',...Object.keys(tables)]){
         if(id==='guest'&&controls.friend.following){
@@ -222,7 +230,9 @@ export function journal(p,book,car,controls,plan,root=document) {
       primary('Find the letter','ابحثي عن الرسالة',()=>select('desk'));
     }
     if(saveIssue)explain('Saving is unavailable. You can still play this session.','الحفظ غير متاح. تقدري تكمّلي اللعب في الجلسة دي.');
-    if(focus>=0)page.querySelectorAll('button')[focus]?.focus({preventScroll:true});
+    // Keep focus on the safe button when asking to erase anything.
+    if(step==='confirmGuest'||step==='confirmRoom')page.querySelector('button.primary').focus();
+    else if(focus>=0)page.querySelectorAll('button')[focus]?.focus({preventScroll:true});
     else card.scrollTop=0;
   }
   function interact(){

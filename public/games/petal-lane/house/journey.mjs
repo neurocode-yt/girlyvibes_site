@@ -1,7 +1,5 @@
-import {restoreStudy} from './study-state.mjs';
-import {restoreItems} from './placement.mjs';
+import {guestBook} from './guests.mjs';
 import {roofActivity} from './roof-plan.mjs';
-import {restoreRoof} from './roof-state.mjs';
 import {rise,clamp,lift,spots} from './layout.mjs';
 
 export const key='petal-lane.maryam-house.v1';
@@ -10,22 +8,7 @@ export function readSave(name,store) {
   catch { return {}; }
 }
 export function memories(store) {
-  const saved=readSave(key,store);
-  const data={
-    study:restoreStudy(saved.study),
-    items:restoreItems(saved.items),
-    awning:saved.awning!==false,
-    roof:restoreRoof(saved.roof),
-    charm:['suite','held','roof'].includes(saved.charm)?saved.charm:null,
-    bedding:[0,1,2,3].includes(saved.bedding)?saved.bedding:0,
-    bow:saved.bow===true, lamp:saved.lamp!==false,water:saved.water!==false,
-    lang:saved.lang==='ar'?'ar':'en',
-  };
-  function save(){
-    try{(store||localStorage).setItem(key,JSON.stringify(data));return true}
-    catch{return false}
-  }
-  return {data,save};
+  return guestBook(key,store);
 }
 export const supplies=['sketchbook','pencil','eraser','ruler','book'];
 export function schoolRound(data) {

@@ -23,7 +23,7 @@ try{
       .replaceAll('renderer.setAnimationLoop(now=>draw(now))','renderer.setAnimationLoop(null)')
       .replace('draw(performance.now());',`
         window.walkTest={
-          p,ui,book,car,avatar,home,
+          p,ui,book,car,avatar,home,friend,cat,
           tick(n=1){for(let i=0;i<n;i++)draw(100,.05)},
           to(x,z){
             const d=Math.hypot(x-p.x,z-p.z),n=Math.ceil(d/.22);
@@ -62,7 +62,18 @@ try{
   };
   const size=async(width,height)=>{await page.setViewportSize({width,height});await tick(2)};
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('petal-lane.maryam-house.v1')));
+  // Simulate a returning visitor once. Never reseed saves on reload.
+  await page.addInitScript(()=>{
+    if(sessionStorage.getItem('seeded'))return;
+    sessionStorage.setItem('seeded','yes');
+    localStorage.setItem('petal-lane.street.v1',JSON.stringify({style:{look:'mint',hat:'ears'}}));
+    localStorage.setItem('petal-lane.companion.v1',JSON.stringify({name:'Coco',worn:2}));
+    localStorage.setItem('petal-lane.maryam-house.v1',JSON.stringify({lamp:false,bedding:1}));
+  });
   await page.goto('http://127.0.0.1:4173/games/petal-lane/house/');await ready();
+  const shared=()=>page.evaluate(()=>['petal-lane.street.v1','petal-lane.companion.v1'].map(k=>localStorage.getItem(k)));
+  const original=await shared();
+  assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),1);
   await page.evaluate(()=>{walkTest.book.data.charm='roof';walkTest.book.save()});
   await walk([0,13.5],[15.6,13.5],[15.6,8.2]);await use();
   await click('Examine tray');await click('Look right');await shot('tea');
@@ -129,7 +140,19 @@ try{
   await walk([-11.68,4.26],[-11.68,-3],[-20.6,-3],[-20.6,-14.44],[-17.86,-14.44],
     [-17.86,-12],[-1.6,-12],[-1.6,10.75],[-6,10.75]);
   await use();await click('Stick flower on journal');await close();
+  await walk([-1.6,10.75],[-1.6,4.8],[-5.75,4.8]);await use();
+  await click('Mint');await click('Done');
   await page.reload();await ready();
+  const restored=async()=>{
+    await tick(20);
+    assert.deepEqual(await shared(),original);
+    assert.deepEqual(await page.evaluate(()=>{
+      const {avatar,cat,friend}=walkTest;
+      return [avatar.style.look,avatar.style.hat,friend.following,cat.root.visible];
+    }),['mint','ears',true,true]);
+  };
+  await restored();await shot('reunion');
+  assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),2);
   assert.deepEqual(await page.evaluate(()=>walkTest.book.data.study),
     {lamp:false,unzipped:true,task:2,sticker:'suite'});
   await school();await use();await size(390,780);
@@ -139,6 +162,34 @@ try{
   assert.equal((await saved()).study.unzipped,false);
   assert.equal((await saved()).study.lamp,true);
   assert.deepEqual(errors,[]);
+  const rose=await saved();assert.equal(rose.guests.active,'rose');
+  assert.equal(rose.study.sticker,'suite');assert.equal(rose.bedding,2);
+  const guide=async()=>{await page.locator('#guide').tap();await tick()};
+  await guide();await click('ملفات الضيفات',true);await shot('guestAR');
+  await click('قمر',true);
+  assert.equal((await saved()).charm,null);
+  await click('إعادة ضبط غرفة',true);await click('جناحي',true);
+  await shot('resetAR');await click('إلغاء',true);await click('رجوع',true);
+  await page.locator('#translate').tap();await size(900,540);await shot('guestEN');
+  await click('Clear this guest');await click('Cancel');
+  await click('Butterfly');await click('Clear this guest');await click('Clear all my rooms');
+  await click('Rose');await close();await page.reload();await ready();await restored();
+  assert.equal((await saved()).study.sticker,'suite');
+  await walk([0,-3.6],[15.2,-3.6],[15.2,-5.45]);await lift('2 · My Suite');
+  await walk([15.2,4.8],[-5.75,4.8]);await use();await shot('quilt');await close();
+  await guide();await click('Guest saves');await click('Reset one room');
+  await click('My Suite');await shot('resetEN');await click('Cancel');
+  assert.equal((await saved()).bedding,2);
+  await click('My Suite');await click('Reset this room');await close();
+  await use();await shot('tidied');await close();
+  await page.reload();await ready();await restored();
+  const updated=await saved();
+  const {guests,lang,...originalRooms}=rose;
+  assert.deepEqual(await page.evaluate(()=>walkTest.book.data),{...originalRooms,lang:'en',
+    bedding:0,study:{...rose.study,sticker:'pocket'}});
+  assert.equal(updated.guests.active,'rose');
+  assert.deepEqual(errors,[]);
+  console.log('Guest switching, avatar and kitten restore, room reset and cancellation passed.');
   console.log('School tools, task, west tower, journal sticker and reload passed.');
   console.log('Chromium carry, inspection, dining, swing, postcard, reload and return passed.');
 }finally{
