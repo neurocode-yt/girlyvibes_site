@@ -11,6 +11,8 @@ import {pavilionPages} from './pavilion.mjs';
 import {pavilionPanel,postcard} from './pavilion-panel.mjs';
 import {servingPanel,serviceTitle,startDraft} from './serving-panel.mjs';
 import {tables} from './placement.mjs';
+import {roseStrip,rosePanel} from './petal-panel.mjs';
+import {petalMask} from './petals.mjs';
 import {roofPanel,roofPages} from './roof-panel.mjs';
 import {directions} from "./directions.mjs";
 import {levels,spots} from './layout.mjs';
@@ -76,6 +78,10 @@ export function journal(p,book,car,controls,plan,root=document) {
     step=id;notes='';
     if(!card.open)card.showModal();
     draw();
+    if(id==='guide'||id==='rose'){
+      card.scrollTop=0;
+      page.querySelector(id==='guide'?'.rose-strip':'.petal-picker [aria-pressed=true]').focus({preventScroll:true});
+    }
   }
   function select(id,guided=false){
     trail=id;tour=guided;leave();
@@ -100,8 +106,8 @@ export function journal(p,book,car,controls,plan,root=document) {
       img.src=editor.photo;img.alt=tr('Fountain postcard','بطاقة النافورة');
     }else{editor.shutter=step==='postcard'&&editor.shutter;editor.photo=null}
 
-    card.classList.toggle('rooftop',step==='archive'||step==='fountain'||step==='library'||step==='pantry'||step==='breakfast'||step==='tools'||step==='inspect'||pavilion||table||roofPages.includes(step));
-    card.classList.toggle('study',roofPages.includes(step)||['school','pack','won','bed'].includes(step));
+    card.classList.toggle('rooftop',step==='rose'||step==='archive'||step==='fountain'||step==='library'||step==='pantry'||step==='breakfast'||step==='tools'||step==='inspect'||pavilion||table||roofPages.includes(step));
+    card.classList.toggle('study',step==='rose'||roofPages.includes(step)||['school','pack','won','bed'].includes(step));
     $('chapter').textContent=step==='pack'||step==='school'?tr('School Studio','مرسم المدرسة'):tr('Maryam House','بيت مريم');
     const h=(e,a)=>{element('h1',tr(e,a)).id='heading'};
     const line=(e,a)=>element('p',tr(e,a));
@@ -113,7 +119,9 @@ export function journal(p,book,car,controls,plan,root=document) {
       if(!round.zip(guided)){notes='needs';draw();return}
       save();show('won');
     };
-    if(step==='archive'){
+    if(step==='rose'){
+      rosePanel({data,tr,h,element,page,button,show,select,editor,draw});
+    }else if(step==='archive'){
       archivePanel({v:editor.archive,data:data.archive,tr,h,primary,line,grid,button,explain,save,draw,leave});
     }else if(step==='library'){
       libraryPanel({reader:editor.reader,flowers:data.bookmarks,tr,h,line,button,grid,primary,save,draw,select});
@@ -132,6 +140,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       servingPanel({step,editor,items:data.items,page,title,tr,button,element,grid,show,leave,save,draw,select});
     } else if(step==='guide'){
       h('Where shall we go?','نروح فين؟');
+      roseStrip({page,data,tr,button,element,show});
       line('Move with WASD, arrows or the stick. Drag to look, or use Q and R to turn. E interacts. C changes view.','تحركي بالأسهم أو عصا التحكم واسحبي لتغيير اتجاه النظر. زر العين يغيّر الكاميرا.');
       explain(trail?('Heading to '+title(trail)):'The bag is upstairs on the left. Find the brass lift behind the right staircase.',
         trail?('الوجهة هي '+title(trail)):'الحقيبة في الأعلى على اليسار. المصعد النحاسي خلف السلم الأيمن.');
@@ -287,7 +296,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     }
     if(n==='archive'||n==='pantry'||n==='library'||Object.hasOwn(tables,n))room=title(n);
     label('room',car.active?title('lift'):room);
-    $('petal').classList.toggle('lit',!!data.charm);
+    $('petal').classList.toggle('lit',!!petalMask(data));
     $('use').hidden=!n||car.active;
     if(n)label('use',title(n));
     $('route').hidden=!trail||car.active||trail===n;

@@ -88,10 +88,14 @@ dialog.rooftop h1{font-size:24px;margin-top:1px}
 dialog.rooftop button:disabled{opacity:.53;cursor:default}
 .swatches,.pots,.lamp-actions,.focus{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 .swatches{display:grid;grid-template-columns:repeat(4,1fr)}
-.swatches button{background:var(--tint);padding:0;font-size:21px;border:2px solid #fff9eb;color:#401f3a}
+.swatches button{display:grid;place-items:center;background:var(--tint);padding:0;font-size:21px;border:2px solid #fff9eb;color:#401f3a}
+.swatches .petal-icon:not(.earned){background:transparent;border-color:transparent;color:#49233c}
 .swatches button[aria-pressed=true]{outline:2px solid var(--ink)}
-.pots{gap:4px}
-.pots button{flex:1;min-width:40px;padding:.35em}
+.pots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;direction:rtl}
+.pots button{min-width:42px;padding:.3em}
+@media(min-width:880px),(min-width:400px) and (max-width:750px) and (orientation:portrait){
+ .pots{grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+}
 .lamp-actions button{flex:1;padding-inline:6px;font-size:14px}
 .focus input{min-height:38px;accent-color:#922957;flex:1;min-width:90px;direction:ltr}
 .eyepiece{height:144px;position:relative;overflow:hidden;touch-action:none;border:3px double #ffda99;
@@ -118,3 +122,20 @@ dialog.rooftop button:disabled{opacity:.53;cursor:default}
 #photoFrame img{width:100%;height:100%;object-fit:contain;background:#59374c}
 .arrange{direction:ltr;display:flex;justify-content:center;gap:6px}
 .arrange button{font-size:21px;line-height:1;padding:0;min-width:44px}
+
+/* Match the eight panes of the gallery window in the guide. */
+.rose-strip{display:grid;gap:6px;padding:9px 12px;border:1px solid #e0bc89;background:#fff8ed}
+.rose-strip span{display:flex;align-items:center;justify-content:space-between;gap:2px}
+.rose-strip b{direction:ltr;font-size:13px;color:#843b5a}
+.petal-icon{width:32px;height:32px;flex:none;border-radius:50%;color:#673550;
+ border:1px dashed #995f55;background:var(--jewel);background:color-mix(in srgb,var(--jewel) 39%,#fff9f1)}
+.rose-strip .petal-icon{width:min(31px,10.5%);height:auto;aspect-ratio:1}
+.petal-icon.earned{background:var(--jewel);border:2px solid #fff1ae;box-shadow:0 0 0 1px #9e602d;color:#442040;stroke-width:2.4}
+.petal-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.petal-picker button{display:flex;align-items:center;gap:6px;padding:5px 7px;font-size:.91rem;overflow-wrap:anywhere}
+.petal-picker button[aria-pressed=true]{border-color:#984365;background:#ffe3e6;box-shadow:inset 0 0 0 1px #984365}
+.petal-picker strong{margin-inline-start:auto;color:#6c3052}
+@media(max-width:346px),(orientation:landscape) and (max-width:740px){
+ .petal-picker button{font-size:12px;gap:4px;padding-inline:4px}
+ .petal-picker .petal-icon{width:26px;height:26px}
+}

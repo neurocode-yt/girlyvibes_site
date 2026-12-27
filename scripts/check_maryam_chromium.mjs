@@ -1,5 +1,6 @@
 // Start python3 -m http.server 4173 --bind 127.0.0.1 --directory public.
 // With Playwright and Chromium installed, run node scripts/check_maryam_chromium.mjs.
+// Pass --roof for the skybridge, telescope, lanterns and rose guide.
 // A clean, temporary context owns all saves. Accelerate movement, never set
 // coordinates. Render the real WebGL scene on demand for the screenshots.
 import {chromium} from 'playwright';
@@ -74,6 +75,62 @@ try{
   const shared=()=>page.evaluate(()=>['petal-lane.street.v1','petal-lane.companion.v1'].map(k=>localStorage.getItem(k)));
   const original=await shared();
   assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),1);
+  if(process.argv.includes('--roof')){
+    const guide=async()=>{await page.locator('#guide').tap();await tick()};
+    const inspectRose=async count=>{
+      await guide();
+      assert.equal(await page.locator('.rose-strip .earned').count(),count);
+      assert(await page.locator('.rose-strip').evaluate(b=>b===document.activeElement));
+      await click('Rose window',true);
+      assert.equal(await page.locator('.petal-picker button').count(),8);
+      assert.equal(await page.locator('.petal-picker .earned').count(),count);
+      assert.equal(await page.evaluate(()=>walkTest.home.petals.filter(m=>m.scale.y>.03).length),count);
+      assert(await page.locator('.petal-picker [aria-pressed=true]').evaluate(b=>b===document.activeElement));
+    };
+    const fits=async()=>assert(await page.locator('#card').evaluate(c=>c.scrollWidth<=c.clientWidth+1));
+    await inspectRose(0);await shot('roseEmpty');await close();
+    await page.evaluate(()=>{walkTest.book.data.charm='roof';walkTest.book.save()});
+    await walk([0,-3.6],[15.2,-3.6],[15.2,-5.45]);await lift('R · Observatory');
+    await walk([0,-5.45]);await use();await shot('closed');
+    await click('Open dome');await tick(28);await shot('opened');await click('Aim telescope');
+    await click('Star 1');await click('Link star · 0/3');await size(390,810);await shot('phoneScope');
+    await page.locator('#translate').tap();await size(850,395);await shot('arabic');await page.locator('#translate').tap();
+    await click('Star 2');await click('Link star · 1/3');await click('Star 3');await click('Link star · 2/3');
+    await click('Look up');await size(900,550);await shot('bow');await close();
+    await inspectRose(2);await shot('roseTower');await click('Curiosity · Lit');
+    await click('Show the way');assert.equal(await page.evaluate(()=>walkTest.ui.step),'');
+    await walk([0,-3],[12.5,-3],[12.5,23.87],[8.8,23.87]);await shot('span');await use();
+    await click('✿ Echo Curiosity');assert.equal((await saved()).roof.tile,6);
+    await click('Rose');await tick(12);await shot('colored');
+    await click('Look through the glass');await shot('below');await close();
+    await walk([-12.5,23.87],[-12.5,26.3]);await use();
+    const colors=['Lilac','Mint','Honey','Rose','Sky','Iris','Apricot','Peony'];
+    for(const [i,color] of colors.entries()){
+      await click('Pot '+(i+1));await click(color);
+    }
+    await click('Turn shade · 0°');await shot('garden');
+    await size(390,810);await fits();await shot('phoneGarden');
+    await click('See from the lawn at night',true);await shot('phoneLawn');
+    await size(940,550);await shot('lawn');await close();
+    await page.reload();await ready();const state=await saved();
+    assert(state.bow&&state.roof.links===7&&state.roof.open&&state.roof.tile===1);
+    assert.deepEqual(state.roof.beds.map(b=>b.color),[0,4,3,1,5,6,2,7]);assert.equal(state.roof.beds[7].turn,1);
+    await size(390,810);await inspectRose(3);await fits();await shot('rosePhone');
+    await click('Calm · Lit',true);await page.locator('#translate').tap();await tick();
+    await click('الفضول · مضيئة',true);await fits();await shot('roseAR');
+    await size(844,390);await fits();await shot('roseLandscape');await page.locator('#translate').tap();
+    await size(320,650);await click('Friendship · Unlit');await fits();await shot('small');
+    assert.equal(await page.locator('.petal-picker [aria-pressed=true]').getAttribute('aria-label'),'Friendship · Unlit');
+    assert.equal(await page.getByRole('button',{name:'Show the way'}).count(),0);
+    await click('Back to guide');assert(await page.locator('.rose-strip').evaluate(b=>b===document.activeElement));
+    await size(768,1024);await shot('guideTablet');await click('Guest saves');await click('Moon');await close();
+    await inspectRose(0);await close();
+    await guide();await click('Guest saves');await click('Rose');await close();
+    await inspectRose(3);
+    await fits();await shot('roseTablet');await close();
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+    console.log('Roof walks, bow, bridge, eight lanterns, rose window, two languages, focus and guest isolation passed.');
+  }else{
   await page.evaluate(()=>{walkTest.book.data.charm='roof';walkTest.book.save()});
   const archiveWalk=async()=>{
     await walk([0,-3.6],[15.2,-3.6],[15.2,-5.45]);await lift('B · Garden vaults');
@@ -352,6 +409,7 @@ try{
   console.log('Guest switching, avatar and kitten restore, room reset and cancellation passed.');
   console.log('School tools, task, west tower, journal sticker and reload passed.');
   console.log('Chromium carry, inspection, dining, swing, postcard, reload and return passed.');
+  }
 }finally{
   await browser.close();
 }

@@ -1,14 +1,18 @@
+import {badge} from './petal-panel.mjs';
+import {themes} from './petals.mjs';
 import {stars,jewels,aim,aimedStar,linkStar,setLantern,turnLantern,earnedColors} from './roof-state.mjs';
 
 export const roofPages=['bridge','glass','lanterns','lawn','telescope','sight','skyview'];
 export function roofPanel({step,page,data,tr,button,element,h,line,grid,primary,show,leave,save,draw,controls,editor}){
-  const r=data.roof;
+  const r=data.roof,earned=earnedColors(data);
   function commit(){save();draw()}
   function swatches(fn,active){
     const list=element('div','',page,'swatches');
     jewels.forEach(([color,e,a],i)=>{
-      const b=button(active===i?'✓':i===0&&data.charm?'✿':'',()=>fn(i),list);
-      b.setAttribute('aria-label',tr(e,a));b.title=tr(e,a);b.setAttribute('aria-pressed',active===i);
+      const b=button(active===i?'✓':'',()=>fn(i),list);
+      if(active!==i)b.append(badge(i,earned.includes(i)));
+      b.setAttribute('aria-description',tr(themes[i][0],themes[i][1]));
+      b.setAttribute('aria-label',tr(e,a));b.title=tr(e,a)+' · '+tr(themes[i][0],themes[i][1]);b.setAttribute('aria-pressed',active===i);
       b.style.setProperty('--tint','#'+color.toString(16).padStart(6,'0'));
     });
   }
@@ -16,9 +20,10 @@ export function roofPanel({step,page,data,tr,button,element,h,line,grid,primary,
     h('Light the skybridge','نوّري جسر السماء');
     line('Choose a tile or walk over the glass jewels beside the rail.','اختاري لون أو امشي على البلاط الملوّن بجانب السور.');
     swatches(i=>{controls.flash(i);commit()},r.tile);
-    if(earnedColors(data).length){
-      button(tr('✿ Echo my School petal','✿ لوّني الجسر ببتلة المدرسة'),()=>{
-        controls.flash(earnedColors(data)[0]);commit();
+    for(const i of earned){
+      const [e,a]=themes[i];
+      button(tr('✿ Echo '+e,'✿ لوّني الجسر ببتلة '+a),()=>{
+        controls.flash(i);commit();
       });
     }
     primary('Look through the glass','بصّي من خلال الزجاج',()=>show('glass'));
@@ -28,7 +33,11 @@ export function roofPanel({step,page,data,tr,button,element,h,line,grid,primary,
     primary('Back to the rail','ارجعي للسور',()=>show('bridge'));
   }else if(step==='lanterns'){
     h('Lantern garden','حديقة الفوانيس');
-    line('Pick a pot, then plant a color.','اختاري مكان الفانوس وبعدها لونه.');
+    const count=r.beds.filter(b=>b.color>=0).length;
+    const status=element('p',r.pattern?tr('Calm petal lit','أضأتِ بتلة الهدوء'):
+      tr('Pick a pot, then plant a color.','اختاري مكان الفانوس وبعدها لونه.'),page);
+    status.append(' · '+count+' / '+r.beds.length);
+    status.setAttribute('role','status');
     const row=element('div','',page,'pots');
     r.beds.forEach(({color},i)=>{
       const b=button(String(i+1),()=>{editor.pot=i;draw()},row,editor.pot===i?'chosen':'');

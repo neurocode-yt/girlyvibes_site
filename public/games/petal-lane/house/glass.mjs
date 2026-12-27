@@ -1,3 +1,4 @@
+import {rosePainter} from './petals.mjs';
 const T=THREE, tau=Math.PI*2;
 function circle(g,x,y,r,fill,edge,width) {
   g.beginPath();g.arc(x,y,r,0,tau);g.fillStyle=fill;g.fill();
@@ -45,7 +46,7 @@ export function glass() {
     for(let y=0;y<w;y+=16)for(const x of [22,494])circle(g,x,y,3,'#f5d3ae');
   });
   for(const t of [oak,tile,carpet])t.wrapS=t.wrapT=T.RepeatWrapping;
-  const lace=Art.texture(1024,1024,(g,w)=>{
+  function leadwork(g){
     g.translate(512,512);
     const glow=g.createRadialGradient(0,0,24,0,0,480);
     glow.addColorStop(0,'#fffce3');glow.addColorStop(.34,'#fff2c1');glow.addColorStop(.68,'#ffabbc');glow.addColorStop(1,'#d5577b');
@@ -73,9 +74,13 @@ export function glass() {
     circle(g,0,0,128,'#ffecd1','#a2543b',9);circle(g,0,0,111,'#fff8c9','#df8c52',7);
     g.beginPath();g.moveTo(0,74);g.bezierCurveTo(-158,-31,-46,-119,0,-52);g.bezierCurveTo(46,-119,158,-31,0,74);
     g.fillStyle='#de3666';g.fill();g.stroke();
-  });
+  }
+  // Reuse the same canvas for every window and the floor reflection.
+  const lace=Art.texture(1024,1024,()=>{});
+  const paintRose=rosePainter(lace,leadwork);
+  paintRose(0);
   const stained=new T.MeshBasicMaterial({map:lace,side:T.DoubleSide,transparent:true});
-  const pool=new T.MeshBasicMaterial({map:lace,transparent:true,opacity:.56,depthWrite:false,color:0xffb4bc});
+  const pool=new T.MeshBasicMaterial({map:lace,transparent:true,opacity:.69,depthWrite:false,color:0xffeeee});
   const sky=Art.texture(1024,1024,(g,w,h)=>{
     const c=g.createLinearGradient(0,0,0,h);for(const [i,v] of [[0,'#544685'],[.26,'#a48fc9'],[.415,'#ffadad'],[.49,'#ffe3b6'],[.59,'#d9a2aa'],[1,'#7f9275']])c.addColorStop(i,v);
     g.fillStyle=c;g.fillRect(0,0,w,h);
@@ -87,7 +92,7 @@ export function glass() {
       g.fillStyle=i%2?'#fff1cf25':'#f49bba22';g.beginPath();g.ellipse(x,y,28+rng()*135,2+rng()*8,0,0,tau);g.fill();
     }
   });
-  return {tile,oak,carpet,stained,pool,sky};
+  return {tile,oak,carpet,stained,pool,sky,paintRose};
 }
 
 export function surfaces(kit,tex){

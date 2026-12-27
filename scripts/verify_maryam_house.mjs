@@ -144,3 +144,73 @@ while(car.active){
 withKitten(0,-5.4);assert.equal(near(p),'telescope');
 assert.equal(companion(p,true).following,true);
 console.log('Kitten down and up the gallery, along the bridge and in the moving lift passed.');
+
+import {onRoof,roofRails,tileAt,tileX} from '../public/games/petal-lane/house/roof-plan.mjs';
+import {restoreRoof,linkStar,aim,stars,setLantern,turnLantern,earnedColors} from '../public/games/petal-lane/house/roof-state.mjs';
+
+// Approach each opening from its stair tower, turn both corners and
+// walk along the clear glass to the other tower. Try crossing each guard.
+for(const s of [-1,1]){
+  place(s*20.6,3,-14.8);
+  to(s*17.86,-14.8);to(s*17.86,11);to(s*12.5,11);to(s*12.5,23.9);
+  to(0,23.9);assert.equal(near(p),'bridge');approx(p.y,3*rise);
+  to(-s*12.5,23.9);to(-s*12.5,11);to(-s*17.86,11);
+  to(-s*17.86,-14.8);to(-s*20.6,-14.8);
+  place(s*12.5,3,19.4);walk(s*6,0);assert(Math.abs(p.x)<14.12);
+  walk(-s*7,0);assert(Math.abs(p.x)>10.91);
+  place(s*17.86,3,11);walk(0,9);assert(p.z<15.05);
+}
+for(const [x,z,u,v] of roofRails){
+  const a=(x+u)/2,b=(z+v)/2;
+  const dx=x===u?1:0,dz=v===z?1:0;
+  const sign=onRoof(a+dx,b+dz)?1:-1;
+  place(a+sign*dx,3,b+sign*dz);
+  walk(-dx*sign*3,-dz*sign*3);
+  assert(onRoof(p.x,p.z));
+  assert((p.x-a)*dx*sign+(p.z-b)*dz*sign>.36);
+}
+place(lift.x,3,lift.stop);follow('bridge');follow('lanterns');follow('telescope');
+place(-12.5,3,26.7);follow('suite','lift');
+for(let i=0;i<8;i++){
+  assert.equal(tileAt(tileX(i),22.25),i);
+  assert.equal(tileAt(tileX(i),23.9),-1);
+}
+console.log('Both tower routes, pitched roofs, 11 guards, glass, 8 jewels and all roof directions passed.');
+
+values.set(key,JSON.stringify({charm:'roof',bedding:2,bow:true,lang:'ar'}));
+const old=memories(store);
+assert.equal(old.data.roof.links,0);assert.equal(old.data.bow,true);
+assert.deepEqual(earnedColors(old.data),[0,6]);
+assert.deepEqual(earnedColors({court:{mark:true}}),[6]);
+assert.deepEqual(earnedColors({archive:{mark:true},bow:true}),[6]);
+assert.deepEqual(earnedColors({charm:'held'}),[0]);
+const fresh={roof:restoreRoof(),bow:false};
+assert.deepEqual(earnedColors(fresh),[]);
+aim(fresh.roof,...stars[0]);assert(!linkStar(fresh));
+fresh.roof.open=true;fresh.roof.focus=.98;assert(!linkStar(fresh));
+fresh.roof.focus=.55;
+for(const i of [2,2,0]){
+  aim(fresh.roof,...stars[i]);assert(linkStar(fresh));assert(!fresh.bow);
+}
+assert.equal(fresh.roof.links,5);
+fresh.roof=restoreRoof(JSON.parse(JSON.stringify(fresh.roof)));
+aim(fresh.roof,...stars[1]);assert(linkStar(fresh));assert(fresh.bow);
+old.data.roof=fresh.roof;
+old.data.roof.tile=4;
+for(let i=0;i<5;i++){setLantern(old.data.roof,i,i+2);turnLantern(old.data.roof,i,-1)}
+const earlier=restoreRoof({beds:old.data.roof.beds.slice(0,5)});
+assert.deepEqual(earlier.beds.map(b=>b.color),[2,3,4,5,6,-1,-1,-1]);
+assert.equal(earlier.beds[4].turn,7);assert(!earlier.pattern);
+for(let i=5;i<8;i++){setLantern(old.data.roof,i,(i+2)%8)}
+assert.deepEqual(earnedColors(old.data),[0,4,6]);
+assert(old.save());const restored=memories(store);assert.deepEqual(restored.data,old.data);
+turnLantern(restored.data.roof,0,1);assert.equal(restored.data.roof.beds[0].turn,0);
+setLantern(restored.data.roof,3,-1);assert.equal(restored.data.roof.beds[3].color,-1);
+assert.deepEqual(earnedColors(restored.data),[0,4,6]);
+assert(restored.save());
+const after=memories(store);assert.deepEqual(earnedColors(after.data),[0,4,6]);
+assert(after.choose('moon'));assert.deepEqual(earnedColors(after.data),[]);
+assert(after.choose('rose'));assert.deepEqual(earnedColors(after.data),[0,4,6]);
+assert.deepEqual(restoreRoof({beds:[null,{turn:9,color:31}],az:'no',tile:10,links:15}),restoreRoof());
+assert.equal(values.get('petal-lane.street.v1'),'untouched');
+console.log('Dome, aim, focus, repeat stars, three petals, eight lanterns, shade rotation, old and damaged saves passed.');

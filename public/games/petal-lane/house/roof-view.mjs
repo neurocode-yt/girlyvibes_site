@@ -8,7 +8,9 @@ export function roofCamera(camera,page,card){
   const below=b.width>w*.52;
   const width=below?w:Math.max(130,b.left),height=below?Math.max(100,b.top):h;
   let pos,target,span;
-  if(page==='bridge'){
+  if(page==='rose'){
+    pos=[0,rise+2.35,-1.3];target=[0,rise+2.35,-6.33];span=61;
+  }else if(page==='bridge'){
     pos=[10.02,y+3.1,24.67];target=[3.4,y+.44,23.39];span=63;
   }else if(page==='glass'){
     pos=[6.6,y+1.84,23.58];target=[6.6,-.4,26];span=39;

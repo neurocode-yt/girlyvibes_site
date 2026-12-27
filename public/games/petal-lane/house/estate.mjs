@@ -1,3 +1,4 @@
+import {themes} from './petals.mjs';
 import {makePantry} from './pantry.mjs';
 import {atelier,ink} from './atelier.mjs';
 import {glass,surfaces} from './glass.mjs';
@@ -289,9 +290,18 @@ export function estate(scene,plan) {
   const petals=[];
   for(let i=0;i<8;i++){
     const a=i*pi/4;
-    const m=mesh(new T.SphereGeometry(1,22,12),new T.MeshPhongMaterial({color:0xffd7d7}),2.22*Math.sin(a),.032,3.2+2.22*Math.cos(a),0,a);
-    m.scale.set(.13,.018,.37);petals.push(m);
+    const m=mesh(new T.SphereGeometry(1,22,12),new T.MeshPhongMaterial({color:0xffd7d7}),3.55*Math.sin(a),.032,3.2-3.55*Math.cos(a),0,-a);
+    m.scale.set(.10,.018,.15);petals.push(m);
   }
+  // A small gilded setting points to the selected pane in the guide.
+  // Its own mesh keeps browsing separate from the earned colors on the floor.
+  const setting=group(0,rise+2.35,-6.29);
+  inGroup(setting,()=>{
+    mesh(new T.TorusGeometry(.334,.021,8,48),new T.MeshBasicMaterial({color:0x773255}),0,0,0);
+    mesh(new T.TorusGeometry(.334,.014,8,48),new T.MeshBasicMaterial({color:0xfff8ab}),0,0,.018);
+    for(let i=0;i<8;i++)pearl(.332*Math.sin(pi*i/4),.332*Math.cos(pi*i/4),.045,.036,i%2?gold:white);
+  });
+  setting.visible=false;
   // Tiered chandelier of cast brass, hand-blown candle cups and cut glass drops.
   post(0,8.98,2,.056,1.25,brass);
   for(const [y,r,n] of [[8.23,.93,10],[7.68,1.67,16],[7.1,1.04,12],[6.77,.49,8]]) {
@@ -357,23 +367,33 @@ export function estate(scene,plan) {
   rooms.pantry=makePantry(kit,floors[1]);
   const roofWalk=rooftop(kit,floor);
   kit.finish();
-  return {cab, doors, gates, petals, rooms, roofWalk, update(p,time,open,petal,day){
+  return {cab, doors, gates, petals, rooms, roofWalk, update(p,time,open,mask,day,selected=-1){
+    setting.visible=selected>=0;
+    if(setting.visible){
+      const angle=selected*pi/4,rad=2.09*244/512;
+      setting.position.set(rad*Math.sin(angle),rise+2.35+rad*Math.cos(angle),-6.29);
+    }
     const inside=p.z<17.2&&p.z>-17.2;
     exterior.visible=p.z>12||p.y>rise*2;
     const low=Math.floor(p.y/rise),high=Math.ceil(p.y/rise);
     for(let i=0;i<floors.length;i++){
       const f=i-1;
-      floors[i].visible=!inside||f>=low&&f<=high||
+      floors[i].visible=(setting.visible&&f===1)||!inside||f>=low&&f<=high||
         (p.y<=rise&&f===0)||(p.y>=0&&p.y<=rise&&f===1);
       slabs[i].visible=floors[i].visible||f===high+1||f===2&&p.y<=rise;
     }
     for(const {g,s} of stairGroups)g.visible=s.central?p.y<=rise:
       s.level>=low-1&&s.level<=high;
     for(const {pivot,side,level} of doors)pivot.rotation.y=level===p.floor?side*open*1.5:0;
-    petals[0].material.color.set(petal?0xab76ed:0xffded5);
-    petals[0].material.emissive.set(petal?0x8336cf:0x000000);
-    petals[0].scale.set(petal?.45:.13,.034,petal?.92:.37);
-    medallion.material.opacity=(.5+.11*Math.sin(time*.86))*(petal?1.25:1);
+    if(tex.paintRose(mask)){
+      petals.forEach((m,i)=>{
+        const lit=mask&(1<<i),c=themes[i][2];
+        m.material.color.set(lit?c:0xffded5);
+        m.material.emissive.set(lit?c:0).multiplyScalar(.46);
+        m.scale.set(lit?.19:.10,lit?.044:.018,lit?.26:.15);
+      });
+    }
+    medallion.material.opacity=(mask?.78:.69)+.055*Math.sin(time*.86);
     sunset?.material.color.setRGB(.18+.82*day,.19+.81*day,.42+.58*day);
     ambient.intensity=1.27+.5*day;
     sun.intensity=.43+.96*day;

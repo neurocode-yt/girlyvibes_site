@@ -1,3 +1,4 @@
+import {petalMask} from './petals.mjs';
 import {ink} from './atelier.mjs';
 import {rise,clamp} from './layout.mjs';
 import {columns,roofRails,scopeZ,tileX} from './roof-plan.mjs';
@@ -100,7 +101,7 @@ export function rooftop(kit,floor){
   }
 
   function garden(){
-    // Five flower boxes project beyond the front moulding. Their glass shades
+    // Eight flower boxes project beyond the front moulding. Their glass shades
     // have a second, downward-facing lens visible from the lawn.
     floor(-11.7,27.25,y,5.6,2.1,'oak');
     box(-11.7,y+.29,28.024,5.51,.48,.55,shell);
@@ -110,8 +111,8 @@ export function rooftop(kit,floor){
       ball(x,h,28.18,.217,.234,.237,j%2?leaf:moss);
       bloom(x,h+.094,28.37,.128,j%2?pink:white);
     }
-    for(let i=0;i<5;i++){
-      const x=-13.88+i*1.09;
+    for(let i=0;i<jewels.length;i++){
+      const x=-11.7+(i-3.5)*.69;
       post(x,y+.59,27.87,.294,.28,cream);
       post(x,y+.758,27.87,.315,.067,brass);
       post(x,y+.805,27.87,.247,.034,dark);
@@ -121,7 +122,7 @@ export function rooftop(kit,floor){
         post(0,.414,0,.057,.87,brass);
         beam(0,.85,0,0,1.09,.97,.054,brass);
         for(let j=0;j<3;j++)pearl(0,.356+.226*j,0,.088,gold);
-        cap=group(0,1,.95);
+        cap=group(0,1,.95);cap.scale.setScalar(.81);
         inGroup(cap,()=>{
           const mat=new T.MeshBasicMaterial({color:gold});
           globe=mesh(new T.CylinderGeometry(.293,.209,.64,8),mat,0,0,0);
@@ -140,7 +141,7 @@ export function rooftop(kit,floor){
           heart(0,.106,.419,.141,berry);
         });
       });
-      lamps.push({frame,cap,mat:globe.material,halo:halo(frame,0,.88,.95,2.42)});
+      lamps.push({frame,cap,mat:globe.material,halo:halo(frame,0,.88,.95,1.64)});
     }
     // This patch is flush with the walkable court and clear of its return path.
     box(-12.3,-.954,33.77,13.7,.025,6.31,moss);
@@ -220,7 +221,7 @@ export function rooftop(kit,floor){
   }
 
   inGroup(root,()=>{bridge();garden();observatory()});
-  let progress=0,age=99,choice=0,origin=0,wasReduced=false;
+  let progress=0,age=99,choice=-1,origin=0,wasReduced=false;
   function flash(i){
     if(i<0||i>=keys.length)return;
     choice=i;age=0;origin=tileX(i);
@@ -246,13 +247,16 @@ export function rooftop(kit,floor){
       halo.material.opacity=.38+.59*(1-day);
       cap.rotation.y=turn*pi/4;
     });
+    const mask=petalMask(state);
     keys.forEach((m,i)=>{
       const active=i===r.tile;
-      m.material.emissive.set(jewels[i][0]).multiplyScalar(active?.52:i===0&&state.charm?.29:.037);
+      m.material.emissive.set(jewels[i][0]).multiplyScalar(active?.52:(mask&(1<<i))?.29:.037);
     });
-    if((age<=4||reduced!==wasReduced)&&r.tile>=0){
-      age+=dt;wasReduced=reduced;
-      const tint=color.clone().set(jewels[choice][0]);
+    const restored=r.tile!==choice;
+    if(restored){choice=r.tile;age=99}
+    if(restored||((age<=4||reduced!==wasReduced)&&choice>=0)){
+      age=reduced?99:age+dt;wasReduced=reduced;
+      const tint=color.clone().set(choice<0?darkLamp:jewels[choice][0]);
       for(let i=0;i<146;i++){
         const dist=Math.abs((i%73-36)*.31-origin);
         const glow= reduced?1:clamp(1-Math.abs(dist-8.1*age)/3.5,0,1);

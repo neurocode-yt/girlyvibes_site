@@ -1,29 +1,32 @@
+import {themes,litIndices,petalMask} from './petals.mjs';
 // Only explicit choices are saved. Older house saves have no roof object.
-export const jewels=[
-  [0xb388f5,'Lilac','ليلكي'],[0xfd6584,'Rose','وردي'],[0xffa564,'Apricot','مشمشي'],
-  [0xffda62,'Honey','عسلي'],[0x66d1ab,'Mint','نعناعي'],[0x64cfee,'Sky','سماوي'],
-  [0x879afa,'Iris','سوسني'],[0xf48acb,'Peony','فوشيا'],
+const names=[
+  ['Lilac','ليلكي'],['Rose','وردي'],['Apricot','مشمشي'],['Honey','عسلي'],
+  ['Mint','نعناعي'],['Sky','سماوي'],['Iris','سوسني'],['Peony','فوشيا'],
 ];
+export const jewels=themes.map((t,i)=>[t[2],...names[i]]);
 export const stars=[[-.74,.38],[0,-.42],[.74,.38]];
 const limit=(n,min,max,fallback)=>Number.isFinite(n)?Math.max(min,Math.min(n,max)):fallback;
 const integer=(v,max,fallback=-1)=>Number.isInteger(v)&&v>=0&&v<=max?v:fallback;
 export function restoreRoof(raw){
   const old=raw||{};
+  const beds=themes.map((_,i)=>({
+    color:integer(old.beds?.[i]?.color,7),turn:integer(old.beds?.[i]?.turn,7,0)
+  }));
   return {
-    // Bit 0 is School. Other themes stay unearned until their own activities exist.
     tile:integer(old.tile,7),open:old.open===true,links:integer(old.links,7,0),
     az:limit(old.az,-1,1,0),alt:limit(old.alt,-1,1,0),focus:limit(old.focus,0,1,.55),
-    beds:Array.from({length:5},(_,i)=>({
-      color:integer(old.beds?.[i]?.color,7),turn:integer(old.beds?.[i]?.turn,7,0)
-    })),
+    beds,pattern:old.pattern===true||beds.every(b=>b.color>=0),
   };
 }
 export function earnedColors(data){
-  return data.charm?[0]:[];
+  return litIndices(petalMask(data));
 }
 export function setLantern(r,i,color){
   if(!r.beds[i]||!Number.isInteger(color)||color< -1||color>7)return;
   r.beds[i].color=color;
+  // Replanting a pot never takes away the guest's Calm petal.
+  if(r.beds.every(b=>b.color>=0))r.pattern=true;
 }
 export function turnLantern(r,i,direction){
   const lamp=r.beds[i];

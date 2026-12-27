@@ -1,3 +1,4 @@
+import {petalMask} from './petals.mjs';
 import {pantryCamera} from './pantry.mjs';
 import {breakfastCamera} from './kitchen.mjs';
 import {studyCamera} from './school-tools.mjs';
@@ -204,7 +205,7 @@ function view(dt) {
   if(Object.hasOwn(tables,ui.step)){
     tableCamera(camera,ui.step,$('card'));return true;
   }
-  if(roofPages.includes(ui.step)){
+  if(ui.step==='rose'||roofPages.includes(ui.step)){
     roofCamera(camera,ui.step,$('card'));return true;
   }
   if(camera.view?.enabled){camera.clearViewOffset();resize()}
@@ -263,7 +264,7 @@ function draw(now,frameTime) {
   if(home.rooms.archive.update(dt,ui.step==='archive'?ui.editor.archive:null,state,reduced.matches))ui.refresh();
   const fountain=ui.step==='fountain'?ui.editor.court:null;
   if(home.rooms.court.update(state,dt,fountain,reduced.matches,p,time))ui.refresh();
-  home.update(p,reduced.matches?0:time,open,!!state.charm,day);
+  home.update(p,reduced.matches?0:time,open,petalMask(state),day,ui.step==='rose'?(ui.editor.petal??0):-1);
   const charm=home.rooms.charm;
   charm.visible=!!state.charm;
   if(state.charm==='held')charm.position.set(p.x+.42*Math.cos(avatar.facing),p.y+.94,p.z-.42*Math.sin(avatar.facing));
@@ -285,7 +286,7 @@ function draw(now,frameTime) {
   const seated=ui.step==='sit',pose=seated?{...avatar}:avatar;
   home.rooms.pavilion.update(dt,state.awning,ui.editor.turn,seated,reduced.matches,pose);
   animate(pose);
-  if(['archive','fountain','library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
+  if(['rose','archive','fountain','library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
   // The outdoor character casts a long directional decal at valley height.
   // Leave the small contact shadow on the actual landing.
   for(const o of actor.children)if(o.isMesh&&o.position.y===.06)o.visible=false;
@@ -321,7 +322,7 @@ if(link){
     },
     outside(t,day){
       home.rooms.court.update(book.data,0,null,reduced.matches,null,t);
-      home.update({x:0,y:-.96,z:38,floor:0},reduced.matches?0:t,0,!!book.data.charm,day);
+      home.update({x:0,y:-.96,z:38,floor:0},reduced.matches?0:t,0,petalMask(book.data),day);
     },
   };
 }

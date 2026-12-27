@@ -33,7 +33,7 @@ export async function connectGarden({scene,renderer,ui,sky,character,updateCat,u
   scene.add(stage);
   const garden=new THREE.Group();scene.add(garden);
   const bike=roseWalk(garden,site);
-  const hud=document.getElementById('hud');
+  const hud=document.getElementById('hud'),stick=document.getElementById('stick');
   const worldActor={};
   function animate(avatar){
     Object.assign(worldActor,avatar);
@@ -42,6 +42,9 @@ export async function connectGarden({scene,renderer,ui,sky,character,updateCat,u
     character(worldActor);
   }
   function render(camera,p,step,dt){
+    // The movement stick belongs to the valley, outside the house's shadow
+    // root. Give the camera its full viewport while a room sheet is open.
+    if(stick.hidden!==!!step)stick.hidden=!!step;
     const sheltered=Math.abs(p.z)<17.2 && p.y<14.35;
     const preview=step==='lawn';
     const clock=preview?{...s.sky,minute:1320}:s.sky;
@@ -85,7 +88,7 @@ export async function connectGarden({scene,renderer,ui,sky,character,updateCat,u
       leaveCourt(site,p,s);
       game.exit(s);
       s.inHouse=false;root.host.hidden=true;
-      hud.classList.remove('visiting');
+      hud.classList.remove('visiting');stick.hidden=false;
       ui.viewIcon();ui.bikeIcon();
       Town.save();
     }
