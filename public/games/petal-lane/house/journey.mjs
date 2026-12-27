@@ -9,6 +9,7 @@ export function memories(store) {
   const saved=readSave(key,store);
   const data={
     charm:['suite','held','roof'].includes(saved.charm)?saved.charm:null,
+    bedding:[0,1,2,3].includes(saved.bedding)?saved.bedding:0,
     bow:saved.bow===true, lamp:saved.lamp!==false,water:saved.water!==false,
     lang:saved.lang==='ar'?'ar':'en',
   };
@@ -43,7 +44,7 @@ export function near(p) {
   for(const [id,[f,x,z]] of Object.entries(spots)){
     if(id==='guest'&&p.withKitten)continue;
     const d=Math.hypot(p.x-x,p.z-z);
-    if(f===p.floor&&d<distance&&d<(id==='fountain'?4.42:id==='guest'?2.32:3.04)){
+    if(f===p.floor&&d<distance&&d<(id==='fountain'?4.42:id==='guest'?2.32:id==='bed'?4.08:3.04)){
       best=id;distance=d;
     }
   }

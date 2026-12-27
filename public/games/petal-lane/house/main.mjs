@@ -144,6 +144,13 @@ function resize(){
 // between frames clears it, particularly during a phone rotation.
 let viewWidth=0,viewHeight=0,pixelRatio=0;
 function view(dt) {
+  if(ui.step==='bed'){
+    const [,x,z]=spots.bed;
+    const portrait=innerWidth<=620&&innerHeight>480;
+    camera.position.set(x+.77,2*rise+2.47,z+7.1);
+    camera.lookAt(x+(portrait?0:Math.min(3.3,camera.aspect*2.26)),2*rise+(portrait?.44:1.91),z);
+    return true;
+  }
   if(['school','pack','won'].includes(ui.step)){
     camera.position.set(-14.52,rise+2.22,5.19);
     camera.lookAt(-14.6+(innerWidth>620||innerHeight<=480?Math.min(1.37,1.15*camera.aspect):0),
@@ -180,6 +187,7 @@ function draw(now) {
   const state=book.data;
   lamp.intensity=state.lamp?3.4:0;
   home.rooms.bulbs[0].material.color.set(state.lamp?0xffde89:0xb97a6e);
+  home.rooms.bedding(state.bedding);
   home.rooms.water(state.water,dt);
   home.update(p,reduced.matches?0:time,open,!!state.charm,day);
   const charm=home.rooms.charm;

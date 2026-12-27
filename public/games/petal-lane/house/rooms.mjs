@@ -1,3 +1,4 @@
+import {canopy} from './canopy.mjs';
 import {ink} from './atelier.mjs';
 import {rise,spots} from './layout.mjs';
 
@@ -275,7 +276,8 @@ export function furnish(kit,tex,floor,plan,floors) {
       for(const z of [-5,5,14])bouquet(side*8,rise*3,z,1.19);
     }
   });
-  return {charm,bulbs,water(on,dt){
+  const bedding=canopy(kit,floor,floors[3]);
+  return {charm,bulbs,bedding,water(on,dt){
     jets.visible=drops.visible=on;
     valve.rotation.z=THREE.MathUtils.damp(valve.rotation.z,on?0:2.7,7,dt);
   },update(p,t,day){

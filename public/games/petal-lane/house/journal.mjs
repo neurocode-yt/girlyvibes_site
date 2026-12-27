@@ -11,7 +11,7 @@ export function journal(p,book,car,controls,plan) {
   const en=()=>data.lang==='en';
   const tr=(e,a)=>en()?e:a;
   const title=id=>({
-    desk:tr('Invitation','الدعوة'),guest:tr('Pet the kitten','لاعبي القطة'),suite:tr('My desk','مكتبي'),
+    bed:tr('Canopy bed','السرير الملكي'),desk:tr('Invitation','الدعوة'),guest:tr('Pet the kitten','لاعبي القطة'),suite:tr('My desk','مكتبي'),
     school:tr('Violet schoolbag','الحقيبة البنفسجية'),telescope:tr('Telescope','التلسكوب'),
     lift:tr('East lift','المصعد الشرقي'),fountain:tr('Rose fountain','نافورة الورد'),
   })[id]||'';
@@ -63,7 +63,7 @@ export function journal(p,book,car,controls,plan) {
   function draw() {
     const focus=Array.from(page.querySelectorAll('button')).indexOf(document.activeElement);
     page.replaceChildren();
-    card.classList.toggle('study',['school','pack','won'].includes(step));
+    card.classList.toggle('study',['school','pack','won','bed'].includes(step));
     $('chapter').textContent=step==='pack'||step==='school'?tr('School Studio','مرسم المدرسة'):tr('Maryam House','بيت مريم');
     const h=(e,a)=>{element('h1',tr(e,a)).id='heading'};
     const line=(e,a)=>element('p',tr(e,a));
@@ -143,6 +143,16 @@ export function journal(p,book,car,controls,plan) {
         desk?'تعليقة القلب على مكتب جناحك. خدي المصعد الشرقي للطابق الثاني.':held?'تعليقة القلب معاكِ.':'تعليقة القلب عند التلسكوب.');
       primary('Keep exploring','كمّلي الاستكشاف',()=>select(tour?(desk?'suite':'telescope'):'',tour));
       button(tr('Pack again','لعبيها تاني'),()=>{round=schoolRound(data);show('school')});
+    } else if(step==='bed'){
+      h('Choose your quilt','اختاري لون اللحاف');
+      line('Your lamps and cushions will match.','الأباجورات والمخدات هتاخد نفس اللون.');
+      const g=grid();
+      tr(['Rose','Lilac','Mint','Apricot'],['وردي','ليلكي','نعناعي','مشمشي']).forEach((name,i)=>{
+        const b=button(name,()=>{data.bedding=i;save();draw()},g,data.bedding===i?'chosen':'');
+        b.setAttribute('aria-pressed',data.bedding===i);
+        b.style.borderBottom='6px solid '+['#ed87aa','#b79ae6','#61bba9','#e9aa68'][i];
+      });
+      primary('Done','تم',leave);
     } else if(step==='suite'){
       h('My keepsake tray','صينية الذكريات');
       if(!data.charm||roof){
