@@ -1,3 +1,4 @@
+import {guardPavilion,swing} from './pavilion-plan.mjs';
 import {tables} from './placement.mjs';
 import {terraceWalls,walkTerrace} from './terrace.mjs';
 import {guardRoof,onRoof,scopeZ} from './roof-plan.mjs';
@@ -13,7 +14,7 @@ export const levels = [
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export const lift = { x: 15.2, z: -8.5, stop: -5.45 };
 export const spots = {
-  ...tables,
+  swing,...tables,
   bridge:[3,0,23.9], lanterns:[3,-11.7,26.54],
   fountain: [0, 6.6, 26], desk: [0, -3.69, 10.7], school: [1, -14.6, 2],
   bed: [2, -5.75, 1.62], suite: [2, -6, 9.3], telescope: [3, 0, scopeZ], guest: [1, -3.4, -4.5],
@@ -78,6 +79,7 @@ export function makePlan(connected=false) {
     block(side*4.8,34,.6,.6,-1,4);
   }
   guardRoof(block,3*rise);
+  guardPavilion(block,3*rise);
   terraceWalls(block,rise);
   if(connected){
     for(const side of [-1,1])block(side*13.725,37,20.55,.3,-1,1.3);
