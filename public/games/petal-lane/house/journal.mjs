@@ -1,3 +1,4 @@
+import {courtPanel} from './court-panel.mjs';
 import {libraryPanel} from './library-panel.mjs';
 import {pantryPanel} from './pantry-panel.mjs';
 import {newBatch,cook,canPull} from './breakfast.mjs';
@@ -62,6 +63,7 @@ export function journal(p,book,car,controls,plan,root=document) {
   }
   function show(id){
     controls.stop();
+    editor.court=id==='fountain'?{detail:'court',ready:false}:null;
     editor.reader=id==='library'?{}:null;
     editor.batch=id==='breakfast'?newBatch():null;
     editor.drawer=editor.door=editor.blocked=false;
@@ -94,7 +96,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       img.src=editor.photo;img.alt=tr('Fountain postcard','بطاقة النافورة');
     }else{editor.shutter=step==='postcard'&&editor.shutter;editor.photo=null}
 
-    card.classList.toggle('rooftop',step==='library'||step==='pantry'||step==='breakfast'||step==='tools'||step==='inspect'||pavilion||table||roofPages.includes(step));
+    card.classList.toggle('rooftop',step==='fountain'||step==='library'||step==='pantry'||step==='breakfast'||step==='tools'||step==='inspect'||pavilion||table||roofPages.includes(step));
     card.classList.toggle('study',roofPages.includes(step)||['school','pack','won','bed'].includes(step));
     $('chapter').textContent=step==='pack'||step==='school'?tr('School Studio','مرسم المدرسة'):tr('Maryam House','بيت مريم');
     const h=(e,a)=>{element('h1',tr(e,a)).id='heading'};
@@ -237,12 +239,7 @@ export function journal(p,book,car,controls,plan,root=document) {
         controls.friend.toggle();if(trail==='guest')trail='';leave();
       });
     } else if(step==='fountain'){
-      h('A rose in the water','وردة في الماء');
-      line('A little heart glints beneath the spray. There’s another in the hall behind the double doors.','قلب صغير يلمع تحت رذاذ الماء. هناك قلب آخر في البهو خلف الباب الكبير.');
-      button(data.water?tr('Close the valve','أغلقي الصمام'):tr('Open the valve','افتحي الصمام'),()=>{
-        data.water=!data.water;save();draw();
-      });
-      primary('Find the letter','ابحثي عن الرسالة',()=>select('desk'));
+      courtPanel({editor,data,tr,h,line,grid,button,primary,save,draw,select});
     }
     if(saveIssue)explain('Saving is unavailable. You can still play this session.','الحفظ غير متاح. تقدري تكمّلي اللعب في الجلسة دي.');
     // Keep focus on the safe button when asking to erase anything.
@@ -317,7 +314,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     }
     return b;
   }
-  return {editor,capture,breakfast,map:()=>show('guide'),get draft(){return editor.draft},get step(){return step},interact,update,msg,tr,help(){
+  return {editor,capture,breakfast,refresh:draw,map:()=>show('guide'),get draft(){return editor.draft},get step(){return step},interact,update,msg,tr,help(){
     msg(tr('Walk with WASD or the stick · Drag to look · Find the letter on your left',
       'تحرّكي بالعصا واسحبي لتغيير اتجاه النظر · الرسالة على يسارك'),7800);
   }};

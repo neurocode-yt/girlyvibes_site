@@ -65,7 +65,7 @@ export function guestPanel({book,step,editor,tr,h,grid,button,primary,line,expla
       kitchen:['Close the window and tidy the island. If the tray is here, restore its pancakes and lilac napkin.','أغلقي النافذة ورتّبي الطاولة. إذا كانت الصينية هنا، سيعود البان كيك والمنديل الليلكي.'],
       school:['Light the lamp, zip the case and remove the reminder.','أضيئي المصباح وأغلقي المقلمة وامسحي التذكير.'],
       suite:['Restore the blush quilt and tidy the table. Any sticker on the journal goes into your pocket.','أعيدي اللحاف الوردي ورتّبي الطاولة. يعود ملصق الدفتر إلى جيبك.'],
-      court:['Turn the fountain back on.','شغّلي النافورة من جديد.'],
+      court:['Restart the fountain, wheel and boat. Keep any stars you found.','أعيدي تشغيل النافورة واضبطي العجلة والقارب. ستبقى النجمات التي وجدتها.'],
       pavilion:['Open the awning and tidy the table.','افتحي المظلّة ورتّبي الطاولة.'],
     };
     line(...changes[id]);

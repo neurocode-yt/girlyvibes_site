@@ -1,3 +1,4 @@
+import {fountainCourt} from './fountain.mjs';
 import {storyLibrary} from './library.mjs';
 import {schoolTools} from './school-tools.mjs';
 import {pavilion} from './pavilion.mjs';
@@ -75,12 +76,7 @@ export function furnish(kit,tex,floor,plan,floors) {
       bloom(x,y,17.64,.19,i%2?blush:pink);
     }
   }
-  const drops=group(6.6,-.96,26),jets=group(),valve=group(6.6,-.41,28.74);
-  inGroup(valve,()=>{
-    hoop(0,0,0,.27,brass);
-    for(let i=0;i<6;i++)beam(0,0,0,.26*Math.sin(i*pi/3),.26*Math.cos(i*pi/3),0,.022,gold);
-    ball(0,0,0,.092,.092,.079,velvet);pearl(0,.266,.045,.055,berry);
-  });
+  const court=fountainCourt(kit);
   local(6.6,-.96,26,0,()=>{
     shade(0,0,0,7,7);
     for(const [y,r,h,c] of [[.16,2.63,.3,shell],[.36,2.52,.25,cream],[.52,2.65,.13,brass],
@@ -95,25 +91,7 @@ export function furnish(kit,tex,floor,plan,floors) {
         pearl(0,.054,.19,.093,cream);
         ball(0,-.29,1.327,.29,.198,.094,cream);heart(0,-.28,1.422,.24,berry);
       });
-      bloom(x*2.49,.754,z*2.49,.114,i%2?pink:white);
-    }
-    inGroup(jets,()=>{for(let i=0;i<12;i++){
-      const x=Math.sin(i*pi/6),z=Math.cos(i*pi/6);
-      path(Array.from({length:15},(_,n)=>{
-        const t=n/14;
-        return [x*(.17+1.8*t),2.38+1.63*t-3.34*t*t,z*(.17+1.8*t)];
-      }),.022,0xbde9f2,'light');
-      hoop(x*1.97,.711,z*1.97,.22,white,true);
-    }});
-  });
-  const spray=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.042),
-    new THREE.MeshBasicMaterial({color:0xfffaff}),48);
-  const drop=new THREE.Object3D();drop.scale.y=1.72;
-  spray.frustumCulled=false;jets.add(spray);
-  inGroup(drops,()=>{
-    for(let i=0;i<85;i++){
-      const a=tau*random(),r=1.97+.15*random();
-      pearl(Math.sin(a)*r,.71+random()*.15,Math.cos(a)*r,.018+random()*.038,white,'light');
+      if(i!==2)bloom(x*2.49,.754,z*2.49,.114,i%2?pink:white);
     }
   });
 
@@ -274,19 +252,8 @@ export function furnish(kit,tex,floor,plan,floors) {
     }
   });
   const bedding=canopy(kit,floor,floors[3]);
-  return {library:storyLibrary(kit,floors[1]),study:schoolTools(kit,floors,bulbs),pavilion:pavilion(kit,floors[4]),service:teaService(kit,floors),charm,bulbs,bedding,water(on,dt){
-    jets.visible=drops.visible=on;
-    valve.rotation.z=THREE.MathUtils.damp(valve.rotation.z,on?0:2.7,7,dt);
-  },update(p,t,day){
+  return {library:storyLibrary(kit,floors[1]),study:schoolTools(kit,floors,bulbs),pavilion:pavilion(kit,floors[4]),service:teaService(kit,floors),charm,bulbs,bedding,court,update(p,t,day){
     terrace.visible=p.z< -7||p.y>rise*2;
-    spray.visible=jets.visible&&p.z>12&&p.y<10;
-    if(spray.visible)for(let i=0;i<spray.count;i++){
-      const u=(t*.86+i/48)%1,a=i*pi/6,d=.17+u*1.8;
-      drop.position.set(6.6+d*Math.sin(a),1.42+1.63*u-3.34*u*u,26+d*Math.cos(a));
-      drop.updateMatrix();spray.setMatrixAt(i,drop.matrix);
-    }
-    if(spray.visible)spray.instanceMatrix.needsUpdate=true;
-    drops.rotation.y=t*.47;
     zip.position.y=rise+1.5+.038*Math.sin(t*2);
     charm.rotation.y=Math.sin(.95*t)*.37;
   }};
