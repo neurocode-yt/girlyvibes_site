@@ -927,7 +927,10 @@ function goToPage(number, instant = false) {
 }
 
 pieces.addEventListener("scroll", () => {
-  if (!sheetWidth || !pieces.clientWidth || !pieces.childElementCount) return;
+  if (!sheetWidth || !pieces.firstElementChild) return;
+  // During rotation the browser can snap to the new width before the
+  // resize observer runs. Never overwrite the page using the old width.
+  if (pieces.firstElementChild.getBoundingClientRect().width !== sheetWidth) return;
   const position = Math.abs(pieces.scrollLeft) / sheetWidth;
   syncRack(Math.min(position, pieces.childElementCount - 1));
 }, { passive: true });
