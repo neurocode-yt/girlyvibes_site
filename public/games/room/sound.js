@@ -4,11 +4,11 @@ export function createSoundtrack() {
   let context, active;
   const clips = new Map(),
     buffers = new Map();
-  function fetchClip(key) {
+  function fetchClip(key, priority) {
     if (!clips.has(key)) {
       const url = new URL("./music/" + key + ".mp3", import.meta.url);
       if (key === "birthday") url.searchParams.set("v", "harmony1");
-      const request = fetch(url, { priority: "low" })
+      const request = fetch(url, { priority })
         .then((response) => {
           if (!response.ok) throw Error("Missing soundtrack " + key);
           return response.arrayBuffer();
@@ -21,8 +21,8 @@ export function createSoundtrack() {
     }
     return clips.get(key);
   }
-  function warm(key) {
-    return fetchClip(key).catch(() => {}); // Retry on the next user gesture.
+  function warm(key, priority = "low") {
+    return fetchClip(key, priority).catch(() => {}); // Retry on the next user gesture.
   }
   function stop() {
     const previous = active;
@@ -35,7 +35,7 @@ export function createSoundtrack() {
   }
   async function decode(key, token) {
     if (buffers.has(key)) return buffers.get(key);
-    const compressed = await fetchClip(key);
+    const compressed = await fetchClip(key, "high");
     if (active !== token) return;
     const buffer = await context.decodeAudioData(compressed.slice(0));
     if (active !== token) return;
