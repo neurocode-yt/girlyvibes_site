@@ -142,7 +142,7 @@ export function bridgeBox(kit,part,target,parent,rise){
     const a=winding?ease(v.t):1;
     const turns=winding?s.turns-1+a:s.turns;
     key.rotation.z=-pi*2*a;
-    spindle.rotation.y=heading+(turns-3)*pi*.5;
+    spindle.rotation.y=heading+(winding&&v.prior===3?a*pi:(turns-3)*pi*.5);
     dots.forEach((d,i)=>d.visible=turns>=i+1);
   }
   function focus(camera,card){

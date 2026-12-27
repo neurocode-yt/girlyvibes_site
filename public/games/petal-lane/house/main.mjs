@@ -193,7 +193,7 @@ function resize(){
 }
 // Resize and render on the same frame. Updating the WebGL drawing buffer
 // between frames clears it, particularly during a phone rotation.
-let viewWidth=0,viewHeight=0,pixelRatio=0;
+let viewWidth=0,viewHeight=0,pixelRatio=0,stairTilt=0;
 let frameBounds;
 function view(dt) {
   if(ui.editor.passage){
@@ -249,17 +249,22 @@ function view(dt) {
       rise+(innerWidth<=620&&innerHeight>480?.22:1.56),2);
     return true;
   }
-  const length=(p.flight?2.94:4.74)*Math.cos(p.pitch);
+  // On the enclosed stair, look along the incline. Blend through turns
+  // and both landings without changing the player's stored look direction.
+  const aim=p.flight?.secret ? .421*Math.cos(p.yaw) : 0;
+  stairTilt=reduced.matches?aim:T.MathUtils.damp(stairTilt,aim,8,dt);
+  const pitch=clamp(p.pitch+stairTilt,-.87,.97);
+  const length=(p.flight?2.94:4.74)*Math.cos(pitch);
   const dx=Math.sin(p.yaw)*length,dz=Math.cos(p.yaw)*length;
   const behind=p.flight?Math.max(0,-dz*rise/9):p.floor===0&&p.z>17?-p.y:0;
-  const dy=clamp(1.03-4.4*Math.sin(p.pitch),behind-.91,2.28);
+  const dy=clamp(1.03-4.4*Math.sin(pitch),behind-.91,2.68);
   const reach=walker.boom(p,dx,dy,dz);
   arm=Math.min(reach,T.MathUtils.damp(arm,reach,11,dt));
   const fp=eye||car.active||length*arm<.93;
   const scale=fp?0:arm;
   camera.position.set(p.x+dx*scale,p.y+1.51+dy*scale,p.z+dz*scale);
   const tilt=.122+.116*(1-T.MathUtils.smoothstep(arm,.36,.94));
-  camera.rotation.set(p.pitch-(fp?0:tilt),p.yaw,0,'YXZ');
+  camera.rotation.set(pitch-(fp?0:tilt),p.yaw,0,'YXZ');
   return fp;
 }
 function draw(now,frameTime) {

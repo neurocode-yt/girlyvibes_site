@@ -100,8 +100,11 @@ export function journal(p,book,car,controls,plan,root=document) {
     }
   }
   function select(id,guided=false){
+    const stepBefore=step;
     trail=id;tour=guided;leave();
-    if(id)msg(tr('Follow the arrow. The east lift serves every floor.','اتبعي السهم. المصعد الشرقي لكل الطوابق.'));
+    if(id&&plan.passage.passable&&((stepBefore==='vaultShelf'&&id==='library')||(stepBefore==='storyShelf'&&id==='archive'))){
+      msg(tr('Through the stars and along the pink runner.','مرّي بين النجمات واتبعي السجادة الوردية.'));
+    }else if(id)msg(tr('Follow the arrow. The east lift serves every floor.','اتبعي السهم. المصعد الشرقي لكل الطوابق.'));
   }
   function element(tag,text,parent=page,cls=''){
     const el=document.createElement(tag);

@@ -35,6 +35,14 @@ export function buildPassage(kit,floors,rise,plan){
       // The rear is solid on this storey. The actual floor aperture is
       // cut only under the flight, leaving a landing behind each hinge.
       box(0,2.4,-13.08,2.908,4.8,.334,teal);
+      // A rose compass in the blind end gives the player a landmark.
+      for(const r of [.81,.91,1.103])hoop(0,2.143,-12.854,r,r<1?gold:cream);
+      for(let k=0;k<16;k++){
+        const a=k*pi/8,u=Math.cos(a),v=Math.sin(a);
+        pearl(u*1.009,2.143+v*1.009,-12.828,.068,k%2?pink:brass);
+        beam(.34*u,2.143+.34*v,-12.83,.788*u,2.143+.788*v,-12.83,.023,brass);
+      }
+      bloom(0,2.143,-12.786,.431,blush);
       for(const sign of [-1,1]){
         const u=1.445*sign;
         box(u,2.4,-6.54,.256,4.8,13.48,teal);
@@ -109,6 +117,13 @@ export function buildPassage(kit,floors,rise,plan){
         box(0,1.96,0,.315,.832,.097,cedar);
         light(0,1.747,.143,.627);glow(0,1.893,.21,.947);
         bloom(0,1.551,.169,.102,pink);
+        for(const s of [-1,1]){
+          for(let k=0;k<12;k++){
+            const a=.524*k;
+            pearl(s*.431+.239*Math.cos(a),1.994+.392*Math.sin(a),.014,.029,gold);
+          }
+          bloom(s*.431,1.99,.025,.136,j%2?cream:blush);
+        }
       });
     }
   });

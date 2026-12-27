@@ -22,7 +22,7 @@ export async function checkPassage({page,tick,shot,walk,use,click,close,lift,siz
   };
   const west=()=>walk([0,-3.6],[-12,-3.6],[-12,-12.38],[x,-12.38]);
   const bridge=()=>walk([0,12],[-6.25,12],[-6.25,-4.31],[-6.25,-9.53],[0,-9.53]);
-  const arch=()=>walk([6,3.53],[6,-13.8]);
+  const arch=()=>walk([6,3.09],[6,-13.8]);
   await west();await use();await shot('locked');assert.equal((await pose()).step,'storyShelf');
   await click('Find the music box');await walk([-12,-12.38],[-12,12],[0,12]);
   await bridge();await use();await shot('box');await fit();await touch('page');await tick(5);
@@ -40,9 +40,9 @@ export async function checkPassage({page,tick,shot,walk,use,click,close,lift,siz
   await tick(16);await shot('revealedAR');await fit();await tap('translate');
   await click('Follow the stair');await size(900,540);
   await walk([x,-6.12]);await tick(22);await shot('down');assert((await pose()).y<0);
-  await walk([x,-10.32],[x,3.53]);await tick(18);assert.equal((await pose()).floor,-1);
+  await walk([x,-10.32],[x,3.09]);await tick(18);assert.equal((await pose()).floor,-1);
   await arch();await use();assert.equal((await pose()).step,'archive');await close();
-  await walk([6,3.53],[x,3.53]);await use();await shot('lower');await click('Follow the stair');
+  await walk([6,3.09],[x,3.09]);await use();await shot('lower');await click('Follow the stair');
   await walk([x,-4.5]);await tick(21);await shot('up');
   await walk([x,-12.38],[-15.9,-13.5]);await tick(18);
   assert.equal((await pose()).floor,0);assert((await pose()).pet>-.1);
@@ -50,7 +50,7 @@ export async function checkPassage({page,tick,shot,walk,use,click,close,lift,siz
   await shot('upper');await close();await page.reload();await ready();assert((await saved()).passage.open);
   await walk([0,13.5],[15.6,13.5],[15.6,8.42]);await use();await click('Carry the tray');
   await walk([15.6,13.5],[-12,13.5],[-12,-12.38],[x,-12.38],[x,-5.34]);
-  await tick(18);await shot('trayDown');await walk([x,3.53],[x,-12.38],[-12,-12.38]);
+  await tick(18);await shot('trayDown');await walk([x,3.09],[x,-12.38],[-12,-12.38]);
   assert((await saved()).items.tray.held);
   await tap('guide');await click('Guest saves');await click('Moon');await close();await tick(25);
   assert.equal((await pose()).angle,0);
@@ -60,7 +60,7 @@ export async function checkPassage({page,tick,shot,walk,use,click,close,lift,siz
   await click('Take the envelope');await tick(30);await click('Break the wax seal');await tick(21);
   await click('Topic');await click('Nature');await tick(34);await shot('filed');
   assert((await saved()).passage.found);assert.equal((await saved()).passage.turns,0);
-  await click('Find the secret shelf');await walk([6,3.53],[x,3.53]);
+  await click('Find the secret shelf');await walk([6,3.09],[x,3.09]);
   await page.emulateMedia({reducedMotion:'reduce'});await size(844,390);await tap('use');
   await click('Pull the handles',true);assert.equal((await pose()).angle,Math.PI/2);
   await shot('openedWide');await fit();await close();
