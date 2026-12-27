@@ -1,3 +1,4 @@
+import {creativeTitles} from './creative-plan.mjs';
 import {guests,rooms} from './guests.mjs';
 
 export const guestPages=['guests','rooms','confirmRoom','confirmGuest'];
@@ -25,6 +26,7 @@ function icon(parent,id){
 export function guestPanel({book,step,editor,tr,h,grid,button,primary,line,explain,show,changed}){
   const labels={
     rose:tr('Rose','ورد'),moon:tr('Moon','قمر'),butterfly:tr('Butterfly','فراشة'),
+    talks:tr(...creativeTitles.talks),studio:tr(...creativeTitles.studio),loft:tr(...creativeTitles.loft),
     winter:tr('Winter Garden','الحديقة الشتوية'),
     grotto:tr('Moonlit Grotto','مغارة القمر'),
     salon:tr('Confidence Salon','صالون الثقة'),
@@ -65,6 +67,9 @@ export function guestPanel({book,step,editor,tr,h,grid,button,primary,line,expla
   if(room){
     h('Reset '+labels[id]+'?', 'إعادة ضبط '+labels[id]+'؟');
     const changes={
+      talks:['Reset the radio, fire and cushion.','أعيدي ضبط الراديو والمدفأة والوسادة.'],
+      studio:['Clear the set. Keep the last take, clips and poster.','أفرغي الموقع مع الاحتفاظ بآخر مشهد واللقطات والملصق.'],
+      loft:['Restore the clip order and playhead. Keep the poster.','أعيدي ترتيب اللقطات ومؤشر التشغيل إلى البداية مع الاحتفاظ بالملصق.'],
       winter:['Rehang the can and clear the tray. Your bedroom flower stays.','تعود المرشّة إلى الخطاف وتُفرغ الصينية. تبقى زهرة غرفتكِ.'],
       grotto:['Return the mirrors to their first positions. Keep your glass star and any stars you traced.','تعود المرآتان إلى وضعهما الأول. تبقى النجمة الزجاجية والنجوم التي ربطتِها.'],
       salon:['Light the lamps and clear the loose note. Pinned messages and Courage stay.','أضيئي المصابيح وامسحي الرسالة غير المثبّتة. تبقى الرسائل المثبّتة وبتلة الشجاعة.'],

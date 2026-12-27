@@ -7,6 +7,7 @@ import {postOffice} from './post-office.mjs';
 import {themes} from './petals.mjs';
 import {makePantry} from './pantry.mjs';
 import {atelier,ink} from './atelier.mjs';
+import {creativeRooms} from './creative.mjs';
 import {winterGarden} from './winter-garden.mjs';
 import {glass,surfaces} from './glass.mjs';
 import {rise,flights,spots,lift,clamp} from './layout.mjs';
@@ -392,14 +393,20 @@ export function estate(scene,plan) {
     box(lift.x,y+4.39,-6.58,3.64,.89,.32,shell);
     bow(lift.x,y+4.23,-6.33,.69);
   }
-  const rooms=furnish(kit,tex,floor,plan,floors);
+  // Beyond the closed front doors, keep the façade, window flower and roof
+  // in view. There is no need to submit every furnishing behind those walls.
+  const interiors=floors.map(level=>{
+    const detail=new T.Group();level.add(detail);return detail;
+  });
+  const rooms=furnish(kit,tex,floor,plan,interiors);
   rooms.winter=winterGarden(kit,floors,rise);
-  rooms.passage=buildPassage(kit,floors,rise,plan);
-  rooms.salon=confidenceSalon(kit,floors[2],rise);
-  rooms.post=postOffice(kit,floors[2],rise);
-  rooms.pantry=makePantry(kit,floors[1]);
+  rooms.creative=creativeRooms(kit,interiors,rise);
+  rooms.passage=buildPassage(kit,interiors,rise,plan);
+  rooms.salon=confidenceSalon(kit,interiors[2],rise);
+  rooms.post=postOffice(kit,interiors[2],rise);
+  rooms.pantry=makePantry(kit,interiors[1]);
   const roofWalk=rooftop(kit,floor);
-  rooms.grotto=moonlitGrotto(kit,floors[0],rise);
+  rooms.grotto=moonlitGrotto(kit,interiors[0],rise);
   rooms.projector=starProjector(kit,floors,rise,roofWalk.scope);
   kit.finish();
   return {cab, doors, gates, petals, rooms, roofWalk, update(p,time,open,mask,day,selected=-1,previewHour=null){
@@ -415,6 +422,7 @@ export function estate(scene,plan) {
       const f=i-1;
       floors[i].visible=(f===-1&&p.y<=0&&p.x< -11&&plan.passage.angle>0)||(setting.visible&&f===1)||!inside||f>=low&&f<=high||
         (p.y<=rise&&f===0)||(p.y>=0&&p.y<=rise&&f===1);
+      interiors[i].visible=floors[i].visible&&(f===3||p.z<22||p.y>0);
       slabs[i].visible=floors[i].visible||f===high+1||f===2&&p.y<=rise;
     }
     for(const {g,s} of stairGroups)g.visible=s.central?p.y<=rise:

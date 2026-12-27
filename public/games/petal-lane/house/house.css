@@ -148,3 +148,9 @@ dialog.rooftop button:disabled{opacity:.53;cursor:default}
 .moon-numbers button[aria-pressed=true]{background:#d7eeed;color:#214b5b}
 .grid.seeds{grid-template-columns:repeat(3,minmax(0,1fr))}
 .grid.seeds button{font-size:14px;padding:.45em .22em;overflow-wrap:anywhere}
+.film-strip{accent-color:var(--rose);min-height:44px;width:100%;margin:0;touch-action:pan-y}
+.film-count{font-variant-numeric:tabular-nums;color:var(--rose)}
+.clips button{position:relative;cursor:grab;touch-action:none}
+.clips canvas{display:block;margin:0 auto 4px;width:92%;height:auto;border-radius:9px;pointer-events:none}
+.clips button.lifting{cursor:grabbing;z-index:1;outline:2px solid var(--gold)}
+dialog.rooftop::backdrop{touch-action:none}

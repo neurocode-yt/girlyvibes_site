@@ -1,3 +1,6 @@
+import {creativeTitles,creativeSpots,within} from './creative-plan.mjs';
+import {creativePanel} from './creative-panel.mjs';
+import {stopReading} from './talks-panel.mjs';
 import {inWinter,winterSpots} from './winter-plan.mjs';
 import {winterPanel} from './winter-panel.mjs';
 import {grottoPages,grottoPanel,bedside} from './grotto-panel.mjs';
@@ -41,7 +44,7 @@ export function journal(p,book,car,controls,plan,root=document) {
   let promptUntil=0,tip='',courtOnly=false;
   const en=()=>data.lang==='en';
   const tr=(e,a)=>en()?e:a;
-  const title=id=>({
+  const title=id=>Object.hasOwn(creativeTitles,id)?tr(...creativeTitles[id]):({
     winter:tr('Winter Garden','الحديقة الشتوية'),sill:tr('Bedroom windowsill','نافذة غرفة النوم'),
     grotto:tr('Moonlit Grotto','مغارة القمر'),
     storyShelf:tr('Library shelf','رف المكتبة'),vaultShelf:tr('Archive shelf','رف الأرشيف'),musicBox:tr('Bridge music box','صندوق موسيقى الجسر'),
@@ -82,12 +85,15 @@ export function journal(p,book,car,controls,plan,root=document) {
     if(step)draw();else msg(tr('English','العربية'),1400);
   }
   function leave(){
+    stopReading(editor.roomView);
+    if(step==='loft')save();
     editor.roomView=null;editor.passage=null;editor.salon=null;editor.mail=null;editor.batch=null;editor.shutter=false;editor.photo=null;editor.frame.replaceChildren();
     step='';editor.draft=null;notes='';card.close();$('view').focus({preventScroll:true});
   }
   function show(id){
     controls.stop();
-    editor.roomView=Object.hasOwn(winterSpots,id)?{view:'bench',rain:controls.rain}:null;
+    editor.roomView=Object.hasOwn(winterSpots,id)?{view:'bench',rain:controls.rain}
+      :Object.hasOwn(creativeSpots,id)?{view:'room',creative:true}:null;
     editor.aimGlass=null;editor.pickStar=null;editor.wrongStar=false;
     editor.passage=Object.hasOwn(secretSpots,id)?passageView():null;
     editor.salon=id==='salon'||id==='pins'?salonView():null;
@@ -147,7 +153,9 @@ export function journal(p,book,car,controls,plan,root=document) {
       if(!round.zip(guided)){notes='needs';draw();return}
       save();show('won');
     };
-    if(editor.roomView){
+    if(editor.roomView?.creative){
+      creativePanel({step,data,v:editor.roomView,tr,h,line,grid,button,primary,explain,save,draw,select,leave,page,element,controls});
+    }else if(editor.roomView){
       winterPanel({step,data,v:editor.roomView,tr,h,line,grid,button,primary,explain,save,draw,select,leave});
     }else if(grottoPages.includes(step)){
       grottoPanel({step,data,editor,tr,h,line,grid,button,primary,explain,save,draw,show,select,leave});
@@ -186,7 +194,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       button(tr('Tray & flowers','الصينية والورد'),()=>show('belongings'),actions);
       button(tr('Guest saves','ملفات الضيفات'),()=>show('guests'),actions);
       const g=grid();
-      for(const id of ['desk','school','post','mailbox','salon','pins','guest','suite','telescope','fountain','bridge','lanterns','sundial','clock','swing','pantry','library','archive','grotto','bed','musicBox',...Object.keys(winterSpots),...(data.passage.found?['storyShelf','vaultShelf']:[]),...Object.keys(tables)]){
+      for(const id of ['desk','school','post','mailbox','salon','pins','guest','suite','telescope','fountain','bridge','lanterns','sundial','clock','swing','pantry','library','archive','grotto','bed','musicBox',...Object.keys(winterSpots),...Object.keys(creativeSpots),...(data.passage.found?['storyShelf','vaultShelf']:[]),...Object.keys(tables)]){
         if(id==='guest'&&controls.friend.following){
           button(title(id),()=>show('guest'),g);continue;
         }
@@ -319,12 +327,21 @@ export function journal(p,book,car,controls,plan,root=document) {
   $('close').onclick=leave;
   $('use').onclick=interact;
   card.oncancel=e=>{e.preventDefault();leave()};
+  card.onpointerdown=e=>{
+    if(step!=='loft'||e.target!==card||!editor.roomView.dragClip)return;
+    const v=editor.roomView,r=card.getBoundingClientRect();
+    v.drop=false;
+    if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;
+    const id=controls.touchRoom(e,v.actions,step);
+    if(id?.startsWith('clip'))v.dragClip(e,Number(id.at(-1)),controls.clipSpacing());
+  };
   card.onclick=e=>{if(e.target===card){
+    if(step==='loft'&&editor.roomView.drop){editor.roomView.drop=false;return}
     const r=card.getBoundingClientRect();
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){
       if(editor.roomView){
         const a=editor.roomView.actions;
-        a[controls.touchRoom(e,a)]?.();
+        a[controls.touchRoom(e,a,step)]?.();
       }else if(step==='grotto'||step==='glassStar')editor.aimGlass?.(controls.touchGlass(e));
       else if(step==='kittenSky'){
         const star=controls.touchSky(e);
@@ -354,6 +371,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     if(p.floor===0&&p.z>17)room=tr('Rose Court','فناء الورد');
     if(p.floor===2&&p.z>17)room=tr('Balcony','الشرفة');
     if(inWinter(p))room=title('winter');
+    for(const id in creativeSpots)if(within(p,id))room=title(id);
     if(p.floor===3){
       room=n==='clock'||n==='sundial'||n==='lanterns'?title(n):p.z>17?title('bridge'):p.z< -2?room:tr('Tower walk','ممشى الأبراج');
     }
@@ -393,7 +411,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     }
     return b;
   }
-  return {editor,capture,breakfast,refresh:draw,map:()=>show('guide'),get draft(){return editor.draft},get step(){return step},interact,update,msg,tr,help(){
+  return {editor,capture,breakfast,save,refresh:draw,map:()=>show('guide'),get draft(){return editor.draft},get step(){return step},interact,update,msg,tr,help(){
     msg(tr('Walk with WASD or the stick · Drag to look · Find the letter on your left',
       'تحرّكي بالعصا واسحبي لتغيير اتجاه النظر · الرسالة على يسارك'),7800);
   }};
