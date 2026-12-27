@@ -66,7 +66,7 @@ Pack a schoolbag, make a film with Maryam or climb to the observatory. Open the 
 
 **First playable preview · 27 December 2026** · [Start in the hall](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/) · [Start by the fountain](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court) · [ابدئي بالعربية](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?lang=ar) · [Source](https://github.com/neurocode-yt/girlyvibes_site/tree/codex/maryam-house/public/games/petal-lane/house/) · [Acceptance walk](#roomplan-23)
 
-**36 of 138 checklist items verified** through [Sunset Pavilion](https://github.com/neurocode-yt/girlyvibes_site/commit/44aa967f0e762a0d5ad4071c2e97b7d2de7879dd). This counts checks of different sizes. Several of the 30 destinations are still open shells. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
+**37 of 138 checklist items verified** through [Study desk](https://github.com/neurocode-yt/girlyvibes_site/commit/89fca236de451eee5308dd87f068f55f898fc81d). This counts checks of different sizes. Several of the 30 destinations are still open shells. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
 
 ### Walk in from Petal Lane
 
@@ -95,9 +95,13 @@ Use **R · Rose swing** in the guide. Place anything in hand at the nearby picni
 
 Run `node scripts/verify_maryam_pavilion.mjs` for the route and seat limits. For a rendered walk, install Playwright and its Chromium in the test environment and start the local server above. Run `node scripts/check_maryam_chromium.mjs` from another terminal. It uses a fresh browser profile, scripted walking and lift controls, with rendering at checkpoints. Screenshots go to `test-results/maryam` or `HOUSE_PICTURES`. No test controls are installed in the shipped game.
 
+### Set up the school desk
+
+Choose the violet bag on floor 1 and **Use the study desk**. The zipper slides before the case opens. Use the drawer to take a sticker and leave a reminder with **Tomorrow’s task**. If the handle is too close, step back a little. The drawer shuts when you leave. At **2 · My desk**, stick the flower on the journal or peel it off and put it back in the school drawer. The charm stays independent. Run `node scripts/verify_maryam_study.mjs` for the stops and save checks.
+
 ### Where to pick up
 
-**Next shared milestone** — R13b is reserved for the school desk. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. The house origin in Petal Lane is `(−84, 0.98, −298)`.
+**Next shared milestone** — M08 and Q04 are reserved for guest slots, room resets and the sticker return. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. The house origin in Petal Lane is `(−84, 0.98, −298)`.
 
 | Work to claim | Starting files | Acceptance check |
 | --- | --- | --- |
@@ -150,7 +154,9 @@ Run `node scripts/verify_maryam_pavilion.mjs` for the route and seat limits. For
 | 27 Dec 2026 | `codex/maryam-house` · [Tray and roses](https://github.com/neurocode-yt/girlyvibes_site/commit/7e4067322b464502a38520de94aef1e5df82d25c) | M04 passed. Chromium 149 WebGL at 900 × 540, 390 × 780 and 820 × 380. Walked with accelerated movement frames, rode the lift twice, tapped the tabletop, adjusted and rotated, placed roses in Arabic, reloaded both, moved the tray to the suite and reset each separately. Preserved the roof charm. All seven Node scripts passed. | R25a, R25b and M06 are reserved for the pavilion and seating checks. |
 | 27 Dec 2026 | `codex/maryam-house` · Scope | R25a, R25b, M06. New pavilion module, seat pose, camera and journal hooks. Keep the Skybridge, glass, telescope and lamp work separate. | R25a, R25b and M06 are reserved for the pavilion and seating checks. |
 | 27 Dec 2026 | `codex/maryam-house` · [Sunset Pavilion](https://github.com/neurocode-yt/girlyvibes_site/commit/44aa967f0e762a0d5ad4071c2e97b7d2de7879dd) | R25a, R25b, M06 passed. Inspected the WebGL tray and roses from multiple angles, tested carry, return, swing, stand, swivel, awning, fountain zoom and local PNG capture. Checked desktop and Arabic phone views. Eight Node scripts passed including motion bounds, reduced motion and roof approaches. No real-device performance claim. | R13b is reserved for the school desk. |
-| 27 Dec 2026 | `codex/maryam-house` · Active claim · House team | R13b. House School Studio model, journal, camera, task save, light and browser checks on house/R25-pavilion for review. No changes to the separately claimed roof tasks. | R13b is reserved for the school desk. |
+| 27 Dec 2026 | `codex/maryam-house` · Scope | R13b. House School Studio model, journal, camera, task save, light and browser checks on house/R25-pavilion for review. No changes to the separately claimed roof tasks. | R13b is reserved for the school desk. |
+| 27 Dec 2026 | `codex/maryam-house` · [Study desk](https://github.com/neurocode-yt/girlyvibes_site/commit/89fca236de451eee5308dd87f068f55f898fc81d) | R13b passed. Opened the pencil case and real drawer, switched the lamp, left a bottle reminder, carried the sticker by the west tower stairs and placed it on the suite journal. Checked the reminder, sticker and lamp after reload, then reversed the switches in portrait Arabic. Nine Node scripts passed. Cupboards and window stops still belong to M05. | M08 and Q04 are reserved for guest slots, room resets and the sticker return. |
+| 27 Dec 2026 | `codex/maryam-house` · Active claim · House team | M08 and Q04. House save and journal hooks, new profile module and browser checks on the review branch. Verify migration, cancel and confirm, room isolation and shared avatar and kitten saves. | M08 and Q04 are reserved for guest slots, room resets and the sticker return. |
 
 ### A · Prove the walk
 
@@ -225,7 +231,7 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 - [ ] R12a. **Ballroom** — Slide the doors, set flowers and follow a three-step dance on lit tiles.
 - [ ] R12b. Offer a seated rhythm activity with equal rewards and a quiet route during parties.
 - [x] R13a. **School Studio** — Build the violet schoolbag, illustrated timetable and complete the packing activity.
-- [ ] R13b. Unzip a pencil case, use the desk lamp and drawer and leave a first task for tomorrow.
+- [x] R13b. Unzip a pencil case, use the desk lamp and drawer and leave a first task for tomorrow.
 - [x] R14a. **Rose Bridge** — Connect the stairs and provide protected views over the same hall and rose light.
 - [ ] R14b. Turn an album, wind the music box and point the model stairs toward the hidden archive.
 - [ ] R15a. **Confidence Salon** — Show the chosen avatar in the mirror and turn its frame for three kind replies.
