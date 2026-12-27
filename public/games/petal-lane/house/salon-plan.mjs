@@ -58,10 +58,20 @@ export function pinReply(salon){
   salon.courage=true;salon.draft=null;return true;
 }
 export function salonView(){
-  return {friend:0,stage:'glass',selected:-1,pose:0,turn:0,fly:0};
+  return {friend:0,stage:'glass',selected:-1,pose:0,turn:0,fly:0,slide:0};
 }
-// Every detent reveals one slip. Returning reverses the mechanism.
+export function drawerSafe(p){
+  const [,x,z]=salonSpots.salon;
+  return Math.abs(p.x-x)>1.38||p.z-z>=1.59;
+}
+// Alternate the directions of the drawer while the player stays at the vanity.
 export function stepSalon(v,dt,reduced){
+  if(v.stage==='pull'||v.stage==='push'){
+    const opening=v.stage==='pull',end=+opening;
+    v.slide=reduced?end:Math.max(0,Math.min(1,v.slide+(opening?1:-1)*dt*1.61));
+    if(v.slide!==end)return false;
+    v.stage=opening?'drawer':'glass';return true;
+  }
   const key=v.stage==='turn'?'turn':v.stage==='pin'?'fly':null;
   if(!key)return false;
   v[key]=reduced?1:Math.min(1,v[key]+dt*(key==='turn'?.91:1.15));

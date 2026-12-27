@@ -53,6 +53,44 @@ export function confidenceSalon(kit,parent,rise){
   lamp.position.set(x,2.93,z+1.23);room.add(lamp);
   target(room,'frame',2.729,2.728,x,height,z+.214);
   for(const s of [-1,1])target(room,'light',.495,1.252,x+s*1.596,2.21,z+.271);
+  const drawer=part(room,x,0,z),keepsake=part(drawer,0,0,0);
+  inGroup(drawer,()=>{
+    box(0,.659,.172,1.923,.034,.693,oak);
+    box(0,.68,.174,1.87,.019,.642,velvet);
+    for(const u of [-.942,-.387,.387,.942]){
+      box(u,.747,.17,.031,.169,.655,oak);
+      box(u,.829,.17,.033,.012,.655,brass);
+    }
+    box(0,.744,-.157,1.913,.162,.029,oak);
+    box(0,.756,.523,1.947,.218,.051,0x804664);
+    box(0,.756,.552,1.881,.169,.017,brass);
+    box(0,.756,.563,1.85,.141,.012,velvet);
+    for(const u of [-.677,0,.677])heart(u,.751,.574,.108,gold);
+    // Rolled ribbon spools, gilded silk cords and a velvet pin cushion.
+    for(let j=0;j<3;j++){
+      const u=-.784+j*.151;
+      for(const a of [.707,.802])post(u,a,.28,.073,.016,cream);
+      post(u,.755,.28,.062,.082,[mint,blush,lilac][j]);
+      post(u,.815,.28,.027,.021,brass);
+    }
+    for(let j=0;j<24;j++){
+      const a=j*pi/12;
+      pearl(.669+.196*Math.cos(a),.722,.264+.166*Math.sin(a),.026,j%4===0?gold:cream);
+    }
+    ball(0,.729,.248,.351,.049,.222,0x662341);
+    box(0,.772,.266,.507,.013,.006,brass);
+  });
+  inGroup(keepsake,()=>{
+    post(-.111,.79,.246,.164,.026,brass);
+    post(-.111,.81,.246,.14,.018,0xbbe2f7,'silk');
+    beam(-.186,.822,.244,-.107,.822,.165,.011,white);
+    beam(-.156,.822,.26,-.081,.822,.185,.006,white);
+    beam(.036,.792,.249,.273,.792,.249,.031,brass);
+    pearl(.26,.792,.249,.047,brass);pearl(.26,.825,.249,.033,pink);
+    for(let i=0;i<18;i++)pearl(-.111+.155*Math.cos(i*pi/9),.815,.246+.155*Math.sin(i*pi/9),.015,i%3?gold:blush);
+  });
+  target(drawer,'drawer',1.936,.243,0,.756,.588);
+  target(drawer,'shut',1.936,.263,0,.753,.588);
   const cork=Art.texture(512,384,(g,w,h)=>{
     const rng=Art.random(1010);
     g.fillStyle='#b67458';g.fillRect(0,0,w,h);
@@ -90,7 +128,7 @@ export function confidenceSalon(kit,parent,rise){
       mesh(new T.PlaneGeometry(.912,1.083),new T.MeshBasicMaterial({map:paper.map}),0,0,.004);
     });
     const hit=target(g,name,.946,1.147,0,0,.064);
-    const pin=part(g,0,.501,.044);
+    const pin=part(g,-.284,.501,.044);
     inGroup(pin,()=>{
       hoop(0,0,.023,.062,brass);
       ball(0,0,.012,.061,.061,.021,0xd9e8ff,0,0,0,'silk');
@@ -111,6 +149,8 @@ export function confidenceSalon(kit,parent,rise){
     lastLang=data.lang;
     last=v?null:s;
     const changed=v&&stepSalon(v,dt,reduced);
+    drawer.position.z=z+(atMirror?.541*ease(v.slide):0);
+    keepsake.visible=s.courage;
     bezel.rotation.z=atMirror?ease(v.turn)*2*pi/3:0;
     for(let i=0;i<3;i++){
       const {g,paper}=slips[i],swing=atMirror?ease(v.turn*1.96-.447*i):0;
@@ -150,5 +190,5 @@ export function confidenceSalon(kit,parent,rise){
       if(m.parent.visible&&a){a();return}
     }
   }
-  return {update,touch,bezel,targets,cards,slips,lamp,...mirror};
+  return {update,touch,bezel,drawer,keepsake,targets,cards,slips,lamp,...mirror};
 }

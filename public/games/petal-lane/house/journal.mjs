@@ -132,7 +132,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       save();show('won');
     };
     if(editor.salon){
-      salonPanel({v:editor.salon,s:data.salon,atBoard:step==='pins',h,line,grid,tr,button,primary,explain,save,draw,leave,select});
+      salonPanel({p,v:editor.salon,s:data.salon,atBoard:step==='pins',h,line,grid,tr,button,primary,explain,save,draw,leave,select});
     }else if(editor.mail){
       postPanel({v:editor.mail,step,data,tr,h,primary,line,grid,button,explain,save,draw,select,leave});
     }else if(step==='rose'){

@@ -107,10 +107,15 @@ export function salonRoom(kit){
       light(1.592*s,2.236,.051,.69);
       for(let i=0;i<3;i++)pearl(s*1.592,1.49+i*.101,.07,.037,gold);
     }
-    box(0,.756,.155,3.606,.247,.765,mauve);
+    for(const s of [-1,1]){
+      box(s*1.393,.756,.155,.819,.247,.765,mauve);
+      box(s*1.393,.753,.541,.722,.183,.018,damask);
+      heart(s*1.393,.756,.566,.135,gold);
+    }
+    box(0,.756,-.197,1.986,.247,.052,wine);
+    box(0,.62,.15,2.004,.038,.76,wine);
     box(0,.879,.155,3.741,.055,.814,brass);
     box(0,.942,.155,3.768,.09,.842,cream);
-    for(const x of [-1.28,-.641,0,.641,1.28])heart(x,.756,.553,.135,gold);
     // Bevelled perfume bottles, stopper bulbs and a fan of brushes.
     for(const s of [-1,1]){
       for(let j=0;j<3;j++){

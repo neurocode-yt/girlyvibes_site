@@ -1,6 +1,6 @@
-import {voices,keepReply,pinReply} from './salon-plan.mjs';
+import {drawerSafe,voices,keepReply,pinReply} from './salon-plan.mjs';
 
-export function salonPanel({v,s,atBoard,h,line,grid,tr,button,primary,explain,save,draw,leave,select}){
+export function salonPanel({p,v,s,atBoard,h,line,grid,tr,button,primary,explain,save,draw,leave,select}){
   // Bound to the same commands as direct taps on the 3D objects.
   v.actions={};
   const act=(name,label,fn,g,cls)=>{v.actions[name]=fn;return button(label,fn,g,cls)};
@@ -15,7 +15,7 @@ export function salonPanel({v,s,atBoard,h,line,grid,tr,button,primary,explain,sa
       line(...f.replies[s.pins[i]]);
       explain(f.friend[0]+' · '+f.answer[0],f.friend[1]+' · '+f.answer[1]);
       line('Maryam · '+f.echo[0],'مريم · '+f.echo[1]);
-      if(v.stage==='kept')line('Courage is lit. Your mirror pin is here to keep.','أضأتِ بتلة الشجاعة. دبوس المرآة لكِ.');
+      if(v.stage==='kept')line('Courage is lit. Look in the vanity drawer for your mirror pin.','أضأتِ بتلة الشجاعة. ابحثي عن دبوس المرآة في درج التسريحة.');
       primary('See all pins','كل الدبابيس',()=>{v.selected=-1;v.stage='glass';v.fly=0;draw()});
     }else{
       if(s.draft){
@@ -50,9 +50,23 @@ export function salonPanel({v,s,atBoard,h,line,grid,tr,button,primary,explain,sa
     const g=grid();
     act('pose',tr('Turn a little','استديري قليلًا'),()=>{v.pose=(v.pose+1)%3;draw()},g);
     act('light',s.lights?tr('Dim the lamps','خفّفي الإضاءة'):tr('Light the lamps','أضيئي المصابيح'),
-      ()=>{s.lights=!s.lights;save();draw()},g);
+      ()=>{s.lights=!s.lights;v.lightChange=s.lights;save();draw()},g);
     act('frame',tr('Turn the frame','أديري الإطار'),()=>{v.stage='turn';draw()},undefined,'primary');
+    const open=act('drawer',tr('Open vanity drawer','افتحي درج التسريحة'),()=>{
+      if(drawerSafe(p)){v.stage='pull';draw()}
+    });
+    if(!drawerSafe(p)){
+      open.disabled=true;
+      line('Step back a little to give the drawer room.','ارجعي خطوة ليفتح الدرج بسهولة.');
+    }
     if(s.draft)button(tr('Walk to pinboard','إلى لوحة الشجاعة'),()=>select('pins'));
+  }else if(['pull','push','drawer'].includes(v.stage)){
+    if(s.courage){
+      line('Your Courage pin','دبوس الشجاعة الخاص بكِ');
+      explain('A little mirror for the kind words you can give yourself.','مرآة صغيرة تذكّركِ بأن تُخاطبي نفسكِ بلطف.');
+      line('Maryam · '+f.echo[0],'مريم · '+f.echo[1]);
+    }else line('Pin a note on the courage board to find a little hand mirror here.','ثبّتي رسالة على لوحة الشجاعة لتجدي هنا مرآة يد صغيرة.');
+    if(v.stage==='drawer')act('shut',tr('Close the drawer','أغلقي الدرج'),()=>{v.stage='push';draw()},undefined,'primary');
   }else if(v.stage==='turn'){
     line('Three notes are unfolding…','تتفتّح ثلاث رسائل…');
   }else if(v.stage==='choose'){

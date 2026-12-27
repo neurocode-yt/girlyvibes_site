@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {salonSpots,inSalon,doors,keepReply,pinReply,restoreSalon,salonView,stepSalon,voices} from '../public/games/petal-lane/house/salon-plan.mjs';
+import {drawerSafe,salonSpots,inSalon,doors,keepReply,pinReply,restoreSalon,salonView,stepSalon,voices} from '../public/games/petal-lane/house/salon-plan.mjs';
 import {createWalker,makePlan,rise} from '../public/games/petal-lane/house/layout.mjs';
 import {near,memories,key} from '../public/games/petal-lane/house/journey.mjs';
 import {directions} from '../public/games/petal-lane/house/directions.mjs';
@@ -34,6 +34,7 @@ for(const [id,[,x]] of Object.entries(salonSpots)){
   place(x,12.43,2);assert.notEqual(near(p),id);
 }
 place(11.7,13.26);walk(14.1,13.26);assert(!inSalon(p));
+place(16.43,11.14);assert(!drawerSafe(p));place(16.43,11.68);assert(drawerSafe(p));
 const values=new Map([[key,JSON.stringify({charm:'roof',lamp:false,lang:'ar'})]]);
 const store={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
 let book=memories(store);
@@ -66,5 +67,13 @@ for(const [start,end] of [['turn','choose'],['pin','kept']]){
   const v={...salonView(),stage:start};assert(!stepSalon(v,.06,false));
   assert(stepSalon(v,2,false));assert.equal(v.stage,end);
   v.stage=start;v.turn=v.fly=0;assert(stepSalon(v,0,true));assert.equal(v.stage,end);
+}
+for(const reduced of [true,false]){
+  const v=salonView();
+  for(const [move,end,t] of [['pull','drawer',1],['push','glass',0]]){
+    v.stage=move;
+    if(!reduced){assert(!stepSalon(v,.19,false));assert(v.slide>0&&v.slide<1)}
+    assert(stepSalon(v,reduced?0:1,reduced));assert.equal(v.stage,end);assert.equal(v.slide,t);
+  }
 }
 console.log('Salon arches, lift, stairs, adjoining post office, nine replies, keepsake, guests and reduced motion passed.');

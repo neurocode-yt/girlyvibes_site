@@ -17,9 +17,12 @@ export function lookingGlass(kit,rise){
     }
     const d=camera.position.z-z;
     if(d<.15||!active&&Math.abs(p.x-x)>4.65){dirty=true;return}
-    const key=active?[pose.style.look,pose.style.hat,v.pose,v.stage,v.friend].join('.'):'walk';
+    // Time stops during a conversation. Repaint the mirror on camera,
+    // wardrobe, light or pose changes, and cap the cost while walking.
+    const key=active?[pose.style.look,pose.style.hat,v.pose,v.stage,v.friend,
+      camera.position.x,camera.position.y,d,pose.time,v.lightChange].join('.'):'walk';
     elapsed+=dt;
-    if(!dirty&&key===previous&&elapsed<(active?.066:.1))return;
+    if(!dirty&&key===previous&&(active||elapsed<.1))return;
     previous=key;elapsed=0;dirty=false;
     if(!target){
       target=new T.WebGLRenderTarget(512,512,{depthBuffer:true,stencilBuffer:false});
@@ -54,6 +57,8 @@ export function lookingGlass(kit,rise){
         const cx=bx+(v.selected-1)*1.054;
         frameCamera(camera,card,[cx,rise+2.06,bz+2.4],[cx,rise+2,bz+.11],1.39,1.65);
       }else frameCamera(camera,card,[bx,rise+1.98,bz+4.31],[bx,rise+1.973,bz],4.42,3.35);
+    }else if(['pull','drawer','push'].includes(v.stage)){
+      frameCamera(camera,card,[x,rise+2.455,z+1.658],[x,rise+.751,z+.76],2.29,1.47);
     }else if(v.stage==='reply'){
       frameCamera(camera,card,[x,rise+2.11,z+3.41],[x,rise+2.08,z+.9],1.63,1.89);
     }else{
