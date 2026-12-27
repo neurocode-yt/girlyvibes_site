@@ -1,0 +1,224 @@
+import {levels,spots} from './layout.mjs';
+import {schoolRound,supplies,near,guideTo} from './journey.mjs';
+const $=id=>document.getElementById(id);
+export function journal(p,book,car,controls) {
+  const {data}=book;
+  const card=$('card'),page=$('page');
+  let step='',round,notes='',stars=new Set(),trail='',tour=false,saveIssue=false;
+  let promptUntil=0,tip='';
+  const en=()=>data.lang==='en';
+  const tr=(e,a)=>en()?e:a;
+  const title=id=>({
+    desk:tr('Invitation','الدعوة'),guest:tr('Pet the kitten','لاعبي القطة'),suite:tr('My desk','مكتبي'),
+    school:tr('Violet schoolbag','الحقيبة البنفسجية'),telescope:tr('Telescope','التلسكوب'),
+    lift:tr('East lift','المصعد الشرقي'),fountain:tr('Rose fountain','نافورة الورد'),
+  })[id]||'';
+  const floor=f=>levels[f+1][en()?1:2];
+  function msg(s,duration=4200){
+    tip=s;promptUntil=performance.now()+duration;
+  }
+  function save(){saveIssue=!book.save()}
+  function locale(){
+    const lang=data.lang;
+    document.documentElement.lang=lang;
+    document.documentElement.dir=en()?'ltr':'rtl';
+    $('brand').textContent=tr('Maryam House','بيت مريم');
+    $('lang').textContent=$('translate').textContent=tr('ع','EN');
+    for(const [id,txt] of Object.entries({
+      guide:tr('House guide','دليل البيت'),eyes:tr('Switch camera','تبديل الكاميرا'),
+      center:tr('Face the way I am walking','ضبط الكاميرا خلفي'),
+      close:tr('Close','إغلاق'),lang:tr('العربية','English'),translate:tr('العربية','English'),
+      view:tr('Maryam House','بيت مريم'),
+    })){
+      $(id).title=txt;$(id).setAttribute('aria-label',txt);
+    }
+  }
+  function changeLanguage(){
+    data.lang=tr('ar','en');save();locale();
+    if(step)draw();else msg(tr('English','العربية'),1400);
+  }
+  function leave(){
+    step='';notes='';card.close();$('view').focus({preventScroll:true});
+  }
+  function show(id){
+    controls.stop();
+    step=id;notes='';
+    if(!card.open)card.showModal();
+    draw();
+  }
+  function select(id,guided=false){
+    trail=id;tour=guided;leave();
+    if(id)msg(tr('Follow the arrow. The east lift serves every floor.','اتبعي السهم. المصعد الشرقي لكل الطوابق.'));
+  }
+  function element(tag,text,parent=page,cls=''){
+    const el=document.createElement(tag);
+    el.textContent=text;if(cls)el.className=cls;parent.append(el);return el;
+  }
+  function button(name,fn,parent=page,cls=''){
+    const b=element('button',name,parent,cls);
+    b.onclick=fn;return b;
+  }
+  function draw() {
+    const focus=Array.from(page.querySelectorAll('button')).indexOf(document.activeElement);
+    page.replaceChildren();
+    card.classList.toggle('study',['school','pack','won'].includes(step));
+    $('chapter').textContent=step==='pack'||step==='school'?tr('School Studio','مرسم المدرسة'):tr('Maryam House','بيت مريم');
+    const h=(e,a)=>{element('h1',tr(e,a)).id='heading'};
+    const line=(e,a)=>element('p',tr(e,a));
+    const grid=()=>element('div','',page,'grid');
+    const primary=(e,a,fn)=>button(tr(e,a),fn,page,'primary');
+    const explain=(e,a)=>element('p',tr(e,a),page,'note').setAttribute('role','status');
+    const desk=data.charm==='suite',held=data.charm==='held',roof=data.charm==='roof';
+    const finish=guided=>{
+      if(!round.zip(guided)){notes='needs';draw();return}
+      save();show('won');
+    };
+    if(step==='guide'){
+      h('Where shall we go?','نروح فين؟');
+      line('Move with WASD, arrows or the stick. Drag to look, or use Q and R to turn. E interacts. C changes view.','تحركي بالأسهم أو عصا التحكم واسحبي لتغيير اتجاه النظر. زر العين يغيّر الكاميرا.');
+      explain(trail?('Heading to '+title(trail)):'The bag is upstairs on the left. Find the brass lift behind the right staircase.',
+        trail?('الوجهة هي '+title(trail)):'الحقيبة في الأعلى على اليسار. المصعد النحاسي خلف السلم الأيمن.');
+      const g=grid();
+      for(const id of ['desk','school','guest','suite','telescope','fountain']){
+        const label=levels[spots[id][0]+1][0];
+        button(label+' · '+title(id),()=>select(id),g,trail===id?'chosen':'');
+      }
+      if(data.charm)line('✿ School petal · Charm '+(held?'in hand':roof?'on the roof':'in my suite'),
+        '✿ بتلة المدرسة · التعليقة '+(held?'معي':roof?'على السطح':'في جناحي'));
+      if(trail)button(tr('Stop guiding me','أوقفي الإرشاد'),()=>select(''));
+    } else if(step==='desk'){
+      h('A letter from Maryam','رسالة من مريم');
+      line('Welcome! I left a violet bag on the desk upstairs. Can you help me get ready for drawing class?','أهلاً بيكي! سبت شنطة بنفسجية على المكتب فوق. تساعديني أجهّز حاجتي لحصة الرسم؟');
+      primary('Show me around','ورّيني البيت',()=>select('school',true));
+      button(tr('Pick a room for me','اختاري لي غرفة'),()=>select(data.charm?'telescope':'school'));
+      button(tr('I’ll explore','هستكشف بنفسي'),()=>select(''));
+      button(data.lamp?tr('Switch off the lamp','أطفئي المصباح'):tr('Light the lamp','أضيئي المصباح'),()=>{
+        data.lamp=!data.lamp;save();draw();
+      });
+    } else if(step==='lift'){
+      h('Which floor?','أي طابق؟');
+      for(let f=3;f>=-1;f--){
+        const b=button(levels[f+1][0]+' · '+floor(f),()=>{if(car.go(f))leave()},page,
+          f===p.floor?'chosen':'');
+        b.disabled=f===p.floor;
+      }
+    } else if(step==='school'){
+      h('What would you check first?','إيه أول حاجة هتبصّي عليها؟');
+      line('Tomorrow is drawing day. Let’s pack just what you’ll use.','بكرة عندك رسم. نختار بس الأدوات اللي هنستخدمها.');
+      button(tr('The timetable','جدول الحصص'),()=>show('pack'));
+      button(tr('A friend’s bag','شنطة صاحبتي'),()=>{notes='friend';draw()});
+      button(tr('Every drawer','كل الأدراج'),()=>{notes='drawer';draw()});
+      if(notes==='friend')explain('She might have a different class. Look at your own timetable.','يمكن حصتها مختلفة. بصّي على جدولك.');
+      if(notes==='drawer')explain('That’s a lot to carry. Let’s pick one lesson.','ده كتير على الشنطة. نختار حصة واحدة الأول.');
+      button(tr('Skip to packing','ابدئي التجهيز'),()=>show('pack'));
+    } else if(step==='pack'){
+      h('Pack the violet bag','جهّزي الشنطة');
+      line('✎ Tomorrow · Drawing','✎ بكرة · رسم');
+      const names=tr(['Sketchbook','Pencil','Eraser','Ruler','History book'],['كراسة رسم','قلم رصاص','أستيكة','مسطرة','كتاب التاريخ']);
+      const g=grid();
+      supplies.forEach((id,i)=>{
+        const inside=round.packed.includes(id);
+        const b=button((inside?'✓ ':'')+names[i],()=>{
+          notes=round.toggle(id)?'':'later';draw();
+        },g,inside?'chosen':'');
+        b.setAttribute('aria-pressed',inside);
+      });
+      button(tr('Undo','تراجع'),()=>{round.packed.pop();notes='';draw()},g);
+      if(notes==='later')explain('Save the history book for another day.','خلي كتاب التاريخ ليوم تاني.');
+      else if(notes==='needs'||notes==='hint')explain('A sketchbook, a pencil and an eraser. Take a ruler if you like.','كراسة رسم وقلم رصاص وأستيكة. المسطرة لو حبيتي.');
+      else if(round.ready())explain('All set! The ruler is optional.','جاهزة! المسطرة اختيارية.');
+      primary('Zip the bag','اقفلي الشنطة',()=>finish(false));
+      const help=grid();
+      button(tr('Hint','تلميح'),()=>{notes='hint';draw()},help);
+      button(tr('Pack with me','جهّزيها معايا'),()=>finish(true),help);
+    } else if(step==='won'){
+      h('Ready for drawing!','جاهزة للرسم!');
+      line('✿ The School petal is glowing in the hall.','✿ بتلة المدرسة منوّرة في البهو.');
+      line(desk?'Your heart charm is on your suite desk. Take the east lift to floor 2.':held?'Your charm is with you.':'Your charm is by the telescope.',
+        desk?'تعليقة القلب على مكتب جناحك. خدي المصعد الشرقي للطابق الثاني.':held?'تعليقة القلب معاكِ.':'تعليقة القلب عند التلسكوب.');
+      primary('Keep exploring','كمّلي الاستكشاف',()=>select(tour?(desk?'suite':'telescope'):'',tour));
+      button(tr('Pack again','لعبيها تاني'),()=>{round=schoolRound(data);show('school')});
+    } else if(step==='suite'){
+      h('My keepsake tray','صينية الذكريات');
+      if(!data.charm||roof){
+        line(roof?'Your charm is waiting by the telescope.':'A violet bag on floor 1 has a surprise for you.',
+          roof?'تعليقتك عند التلسكوب.':'الشنطة البنفسجية في الطابق الأول فيها مفاجأة.');
+        primary('Show the way','ورّيني الطريق',()=>select(roof?'telescope':'school'));
+      }else{
+        primary(held?'Set the charm down':'Take the charm',held?'ضعي التعليقة':'خذي التعليقة',()=>{
+          data.charm=held?'suite':'held';save();select(tour&&!held?'telescope':'',tour);
+          if(saveIssue)msg(tr('Kept for this session only.','الحفظ للجلسة الحالية فقط.'));
+        });
+      }
+    } else if(step==='telescope'){
+      h('The ribbon constellation','كوكبة الفيونكة');
+      line('Touch three stars to tie a bow in the sky.','المسي ثلاث نجمات لربط فيونكة في السماء.');
+      const g=element('div','',page,'sky');
+      for(let i=0;i<3;i++){
+        const b=button(stars.has(i)?'★':'☆',()=>{
+          stars.add(i);
+          if(stars.size===3){data.bow=true;save()}
+          draw();
+        },g,stars.has(i)?'chosen':'');
+        b.setAttribute('aria-label',tr('Star ','نجمة ')+(i+1));
+      }
+      if(data.bow)explain('Look above the telescope for your bow!','شوفي الفيونكة فوق التلسكوب!');
+      if(held||roof)button(held?tr('Hang charm here','علّقيها هنا'):tr('Take charm back','خذي التعليقة'),()=>{
+        data.charm=held?'roof':'held';save();draw();
+      });
+      primary('Look up','انظري للأعلى',()=>{p.yaw=0;p.pitch=.44;select('')});
+    } else if(step==='guest'){
+      h('A little purr','خرخرة صغيرة');
+      line('Maryam’s kitten likes a scratch behind the ears.','قطة مريم تحب أن تداعبيها خلف أذنها.');
+      primary('Pet the kitten','دلّلي القطة',()=>{controls.pet();leave();msg(tr('Prrrr…  ♡','خررر…  ♡'))});
+    } else if(step==='fountain'){
+      h('A rose in the water','وردة في الماء');
+      line('A little heart glints beneath the spray. There’s another in the hall behind the double doors.','قلب صغير يلمع تحت رذاذ الماء. هناك قلب آخر في البهو خلف الباب الكبير.');
+      primary('Find the letter','ابحثي عن الرسالة',()=>select('desk'));
+    }
+    if(saveIssue)explain('Saving is unavailable. You can still play this session.','الحفظ غير متاح. تقدري تكمّلي اللعب في الجلسة دي.');
+    if(focus>=0)page.querySelectorAll('button')[focus]?.focus({preventScroll:true});
+    else card.scrollTop=0;
+  }
+  function interact(){
+    if(step||car.active)return;
+    const id=near(p);if(!id)return;
+    if(id==='school')round=schoolRound(data);
+    if(id==='telescope')stars.clear();
+    show(id);
+  }
+  $('guide').onclick=$('place').onclick=()=>{if(!car.active)show('guide')};
+  $('translate').onclick=$('lang').onclick=changeLanguage;
+  $('close').onclick=leave;
+  $('use').onclick=interact;
+  card.oncancel=e=>{e.preventDefault();leave()};
+  card.onclick=e=>{if(e.target===card){
+    const r=card.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)leave();
+  }};
+  function label(id,s){if($(id).textContent!==s)$(id).textContent=s}
+  function update(){
+    const n=near(p);
+    label('level',levels[p.floor+1][0]);
+    let room=floor(p.floor);
+    if(p.floor===1&&p.x< -10&&p.z> -2)room=tr('School Studio','مرسم المدرسة');
+    if(p.floor===0&&p.z>17)room=tr('Rose Court','فناء الورد');
+    if(p.floor===2&&p.z>17)room=tr('Balcony','الشرفة');
+    label('room',car.active?title('lift'):room);
+    $('petal').classList.toggle('lit',!!data.charm);
+    $('use').hidden=!n||car.active;
+    if(n)label('use',title(n));
+    $('route').hidden=!trail||car.active||trail===n;
+    if(!$('route').hidden){
+      const [x,z]=guideTo(p,trail);
+      $('arrow').style.transform='rotate('+(Math.atan2(x-p.x,p.z-z)+p.yaw)+'rad)';
+      label('target',levels[spots[trail][0]+1][0]+' · '+title(trail));
+    }
+    label('tip',performance.now()<promptUntil?tip:'');
+  }
+  locale();
+  return {get step(){return step},interact,update,msg,tr,help(){
+    msg(tr('Walk with WASD or the stick · Drag to look · Find the letter on your left',
+      'تحرّكي بالعصا واسحبي لتغيير اتجاه النظر · الرسالة على يسارك'),7800);
+  }};
+}

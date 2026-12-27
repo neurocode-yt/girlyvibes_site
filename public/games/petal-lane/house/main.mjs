@@ -1,0 +1,189 @@
+import {makePlan,createWalker,clamp,spots,rise} from './layout.mjs';
+import {estate} from './estate.mjs';
+import {memories,readSave,near,elevator} from './journey.mjs';
+import {journal} from './journal.mjs';
+
+const $=id=>document.getElementById(id);
+const canvas=$('view'),stick=$('stick');
+const T=THREE,pi=Math.PI;
+const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.045,190);
+const plan=makePlan(),walker=createWalker(plan),p=walker.body;
+const saved=readSave('petal-lane.street.v1'),sky=ValleyClock.restore(saved.sky),book=memories();
+const options=new URLSearchParams(location.search);
+if(options.get('start')!=='court')Object.assign(p,{z:12.9,y:0,pitch:.008});
+if(['en','ar'].includes(options.get('lang')))book.data.lang=options.get('lang');
+const sensitivity=Number.isFinite(saved.sensitivity)?clamp(saved.sensitivity,35,150)/100:.75;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const home=estate(scene,plan),car=elevator(p,home);
+const actor=new T.Group();scene.add(actor);
+const animate=createCharacter(actor),cat=createKitten();
+scene.add(cat.root);
+cat.root.position.set(spots.guest[1],rise+.04,spots.guest[2]);
+cat.root.scale.setScalar(1.24);
+const avatar={style:Wardrobe.restore(saved.style,0,0),gait:0,dash:0,landing:0,turn:0,
+  speed:0,stride:0,facing:pi,bike:{},riding:false};
+const lamp=new T.PointLight(0xffb166,3.1,4.3,1.6);
+lamp.position.set(-5.49,1.84,10.49);scene.add(lamp);
+const ribbon=new T.Group();scene.add(ribbon);
+for(const side of [-1,1]){
+  const curve=new T.CatmullRomCurve3([[0,0],[2,1.4],[3.6,1.23],[3.42,-.44],[1.96,-.33],[0,0],[1,-1.43],[1.98,-2.65]]
+    .map(([x,y])=>new T.Vector3(x*side,y,0)));
+  ribbon.add(new T.Mesh(new T.TubeGeometry(curve,58,.068,6,false),new T.MeshBasicMaterial({color:0xffdfa3})));
+}
+for(const i of [-1,0,1]){
+  const star=new T.Mesh(new T.OctahedronGeometry(.42),new T.MeshBasicMaterial({color:0xffffca}));
+  star.position.set(i*3.73,Math.abs(i)*.53,0);ribbon.add(star);
+}
+ribbon.position.set(0,rise*3+6.8,-16.86);
+
+let eye=false,arm=1,time=0,open=0,petUntil=0,last=0;
+let pad=null,drag=null,horizontal=0,forward=0;
+const pressed=new Set();
+function release(){
+  pressed.clear();horizontal=forward=0;drag=pad=null;stick.firstElementChild.style.transform='';
+}
+const ui=journal(p,book,car,{stop:release,pet(){petUntil=time+4}});
+function toggle(){
+  if(car.active)return;
+  eye=!eye;
+  $('eyes').setAttribute('aria-pressed',eye);
+}
+$('eyes').onclick=toggle;
+$('center').onclick=()=>{if(!car.active){p.yaw=avatar.facing-pi;p.pitch=.04}};
+const keys=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',
+  'KeyQ','KeyR','KeyE','KeyC','ShiftLeft','ShiftRight','PageUp','PageDown'];
+addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||ui.step||car.active||!keys.includes(e.code))return;
+  e.preventDefault();
+  if(!e.repeat&&e.code==='KeyE')ui.interact();
+  else if(!e.repeat&&e.code==='KeyC')toggle();
+  else pressed.add(e.code);
+});
+addEventListener('keyup',e=>pressed.delete(e.code));
+addEventListener('blur',release);
+document.addEventListener('visibilitychange',()=>{release();last=0});
+function movePad(e){
+  if(e.pointerId!==pad)return;
+  const rect=stick.getBoundingClientRect(),r=rect.width*.32;
+  const x=e.clientX-rect.left-rect.width/2,y=e.clientY-rect.top-rect.height/2;
+  const length=Math.max(r,Math.hypot(x,y));
+  horizontal=x/length;forward=-y/length;
+  stick.firstElementChild.style.transform='translate('+horizontal*r+'px,'+(-forward*r)+'px)';
+}
+stick.onpointerdown=e=>{
+  if(pad!==null||car.active||ui.step)return;
+  pad=e.pointerId;stick.setPointerCapture(pad);movePad(e);
+};
+stick.onpointermove=movePad;
+stick.onlostpointercapture=stick.onpointercancel=stick.onpointerup=e=>{
+  if(pad===e.pointerId){horizontal=forward=0;pad=null;stick.firstElementChild.style.transform=''}
+};
+canvas.onpointerdown=e=>{
+  if(drag||ui.step||car.active)return;
+  canvas.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0};
+};
+canvas.onpointermove=e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const x=e.clientX-drag.x,y=e.clientY-drag.y;
+  drag.moved+=Math.hypot(x,y);drag.x=e.clientX;drag.y=e.clientY;
+  p.yaw-=x*.0054*sensitivity;p.pitch=clamp(p.pitch-y*.0042*sensitivity,-.87,.97);
+};
+canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(drag?.id===e.pointerId)drag=null};
+canvas.onpointerup=e=>{
+  if(drag?.id!==e.pointerId)return;
+  const id=near(p);
+  if(id&&drag.moved<9&&spots[id]){
+    const [f,x,z]=spots[id];
+    const center=new T.Vector3(x,f*rise+(id==='guest'?.54:1.3),z).project(camera);
+    const dx=(center.x+1)*innerWidth/2-e.clientX,dy=(1-center.y)*innerHeight/2-e.clientY;
+    if(center.z<1&&Math.hypot(dx,dy)<Math.max(86,innerHeight*.22))ui.interact();
+  }
+  drag=null;
+};
+function move(dt) {
+  const key=(...codes)=>Number(codes.some(code=>pressed.has(code)));
+  p.yaw+=(key('KeyQ')-key('KeyR'))*dt*2.35*sensitivity;
+  p.pitch=clamp(p.pitch+(key('PageUp')-key('PageDown'))*dt,-.87,.97);
+  const right=horizontal+key('KeyD','ArrowRight')-key('KeyA','ArrowLeft');
+  const up=forward+key('KeyW','ArrowUp')-key('KeyS','ArrowDown');
+  const speed=.92*(key('ShiftLeft','ShiftRight')?6.6:3.35)/Math.max(1,Math.hypot(right,up));
+  const dx=dt*speed*(Math.cos(p.yaw)*right-Math.sin(p.yaw)*up);
+  const dz=dt*speed*(-Math.sin(p.yaw)*right-Math.cos(p.yaw)*up);
+  const x=p.x,z=p.z;
+  const count=Math.ceil(Math.hypot(dx,dz)/.052);
+  for(let i=0;i<count;i++)walker.travel(dx/count,dz/count,open);
+  const distance=Math.min(Math.hypot(dx,dz),Math.hypot(p.x-x,p.z-z));
+  const {damp,smoothstep}=T.MathUtils;
+  avatar.speed=damp(avatar.speed,distance/dt,15,dt);
+  avatar.gait=damp(avatar.gait,smoothstep(avatar.speed/.92,0,2.4),16,dt);
+  avatar.dash=damp(avatar.dash,smoothstep(avatar.speed/.92,3.3,6.4),10,dt);
+  avatar.stride+=distance*pi/(.79+.55*avatar.dash);
+  if(distance>.08*dt){
+    const turn=Math.atan2(p.x-x,p.z-z)-avatar.facing;
+    avatar.facing+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-14*dt));
+  }
+}
+function resize(){
+  camera.aspect=innerWidth/innerHeight;
+  camera.fov=camera.aspect<.85?74:camera.aspect<1.3?62:55;
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.65,Math.sqrt(1920000/(innerWidth*innerHeight))));
+  renderer.setSize(innerWidth,innerHeight,false);
+}
+resize();addEventListener('resize',resize);
+function view(dt) {
+  if(['school','pack','won'].includes(ui.step)){
+    camera.position.set(-14.52,rise+2.22,5.19);
+    camera.lookAt(-14.6+(innerWidth>620||innerHeight<=480?Math.min(1.37,1.15*camera.aspect):0),
+      rise+(innerWidth<=620&&innerHeight>480?.22:1.56),2);
+    return true;
+  }
+  const length=(p.flight?2.66:3.83)*Math.cos(p.pitch);
+  const dx=Math.sin(p.yaw)*length,dz=Math.cos(p.yaw)*length,dy=Math.min(2.28,1.08-3.8*Math.sin(p.pitch));
+  const reach=walker.boom(p,dx,dy,dz);
+  arm=Math.min(reach,T.MathUtils.damp(arm,reach,11,dt));
+  const fp=eye||car.active||length*arm<.93;
+  const scale=fp?0:arm;
+  camera.position.set(p.x+dx*scale,p.y+1.51+dy*scale,p.z+dz*scale);
+  camera.rotation.set(p.pitch-(fp?0:.111),p.yaw,0,'YXZ');
+  return fp;
+}
+function draw(now) {
+  const dt=last?clamp((now-last)/1000,.001,.086):.016;last=now;
+  if(!ui.step) {
+    time+=dt;ValleyClock.advance(sky,dt);
+    if(car.active){car.tick(dt);avatar.facing=0}
+    else move(dt);
+  }
+  open=T.MathUtils.damp(open,Math.abs(p.x)<4.4&&Math.abs(p.z-17)<4.09&&p.floor===0?1:0,6,dt);
+  const day=clamp((Math.sin((sky.minute/720-.5)*pi)+.22)*1.8,0,1);
+  const state=book.data;
+  lamp.intensity=state.lamp?3.4:0;
+  home.rooms.bulbs[0].material.color.set(state.lamp?0xffde89:0xb97a6e);
+  home.update(p,reduced.matches?0:time,open,!!state.charm,day);
+  const charm=home.rooms.charm;
+  charm.visible=!!state.charm;
+  if(state.charm==='held')charm.position.set(p.x+.42*Math.cos(avatar.facing),p.y+.94,p.z-.42*Math.sin(avatar.facing));
+  else if(state.charm==='roof')charm.position.set(.3,3*rise+1.15,-7.47);
+  else charm.position.set(-6,2*rise+1.4,9.3);
+  ribbon.visible=state.bow;
+  cat.root.visible=Math.abs(p.y-rise)<5&&Math.hypot(p.x+3.4,p.z+4.5)<21;
+  if(cat.root.visible){
+    cat.root.rotation.y=Math.atan2(p.x+3.4,p.z+4.5);
+    cat.pose(time,0,0,time<petUntil?'pet':'',1,{hello:time<petUntil?1:0},dt);
+  }
+  const firstPerson=view(dt);
+  Object.assign(avatar,{x:p.x,y:p.y,z:p.z,ground:p.y,time,firstPerson});
+  animate(avatar);
+  // The outdoor character casts a long directional decal at valley height.
+  // Leave the small contact shadow on the actual landing.
+  for(const o of actor.children)if(o.isMesh&&o.position.y===.06)o.visible=false;
+  ui.update();
+  renderer.render(scene,camera);
+}
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();release();renderer.setAnimationLoop(null)});
+canvas.addEventListener('webglcontextrestored',()=>{last=0;renderer.setAnimationLoop(draw)});
+draw(performance.now());$('loading').hidden=true;$('hud').hidden=false;
+ui.help();renderer.setAnimationLoop(draw);

@@ -1,0 +1,307 @@
+import {atelier,ink} from './atelier.mjs';
+import {glass,surfaces} from './glass.mjs';
+import {rise,flights,spots,lift,clamp} from './layout.mjs';
+import {furnish} from './rooms.mjs';
+
+const T=THREE, pi=Math.PI, tau=2*pi;
+export function estate(scene,plan) {
+  const kit=atelier(scene), tex=glass(), floor=surfaces(kit,tex);
+  const {group,inGroup,local,box,post,ball,beam,mesh,heart,cone,hoop,pearl,bloom,bouquet,
+    shade,path,spindle,rail,light,column,arch,bow,use,glow,random}=kit;
+  const {cream,white,shell,sand,brass,gold,dark,oak,berry,pink,blush,leaf,moss,velvet,lilac,mint,roof,slate}=ink;
+  const floors=Array.from({length:5},()=>group()), stairGroups=[];
+  const sunset=mesh(new T.SphereGeometry(134,48,32),new T.MeshBasicMaterial({map:tex.sky,side:T.BackSide,fog:false,depthWrite:false}),0,0,0);
+  sunset.renderOrder=-3;
+  scene.fog=new T.FogExp2(0xffd5c1,.009);
+  const ambient=new T.HemisphereLight(0xfff4f3,0xffcdc1,1.74);
+  const sun=new T.DirectionalLight(0xffe8bb,1.38);
+  sun.position.set(-16,24,-9);
+  const chandelierLight=new T.PointLight(0xffd491,21,14,1.65);
+  chandelierLight.position.set(0,6,2);
+  scene.add(ambient,sun,chandelierLight);
+  function panel(x,y,z,w,h,accent=shell){
+    box(x,y+h/2,z,w,h,.28,accent);
+    for(const [height,width,t,c] of [[.09,.16,.42,sand],[.22,.075,.38,cream],[1,.12,.4,cream],[1.09,.04,.38,brass],[h-.34,.13,.36,sand],[h-.2,.085,.43,cream],[h-.11,.04,.5,brass],[h-.038,.072,.53,white]])box(x,y+height,z,w,width,t,c);
+    const count=Math.ceil(w/1.5);
+    for(let i=0;i<count;i++){
+      const xx=x-w/2+(i+.5)*w/count;
+      for(const side of [-1,1])for(const v of [-1,1]){
+        box(xx+side*(w/count/2-.08),y+.59,z+.151*v,.057,.62,.04,cream);
+        box(xx,y+.59+side*.31,z+.151*v,w/count-.13,.042,.04,cream);
+      }
+    }
+  }
+  function windowBay(w=3.3,h=3.86,c=0xffe1ba){
+    // The upper sash has a fan of radial glazing bars and recessed stone trim.
+    const r=w/2,top=h-r;
+    box(0,top/2,.04,w,top,.04,c,0,0,0,'light');
+    mesh(new T.CircleGeometry(r,32,0,pi),pane,0,top,.055);
+    arch(0,0,.12,w,h,cream,.24);
+    arch(0,0,.18,w-.26,h-.12,brass,.065);
+    for(let i=-1;i<=1;i++)box(i*w/4,top/2,.11,.064,top,.07,oak);
+    for(const v of [.43,.95])box(0,top*v,.1,w,.05,.1,oak);
+    for(let i=1;i<8;i++)beam(0,top,.08,r*Math.cos(i*pi/8),top+r*Math.sin(i*pi/8),.08,.025,oak);
+    box(0,-.07,.21,w+.57,.17,.46,cream);
+  }
+  const pane=new T.MeshBasicMaterial({color:0xffefd3,side:T.DoubleSide});
+  function curtains(w,h,c=0xcb5677){
+    for(const side of [-1,1]){
+      for(let j=0;j<5;j++){
+        const x=side*(w/2+.04+.094*j);
+        ball(x-side*.16,h*.69,.32,.144,h*.35,.155,j%2?c:pink,0,0,side*.16,'silk');
+        ball(x-side*.06,h*.19,.32,.148,h*.235,.15,j%2?c:pink,0,0,-side*.16,'silk');
+      }
+      bow(side*(w/2+.19),h*.38,.514,.55,gold);
+    }
+    beam(-w*.72,h,.33,w*.72,h,.33,.05,brass);
+  }
+  function facade(y,z,turn,hasGap,special){
+    local(0,y,z,turn,()=>{
+      if(hasGap) {
+        for(const s of [-1,1]) panel(s*13.425,0,0,21.15,rise);
+        box(0,4.54,0,5.74,.52,.3,shell);
+        for(const s of [-1,1]) {
+          local(0,0,.19*s,s<0?pi:0,()=>{
+            arch(0,0,0,5.68,4.55,cream,.34);
+            arch(0,0,.1,5.25,4.34,brass,.084);
+            for(const k of [-1,1])column(k*3.15,0,0,4.3,.35);
+          });
+        }
+      } else panel(0,0,0,48,rise,special?0xf6c7b2:shell);
+      for(const side of [-1,1])for(const xx of [6.5,13.3,19.8]) {
+        local(xx*side,.90,.16,0,()=>windowBay(3.4,3.37));
+        local(xx*side,.90,-.16,pi,()=>windowBay(3.4,3.37));
+        if(Math.abs(xx)===6.5||y===rise*2) local(xx*side,.18,.21,0,()=>curtains(3.52,4.13));
+        if(y>=0){
+          box(side*xx,.79,-.47,3.52,.35,.47,cream);
+          for(let i=-5;i<=5;i++) {
+            ball(side*xx+i*.29,1.03,-.51,.28,.23,.26,leaf);
+            bloom(side*xx+i*.29,1.13+random()*.12,-.71,.15,i%2?white:pink);
+          }
+        }
+      }
+      if(!hasGap && special){
+        for(const side of [-1,1])local(0,2.3,side*.32,side===-1?pi:0,()=>{
+          mesh(new T.CircleGeometry(2.12,80),tex.stained,0,0,0);
+          for(const [rad,c] of [[2.14,brass],[2.27,cream],[2.38,sand]])hoop(0,0,.03,rad,c);
+        });
+      }else if (!hasGap) local(0,.81,.16,0,()=>windowBay(3.6,3.56));
+    });
+  }
+  function lampStand(x,y,z) {
+    post(x,y+.59,z,.159,1.18,cream);
+    for(const v of [.08,.24,1.1,1.21])post(x,y+v,z,.205,.088,brass);
+    ball(x,y+1.45,z,.178,.22,.178,0xffe3a1,0,0,0,'light');
+  }
+  function flightArt(s) {
+    const g=group();stairGroups.push({g,s});
+    inGroup(g,()=>{
+      const y=s.level*rise, w=s.width;
+      const at=t=>[s.center(t),y+t*rise,s.start-t*9];
+      for(let i=0;i<30;i++){
+        const [cx,cy,cz]=at((i+1)/30);
+        const depth=s.central?(i+1)*.16:.16;
+        box(cx,cy-depth/2-.01,cz+.15,w,depth,.316,s.central?cream:shell);
+        box(cx,cy,cz+.15,w+.07,.065,.341,white);
+        const carpet=s.central?2.07:1.72;
+        box(cx,cy-.07,cz+.162,carpet,.21,.331,s.central?0xcf5474:0x96486c);
+        for(const side of [-1,1]){
+          box(cx+side*(carpet/2-.06),cy+.04,cz+.163,.045,.014,.315,gold);
+          if(i%2===0)spindle(cx+side*(w/2-.075),cy+.013,cz+.13);
+        }
+      }
+      for(const side of [-1,1]){
+        for(const [h,r,c] of [[.06,.123,sand],[.99,.115,white],[1.09,.045,brass]]){
+          path(Array.from({length:31},(_,i)=>{
+            const [x,b,z]=at(i/30);return [x+side*(w/2-.075),b+h,z];
+          }),r,c);
+        }
+        for(const t of [0,1]){
+          const [x,b,z]=at(t);lampStand(x+side*(w/2-.075),b,z);
+        }
+        if (s.central && side===-s.side) {
+          for(let i=0;i<=23;i++){
+            const t=i/23,[x,b,z]=at(t);
+            const yy=b+.85-.24*Math.abs(Math.sin(t*pi*3));
+            ball(x+side*w*.51,yy,z,.18,.19,.33,leaf);
+            bloom(x+side*w*.52,yy+.04,z+.15,.15,i%3?pink:white);
+          }
+        }
+      }
+    });
+  }
+  for(const s of flights)flightArt(s);
+  function sideArcade(y,side) {
+    for(const z of [-14.7,-8.2,-2,4.3,10.6,16.6])column(10.3*side,y,z,rise,.38);
+    for(const z of [-11.45,-5.1,1.15,7.45,13.6]) {
+      local(10.3*side,y,z,-side*pi/2,()=>{
+        arch(0,0,0,5.86,4.68,cream,.34);
+        arch(0,0,.18,5.51,4.51,brass,.073);
+        box(0,4.64,0,6.4,.32,.64,shell);
+        for(const j of [-1,1]){
+          light(j*2.89,2.32,.46,.75);
+          if(j<0)glow(j*2.89,2.68,.39,1.46);
+        }
+      });
+    }
+  }
+  for(let f=-1;f<=3;f++){
+    const y=f*rise;
+    inGroup(floors[f+1],()=>{
+      // Partition the slab around actual openings. The void, lift shaft and
+      // stair apertures share their dimensions with the walkable plan.
+      const xs=[-24,-22.4,-18.8,-10.3,10.3,lift.x-1.76,lift.x+1.76,18.8,22.4,24];
+      for(let i=1;i<xs.length;i++){
+        const l=xs[i-1],r=xs[i],x=(l+r)/2;
+        function slab(from,to){floor(x,(from+to)/2,y,r-l,to-from,Math.abs(x)>10.3&&f!==3?'oak':'tile')}
+        if (Math.abs(Math.abs(x)-20.6)<.01) {slab(-17,-13);slab(-4,17)}
+        else if(Math.abs(x-lift.x)<.01){slab(-17,-10.4);slab(-6.6,17)}
+        else if(f===1 && x===0)slab(-17,-2);
+        else slab(-17,17);
+      }
+      if(f===3){
+        for(const side of [-1,1]) {
+          rail(-24,17*side,24,17*side,y);
+          rail(side*24,-17,side*24,17,y);
+          rail(side*18.94,-13,side*18.94,-4,y);
+          rail(side*22.29,-13,side*22.29,-4,y);
+          rail(side*18.94,-4,side*22.29,-4,y);
+        }
+      } else {
+        for(const side of [-1,1]) {
+          local(side*24,y,0,-side*pi/2,()=>{
+            panel(0,0,0,34,rise);
+            for(const z of [-13,-6.5,0,6.5,13])local(z,.83,.16,0,()=>windowBay(3.68,3.5));
+          });
+          sideArcade(y,side);
+          rail(side*18.94,-13,side*18.94,-4,y);
+          rail(side*22.29,-13,side*22.29,-4,y);
+          if(f===-1)rail(side*18.94,-13,side*22.29,-13,y);
+        }
+        facade(y,-17,0,f===0||f===-1,f===1);
+        facade(y,17,pi,f===0||f===2,f===1);
+      }
+      if(f===1){
+        rail(-4.55,-2,4.55,-2,y);
+        for(const side of [-1,1]) {
+          rail(side*8.1,-2,side*10.3,-2,y);
+          rail(side*10.3,-2,side*10.3,16.8,y);
+          box(side*10.3,y-.21,7.5,.47,.39,19,cream);
+          box(side*10.3,y-.27,7.5,.49,.05,19,gold);
+        }
+        for(const [h,d,c] of [[.22,.54,sand],[.38,.4,cream],[.44,.08,brass]])
+          box(0,y-h,-2,20.55,d,.43,c);
+        bow(0,y-.28,-1.7,.83);
+        floor(0,-4.3,y+.01,19.8,2.78,'carpet');
+      }
+    });
+  }
+  for (const side of [-1,1]) {
+    for(const x of [3.88,8.92]) {
+      shade(side*x,0,7.8,2.32,2.12);
+      bouquet(side*x,0,7.8,x===3.88?1:1.21);
+      plan.block(side*x,7.8,1.19,1.09,0,1.3,false);
+    }
+    bouquet(side*9,rise,-3.35,1.03);
+    for(const z of [-11,1,13]) {
+      bouquet(side*9.45,0,z,.92);shade(side*9.45,0,z,1.85,1.75);
+    }
+    // Rows of decorative dormers, chimney courses and corner turrets.
+    for(const z of [15.3,-15.3]) {
+      const x=side*25.46;
+      post(x,15.3,z,1.86,1.78,shell);post(x,16.23,z,2,.27,cream);
+      cone(x,18.48,z,2.32,4.54,roof);
+      post(x,20.95,z,.063,.96,brass);ball(x,21.37,z,.172,.22,.172,gold);
+      plan.block(x,z,3.56,3.56,14.4,3);
+    }
+  }
+  const medallion=mesh(new T.CircleGeometry(4.45,96),tex.pool,0,.019,3.2,-pi/2);
+  for(const r of [4.48,4.63]) {
+    mesh(new T.RingGeometry(r,r+.048,96),new T.MeshBasicMaterial({color:brass}),0,.021,3.2,-pi/2);
+  }
+  const petals=[];
+  for(let i=0;i<8;i++){
+    const a=i*pi/4;
+    const m=mesh(new T.SphereGeometry(1,22,12),new T.MeshPhongMaterial({color:0xffd7d7}),2.22*Math.sin(a),.032,3.2+2.22*Math.cos(a),0,a);
+    m.scale.set(.13,.018,.37);petals.push(m);
+  }
+  // Tiered chandelier of cast brass, hand-blown candle cups and cut glass drops.
+  post(0,8.98,2,.056,1.25,brass);
+  for(const [y,r,n] of [[8.23,.93,10],[7.68,1.67,16],[7.1,1.04,12],[6.77,.49,8]]) {
+    hoop(0,y,2,r,brass,true);
+    for(let i=0;i<n;i++){
+      const a=i*tau/n,x=r*Math.sin(a),z=2+r*Math.cos(a);
+      beam(0,8.67,2,x,y,z,.022,brass);
+      light(x,y+.02,z,.52);
+      use('drop',x,y-.42,z,.069,.216,.069,0xfff2d3,0,0,0,'light');
+    }
+  }
+  ball(0,7.5,2,.49,.87,.49,0xffe1a2,0,0,0,'light');glow(0,7.68,2.3,3.5);
+  const doors=[];
+  for(const side of [-1,1]) {
+    const pivot=group(side*2.8,0,17);
+    doors.push({pivot,side});
+    inGroup(pivot,()=>{
+      const x=-side*1.4;
+      box(x,2.14,0,2.78,4.3,.169,oak);
+      for(const dz of [-.11,.11]){
+        for(const offset of [.94,2.95]) {
+          box(x,offset,dz,2.36,1.52,.09,dark);
+          box(x,offset,dz*1.5,2.09,1.27,.06,oak);
+          for(const sx of [-1,1]){
+            box(x+sx*1.11,offset,dz*1.68,.045,1.44,.056,brass);
+            box(x,offset+.72*sx,dz*1.68,2.25,.045,.056,brass);
+          }
+        }
+        heart(x,2.92,dz*2,.61,brass);
+        ball(x-side*1.07,1.64,dz*2,.136,.144,.14,gold);
+      }
+    });
+  }
+  const cab=group(lift.x,0,lift.z);
+  const gates=[];
+  inGroup(cab,()=>{
+    floor(0,0,0,3.52,3.8,'oak');
+    box(0,3.55,0,3.45,.21,3.75,cream);
+    for(const side of [-1,1])box(side*1.68,1.7,0,.08,3.38,3.76,oak);
+    box(0,1.7,-1.82,3.49,3.38,.1,velvet);
+    for(const v of [.27,1.13,3.19])box(0,v,-1.76,3.34,.056,.061,gold);
+    bow(0,2.08,-1.66,1.2,brass);
+    for(const s of [-1,1])light(s*1.21,1.8,-1.64,.68);
+  });
+  for(let f=-1;f<=3;f++){
+    const y=f*rise;
+    for(const side of [-1,1]) {
+      box(lift.x+side*1.78,y+2.4,lift.z,.16,4.8,3.84,oak);
+      box(lift.x+side*1.6,y+2,-6.53,.38,4,.28,brass);
+      const gate=group(lift.x+.72*side,y,-6.58);
+      gates.push({gate,f,side});
+      inGroup(gate,()=>{
+        box(0,1.93,0,1.43,3.92,.11,dark);box(0,1.97,.073,1.21,3.61,.12,oak);
+        for(const sx of [-.48,.48])box(sx,1.97,.15,.046,3.4,.065,brass);
+        heart(0,2.3,.18,.32,gold);
+      });
+    }
+    box(lift.x,y+2.4,-10.34,3.56,4.8,.14,oak);
+    box(lift.x,y+4.39,-6.58,3.64,.89,.32,shell);
+    bow(lift.x,y+4.23,-6.33,.69);
+  }
+  const rooms=furnish(kit,tex,floor,plan,floors);
+  kit.finish();
+  return {cab, doors, gates, petals, rooms, update(p,time,open,petal,day){
+    const inside=p.z<17.2&&p.z>-17.2;
+    for(let i=0;i<floors.length;i++)floors[i].visible=!inside ||
+      (i>=Math.floor(p.y/rise)+1 && i<=Math.ceil(p.y/rise)+2) ||
+      (i===1 && p.y<=rise) || (i===3 && p.y<rise);
+    for(const {g,s} of stairGroups)g.visible=Math.abs(s.level+.5-p.y/rise)<1.7;
+    for(const {pivot,side} of doors)pivot.rotation.y=side*open*1.5;
+    petals[0].material.color.set(petal?0xab76ed:0xffded5);
+    petals[0].material.emissive.set(petal?0x8336cf:0x000000);
+    petals[0].scale.set(petal?.45:.13,.034,petal?.92:.37);
+    medallion.material.opacity=(.5+.11*Math.sin(time*.86))*(petal?1.25:1);
+    ambient.intensity=1.27+.5*day;
+    sun.intensity=.43+.96*day;
+    chandelierLight.intensity=24+(1-day)*12;
+    rooms.update(p,time,day);
+  }};
+}
