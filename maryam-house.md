@@ -172,7 +172,7 @@ The three illustrated reads are original offline stories. The channel review que
 
 Choose **House guide → G · Rose fountain**. Open the valve and steer with the two side jets. The gold heart is on the eastern rim. Turn the brass wheel until the white streams fall on the eight gold rings. Inspect the stars, then take the steps or ramp back to the invitation. The court remembers the boat, wheel, valve and discovery for each guest. Resetting the court returns the boat and wheel to the start while keeping the discovery.
 
-`node scripts/verify_maryam_court.mjs` checks both directions, all the wheel stops, safe loading and guest isolation. The three-location constellation lamp remains open under G06.
+`node scripts/verify_maryam_court.mjs` checks both directions, all the wheel stops, safe loading and guest isolation. The three-location constellation lamp is implemented under G06; its rendered acceptance walk and the missing-grotto-star ceiling remain open.
 
 ### Find the lost letters
 
@@ -190,9 +190,15 @@ Visit **G · Library shelf**, opposite the reading desk, or **B · Archive shelf
 
 Run `node scripts/verify_maryam_passage.mjs` and `node scripts/check_maryam_chromium.mjs --passage`. The browser walk checks both unlocks, both directions, the gallery model, an interrupted climb and a guest change while the stair is in use.
 
+### Discover the constellation lamp
+
+Find the three stars beneath the fountain spray, open the star seal in Lost Letters, and link all three stars at the telescope. Walk to **2 · My desk**, then choose **View constellation lamp**. The three inlaid stars show which marks you have found. Each button leads to its own discovery. Complete the three marks to enable the lamp switch. Turning the lamp off never removes discoveries. Guest switches, reloads and isolated room resets preserve the appropriate marks and preferences. The close-up uses the actual 3D ornament on the suite desk, not a separate image.
+
+Run `node scripts/verify_maryam_constellation.mjs` for all eight discovery combinations, switch gating, reload, guests, room resets, desk bounds and actual lamp materials. The prepared Chromium walk is `node scripts/check_maryam_chromium.mjs --constellation`. It starts with the first two marks as an explicit returning-guest fixture and completes the telescope through normal controls. The local Chromium executable was missing from this environment, so the rendered walk remains pending. G06 stays unchecked until the rendered lamp is accepted and the separate grotto-star ceiling is finished.
+
 ### Where to pick up
 
-**Next shared milestone** — Check the latest activity log. G02, Dream Atelier and Calm Room have an active claim. R08b is reserved for the paper directory on the hall desk. A11 and E01 are open for separate work. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. The house origin in Petal Lane is `(−84, 0.98, −298)`.
+**Next shared milestone** — Check the latest activity log. G02, Dream Atelier and Calm Room have an active claim. R08b, E01, M12 and Q03 are reserved in the latest log. G06 has an implemented three-mark lamp, awaiting a rendered walk; the missing star and ceiling remain open. A11 is available for separate work. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. The house origin in Petal Lane is `(−84, 0.98, −298)`.
 
 | Work to claim | Starting files | Acceptance check |
 | --- | --- | --- |
@@ -280,7 +286,7 @@ Run `node scripts/verify_maryam_passage.mjs` and `node scripts/check_maryam_chro
 | 27 Dec 2026 | `codex/maryam-house` · [Secret stair](https://github.com/neurocode-yt/girlyvibes_site/commit/0cd22a54d6f72b83880270c77ef9acbe57d83a1c) | R05b, R14b and G05 passed. [21 Node checks and Chromium](https://github.com/neurocode-yt/girlyvibes_site/actions/runs/52151523705) covered winding, illustrated pages, archive filing, books opening from either side, tray, kitten, stair reversal, Arabic, touch, keyboard, reduced motion, reload and switching guests on the stair. | Next R08b. G02, R17 and R18 remain reserved separately. |
 | 27 Dec 2026 | `house/R05-stair-f6fa8686` · Active claim | E01. Use the site feed to seed the twelve proposed episode IDs and their original titles in an offline catalog under scripts. | Check every ID, duration and room, duplicate records, disabled links and unavailable states. Keep all entries unpublished. |
 | 27 Dec 2026 | `house/R05-stair-f6fa8686` · Active claim | M12 and Q03. House startup, lifecycle and connected Chromium checks for backgrounding, lost WebGL, lift reload and a rainy night return. | Test context restoration at the mirror, an interrupted load and a delayed kitten on a round trip with the tray in both views. |
-| 28 Dec 2026 | `codex/maryam-house` · Active claim | G06 · Three-mark constellation lamp only. Isolated state/model modules; small suite desk, guest and journal hooks. No grotto or welcome-choice work. | Check all mark combinations, visual lamp and guest isolation in English and Arabic. |
+| 28 Dec 2026 | `codex/maryam-house` · G06 partial | Implemented the brass constellation lamp, three-mark progress, bilingual trail and guest-scoped switch, including a dedicated close-up. All eight state combinations, real Three.js materials and bounds, guest resets and 16 Node verification scripts passed. Chromium could not launch because its executable is absent; the new rendered acceptance script is ready. | Finish G06 with the rendered walk and missing grotto star/ceiling. No active claim from this pass. |
 
 ### A · Prove the walk
 
@@ -399,7 +405,7 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 - [x] G03. Show School, Courage, Friendship, Making, Calm, Style, Curiosity and Care in the rose window and map using both symbols and color.
 - [ ] G04. Save one reward per theme and test repeats, guided completion and leaving early. No deadlines or streak penalties.
 - [x] G05. Connect the music box and library to the two-way secret stair. Keep normal doors open.
-- [ ] G06. Join the fountain, archive and telescope marks to unlock a constellation lamp. Let the missing star change the suite ceiling.
+- [ ] G06. Join the fountain, archive and telescope marks to unlock a constellation lamp. **Lamp implemented and Node-verified; rendered walk pending.** Let the missing star change the suite ceiling (still open).
 - [ ] G07. Hide a stamp on every level and link the dollhouse chair to the ballroom chair.
 - [ ] G08. Add curated letters, seasonal decor and replayable festivities. Keep the house single-player and free of public chat.
 

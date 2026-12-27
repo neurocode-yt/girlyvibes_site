@@ -1,5 +1,6 @@
 // Start python3 -m http.server 4173 --bind 127.0.0.1 --directory public.
 // With Playwright and Chromium installed, run node scripts/check_maryam_chromium.mjs.
+// Pass --constellation for the three-mark lamp and suite switch.
 // Pass --passage for the music box and the two-way hidden stair.
 // Pass --salon for the gold mirror, illustrated replies and courage board.
 // Pass --post for the east gallery, correspondence, Friendship petal and mailbox.
@@ -82,7 +83,11 @@ try{
   const shared=()=>page.evaluate(()=>['petal-lane.street.v1','petal-lane.companion.v1'].map(k=>localStorage.getItem(k)));
   const original=await shared();
   assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),1);
-  if(process.argv.includes('--passage')){
+  if(process.argv.includes('--constellation')){
+    const {checkConstellation}=await import('./check_maryam_constellation.mjs');
+    await checkConstellation({page,tick,shot,walk,use,click,close,lift,size,ready,saved});
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--passage')){
     const {checkPassage}=await import('./check_maryam_passage.mjs');
     await checkPassage({page,tick,shot,walk,use,click,close,lift,size,ready,saved});
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);

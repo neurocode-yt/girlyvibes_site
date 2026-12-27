@@ -1,3 +1,4 @@
+import {constellationCamera} from './constellation-lamp.mjs';
 import {musicPins} from './passage-panel.mjs';
 import {petalMask} from './petals.mjs';
 import {pantryCamera} from './pantry.mjs';
@@ -235,6 +236,7 @@ function view(dt) {
   if(ui.step==='rose'||roofPages.includes(ui.step)){
     roofCamera(camera,ui.step,$('card'),ui.editor);return true;
   }
+  if(ui.step==='constellation'){constellationCamera(camera,$('card'));return true}
   if(camera.view?.enabled){camera.clearViewOffset();resize()}
   if(ui.step==='bed'){
     const [,x,z]=spots.bed;
@@ -302,6 +304,7 @@ function draw(now,frameTime) {
   const studying=ui.step==='tools';
   home.rooms.study.update(state.study,dt,studying&&ui.editor.drawer,studying,reduced.matches);
   home.rooms.bedding(state.bedding);
+  home.rooms.constellation.update(state);
   if(home.rooms.archive.update(dt,ui.step==='archive'?ui.editor.archive:null,state,reduced.matches))ui.refresh();
   const fountain=ui.step==='fountain'?ui.editor.court:null;
   if(home.rooms.court.update(state,dt,fountain,reduced.matches,p,time))ui.refresh();

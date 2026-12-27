@@ -1,3 +1,4 @@
+import {constellationPanel,constellationProgress} from './constellation.mjs';
 import {passagePanel} from './passage-panel.mjs';
 import {secretSpots,passageView} from './secret-plan.mjs';
 import {salonPanel} from './salon-panel.mjs';
@@ -125,7 +126,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       img.src=editor.photo;img.alt=tr('Fountain postcard','بطاقة النافورة');
     }else{editor.shutter=step==='postcard'&&editor.shutter;editor.photo=null}
 
-    card.classList.toggle('rooftop',!!editor.passage||!!editor.salon||!!editor.mail||step==='rose'||step==='archive'||step==='fountain'||step==='library'||step==='pantry'||step==='breakfast'||step==='tools'||step==='inspect'||pavilion||table||roofPages.includes(step));
+    card.classList.toggle('rooftop',!!editor.passage||!!editor.salon||!!editor.mail||step==='rose'||step==='constellation'||step==='archive'||step==='fountain'||step==='library'||step==='pantry'||step==='breakfast'||step==='tools'||step==='inspect'||pavilion||table||roofPages.includes(step));
     card.classList.toggle('study',step==='rose'||roofPages.includes(step)||['school','pack','won','bed'].includes(step));
     $('chapter').textContent=step==='pack'||step==='school'?tr('School Studio','مرسم المدرسة'):tr('Maryam House','بيت مريم');
     const h=(e,a)=>{element('h1',tr(e,a)).id='heading'};
@@ -250,8 +251,14 @@ export function journal(p,book,car,controls,plan,root=document) {
         b.style.borderBottom='6px solid '+['#ed87aa','#b79ae6','#61bba9','#e9aa68'][i];
       });
       primary('Done','تم',leave);
+    } else if(step==='constellation'){
+      h('Constellation lamp','مصباح الكوكبة');
+      constellationPanel({data,tr,line,button,grid,explain,save,draw,select});
+      button(tr('Back to my desk','العودة إلى مكتبي'),()=>show('suite'));
     } else if(step==='suite'){
       h('My keepsake tray','صينية الذكريات');
+      const count=constellationProgress(data).count;
+      button(tr('View constellation lamp','شاهدي مصباح الكوكبة')+' · '+count+'/3',()=>show('constellation'));
       if(data.study.sticker!=='drawer'){
         const pocket=data.study.sticker==='pocket';
         button(pocket?tr('Stick flower on journal','ألصقي الزهرة على الدفتر'):tr('Peel off sticker','انزعي الملصق'),()=>{

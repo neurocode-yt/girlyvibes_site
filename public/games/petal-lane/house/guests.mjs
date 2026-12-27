@@ -27,6 +27,7 @@ function profile(saved={}){
     study:restoreStudy(saved.study),
     items:restoreItems(saved.items),
     awning:saved.awning!==false,
+    constellationOn:saved.constellationOn!==false,
     roof:restoreRoof(saved.roof),
     charm:['suite','held','roof'].includes(saved.charm)?saved.charm:null,
     bedding:[0,1,2,3].includes(saved.bedding)?saved.bedding:0,
@@ -59,7 +60,7 @@ function tidy(data,id){
   if(id==='pavilion')data.awning=true;
   if(id==='school')data.study={...restoreStudy(),sticker:data.study.sticker};
   if(id==='suite'){
-    data.bedding=0;
+    data.bedding=0;data.constellationOn=true;
     if(data.study.sticker==='suite')data.study.sticker='pocket';
   }
 }

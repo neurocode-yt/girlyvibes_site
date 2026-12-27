@@ -1,3 +1,4 @@
+import {makeConstellationLamp} from './constellation-lamp.mjs';
 import {lostLetters} from './archive.mjs';
 import {fountainCourt} from './fountain.mjs';
 import {storyLibrary} from './library.mjs';
@@ -254,7 +255,8 @@ export function furnish(kit,tex,floor,plan,floors) {
     }
   });
   const bedding=canopy(kit,floor,floors[3]);
-  return {archive:lostLetters(kit,floors[0]),library:storyLibrary(kit,floors[1]),study:schoolTools(kit,floors,bulbs),pavilion:pavilion(kit,floors[4]),service:teaService(kit,floors),charm,bulbs,bedding,court,update(p,t,day){
+  const constellation=makeConstellationLamp(THREE,floors[3]);
+  return {archive:lostLetters(kit,floors[0]),library:storyLibrary(kit,floors[1]),study:schoolTools(kit,floors,bulbs),pavilion:pavilion(kit,floors[4]),service:teaService(kit,floors),charm,bulbs,bedding,court,constellation,update(p,t,day){
     terrace.visible=p.z< -7||p.y>rise*2;
     zip.position.y=rise+1.5+.038*Math.sin(t*2);
     charm.rotation.y=Math.sin(.95*t)*.37;
