@@ -2,8 +2,9 @@ import {roofPanel,roofPages} from './roof-panel.mjs';
 import {directions} from "./directions.mjs";
 import {levels,spots} from './layout.mjs';
 import {schoolRound,supplies,near} from './journey.mjs';
-const $=id=>document.getElementById(id);
-export function journal(p,book,car,controls,plan) {
+export function journal(p,book,car,controls,plan,root=document) {
+  const $=id=>root.getElementById(id);
+  const localeRoot=root.host?$('shell'):document.documentElement;
   const guideTo=directions(plan);
   const {data}=book,editor={pot:0};
   const card=$('card'),page=$('page');
@@ -12,7 +13,7 @@ export function journal(p,book,car,controls,plan) {
   const en=()=>data.lang==='en';
   const tr=(e,a)=>en()?e:a;
   const title=id=>({
-    bridge:tr('Skybridge','جسر السماء'),lanterns:tr('Lantern garden','حديقة الفوانيس'),
+    garden:tr('Garden exit','مخرج الحديقة'),bridge:tr('Skybridge','جسر السماء'),lanterns:tr('Lantern garden','حديقة الفوانيس'),
     bed:tr('Canopy bed','السرير الملكي'),desk:tr('Invitation','الدعوة'),guest:tr('Pet the kitten','لاعبي القطة'),suite:tr('My desk','مكتبي'),
     school:tr('Violet schoolbag','الحقيبة البنفسجية'),telescope:tr('Telescope','التلسكوب'),
     lift:tr('East lift','المصعد الشرقي'),fountain:tr('Rose fountain','نافورة الورد'),
@@ -24,8 +25,8 @@ export function journal(p,book,car,controls,plan) {
   function save(){saveIssue=!book.save()}
   function locale(){
     const lang=data.lang;
-    document.documentElement.lang=lang;
-    document.documentElement.dir=en()?'ltr':'rtl';
+    localeRoot.lang=lang;
+    localeRoot.dir=en()?'ltr':'rtl';
     $('brand').textContent=tr('Maryam House','بيت مريم');
     $('lang').textContent=$('translate').textContent=tr('ع','EN');
     for(const [id,txt] of Object.entries({
@@ -63,7 +64,7 @@ export function journal(p,book,car,controls,plan) {
     b.onclick=fn;return b;
   }
   function draw() {
-    const focus=Array.from(page.querySelectorAll('button')).indexOf(document.activeElement);
+    const focus=Array.from(page.querySelectorAll('button')).indexOf(root.activeElement);
     page.replaceChildren();
     card.classList.toggle('rooftop',roofPages.includes(step));
     card.classList.toggle('study',roofPages.includes(step)||['school','pack','won','bed'].includes(step));
@@ -91,6 +92,7 @@ export function journal(p,book,car,controls,plan) {
         const label=levels[spots[id][0]+1][0];
         button(label+' · '+title(id),()=>select(id),g,trail===id?'chosen':'');
       }
+      if(plan.connected)button(tr('Walk back to the valley','العودة مشيًا للوادي'),()=>select('garden'));
       if(data.charm)line('✿ School petal · Charm '+(held?'in hand':roof?'on the roof':'in my suite'),
         '✿ بتلة المدرسة · التعليقة '+(held?'معي':roof?'على السطح':'في جناحي'));
       if(trail)button(tr('Stop guiding me','أوقفي الإرشاد'),()=>select(''));

@@ -171,7 +171,7 @@ const Town = (() => {
     if (lane === 'park') state.riding = true;
     Object.assign(state, {
       ...(target
-        ? { x: target.x, z: target.z, yaw: target.yaw || 0, pitch: 0.13 }
+        ? { x: target.x, z: target.z, yaw: target.yaw || 0, pitch: lane === 'house' ? -.105 : 0.13 }
         : lane
           ? { x: 0, z: 28, yaw: 0, pitch: 0.148 }
           : entrance),

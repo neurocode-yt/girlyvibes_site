@@ -46,7 +46,7 @@ export function near(p) {
   if(p.floor===3&&roofActivity(p.x,p.z))return roofActivity(p.x,p.z);
   let best='',distance=Infinity;
   for(const [id,[f,x,z]] of Object.entries(spots)){
-    if(id==='bridge'||id==='lanterns'||id==='guest'&&p.withKitten)continue;
+    if(id==='garden'||id==='bridge'||id==='lanterns'||id==='guest'&&p.withKitten)continue;
     const d=Math.hypot(p.x-x,p.z-z);
     if(f===p.floor&&d<distance&&d<(id==='fountain'?4.42:id==='guest'?2.32:id==='bed'?4.08:3.04)){
       best=id;distance=d;

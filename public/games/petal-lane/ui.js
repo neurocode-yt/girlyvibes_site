@@ -407,6 +407,7 @@ function createUI(canvas, view, renderer) {
   });
   window.addEventListener('pointerdown', readySound);
   window.addEventListener('keydown', (event) => {
+    if (s.inHouse) return;
     if (event.code === 'KeyG' && !event.altKey && !event.ctrlKey && !event.metaKey) {
       if (!event.repeat) boutique.toggle();
       return;
@@ -524,6 +525,7 @@ function createUI(canvas, view, renderer) {
   }
   const input = {
     reset: clear,
+    keys, pad: () => [touchX, -touchZ],
     syncSound,
     driveRequested: false,
     jump: false,
@@ -644,7 +646,7 @@ function createUI(canvas, view, renderer) {
       if (el('trick').textContent !== text) el('trick').textContent = text;
     }
   }
-  return { input, collected, updatePlace, updateLook, skyPanel: skyUI.panel, boutique };
+  return { input, collected, bikeIcon, viewIcon, updatePlace, updateLook, skyPanel: skyUI.panel, boutique };
 }
 if (new URLSearchParams(location.search).get("lang") === "ar") {
   const arcade = document.getElementById("arcade");

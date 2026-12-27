@@ -122,7 +122,7 @@ function buildLandscape(scene, art) {
         ball(
           x,
           -1,
-          z,
+          Valley.house && z < north && Math.abs(x-Valley.house.x)<53 ? z-48 : z,
           13 + rng() * 11,
           13 + rng() * 20,
           14 + rng() * 8,

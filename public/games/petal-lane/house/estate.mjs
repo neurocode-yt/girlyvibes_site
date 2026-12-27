@@ -12,15 +12,18 @@ export function estate(scene,plan) {
   const {cream,white,shell,sand,brass,gold,dark,oak,berry,pink,blush,leaf,moss,velvet,lilac,mint,roof,slate}=ink;
   const floors=Array.from({length:5},()=>group()), stairGroups=[];
   const exterior=group(),slabs=Array.from({length:5},()=>group());
-  const sunset=mesh(new T.SphereGeometry(134,48,32),new T.MeshBasicMaterial({map:tex.sky,side:T.BackSide,fog:false,depthWrite:false}),0,0,0);
-  sunset.renderOrder=-3;
-  scene.fog=new T.FogExp2(0xffd5c1,.009);
+  const sunset=plan.connected?null:mesh(new T.SphereGeometry(134,48,32),new T.MeshBasicMaterial({map:tex.sky,side:T.BackSide,fog:false,depthWrite:false}),0,0,0);
+  if(sunset){
+    sunset.renderOrder=-3;
+    scene.fog=new T.FogExp2(0xffd5c1,.009);
+  }
   const ambient=new T.HemisphereLight(0xfff4f3,0xffcdc1,1.74);
   const sun=new T.DirectionalLight(0xffe8bb,1.38);
   sun.position.set(-16,24,-9);
   const chandelierLight=new T.PointLight(0xffd491,21,14,1.65);
   chandelierLight.position.set(0,6,2);
-  scene.add(ambient,sun,chandelierLight);
+  if(!plan.connected)scene.add(ambient,sun);
+  scene.add(chandelierLight);
   function panel(x,y,z,w,h,accent=shell){
     box(x,y+h/2,z,w,h,.28,accent);
     for(const [height,width,t,c] of [[.09,.16,.42,sand],[.22,.075,.38,cream],[1,.12,.4,cream],[1.09,.04,.38,brass],[h-.34,.13,.36,sand],[h-.2,.085,.43,cream],[h-.11,.04,.5,brass],[h-.038,.072,.53,white]])box(x,y+height,z,w,width,t,c);
@@ -361,7 +364,7 @@ export function estate(scene,plan) {
     petals[0].material.emissive.set(petal?0x8336cf:0x000000);
     petals[0].scale.set(petal?.45:.13,.034,petal?.92:.37);
     medallion.material.opacity=(.5+.11*Math.sin(time*.86))*(petal?1.25:1);
-    sunset.material.color.setRGB(.18+.82*day,.19+.81*day,.42+.58*day);
+    sunset?.material.color.setRGB(.18+.82*day,.19+.81*day,.42+.58*day);
     ambient.intensity=1.27+.5*day;
     sun.intensity=.43+.96*day;
     chandelierLight.intensity=24+(1-day)*12;

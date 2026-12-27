@@ -7,28 +7,32 @@ import {memories,readSave,near,elevator} from './journey.mjs';
 import {companion} from './kitten.mjs';
 import {journal} from './journal.mjs';
 
-const $=id=>document.getElementById(id);
+// Both the direct hall URL and the garden use this controller. In the valley
+// the caller owns the renderer, clock, input state, avatar and animation loop.
+export function startHouse(link=null){
+const root=link?.root??document;
+const $=id=>root.getElementById(id);
 const canvas=$('view'),stick=$('stick');
 const T=THREE,pi=Math.PI;
-const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.045,190);
-const plan=makePlan(),walker=createWalker(plan),p=walker.body;
-const saved=readSave('petal-lane.street.v1'),sky=ValleyClock.restore(saved.sky),book=memories();
+const renderer=link?.renderer??new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+const scene=link?.stage??new T.Scene(),camera=new T.PerspectiveCamera(55,1,.045,190);
+const plan=makePlan(!!link),walker=createWalker(plan),p=walker.body;
+const saved=readSave('petal-lane.street.v1'),sky=link?.state.sky??ValleyClock.restore(saved.sky),book=memories();
 const options=new URLSearchParams(location.search);
 if(options.get('start')!=='court')Object.assign(p,{z:11.64,y:0,pitch:.049});
 if(['en','ar'].includes(options.get('lang')))book.data.lang=options.get('lang');
-const sensitivity=Number.isFinite(saved.sensitivity)?clamp(saved.sensitivity,35,150)/100:.75;
+let sensitivity=Number.isFinite(saved.sensitivity)?clamp(saved.sensitivity,35,150)/100:.75;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const home=estate(scene,plan),car=elevator(p,home);
 const actor=new T.Group();scene.add(actor);
-const animate=createCharacter(actor),cat=createKitten();
+const animate=link?.animate??createCharacter(actor),cat=createKitten();
 scene.add(cat.root);
 cat.root.position.set(spots.guest[1],rise+.04,spots.guest[2]);
 cat.root.scale.setScalar(1.24);
 const petSave=readSave('petal-lane.companion.v1');
-const adopted=typeof petSave.name==='string'&&!!petSave.name;
+let adopted=typeof petSave.name==='string'&&!!petSave.name;
 if(adopted)cat.dress(petSave.worn);
-const friend=companion(p,adopted);
+let friend=companion(p,adopted);
 const avatar={style:Wardrobe.restore(saved.style,0,0),gait:0,dash:0,landing:0,turn:0,
   speed:0,stride:0,facing:pi,bike:{},riding:false};
 const lamp=new T.PointLight(0xffb166,3.1,4.3,1.6);
@@ -47,8 +51,9 @@ ribbon.position.set(0,rise*3+6.8,-16.86);
 
 let eye=false,arm=1,time=0,open=0,petUntil=0,last=0;
 let pad=null,drag=null,horizontal=0,forward=0;
-const pressed=new Set();
+const pressed=link?.input.keys??new Set();
 function release(){
+  if(link?.state.inHouse)link.input.reset();
   pressed.clear();horizontal=forward=0;drag=pad=null;stick.firstElementChild.style.transform='';
 }
 let lastTile=-1;
@@ -57,9 +62,9 @@ function flash(i){
   book.data.roof.tile=i;
 }
 const ui=journal(p,book,car,{
-  stop:release,friend,adopted,pet(){petUntil=time+4},
+  stop:release,get friend(){return friend},get adopted(){return adopted},pet(){petUntil=time+4},
   flash,
-},plan);
+},plan,root);
 function toggle(){
   if(car.active)return;
   eye=!eye;
@@ -70,6 +75,7 @@ $('center').onclick=()=>{if(!car.active){p.yaw=avatar.facing-pi;p.pitch=.04}};
 const keys=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',
   'KeyQ','KeyR','KeyE','KeyC','ShiftLeft','ShiftRight','PageUp','PageDown'];
 addEventListener('keydown',e=>{
+  if(link&&!link.state.inHouse)return;
   if(e.altKey||e.ctrlKey||e.metaKey||ui.step||car.active||!keys.includes(e.code))return;
   e.preventDefault();
   if(!e.repeat&&e.code==='KeyE')ui.interact();
@@ -120,13 +126,14 @@ canvas.onpointerup=e=>{
   }
   if(id&&drag.moved<9&&spots[id]){
     const [f,x,z]=spots[id];
-    const center=new T.Vector3(x,f*rise+(id==='guest'?.54:1.3),z).project(camera);
+    const center=new T.Vector3(x,f*rise+(id==='guest'?.54:1.3),z).add(scene.position).project(camera);
     const dx=(center.x+1)*innerWidth/2-e.clientX,dy=(1-center.y)*innerHeight/2-e.clientY;
     if(center.z<1&&Math.hypot(dx,dy)<Math.max(86,innerHeight*.22))ui.interact();
   }
   drag=null;
 };
 function move(dt) {
+  if(link)[horizontal,forward]=link.input.pad();
   const key=(...codes)=>Number(codes.some(code=>pressed.has(code)));
   p.yaw+=(key('KeyQ')-key('KeyR'))*dt*2.35*sensitivity;
   p.pitch=clamp(p.pitch+(key('PageUp')-key('PageDown'))*dt,-.87,.97);
@@ -153,6 +160,7 @@ function resize(){
   camera.aspect=innerWidth/innerHeight;
   camera.fov=camera.aspect<.85?77:camera.aspect<1.3?65:60;
   camera.updateProjectionMatrix();
+  if(link)return;
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.65,Math.sqrt(1920000/(innerWidth*innerHeight))));
   renderer.setSize(innerWidth,innerHeight,false);
 }
@@ -190,17 +198,17 @@ function view(dt) {
   camera.rotation.set(p.pitch-(fp?0:tilt),p.yaw,0,'YXZ');
   return fp;
 }
-function draw(now) {
+function draw(now,frameTime) {
   if(viewWidth!==innerWidth||viewHeight!==innerHeight||pixelRatio!==devicePixelRatio){
     if(!innerWidth||!innerHeight)return;
     viewWidth=innerWidth;viewHeight=innerHeight;pixelRatio=devicePixelRatio;
     resize();
   }
-  const dt=last?clamp((now-last)/1000,.001,.086):.016;last=now;
+  const dt=frameTime??(last?clamp((now-last)/1000,.001,.086):.016);last=now;
   if(!ui.step) {
-    time+=dt;ValleyClock.advance(sky,dt);
+    time+=dt;if(!document.hidden)ValleyClock.advance(sky,dt);
     if(car.active){car.tick(dt);avatar.facing=0}
-    else move(dt);
+    else if(dt>0)move(dt);
   }
   open=T.MathUtils.damp(open,Math.abs(p.x)<4.4&&Math.abs(p.z-17)<4.09&&(p.floor===0||p.floor===2)?1:0,6,dt);
   const day=ui.step==='lawn'?0:clamp((Math.sin((sky.minute/720-.5)*pi)+.22)*1.8,0,1);
@@ -235,9 +243,42 @@ function draw(now) {
   // Leave the small contact shadow on the actual landing.
   for(const o of actor.children)if(o.isMesh&&o.position.y===.06)o.visible=false;
   ui.update();
-  renderer.render(scene,camera);
+  if(link){
+    camera.position.add(scene.position);
+    link.render(camera,p,ui.step,dt);
+  }else renderer.render(scene,camera);
+}
+if(link){
+  spots.garden=[0,0,35.9];
+  $('hud').hidden=false;
+  cat.root.visible=false;
+  return {
+    p,draw,
+    enter(s,pet,parked){
+      time=s.time;eye=s.firstPerson;arm=1;drag=null;
+      sensitivity=s.sensitivity/100;
+      Object.assign(avatar,{style:s.style,facing:s.facing,gait:s.gait,stride:s.stride,speed:s.speed});
+      if(pet.name){
+        adopted=true;cat.dress(pet.worn);
+        friend=companion(p,true);
+      }
+      $('eyes').setAttribute('aria-pressed',eye);
+      ui.msg(parked?ui.tr('Bicycle parked by the gate · Walk straight to the hall',
+        'الدراجة بجانب البوابة · اتجهي للأمام إلى البهو'):ui.tr('Grand Hall ahead · Ramp on the left',
+        'البهو أمامك · المنحدر على اليسار'));
+    },
+    exit(s){
+      drag=null;cat.root.visible=false;
+      Object.assign(s,{firstPerson:eye,facing:avatar.facing,stride:avatar.stride,time});
+    },
+    outside(t,day){
+      home.rooms.water(book.data.water,0);
+      home.update({x:0,y:-.96,z:38,floor:0},reduced.matches?0:t,0,!!book.data.charm,day);
+    },
+  };
 }
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();release();renderer.setAnimationLoop(null)});
-canvas.addEventListener('webglcontextrestored',()=>{last=0;renderer.setAnimationLoop(draw)});
+canvas.addEventListener('webglcontextrestored',()=>{last=0;renderer.setAnimationLoop(now=>draw(now))});
 draw(performance.now());$('loading').hidden=true;$('hud').hidden=false;
-ui.help();renderer.setAnimationLoop(draw);
+ui.help();renderer.setAnimationLoop(now=>draw(now));
+}

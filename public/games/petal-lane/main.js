@@ -194,6 +194,13 @@ async function startGame() {
   let directDrive = direct;
   const driveRoad = createOpenRoad(renderer, canvas, ui.input, sky.uniforms.clouds.value);
   const updateCat = createCompanion(scene, exterior, camera.view, canvas, ui.input);
+  let visit=null;
+  if (Valley.house) {
+    const {connectGarden}=await import('./house/visit.mjs');
+    visit=await connectGarden({scene,renderer,ui,sky,character,updateCat,updateDetail,street,meadow});
+    if(params.get('start')==='garden') Town.travel('garden');
+    if(params.get('start')==='path') Town.travel('house');
+  }
   // Limit fill cost on slower devices. Use long samples and separate thresholds
   // so one long frame or a single camera turn can't cause repeated resizes.
   function adjustResolution(dt) {
@@ -227,6 +234,16 @@ async function startGame() {
       resize();
       sizeChanged = false;
     }
+    if (s.inHouse) {
+      visit.frame(dt);
+      if (needsRender) {
+        canvas.style.visibility='visible';
+        loading.hidden=true;
+        needsRender=false;
+      }
+      requestAnimationFrame(frame);
+      return;
+    }
     const wasDriving = driving;
     driving = driveRoad(dt, needsRender);
     if (driving) {
@@ -243,8 +260,17 @@ async function startGame() {
       ui.updateLook(dt);
       const steps = Math.ceil(dt * 90);
       for (let i = 0; i < steps; i++) Town.update(dt / steps, ui.input, onCoin);
+      if(visit){
+        visit.approach();
+        if(s.inHouse){
+          visit.frame(0);
+          requestAnimationFrame(frame);
+          return;
+        }
+      }
       const hasKitten = updateCat(dt);
       pose(dt, hasKitten, wasDriving);
+      visit?.outside();
       ui.updatePlace();
     }
     if (ui.boutique.dialog.open) ui.boutique.render(dt);

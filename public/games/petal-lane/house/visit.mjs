@@ -1,0 +1,94 @@
+import {startHouse} from './main.mjs';
+import {gateState,parkBike,enterCourt,leaveCourt} from './approach.mjs';
+import {roseWalk} from './rose-walk.mjs';
+
+// Reuse the standalone house's controls. Scope them to a shadow root so
+// #hud, #view, dialogs, font, language and focus cannot collide with Petal Lane.
+async function mountControls(){
+  const res=await fetch(new URL('./index.html',import.meta.url));
+  if(!res.ok)throw new Error('House controls unavailable');
+  const doc=new DOMParser().parseFromString(await res.text(),'text/html');
+  const host=document.createElement('div');
+  host.id='house-controls';host.hidden=true;
+  const root=host.attachShadow({mode:'open'});
+  const styles=document.createElement('link');
+  styles.rel='stylesheet';styles.href=new URL('./house.css',import.meta.url);
+  const loaded=new Promise((done,fail)=>{styles.onload=done;styles.onerror=fail});
+  const shell=document.createElement('section');shell.id='shell';
+  const surface=document.createElement('div');surface.id='view';surface.tabIndex=0;
+  shell.append(surface,doc.querySelector('#hud'),doc.querySelector('#card'));
+  // Keep the valley thumb stick captured when crossing in either direction.
+  shell.querySelector('#stick').hidden=true;
+  root.append(styles,shell);
+  document.body.append(host);
+  await loaded;
+  return root;
+}
+
+export async function connectGarden({scene,renderer,ui,sky,character,updateCat,updateDetail,street,meadow}){
+  const site=Valley.house,s=Town.state,root=await mountControls();
+  const stage=new THREE.Group();
+  stage.name='Maryam House';
+  stage.position.set(site.x,site.y,site.z);
+  scene.add(stage);
+  const garden=new THREE.Group();scene.add(garden);
+  const bike=roseWalk(garden,site);
+  const hud=document.getElementById('hud');
+  const worldActor={};
+  function animate(avatar){
+    Object.assign(worldActor,avatar);
+    worldActor.x+=site.x;worldActor.y+=site.y;
+    worldActor.ground+=site.y;worldActor.z+=site.z;
+    character(worldActor);
+  }
+  function render(camera,p,step,dt){
+    const sheltered=Math.abs(p.z)<17.2 && p.y<14.35;
+    const preview=step==='lawn';
+    const clock=preview?{...s.sky,minute:1320}:s.sky;
+    sky.update(clock,camera.position,dt,preview,sheltered?1:0);
+    // Never infer a cave descent from the castle's world Z coordinate.
+    // Dampen the valley haze inside rather than colouring nearby walls pink.
+    if(sheltered)scene.fog.density*=.58;
+    street.visible=true;
+    meadow.update(s.time,camera);
+    updateDetail(camera.position);
+    renderer.render(scene,camera);
+  }
+  const game=startHouse({root,stage,renderer,animate,render,state:s,input:ui.input});
+  function outside(){
+    const distance=Math.hypot(s.x-site.x,s.z-site.gate);
+    stage.visible=distance<137;
+    garden.visible=distance<208;
+    if(s.riding)bike.visible=false;
+    if(stage.visible)game.outside(s.time,1-sky.uniforms.night.value);
+  }
+  function approach(){
+    const event=gateState(site,s);
+    if(event==='park'){
+      parkBike(s);bike.visible=true;ui.bikeIcon();
+    }
+    if(event!=='enter')return;
+    enterCourt(site,s,game.p);
+    s.inHouse=true;
+    s.looking=false;s.moveYaw=null;
+    ui.input.jump=false;
+    hud.classList.add('visiting');
+    root.host.hidden=false;
+    game.enter(s,updateCat.enterHouse(),bike.visible);
+    root.getElementById('view').focus({preventScroll:true});
+    Town.save();
+  }
+  function frame(dt){
+    game.draw(performance.now(),dt);
+    const p=game.p;
+    if(p.floor===0&&p.z>37.08){
+      leaveCourt(site,p,s);
+      game.exit(s);
+      s.inHouse=false;root.host.hidden=true;
+      hud.classList.remove('visiting');
+      ui.viewIcon();ui.bikeIcon();
+      Town.save();
+    }
+  }
+  return {outside,approach,frame};
+}

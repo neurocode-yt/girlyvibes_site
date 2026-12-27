@@ -9,6 +9,7 @@ export function furnish(kit,tex,floor,plan,floors) {
   const pi=Math.PI,tau=2*pi;
   const grape=0x9157c9, sky=0x72cfcf;
   // Low, layered hills give the open loggias a horizon, including from the roof.
+  if(!plan.connected){
   box(0,-5.29,0,170,.4,170,0x91b96e);
   for(let i=0;i<43;i++){
     const a=i*2.4,d=51+random()*40;
@@ -20,6 +21,7 @@ export function furnish(kit,tex,floor,plan,floors) {
     if(z>20&&Math.abs(x)<25)continue;
     post(x,-2.7,z,.26,4.8,oak);
     ball(x,h*.33-1.1,z,2.4,h*.64,2.4,[0xef9bb8,0xffc0c6,leaf,moss][i%4]);
+  }
   }
   floor(0,27,-.96,48,20);
   box(0,-3.1,27,48,3.9,20,shell);
@@ -61,7 +63,9 @@ export function furnish(kit,tex,floor,plan,floors) {
       plan.block(side*22,z,1.36,1.36,-1,5);
     }
   }
-  rail(-23.7,37,23.7,37,-.96);
+  if(plan.connected){
+    for(const side of [-1,1])rail(3.45*side,37,23.7*side,37,-.96);
+  }else rail(-23.7,37,23.7,37,-.96);
   bow(0,4.83,17.68,1.84,velvet);
   for(const side of [-1,1]){
     for(let i=0;i<11;i++){

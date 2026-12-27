@@ -413,6 +413,11 @@ function buildValley(scene, art, meadow) {
       const px = x + dx * i,
         pz = z + dz * i;
       if (pz < Valley.bounds.north && Math.abs(px) < 18) continue;
+      if (Valley.house && pz < Valley.bounds.north && Math.abs(px-Valley.house.x)<29) {
+        // Leave the entrance free without changing later rail plantings.
+        if (i%2===0) rng();
+        continue;
+      }
       post(px, 0.75, pz, 0.122, 1.5, oak);
       ball(px, 1.49, pz, 0.15, 0.16, 0.15, cream);
       if (i < count)

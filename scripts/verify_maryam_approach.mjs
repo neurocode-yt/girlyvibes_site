@@ -30,3 +30,45 @@ for(let i=0;i<=152;i++) {
 }
 console.log('West fork to court: 38 m at grade 0,',Town.coins.length,'original coins.');
 console.log('Minimum parcel clearances (m)',{roadGap,coinGap,waterGap,chestGap});
+
+import {gateState,parkBike,enterCourt,leaveCourt,gardenBarriers} from '../public/games/petal-lane/house/approach.mjs';
+import {makePlan,createWalker} from '../public/games/petal-lane/house/layout.mjs';
+const connected=valley('?house=1');
+assert.equal(Valley.destinations.house,undefined);
+assert.equal(JSON.stringify(connected.Town.coins),JSON.stringify(Town.coins));
+assert.equal(JSON.stringify(connected.Valley.secrets),JSON.stringify(Valley.secrets));
+const site=connected.Valley.house;
+assert.deepEqual([site.x,site.z,site.gate,site.fork],[x,z,gate,-223]);
+const town=connected.Town, s=town.state;
+gardenBarriers(site,town.barrier);
+const walk=(forward=1)=>town.update(1/90,{motion:()=>({right:0,forward,sprint:false})},()=>{});
+for (const ride of [false,true]) {
+  s.riding=ride;
+  town.travel('house');
+  const sky=s.sky;s.sky.held=true;s.sky.weather='rain';
+  let parked=false;
+  const {body:p,travel}=createWalker(makePlan(true));
+  for(let i=0;i<1200;i++){
+    walk();
+    const status=gateState(site,s);
+    if(status==='park'){parkBike(s);parked=true}
+    if(status==='enter'){enterCourt(site,s,p);break}
+  }
+  assert.equal(parked,ride);assert(!s.riding);
+  assert(Math.abs(p.z-37)<.09&&Math.abs(p.x)<.01);
+  assert(Math.abs(s.z-p.z-site.z)<.001);
+  assert(Math.abs(s.y-p.y-site.y)<.025);
+  for(let i=0;i<830;i++)travel(0,-.03);
+  assert(p.z<13&&p.y===0&&p.floor===0);
+  for(let i=0;i<850&&p.z<=37.08;i++)travel(0,.03);
+  assert(p.z>37.08);leaveCourt(site,p,s);
+  for(let i=0;i<1100;i++)walk(-1);
+  assert(s.z>site.fork-2);
+  assert.equal(s.sky,sky);assert(s.sky.held&&s.sky.weather==='rain');
+  for(const side of [-1,1]){
+    Object.assign(p,{x:9*side,z:35,y:-.96});
+    for(let i=0;i<90;i++)travel(0,.04);
+    assert(p.z<37,'Outside the gate, the balustrade must block the path.');
+  }
+}
+console.log('Both approaches, dismount, hall, exit, rails and unchanged pickup IDs passed.');

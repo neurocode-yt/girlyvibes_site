@@ -399,7 +399,8 @@ function createValleySky(scene, street, { fill, sun, road = false }, clouds = va
     uniforms.rainbow.value = (1 - night) * smoothstep(afterRain, 0, 6) * (1 - rain);
     uniforms.fireflies.value = road ? 0 : night * (1 - cloud);
     sky.position.copy(eye);
-    const depth = road ? -1 : Cavern.depth(eye.z);
+    const depth = road || (typeof Valley !== "undefined" && Valley.house && Math.abs(eye.x-Valley.house.x)<40 && eye.z > Valley.house.z-38)
+      ? -1 : Cavern.depth(eye.z);
     sky.visible = depth < 54;
     stars.visible = night > 0.01;
     particles.visible = cover < 0.5 && depth < 0 && rain + snow + uniforms.fireflies.value > 0.01;

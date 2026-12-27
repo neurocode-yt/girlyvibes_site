@@ -42,7 +42,7 @@
   <script src="../character.js"></script>
   <script src="../cat-model.js"></script>
   <script type="module">
-    import('./main.mjs').catch(error=>{
+    import('./main.mjs').then(module=>module.startHouse()).catch(error=>{
       console.error(error);
       const loading=document.querySelector('#loading');
       loading.hidden=false;

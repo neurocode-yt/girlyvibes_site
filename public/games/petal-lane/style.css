@@ -1165,3 +1165,14 @@ body:has(#sky-panel[open]) #hud {
     margin: auto var(--right) auto auto;
   }
 }
+
+/* Only the connected preview enables the garden entrance. Keep pointer
+   capture on the same movement stick as the player walks through the gate. */
+#hud.visiting { z-index: 2; }
+#hud.visiting > :not(#stick) { display: none !important; }
+#trips button[data-place='house'] {
+  background: #92365c;
+  color: #fff7eb;
+  border-color: #ffde99;
+  box-shadow: 0 2px 0 #662243, 0 4px 8px #322b6666;
+}

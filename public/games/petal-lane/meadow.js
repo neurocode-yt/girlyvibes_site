@@ -107,7 +107,15 @@ function buildMeadow(scene, atlas, surfaces, shoots) {
   function sprig(kind, ...args) {
     blooms.add(flowers[kind], ...args);
   }
+  // Filter after the countryside has made its seeded placement choices.
+  function inEstate(x,z,margin) {
+    const plot = Valley.house;
+    if (!plot || z > plot.fork + margin) return false;
+    if(Math.abs(x-plot.x-5.1)<2.65+margin && Math.abs(z-plot.gate-3.3)<2.45+margin)return true;
+    return Math.abs(x-plot.x) < (z < plot.gate + margin ? 24 : 2.8) + margin;
+  }
   function plant(kind, x, y, z, w, h = w, angle = rng() * pi) {
+    if (inEstate(x,z,.6)) return;
     if (y < 0.15) ground.shade(x + 0.06 * h, z - 0.05 * h, 0.69 * w, 0.66);
     // Garden beds always use their sculpted models. Decorative atlas-only
     // plants are distinct from the lavender and sunflower field crops.
@@ -121,6 +129,7 @@ function buildMeadow(scene, atlas, surfaces, shoots) {
   }
   const understory = Art.random(25132);
   function tree(x, z, size, cherry, street, species, fruit) {
+    if (inEstate(x,z,1.1)) return;
     vegetation.tree(x, z, size, cherry, street, species, fruit);
     if (street) return;
     const count = species === 'spruce' ? 7 : 3;

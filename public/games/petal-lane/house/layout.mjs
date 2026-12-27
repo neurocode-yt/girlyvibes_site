@@ -26,7 +26,7 @@ export function flight(side, central, level) {
 export const flights = [-1,1].flatMap(side => [
   flight(side,true,0), ...[-1,0,1,2].map(level => flight(side,false,level)),
 ]);
-export function makePlan() {
+export function makePlan(connected=false) {
   const walls = [];
   function block(x, z, w, d, y, h, camera = true) {
     walls.push({x,z,w,d,y,h,camera});
@@ -75,8 +75,10 @@ export function makePlan() {
     block(side*4.8,34,.6,.6,-1,4);
   }
   guardRoof(block,3*rise);
-  block(0,37,48,.3,-1,1.3);
-  return { walls, block };
+  if(connected){
+    for(const side of [-1,1])block(side*13.725,37,20.55,.3,-1,1.3);
+  }else block(0,37,48,.3,-1,1.3);
+  return { walls, block, connected };
 }
 export function ground(x,z) {
   if (z <= 19.2 && x>=-8.8 && x<=3.6) return 0;
@@ -143,7 +145,7 @@ export function createWalker(plan) {
     }
     if(f===3&&!onRoof(x,z))return;
     p.x=clamp(x,-23.43,23.43);
-    p.z=clamp(z,f===0||f===-1?-22.5:-16.42,f===0?36.45:f===2?20.92:f===3?28.3:16.42);
+    p.z=clamp(z,f===0||f===-1?-22.5:-16.42,f===0?(plan.connected?37.6:36.45):f===2?20.92:f===3?28.3:16.42);
     p.y=f===0&&p.z>17?ground(p.x,p.z):f*rise;
   }
   // A swept camera arm cannot pass through the wall behind the player.
