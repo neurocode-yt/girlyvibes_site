@@ -1,3 +1,4 @@
+import {guardSalon,salonSpots} from './salon-plan.mjs';
 import {guardPost,stations} from './post-plan.mjs';
 import {clockSpot} from './clock-plan.mjs';
 import {dialSpot} from './sundial-plan.mjs';
@@ -19,7 +20,7 @@ export const levels = [
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export const lift = { x: 15.2, z: -8.5, stop: -5.45 };
 export const spots = {
-  swing,pantry,...stations,...tables,archive:archiveSpot,library:[0,-15.9,-15.96],
+  swing,pantry,...salonSpots,...stations,...tables,archive:archiveSpot,library:[0,-15.9,-15.96],
   clock:clockSpot,sundial:dialSpot,
   bridge:[3,0,23.9], lanterns:[3,-11.7,26.54],
   fountain: [0, 6.6, 26], desk: [0, -3.69, 10.7], school: [1, -14.6, 2],
@@ -88,6 +89,7 @@ export function makePlan(connected=false) {
     block(side*4.8,34,.6,.6,-1,4);
   }
   guardPost(block,rise);
+  guardSalon(block,rise);
   guardRoof(block,3*rise);
   guardPavilion(block,3*rise);
   terraceWalls(block,rise);

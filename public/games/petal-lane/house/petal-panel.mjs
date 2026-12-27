@@ -28,7 +28,7 @@ export function rosePanel({data,tr,h,element,page,button,show,select,editor,draw
   const mask=petalMask(data),choice=editor.petal??0;
   const notes=[
     ['Pack the violet bag to earn the heart charm.','جهّزي الحقيبة البنفسجية لتحصلي على تعليقة القلب.','school'],
-    ['A mirror pin for practicing a kind reply.','دبوس مرآة للتدرّب على ردّ لطيف.'],
+    ['Choose a kind reply at the mirror and pin your message.','اختاري ردًّا لطيفًا عند المرآة وثبّتي رسالتك.',data.salon?.draft?'pins':'salon'],
     ['Read a reply to a card you sent.','اقرئي ردًّا على بطاقة أرسلتِها.',data.post?.phase==='writing'?'post':'mailbox'],
     ['A framed sketch of your own.','رسمة من صنعك داخل إطار.'],
     ['Plant all eight lanterns to light this petal.','ضعي الفوانيس الثمانية لتضيئي هذه البتلة.','lanterns'],

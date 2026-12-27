@@ -1,3 +1,5 @@
+import {salonPanel} from './salon-panel.mjs';
+import {salonView,inSalon} from './salon-plan.mjs';
 import {postPanel,mailView} from './post-panel.mjs';
 import {inOffice} from './post-plan.mjs';
 import {archivePanel} from './archive-panel.mjs';
@@ -33,6 +35,7 @@ export function journal(p,book,car,controls,plan,root=document) {
   const en=()=>data.lang==='en';
   const tr=(e,a)=>en()?e:a;
   const title=id=>({
+    salon:tr('Confidence Salon','صالون الثقة'),pins:tr('Courage board','لوحة الشجاعة'),
     post:tr('Friend Post Office','بريد الأصدقاء'),mailbox:tr('My mailbox','صندوق بريدي'),
     clock:tr('Clock Room','غرفة الساعة'),
     sundial:tr('Sundial Court','فناء المزولة'),
@@ -69,11 +72,12 @@ export function journal(p,book,car,controls,plan,root=document) {
     if(step)draw();else msg(tr('English','العربية'),1400);
   }
   function leave(){
-    editor.mail=null;editor.batch=null;editor.shutter=false;editor.photo=null;editor.frame.replaceChildren();
+    editor.salon=null;editor.mail=null;editor.batch=null;editor.shutter=false;editor.photo=null;editor.frame.replaceChildren();
     step='';editor.draft=null;notes='';card.close();$('view').focus({preventScroll:true});
   }
   function show(id){
     controls.stop();
+    editor.salon=id==='salon'||id==='pins'?salonView():null;
     editor.mail=id==='post'||id==='mailbox'?mailView():null;
     editor.dial=id==='sundial'?{open:false,model:false}:null;
     editor.archive=id==='archive'?archiveView(data.archive):null;
@@ -114,7 +118,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       img.src=editor.photo;img.alt=tr('Fountain postcard','بطاقة النافورة');
     }else{editor.shutter=step==='postcard'&&editor.shutter;editor.photo=null}
 
-    card.classList.toggle('rooftop',!!editor.mail||step==='rose'||step==='archive'||step==='fountain'||step==='library'||step==='pantry'||step==='breakfast'||step==='tools'||step==='inspect'||pavilion||table||roofPages.includes(step));
+    card.classList.toggle('rooftop',!!editor.salon||!!editor.mail||step==='rose'||step==='archive'||step==='fountain'||step==='library'||step==='pantry'||step==='breakfast'||step==='tools'||step==='inspect'||pavilion||table||roofPages.includes(step));
     card.classList.toggle('study',step==='rose'||roofPages.includes(step)||['school','pack','won','bed'].includes(step));
     $('chapter').textContent=step==='pack'||step==='school'?tr('School Studio','مرسم المدرسة'):tr('Maryam House','بيت مريم');
     const h=(e,a)=>{element('h1',tr(e,a)).id='heading'};
@@ -127,7 +131,9 @@ export function journal(p,book,car,controls,plan,root=document) {
       if(!round.zip(guided)){notes='needs';draw();return}
       save();show('won');
     };
-    if(editor.mail){
+    if(editor.salon){
+      salonPanel({p,v:editor.salon,s:data.salon,atBoard:step==='pins',h,line,grid,tr,button,primary,explain,save,draw,leave,select});
+    }else if(editor.mail){
       postPanel({v:editor.mail,step,data,tr,h,primary,line,grid,button,explain,save,draw,select,leave});
     }else if(step==='rose'){
       rosePanel({data,tr,h,element,page,button,show,select,editor,draw});
@@ -158,7 +164,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       button(tr('Tray & flowers','الصينية والورد'),()=>show('belongings'),actions);
       button(tr('Guest saves','ملفات الضيفات'),()=>show('guests'),actions);
       const g=grid();
-      for(const id of ['desk','school','post','mailbox','guest','suite','telescope','fountain','bridge','lanterns','sundial','clock','swing','pantry','library','archive',...Object.keys(tables)]){
+      for(const id of ['desk','school','post','mailbox','salon','pins','guest','suite','telescope','fountain','bridge','lanterns','sundial','clock','swing','pantry','library','archive',...Object.keys(tables)]){
         if(id==='guest'&&controls.friend.following){
           button(title(id),()=>show('guest'),g);continue;
         }
@@ -287,7 +293,8 @@ export function journal(p,book,car,controls,plan,root=document) {
   card.onclick=e=>{if(e.target===card){
     const r=card.getBoundingClientRect();
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){
-      if(editor.mail)controls.touchMail(e,editor.mail);
+      if(editor.salon)controls.touchSalon(e,editor.salon);
+      else if(editor.mail)controls.touchMail(e,editor.mail);
       else if(step==='clock'){
         if(controls.touchClock(e)){save();draw()}
       }else if(step==='sundial'){
@@ -302,6 +309,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     const n=near(p);
     label('level',levels[p.floor+1][0]);
     let room=floor(p.floor);
+    if(inSalon(p))room=title('salon');
     if(inOffice(p))room=title('post');
     if(p.floor===1&&p.x< -10&&p.z> -2)room=tr('School Studio','مرسم المدرسة');
     if(p.z< -17)room=tr('Garden walk','ممشى الحديقة');

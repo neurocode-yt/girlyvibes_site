@@ -1,5 +1,6 @@
 // Start python3 -m http.server 4173 --bind 127.0.0.1 --directory public.
 // With Playwright and Chromium installed, run node scripts/check_maryam_chromium.mjs.
+// Pass --salon for the gold mirror, illustrated replies and courage board.
 // Pass --post for the east gallery, correspondence, Friendship petal and mailbox.
 // Pass --clock for the brass gears, miniature and hall-light preview.
 // Pass --lights to test projection, playback and guest saves.
@@ -19,12 +20,13 @@ try{
   const page=await browser.newPage({viewport:{width:900,height:540},hasTouch:true});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  page.on('console',e=>{if(e.type()==='error')console.error(e.text().slice(0,180))});
+  page.on('console',e=>{if(e.type()==='error'){console.error(e.text().slice(0,180));if(/WebGLProgram|Shader Error|GL_INVALID/.test(e.text()))errors.push(e.text().slice(0,180))}});
   page.setDefaultTimeout(20000);
   await page.route('**/house/main.mjs',async route=>{
     const src=await (await route.fetch()).text();
     const body=src.replace('}else renderer.render(scene,camera);',
       '}else if(window.paint||ui.editor.shutter)renderer.render(scene,camera);')
+      .replace('home.rooms.salon.reflect({','if(window.paint)home.rooms.salon.reflect({')
       .replaceAll('renderer.setAnimationLoop(now=>draw(now))','renderer.setAnimationLoop(null)')
       .replace('draw(performance.now());',`
         window.walkTest={
@@ -79,7 +81,11 @@ try{
   const shared=()=>page.evaluate(()=>['petal-lane.street.v1','petal-lane.companion.v1'].map(k=>localStorage.getItem(k)));
   const original=await shared();
   assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),1);
-  if(process.argv.includes('--post')){
+  if(process.argv.includes('--salon')){
+    const {checkSalon}=await import('./check_maryam_salon.mjs');
+    await checkSalon({page,tick,shot,walk,use,click,close,lift,size,ready,saved});
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--post')){
     const {checkPost}=await import('./check_maryam_post.mjs');
     await checkPost({page,tick,shot,walk,use,click,close,lift,size,ready,saved});
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);

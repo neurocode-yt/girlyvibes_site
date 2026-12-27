@@ -74,6 +74,7 @@ function flash(i){
 const lightHour=()=>sunHour(sky.minute,ValleyClock.condition(sky));
 const ui=journal(p,book,car,{
   get hour(){return lightHour()},
+  touchSalon:(e,v)=>home.rooms.salon.touch(camera,e,v),
   touchMail:(e,v)=>home.rooms.post.touch(camera,e,v),
   touchClock:e=>home.roofWalk.clock.touch(camera,e,book.data.roof.clock),
   touchDial(e,view){
@@ -192,6 +193,9 @@ function resize(){
 let viewWidth=0,viewHeight=0,pixelRatio=0;
 let frameBounds;
 function view(dt) {
+  if(ui.editor.salon){
+    home.rooms.salon.focus(camera,$('card'),ui.step,ui.editor.salon,p);return true;
+  }
   if(ui.step==='post'||ui.step==='mailbox'){
     home.rooms.post.focus(camera,$('card'),ui.step,ui.editor.mail);return true;
   }
@@ -281,6 +285,7 @@ function draw(now,frameTime) {
   lamp.intensity=state.lamp?3.4:0;
   home.rooms.bulbs[0].material.color.set(state.lamp?0xffde89:0xb97a6e);
   if(home.rooms.library.update(dt,ui.step==='library'?ui.editor.reader:null,state,reduced.matches))ui.map();
+  if(home.rooms.salon.update(dt,state,ui.step,ui.editor.salon,reduced.matches,p))ui.refresh();
   home.rooms.post.update(dt,state,ui.step,ui.editor.mail,reduced.matches);
   home.rooms.pantry.update(dt,ui.step==='pantry'?ui.editor:null,state.pantry,reduced.matches);
   const studying=ui.step==='tools';
@@ -311,8 +316,9 @@ function draw(now,frameTime) {
   home.rooms.post.carry(p,avatar,camera,ui.step,state.post);
   const seated=ui.step==='sit',pose=seated?{...avatar}:avatar;
   home.rooms.pavilion.update(dt,state.awning,ui.editor.turn,seated,reduced.matches,pose);
+  home.rooms.salon.reflect({renderer,scene,camera,animate,pose,p,step:ui.step,v:ui.editor.salon,dt,reduced:reduced.matches});
   animate(pose);
-  if(clockPages.includes(ui.step)||['sundial','rose','post','mailbox','archive','fountain','library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
+  if(ui.editor.salon||clockPages.includes(ui.step)||['sundial','rose','post','mailbox','archive','fountain','library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
   // The outdoor character casts a long directional decal at valley height.
   // Leave the small contact shadow on the actual landing.
   for(const o of actor.children)if(o.isMesh&&o.position.y===.06)o.visible=false;

@@ -1,3 +1,4 @@
+import {salonSpots,bySalon} from './salon-plan.mjs';
 import {inOffice,stations} from './post-plan.mjs';
 import {guestBook} from './guests.mjs';
 import {roofActivity} from './roof-plan.mjs';
@@ -36,6 +37,7 @@ export function near(p) {
   let best='',distance=Infinity;
   for(const [id,[f,x,z]] of Object.entries(spots)){
     if(id==='garden'||id==='bridge'||id==='lanterns'||id==='guest'&&p.withKitten)continue;
+    if(Object.hasOwn(salonSpots,id)&&!bySalon(p,id))continue;
     if(Object.hasOwn(stations,id)&&!inOffice(p))continue;
     const d=Math.hypot(p.x-x,p.z-z);
     if(f===p.floor&&d<distance&&d<(id==='fountain'?4.42:id==='guest'?2.32:id==='bed'?4.08:3.04)){
