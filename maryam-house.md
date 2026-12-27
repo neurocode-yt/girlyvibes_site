@@ -138,6 +138,7 @@ The connected preview at [the normal valley start](https://girlyvibesyt-git-code
 | 27 Dec 2026 | `codex/maryam-house` · Garden survey | A03 passed on the valley at `f2f73504`. See the measured site and repeatable checks above. | A04 followed. |
 | 27 Dec 2026 | `codex/maryam-house` · [Connected preview](https://github.com/neurocode-yt/girlyvibes_site/commit/9e6cdfb9f9a74d787183ff0a91cd4e19e9c5fdca) | A04 passed. Chromium WebGL, 752 × 468. Selected map pin, rode, auto-parked, entered, read the letter and walked back out to the garden. Held portrait touch stick across the gate in first person at 390 × 780. Fixed perimeter hedge and sign glyph. House and valley Node checks passed. | Keep the public game unchanged. Test the roof round trip, weather and room views next. |
 | 27 Dec 2026 | `codex/maryam-house` · [Lower garden](https://github.com/neurocode-yt/girlyvibes_site/commit/559c6dfaa319552ecbb8ccf8385042110bd0eb36) | A09, M11, R23a and Q02 passed. Walked the connected valley to the roof and back in both views. Checked the balcony, held sky, settings and both ramp directions. All six Node verification scripts passed. | M04 is next if free. Recheck the separate rooftop claim before editing shared files. |
+| 27 Dec 2026 | `codex/maryam-house` · Active claim M04 | House placement data, models, save and action hooks, new verification script. Keep the separate roof claim intact. | Carry the breakfast tray and cut flowers to the roof and back, reload and reset without moving the charm. |
 
 ### A · Prove the walk
 
