@@ -1,4 +1,8 @@
 import assert from 'node:assert/strict';
+// Load both ends of the UI as well as the physical movement model.
+import '../public/games/petal-lane/house/library-panel.mjs';
+import '../public/games/petal-lane/house/archive-panel.mjs';
+import '../public/games/petal-lane/house/passage-panel.mjs';
 import {createWalker,makePlan,rise} from '../public/games/petal-lane/house/layout.mjs';
 import {near,memories,key} from '../public/games/petal-lane/house/journey.mjs';
 import {directions} from '../public/games/petal-lane/house/directions.mjs';

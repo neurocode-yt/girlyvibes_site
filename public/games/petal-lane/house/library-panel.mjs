@@ -36,8 +36,8 @@ export function libraryPanel({reader:r,flowers,passage,tr,h,line,button,grid,pri
   }
   h(...s.title);
   const count=(r.page+1)+tr(' / ',' من ')+s.pages.length;
-  const passage=line(...s.pages[r.page]);
-  passage.setAttribute('aria-live','polite');
+  const text=line(...s.pages[r.page]);
+  text.setAttribute('aria-live','polite');
   const nav=grid();
   for(const forward of [false,true]){
     const to=r.page+(forward?1:-1);
