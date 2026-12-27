@@ -77,7 +77,11 @@ export function makePantry(kit,floor){
     for(const s of [-1,1]){
       box(1.29*s,.455,.52,.819,.044,.64,mint);
       box(s*1.302,.928,.878,.757,.226,.058,mint);
-      pearl(s*1.302,.93,.922,.046,brass);
+      bloom(s*1.302,.93,.91,.082,white);
+      for(const d of [-1,1]){
+        ball(s*1.302+d*.14,.93,.911,.074,.023,.013,leaf,0,0,d*.25);
+        pearl(s*1.302+d*.254,.93,.916,.018,brass);
+      }
       for(let i=0;i<5;i++){
         post(1.292*s,.182+i*.046,.551,.24,.034,cream,'silk');
         hoop(1.292*s,.194+i*.046,.551,.24,gold,true);

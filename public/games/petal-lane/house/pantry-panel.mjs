@@ -27,6 +27,7 @@ export function pantryPanel({p,data,editor,h,line,grid,tr,button,primary,explain
     }else{
       line('Choose a napkin for the breakfast tray.','اختاري منديلًا لصينية الفطور.');
       const cloths=grid();
+      cloths.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';
       const names=tr(['Lilac','Rose','Mint'],['ليلكي','وردي','نعناعي']);
       linens.forEach((id,i)=>{
         const active=room.linen===id;
