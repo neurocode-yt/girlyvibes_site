@@ -60,7 +60,7 @@ export function guestPanel({book,step,editor,tr,h,grid,button,primary,line,expla
     h('Reset '+labels[id]+'?', 'إعادة ضبط '+labels[id]+'؟');
     const changes={
       hall:['Light the lamp and tidy the flower table.','أضيئي المصباح ورتّبي طاولة الورد.'],
-      kitchen:['Tidy the breakfast table.','رتّبي طاولة الفطور.'],
+      kitchen:['Close the window and tidy the island. If the tray is here, restore its pancakes and lilac napkin.','أغلقي النافذة ورتّبي الطاولة. إذا كانت الصينية هنا، سيعود البان كيك والمنديل الليلكي.'],
       school:['Light the lamp, zip the case and remove the reminder.','أضيئي المصباح وأغلقي المقلمة وامسحي التذكير.'],
       suite:['Restore the blush quilt and tidy the table. Any sticker on the journal goes into your pocket.','أعيدي اللحاف الوردي ورتّبي الطاولة. يعود ملصق الدفتر إلى جيبك.'],
       court:['Turn the fountain back on.','شغّلي النافورة من جديد.'],

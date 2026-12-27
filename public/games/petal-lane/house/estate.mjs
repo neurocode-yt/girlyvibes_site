@@ -1,3 +1,4 @@
+import {makePantry} from './pantry.mjs';
 import {atelier,ink} from './atelier.mjs';
 import {glass,surfaces} from './glass.mjs';
 import {rise,flights,spots,lift,clamp} from './layout.mjs';
@@ -177,8 +178,16 @@ export function estate(scene,plan) {
       } else {
         for(const side of [-1,1]) {
           local(side*24,y,0,-side*pi/2,()=>{
-            panel(0,0,0,34,rise);
-            for(const z of [-13,-6.5,0,6.5,13])local(z,.83,.16,0,()=>windowBay(3.68,3.5));
+            const bay=side===1&&f===0;
+            if(bay){
+              for(const s of [-1,1])panel(s*9.34,0,0,15.32,rise);
+              box(0,.607,0,3.36,1.214,.28,shell);
+              box(0,4.399,0,3.36,.802,.28,shell);
+              for(const y of [4.466,4.69])box(0,y,0,3.36,.104,.43,cream);
+            }else panel(0,0,0,34,rise);
+            for(const z of [-13,-6.5,0,6.5,13]){
+              if(!bay||z!==0)local(z,.83,.16,0,()=>windowBay(3.68,3.5));
+            }
           });
           sideArcade(y,side);
           rail(side*18.94,-13,side*18.94,-4,y);
@@ -345,6 +354,7 @@ export function estate(scene,plan) {
     bow(lift.x,y+4.23,-6.33,.69);
   }
   const rooms=furnish(kit,tex,floor,plan,floors);
+  rooms.pantry=makePantry(kit,floors[1]);
   const roofWalk=rooftop(kit,floor);
   kit.finish();
   return {cab, doors, gates, petals, rooms, roofWalk, update(p,time,open,petal,day){

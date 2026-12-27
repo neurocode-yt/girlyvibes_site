@@ -11,7 +11,7 @@ export function breakfastCamera(camera,card,b){
   if(b.stage==='serve'){
     frameCamera(camera,card,[x+.17,2.46,z+2.66],[x-.12,.9,z+.48],2.34,1.87);
   }else{
-    frameCamera(camera,card,[x,1.62,z+2.18],[x,.545,z+1.025],1.83,1.03);
+    frameCamera(camera,card,[x,1.62,z+2.18],[x,.545,z+1.025],2.09,1.14);
   }
 }
 
@@ -118,7 +118,7 @@ export function kitchen(kit,floor,tray,pancakes){
     ball(.141,.212,0,.013,.036,.012,berry,0,0,-.55);
     pearl(.156,.235,0,.012,gold);
   });
-  const clock=child(board,.568,.06,-.073);
+  const clock=child(board,.568,.139,-.073);
   clock.rotation.x=-.72;
   inGroup(clock,()=>{
     ball(0,0,0,.132,.132,.059,berry);
@@ -130,8 +130,6 @@ export function kitchen(kit,floor,tray,pancakes){
     }
     post(0,.14,0,.024,.023,brass);
   });
-  // Tilt the dial up toward the work surface. Raise its foot off the board.
-  clock.position.y=.139;
   const hand=child(clock,0,0,.071);
   inGroup(hand,()=>{
     box(0,.038,0,.011,.082,.008,berry);

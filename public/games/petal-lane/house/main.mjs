@@ -1,3 +1,4 @@
+import {pantryCamera} from './pantry.mjs';
 import {breakfastCamera} from './kitchen.mjs';
 import {studyCamera} from './school-tools.mjs';
 import {pavilionPages,swingCamera} from './pavilion.mjs';
@@ -175,6 +176,9 @@ function resize(){
 let viewWidth=0,viewHeight=0,pixelRatio=0;
 let frameBounds;
 function view(dt) {
+  if(ui.step==='pantry'){
+    pantryCamera(camera,$('card'),ui.editor.detail);return true;
+  }
   if(ui.step==='breakfast'){
     breakfastCamera(camera,$('card'),ui.editor.batch);return true;
   }
@@ -241,6 +245,7 @@ function draw(now,frameTime) {
   home.roofWalk.update(p,state,dt,day,reduced.matches,ui.step==='lawn');
   lamp.intensity=state.lamp?3.4:0;
   home.rooms.bulbs[0].material.color.set(state.lamp?0xffde89:0xb97a6e);
+  home.rooms.pantry.update(dt,ui.step==='pantry'?ui.editor:null,state.pantry,reduced.matches);
   const studying=ui.step==='tools';
   home.rooms.study.update(state.study,dt,studying&&ui.editor.drawer,studying,reduced.matches);
   home.rooms.bedding(state.bedding);
@@ -263,7 +268,7 @@ function draw(now,frameTime) {
   const firstPerson=view(dt);
   $('hud').classList.toggle('reading',!!ui.step);
   Object.assign(avatar,{x:p.x,y:p.y,z:p.z,ground:p.y,time,firstPerson});
-  home.rooms.service.update(state.items,p,avatar,camera,ui.step,ui.draft,state.dish,batch);
+  home.rooms.service.update(state.items,p,avatar,camera,ui.step,ui.draft,state.dish,batch,state.pantry.linen);
   const seated=ui.step==='sit',pose=seated?{...avatar}:avatar;
   home.rooms.pavilion.update(dt,state.awning,ui.editor.turn,seated,reduced.matches,pose);
   animate(pose);

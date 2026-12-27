@@ -1,3 +1,4 @@
+import {restorePantry} from './pantry-plan.mjs';
 import {restoreDish} from './breakfast.mjs';
 import {restoreStudy} from './study-state.mjs';
 import {restoreItems} from './placement.mjs';
@@ -8,6 +9,7 @@ export const rooms=['hall','kitchen','school','suite','court','pavilion'];
 
 function profile(saved={}){
   return {
+    pantry:restorePantry(saved.pantry),
     dish:restoreDish(saved.dish),
     study:restoreStudy(saved.study),
     items:restoreItems(saved.items),
@@ -25,6 +27,12 @@ function tidy(data,id){
   const fresh=restoreItems();
   for(const item of Object.values(data.items)){
     if(item.room===table&&!item.held)Object.assign(item,fresh[item.id],{room:table});
+  }
+  if(id==='kitchen'){
+    data.pantry.window=false;
+    if(data.items.tray.room==='kitchen'&&!data.items.tray.held){
+      data.pantry.linen='lilac';data.dish='pancakes';
+    }
   }
   if(id==='hall')data.lamp=true;
   if(id==='court')data.water=true;
