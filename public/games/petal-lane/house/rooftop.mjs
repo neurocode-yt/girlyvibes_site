@@ -1,3 +1,5 @@
+import {domeLights} from './dome-lights.mjs';
+import {lanternX} from './lantern-show.mjs';
 import {sundial} from './sundial.mjs';
 import {petalMask} from './petals.mjs';
 import {ink} from './atelier.mjs';
@@ -113,7 +115,7 @@ export function rooftop(kit,floor){
       bloom(x,h+.094,28.37,.128,j%2?pink:white);
     }
     for(let i=0;i<jewels.length;i++){
-      const x=-11.7+(i-3.5)*.69;
+      const x=lanternX(i);
       post(x,y+.59,27.87,.294,.28,cream);
       post(x,y+.758,27.87,.315,.067,brass);
       post(x,y+.805,27.87,.247,.034,dark);
@@ -221,14 +223,19 @@ export function rooftop(kit,floor){
     }
   }
 
-  let dial;
+  let dial,lights;
   inGroup(root,()=>{bridge();garden();observatory();dial=sundial(kit,y)});
+  // Create the celebration only on first use. Other guests reuse the geometry.
+  function playShow(play,dt,reduced){
+    if(play&&!lights)inGroup(root,()=>{lights=domeLights(kit,y,halo)});
+    lights?.update(play,dt,reduced,lamps);
+  }
   let progress=0,age=99,choice=-1,origin=0,wasReduced=false;
   function flash(i){
     if(i<0||i>=keys.length)return;
     choice=i;age=0;origin=tileX(i);
   }
-  function update(p,state,dt,day,reduced,overlook){
+  function update(p,state,dt,day,reduced,overlook,play){
     root.visible=p.y>rise*2||p.z>13||overlook;
     if(!root.visible)return;
     const r=state.roof;
@@ -242,13 +249,15 @@ export function rooftop(kit,floor){
       mat.color.set(lit?0xff9af8:gold);light.scale.setScalar(lit?2.14:1.16);
     });
     lamps.forEach(({frame,cap,mat,halo},i)=>{
-      const {color,turn}=r.beds[i];
+      const {color,turn}=play?.lamps[i]??r.beds[i];
       frame.visible=color>=0;
       if(!frame.visible)return;
       mat.color.set(jewels[color][0]);halo.material.color.copy(mat.color);
+      halo.scale.setScalar(1.64);
       halo.material.opacity=.38+.59*(1-day);
       cap.rotation.y=turn*pi/4;
     });
+    playShow(play,dt,reduced);
     const mask=petalMask(state);
     keys.forEach((m,i)=>{
       const active=i===r.tile;
@@ -268,5 +277,5 @@ export function rooftop(kit,floor){
       bulbs.instanceColor.needsUpdate=true;
     }
   }
-  return {dial,update,flash,keys,lamps,scope,rotor,shutters};
+  return {dial,get lights(){return lights},update,flash,keys,lamps,scope,rotor,shutters};
 }

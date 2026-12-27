@@ -5,6 +5,7 @@ import {studyCamera} from './school-tools.mjs';
 import {pavilionPages,swingCamera} from './pavilion.mjs';
 import {tables} from './placement.mjs';
 import {examine,tableCamera,positionTray} from './serving-panel.mjs';
+import {nightView,showPages} from './lantern-show.mjs';
 import {sunHour} from './sundial-plan.mjs';
 import {tileAt} from './roof-plan.mjs';
 import {roofPages} from './roof-panel.mjs';
@@ -258,13 +259,15 @@ function draw(now,frameTime) {
     else if(dt>0)move(dt);
   }
   open=T.MathUtils.damp(open,Math.abs(p.x)<4.4&&Math.abs(p.z-17)<4.09&&(p.floor===0||p.floor===2)?1:0,6,dt);
-  const day=ui.step==='lawn'?0:clamp((Math.sin((sky.minute/720-.5)*pi)+.22)*1.8,0,1);
+  const day=nightView(ui.step)?0:clamp((Math.sin((sky.minute/720-.5)*pi)+.22)*1.8,0,1);
   const state=book.data;
   const tile=p.floor===3?tileAt(p.x,p.z):-1;
   if(tile!==lastTile&&tile!==-1){flash(tile);book.save()}
   lastTile=tile;
   home.roofWalk.dial.update(state.roof.dial,lightHour(),ui.step==='sundial'?ui.editor.dial:null,dt,reduced.matches);
-  home.roofWalk.update(p,state,dt,day,reduced.matches,ui.step==='lawn');
+  const playback=showPages.includes(ui.step)?ui.editor.lights:null;
+  if(playback&&playback.still!==reduced.matches)ui.refresh();
+  home.roofWalk.update(p,state,dt,day,reduced.matches,nightView(ui.step),playback);
   lamp.intensity=state.lamp?3.4:0;
   home.rooms.bulbs[0].material.color.set(state.lamp?0xffde89:0xb97a6e);
   if(home.rooms.library.update(dt,ui.step==='library'?ui.editor.reader:null,state,reduced.matches))ui.map();

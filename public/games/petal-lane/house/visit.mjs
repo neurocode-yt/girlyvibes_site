@@ -1,3 +1,4 @@
+import {nightView} from './lantern-show.mjs';
 import {startHouse} from './main.mjs';
 import {gateState,parkBike,enterCourt,leaveCourt} from './approach.mjs';
 import {roseWalk} from './rose-walk.mjs';
@@ -46,7 +47,7 @@ export async function connectGarden({scene,renderer,ui,sky,character,updateCat,u
     // root. Give the camera its full viewport while a room sheet is open.
     if(stick.hidden!==!!step)stick.hidden=!!step;
     const sheltered=Math.abs(p.z)<17.2 && p.y<14.35;
-    const preview=step==='lawn';
+    const preview=nightView(step);
     const clock=preview?{...s.sky,minute:1320}:s.sky;
     sky.update(clock,camera.position,dt,preview,sheltered?1:0);
     // Never infer a cave descent from the castle's world Z coordinate.

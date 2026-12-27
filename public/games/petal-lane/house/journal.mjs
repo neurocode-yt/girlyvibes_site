@@ -13,6 +13,7 @@ import {servingPanel,serviceTitle,startDraft} from './serving-panel.mjs';
 import {tables} from './placement.mjs';
 import {roseStrip,rosePanel} from './petal-panel.mjs';
 import {petalMask} from './petals.mjs';
+import {nearestPot} from './lantern-show.mjs';
 import {roofPanel,roofPages} from './roof-panel.mjs';
 import {directions} from "./directions.mjs";
 import {levels,spots} from './layout.mjs';
@@ -268,7 +269,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     if(step||car.active)return;
     const id=near(p);if(!id)return;
     if(id==='school')round=schoolRound(data);
-    if(id==='lanterns')editor.pot=Math.max(0,Math.min(7,Math.round((p.x+11.7)/.69+3.5)));
+    if(id==='lanterns')editor.pot=nearestPot(p.x);
     show(id);
   }
   $('guide').onclick=$('place').onclick=()=>{if(!car.active)show('guide')};

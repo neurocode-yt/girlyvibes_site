@@ -1,3 +1,4 @@
+import {currentPattern,restorePattern} from './lantern-show.mjs';
 import {restoreDial} from './sundial-plan.mjs';
 import {themes,litIndices,petalMask} from './petals.mjs';
 // Only explicit choices are saved. Older house saves have no roof object.
@@ -19,6 +20,7 @@ export function restoreRoof(raw){
     tile:integer(old.tile,7),open:old.open===true,links:integer(old.links,7,0),
     az:limit(old.az,-1,1,0),alt:limit(old.alt,-1,1,0),focus:limit(old.focus,0,1,.55),
     beds,pattern:old.pattern===true||beds.every(b=>b.color>=0),
+    lastShow:restorePattern(beds,old.lastShow),
   };
 }
 export function earnedColors(data){
@@ -28,11 +30,15 @@ export function setLantern(r,i,color){
   if(!r.beds[i]||!Number.isInteger(color)||color< -1||color>7)return;
   r.beds[i].color=color;
   // Replanting a pot never takes away the guest's Calm petal.
-  if(r.beds.every(b=>b.color>=0))r.pattern=true;
+  const pattern=currentPattern(r.beds);
+  if(pattern){r.pattern=true;r.lastShow=pattern}
 }
 export function turnLantern(r,i,direction){
   const lamp=r.beds[i];
-  if(lamp?.color>=0)lamp.turn=(lamp.turn+(direction<0?7:1))%8;
+  if(lamp?.color>=0){
+    lamp.turn=(lamp.turn+(direction<0?7:1))%8;
+    r.lastShow=currentPattern(r.beds)??r.lastShow;
+  }
 }
 export function aim(r,x,y){
   r.az=limit(x,-1,1,0);r.alt=limit(y,-1,1,0);

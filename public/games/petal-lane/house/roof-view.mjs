@@ -24,7 +24,11 @@ export function roofCamera(camera,page,card,editor){
     pos=[6.6,y+1.84,23.58];target=[6.6,-.4,26];span=39;
   }else if(page==='lanterns'){
     pos=[-11.7,y+3.38,23.36];target=[-11.7,y+1.29,28.46];span=55;
-  }else if(page==='lawn'){
+  }else if(page==='bloom'){
+    pos=[0,y+5.6,scopeZ+14.6];target=[0,y+5.12,scopeZ];span=42;
+  }else if(page==='lightPath'){
+    pos=[-12.22,4.68,36.49];target=[-12.22,-.925,33.77];span=53;
+  }else if(page==='glow'||page==='lawn'){
     pos=[-12.22,.59,36.24];target=[-11.7,y+.97,28.47];span=22;
   }else if(page==='telescope'){
     pos=[8.66,y+5.52,.94];target=[0,y+3.27,scopeZ];span=52;

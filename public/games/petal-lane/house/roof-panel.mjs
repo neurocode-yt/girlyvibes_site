@@ -1,9 +1,10 @@
+import {lanternShow,showPages} from './lantern-show.mjs';
 import {sundialPanel} from './sundial-panel.mjs';
 import {badge} from './petal-panel.mjs';
-import {themes} from './petals.mjs';
+import {themes,petalMask} from './petals.mjs';
 import {stars,jewels,aim,aimedStar,linkStar,setLantern,turnLantern,earnedColors} from './roof-state.mjs';
 
-export const roofPages=['sundial','bridge','glass','lanterns','lawn','telescope','sight','skyview'];
+export const roofPages=[...showPages,'sundial','bridge','glass','lanterns','lawn','telescope','sight','skyview'];
 export function roofPanel({step,page,data,tr,button,element,h,line,grid,primary,show,leave,save,draw,controls,editor}){
   const r=data.roof,earned=earnedColors(data);
   function commit(){save();draw()}
@@ -58,7 +59,34 @@ export function roofPanel({step,page,data,tr,button,element,h,line,grid,primary,
       setLantern(r,editor.pot,-1);commit();
     },actions);
     spin.disabled=remove.disabled=pot.color===-1;
+    const showpiece=lanternShow(r,petalMask(data));
+    if(showpiece){
+      primary(showpiece.complete?'Celebrate eight petals':'Rehearse the light show',
+        showpiece.complete?'احتفلي بالبتلات الثماني':'جرّبي عرض الأضواء',
+        ()=>{editor.lights=showpiece;show('bloom')});
+    }else line('Fill all eight pots to light up the dome.','املئي الأماكن الثمانية علشان تنوّري القبة.');
     primary('See from the lawn at night','شوفيها من الحديقة ليلًا',()=>show('lawn'));
+  }else if(showPages.includes(step)){
+    const play=editor.lights;
+    h(play.complete?'Eight petals in bloom':'Lantern rehearsal',play.complete?'تفتّحت البتلات الثماني':'تجربة الفوانيس');
+    if(step==='bloom'){
+      if(play.complete)line('All your petals have come together on the dome.','اجتمعت بتلاتك كلها على القبة.');
+      else line('Your eight lights on the dome. Earn all eight rose petals for the celebration.',
+        'فوانيسك الثمانية على القبة. اجمعي البتلات الثماني للاحتفال.');
+    }else if(step==='glow')line('Look up from the lawn to see your shades glow.','ارفعي عينيكِ وشوفي فوانيسك من الحديقة.');
+    else line('Your lights make a flower on the garden path.','أضواء فوانيسك رسمت وردة على ممر الحديقة.');
+    const row=grid();
+    play.still=controls.reduced;
+    if(!play.still){
+      button(tr('Replay','أعيدي العرض'),()=>{play.elapsed=0;play.paused=false;draw()},row);
+      button(play.paused?tr('Continue','تابعي'):tr('Hold still','أوقفي الحركة'),()=>{
+        play.paused=!play.paused;draw();
+      },row);
+    }
+    if(step!=='glow')primary('Watch from the lawn','شوفي العرض من الحديقة',()=>show('glow'));
+    if(step!=='lightPath')button(tr('Look down at the path','بصّي على الممر'),()=>show('lightPath'));
+    if(step!=='bloom')button(tr('Look at the dome','شوفي القبة'),()=>show('bloom'));
+    button(tr('Back to the garden','ارجعي للفوانيس'),()=>show('lanterns'));
   }else if(step==='lawn'){
     h('From the lawn','من الحديقة');
     line('A night preview. Your house clock stays where you left it.','معاينة ليلية من غير ما نغيّر ساعة البيت.');
