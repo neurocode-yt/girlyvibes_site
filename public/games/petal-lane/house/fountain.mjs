@@ -55,11 +55,65 @@ function star(){
   return new T.ExtrudeGeometry(shape,{depth:.018,bevelSize:.006,bevelThickness:.006,bevelSegments:2});
 }
 
+// Shallow water inside the two bowls. Compute small crossing caustics and
+// concentric waves in basin coordinates so the impacts follow the wheel.
+function waterSurface(radius,uniforms){
+  return new T.Mesh(new T.CircleGeometry(radius,96),new T.ShaderMaterial({
+    uniforms,
+    vertexShader:`
+      varying vec2 basin;
+      void main(){
+        basin=position.xy;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
+      }`,
+    fragmentShader:`
+      varying vec2 basin;
+      uniform float seconds;
+      uniform vec2 jet;
+      uniform float on;
+      void main(){
+        float t=seconds;
+        vec2 p=basin;
+        float r=length(p);
+        vec2 q=p+vec2(sin(p.y*6.0+t),cos(p.x*7.0-t))*.045;
+        float light=sin(13.0*q.x+9.0*q.y+t*.8)+sin(11.0*q.y-15.0*q.x-t*.7)
+          +cos(17.0*q.y+t+sin(8.0*p.x));
+        float caustic=1.0-smoothstep(.01,.31,abs(light-.92));
+        float depth=smoothstep(.51,1.22,r)*(1.0-smoothstep(2.13,2.435,r));
+        vec3 c=mix(vec3(.038,.31,.37),vec3(.13,.61,.64),depth);
+        c+=vec3(.13,.19,.14)*caustic*(.23+.21*depth);
+        c+=vec3(.015,.047,.041)*light;
+        vec2 v=vec2(dot(p,jet),dot(p,vec2(-jet.y,jet.x)));
+        v=abs(v);
+        float dist=max(max(v.x,v.y),dot(v,vec2(.70710678)));
+        float d=sqrt(max(.0,dot(p,p)+2.202256-2.968*dist));
+        float waves=sin(d*57.0-5.7*t);
+        c+=vec3(.28,.33,.36)*on*(1.0-smoothstep(.06,.47,d))*smoothstep(.34,1.0,waves);
+        c+=vec3(.16,.22,.18)*smoothstep(.91,1.0,sin(36.0*q.y+19.0*q.x+t))*
+           smoothstep(.65,1.35,light);
+        gl_FragColor=vec4(c,1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  }));
+}
+
 export function fountainCourt(kit){
   const {group,inGroup,post,mesh,beam,ball,hoop,pearl,path,use,random}=kit;
   const root=group(6.6,-.96,26);
   function part(parent,x=0,y=0,z=0){
     let g;inGroup(parent,()=>{g=group(x,y,z)});return g;
+  }
+  const ripples={seconds:{value:0},jet:{value:new T.Vector2()},on:{value:1}};
+  for(const [radius,y] of [[2.43,.707],[1.01,1.833]]){
+    const m=waterSurface(radius,ripples);
+    m.rotation.x=-pi/2;m.position.y=y;root.add(m);
+  }
+  // The thin cast rims have a finer circumference than the structural plinth.
+  for(const [r,y,thickness,c] of [[2.444,.692,.029,brass],[2.641,.633,.04,cream],
+    [2.637,.552,.024,brass],[1.082,1.794,.031,brass],[1.028,1.822,.016,gold]]){
+    const lip=new T.Mesh(new T.TorusGeometry(r,thickness,8,96),new T.MeshPhongMaterial({color:c,shininess:56}));
+    lip.rotation.x=-pi/2;lip.position.y=y;root.add(lip);
   }
   const valve=part(root,0,.55,2.74),course=part(root),boat=part(course,0,.733,2.135);
   const streams=part(root),wheel=part(root),stamp=part(root,2.53,.825,0),lid=part(root,2.53,.848,0);
@@ -150,7 +204,9 @@ export function fountainCourt(kit){
     wake.scale.x=pose.thrust>=0?1:-1;
     streams.rotation.y=wheel.rotation.y=pose.wheel;
     streams.visible=on;
-    stamp.visible=(on&&pose.ready)||data.court.mark;
+    ripples.seconds.value=now;ripples.on.value=on?1:0;
+    ripples.jet.value.set(Math.sin(pose.wheel),-Math.cos(pose.wheel));
+    stamp.visible=(on&&pose.ready)||(data.court.mark&&view?.detail==='mark');
     lid.visible=!stamp.visible;
     valve.rotation.z=dt&&!reduced?T.MathUtils.damp(valve.rotation.z,on?0:2.7,7,dt):on?0:2.7;
     spray.visible=on&&(!p||p.z>12&&p.y<10);
@@ -165,7 +221,7 @@ export function fountainCourt(kit){
     return false;
   }
   function focus(camera,card,view){
-    if(view==='mark')frameCamera(camera,card,[9.13,1.26,26.68],[9.13,-.08,26],1.09,1.11);
+    if(view==='mark')frameCamera(camera,card,[8.55,1.39,26.65],[8.92,-.08,26],1.46,1.34);
     else if(view==='pool')frameCamera(camera,card,[6.6,8.38,27.69],[6.6,-.1,26],6.31,6.17);
     else frameCamera(camera,card,[7.43,2.94,32.12],[6.6,.31,26],6.81,5.28);
   }

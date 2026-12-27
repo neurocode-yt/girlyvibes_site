@@ -104,7 +104,7 @@ try{
   await page.emulateMedia({reducedMotion:'reduce'});
   await click('أعيدي الرحلة',true);await click('نفاثة مع الساعة',true);
   await size(820,380);await shot('wheelAR');
-  assert.equal((await boat())[0],Math.PI*7/4);assert((await saved()).court.mark);
+  assert(!(await boat())[3]);assert.equal((await boat())[0],Math.PI*7/4);assert((await saved()).court.mark);
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.locator('#translate').tap();await close();await size(900,540);await page.reload();await ready();
   console.log('Fountain valve, boat, side jets, wheel, hidden stars, Arabic replay, reduced motion and saves passed.');
