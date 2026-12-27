@@ -66,7 +66,7 @@ Pack a schoolbag, make a film with Maryam or climb to the observatory. Open the 
 
 **First playable preview · 27 December 2026** · [Start in the hall](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/) · [Start by the fountain](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court) · [ابدئي بالعربية](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?lang=ar) · [Source](https://github.com/neurocode-yt/girlyvibes_site/tree/codex/maryam-house/public/games/petal-lane/house/) · [Acceptance walk](#roomplan-23)
 
-**26 of 138 checklist items verified** at [dcf97765](https://github.com/neurocode-yt/girlyvibes_site/commit/dcf97765caa0725e1aa452dd8729f62fdd2a6441). The count tracks individual checks. The 30 destinations vary greatly in size. The public Petal Lane route remains unchanged. Several wings are open shells, and the courtyard still uses a temporary landscape. The illustrations below are the design references.
+**27 of 138 checklist items verified** including the site survey below. The first playable route was checked at [dcf97765](https://github.com/neurocode-yt/girlyvibes_site/commit/dcf97765caa0725e1aa452dd8729f62fdd2a6441). The count tracks individual checks. The 30 destinations vary greatly in size. The public Petal Lane route remains unchanged. Several wings are open shells, and the courtyard still uses a temporary landscape. The illustrations below are the design references.
 
 ### Play the first route
 
@@ -77,17 +77,24 @@ Pack a schoolbag, make a film with Maryam or climb to the observatory. Open the 
 
 ### Where to pick up
 
-**Next shared milestone** — A03 and A04. Survey a safe building site near the Grand Rose Garden, then join the court to the valley in the existing scene. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. Keep an explicit transform between house-local and valley coordinates.
+**Next shared milestone** — A04. Join the court to the valley in the existing scene. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. Keep an explicit transform between house-local and valley coordinates.
 
 | Work to claim | Starting files | Acceptance check |
 | --- | --- | --- |
-| A03 · Map the approach | Petal Lane `routes.js`, `garden.js`, `terrain.js` and `state.js` | Record candidate coordinates, clearances, grade, collectibles and return path before placing the gate. |
+| A04 · Build the approach | Petal Lane `routes.js`, `garden.js`, `terrain.js` and `state.js` | Walk from the existing west fork to the court and back. Test the map pin and bicycle. |
 | A09 and A11 · Lower garden and room boundaries | House `layout.mjs`, `estate.mjs`, `rooms.mjs` | The rear terraces exist. Add a traversable ramp between them and test every new wall from both sides. |
 | M04 · Object placement | Start a separate module next to `journey.mjs` | The charm has three fixed locations. Generalize only after a tray, a flower and a reset survive reload. |
 | G02 · Optional welcome choices | New dialogue module and a coordinated hook in `journal.mjs` | Skip, edit and reset the three answers in both languages. Keep the invitation skippable. |
 | E01 · Catalog | New data file outside the rendering modules | Use the twelve IDs below. Leave all episode cards unpublished pending review. |
 
 **Module guide** — `main.mjs` owns input, camera and rendering. `layout.mjs` owns geometry for movement. `directions.mjs` routes around obstacles. `journey.mjs` owns saves, the round and lift. `kitten.mjs` follows the actual steps. `journal.mjs` and `house.css` handle both languages. `atelier.mjs`, `glass.mjs`, `estate.mjs`, `rooms.mjs` and `canopy.mjs` build the 3D scene.
+
+### A03 · Northwest garden survey
+
+- From Grand Rose Garden (0, −128), take the lane at (0, −120), pass (−53, −124), (−86, −152), (−92, −187) and branch at (−84, −223). Walk 38 m due north to the gate at (−84, −261). Return south by the same garden lane. The fork sits on the existing 6 m path. No collectible trail needs to move.
+- Proposed world origin (−84, 0.98, −298) puts the hall above the lawn and the court 2 cm above it. Add this offset to house XYZ. Subtract it on entry. The parcel spans X −108 to −60 and Z −321 to −261. The valley controller stops at the gate. The house controller must own movement north of it to avoid the cavern constraint beyond Z −280.
+- Run `node scripts/verify_maryam_approach.mjs`. Across 153 samples, the spur grade was zero. The parcel clears existing road edges by 10.91 m, coins by 14.78 m, chests by 54.74 m and pond edges by 85.26 m. All 775 original pickup IDs stay in their original order.
+- Chromium survey of the original generated town on 27 Dec 2026. `Town.canStand` passed with 1 m radius every metre at X −86, −84, −82 and −80. At X −88 a trunk blocks Z −245 to −247. Three trees at (−93.55, −266.28), (−75.15, −266.02) and (−67.53, −272.46) occupy the court. Reserve it before planting and move the northern backdrop hills behind the rear terrace. Keep the rotunda (−60, −236) clear. Coins 394 and 395 flank the fork.
 
 ### Verified and still open
 
@@ -115,13 +122,14 @@ Pack a schoolbag, make a film with Maryam or climb to the observatory. Open the 
 | 27 Dec 2026 | `codex/maryam-house` · [Suite](https://github.com/neurocode-yt/girlyvibes_site/commit/dcf97765caa0725e1aa452dd8729f62fdd2a6441) | Tried all four bedding choices. Mint and Arabic survived reload. Walked the school-to-roof route again after adding the canopy. No active claims at handoff. | A03 is the first unclaimed integration task. M04, G02 and E01 can proceed separately. |
 | 27 Dec 2026 | `codex/maryam-house` · Active claim | A10, R26a, R26b, R27a, R29a. Working in `house/` and `scripts/verify_maryam_house.mjs` on the guarded bridge, glass, rail lights, telescope and lanterns. | Check both directions, mobile and desktop controls, rewards, saves and the garden view. |
 | 27 Dec 2026 | `codex/maryam-house` · Active claim · Garden approach | A03 and A04. Survey the Grand Rose Garden, add a signed walk, bike stand, map pin and reversible entrance on the preview branch. Work in Petal Lane valley files, new approach modules and house entry hooks. | Verify the walk both ways, bike, map and the original valley startup. Keep roof work separate. |
+| 27 Dec 2026 | `codex/maryam-house` · Garden survey | A03 passed on the valley at `f2f73504`. See the measured site and repeatable checks above. | A04 in progress. |
 
 ### A · Prove the walk
 
 - [x] A00. Read the original brief, identify the 30 destinations, verify castle, hall and study reference images and locate the current garden, camera and movement code.
 - [x] A01. Create an isolated playable prototype and document a repeatable launch route.
 - [x] A02. Lay out five levels with stable names, elevations, a common scale and a central opening above the hall.
-- [ ] A03. Verify the actual terrain, nearby paths, objects, coins, trees and water along the route from the Grand Rose Garden. Record the coordinates.
+- [x] A03. Verify the actual terrain, nearby paths, objects, coins, trees and water along the route from the Grand Rose Garden. Record the coordinates.
 - [ ] A04. Add the signed garden path, bicycle stand, dismount, map pin and a walk back to the valley.
 - [x] A05. Provide a front court, stairs, accessible ramp, opening double doors and a real sight line back to the fountain.
 - [x] A06. Connect both ceremonial stairs to the gallery. Turn and reverse on either flight without falling or jumping.
