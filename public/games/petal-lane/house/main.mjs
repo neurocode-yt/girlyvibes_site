@@ -1,3 +1,4 @@
+import {musicPins} from './passage-panel.mjs';
 import {petalMask} from './petals.mjs';
 import {pantryCamera} from './pantry.mjs';
 import {breakfastCamera} from './kitchen.mjs';
@@ -74,6 +75,8 @@ function flash(i){
 const lightHour=()=>sunHour(sky.minute,ValleyClock.condition(sky));
 const ui=journal(p,book,car,{
   get hour(){return lightHour()},
+  ring:musicPins(link?.state??saved),
+  touchPassage:(e,step,v)=>home.rooms.passage.touch(camera,e,step,v),
   touchSalon:(e,v)=>home.rooms.salon.touch(camera,e,v),
   touchMail:(e,v)=>home.rooms.post.touch(camera,e,v),
   touchClock:e=>home.roofWalk.clock.touch(camera,e,book.data.roof.clock),
@@ -190,9 +193,12 @@ function resize(){
 }
 // Resize and render on the same frame. Updating the WebGL drawing buffer
 // between frames clears it, particularly during a phone rotation.
-let viewWidth=0,viewHeight=0,pixelRatio=0;
+let viewWidth=0,viewHeight=0,pixelRatio=0,stairTilt=0;
 let frameBounds;
 function view(dt) {
+  if(ui.editor.passage){
+    home.rooms.passage.focus(camera,$('card'),ui.step);return true;
+  }
   if(ui.editor.salon){
     home.rooms.salon.focus(camera,$('card'),ui.step,ui.editor.salon,p);return true;
   }
@@ -243,17 +249,22 @@ function view(dt) {
       rise+(innerWidth<=620&&innerHeight>480?.22:1.56),2);
     return true;
   }
-  const length=(p.flight?2.94:4.74)*Math.cos(p.pitch);
+  // On the enclosed stair, look along the incline. Blend through turns
+  // and both landings without changing the player's stored look direction.
+  const aim=p.flight?.secret ? .421*Math.cos(p.yaw) : 0;
+  stairTilt=reduced.matches?aim:T.MathUtils.damp(stairTilt,aim,8,dt);
+  const pitch=clamp(p.pitch+stairTilt,-.87,.97);
+  const length=(p.flight?2.94:4.74)*Math.cos(pitch);
   const dx=Math.sin(p.yaw)*length,dz=Math.cos(p.yaw)*length;
   const behind=p.flight?Math.max(0,-dz*rise/9):p.floor===0&&p.z>17?-p.y:0;
-  const dy=clamp(1.03-4.4*Math.sin(p.pitch),behind-.91,2.28);
+  const dy=clamp(1.03-4.4*Math.sin(pitch),behind-.91,2.68);
   const reach=walker.boom(p,dx,dy,dz);
   arm=Math.min(reach,T.MathUtils.damp(arm,reach,11,dt));
   const fp=eye||car.active||length*arm<.93;
   const scale=fp?0:arm;
   camera.position.set(p.x+dx*scale,p.y+1.51+dy*scale,p.z+dz*scale);
   const tilt=.122+.116*(1-T.MathUtils.smoothstep(arm,.36,.94));
-  camera.rotation.set(p.pitch-(fp?0:tilt),p.yaw,0,'YXZ');
+  camera.rotation.set(pitch-(fp?0:tilt),p.yaw,0,'YXZ');
   return fp;
 }
 function draw(now,frameTime) {
@@ -303,6 +314,7 @@ function draw(now,frameTime) {
   ribbon.visible=state.bow&&ui.step!=='sight';
   p.withKitten=friend.following;
   const {at,pace,phase,yaw}=friend.tick(ui.step?0:dt,car.active);
+  if(home.rooms.passage.update(dt,state,p,at,ui.editor.passage,reduced.matches))ui.refresh();
   cat.root.visible=Math.abs(p.y-at.y)<5&&Math.hypot(p.x-at.x,p.z-at.z)<21;
   if(cat.root.visible){
     cat.root.position.set(at.x,at.y+.04,at.z);cat.root.rotation.y=yaw;
@@ -318,7 +330,7 @@ function draw(now,frameTime) {
   home.rooms.pavilion.update(dt,state.awning,ui.editor.turn,seated,reduced.matches,pose);
   home.rooms.salon.reflect({renderer,scene,camera,animate,pose,p,step:ui.step,v:ui.editor.salon,dt,reduced:reduced.matches});
   animate(pose);
-  if(ui.editor.salon||clockPages.includes(ui.step)||['sundial','rose','post','mailbox','archive','fountain','library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
+  if(ui.editor.passage||ui.editor.salon||clockPages.includes(ui.step)||['sundial','rose','post','mailbox','archive','fountain','library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
   // The outdoor character casts a long directional decal at valley height.
   // Leave the small contact shadow on the actual landing.
   for(const o of actor.children)if(o.isMesh&&o.position.y===.06)o.visible=false;

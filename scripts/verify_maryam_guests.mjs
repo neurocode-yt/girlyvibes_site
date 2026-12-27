@@ -57,4 +57,4 @@ book.choose('moon');assert.equal(book.data.bedding,0);
 const denied=memories({getItem(){throw Error('blocked')},setItem(){throw Error('blocked')}});
 denied.data.lamp=false;denied.choose('butterfly');denied.choose('rose');
 assert(!denied.data.lamp);assert(!denied.save());
-console.log('House migration, three guest slots, eight room resets, blocked storage and stale tabs passed.');
+console.log('House migration, three guest slots, all registered room resets, blocked storage and stale tabs passed.');

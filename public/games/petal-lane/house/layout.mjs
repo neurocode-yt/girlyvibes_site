@@ -1,3 +1,4 @@
+import {secretSpots,guardPassage,secretFlight} from './secret-plan.mjs';
 import {guardSalon,salonSpots} from './salon-plan.mjs';
 import {guardPost,stations} from './post-plan.mjs';
 import {clockSpot} from './clock-plan.mjs';
@@ -20,7 +21,7 @@ export const levels = [
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export const lift = { x: 15.2, z: -8.5, stop: -5.45 };
 export const spots = {
-  swing,pantry,...salonSpots,...stations,...tables,archive:archiveSpot,library:[0,-15.9,-15.96],
+  swing,pantry,...secretSpots,...salonSpots,...stations,...tables,archive:archiveSpot,library:[0,-15.9,-15.96],
   clock:clockSpot,sundial:dialSpot,
   bridge:[3,0,23.9], lanterns:[3,-11.7,26.54],
   fountain: [0, 6.6, 26], desk: [0, -3.69, 10.7], school: [1, -14.6, 2],
@@ -40,7 +41,7 @@ export const flights = [-1,1].flatMap(side => [
 export function makePlan(connected=false) {
   const walls = [];
   function block(x, z, w, d, y, h, camera = true) {
-    walls.push({x,z,w,d,y,h,camera});
+    const wall={x,z,w,d,y,h,camera};walls.push(wall);return wall;
   }
   // Upper slabs have openings for both stair towers and the lift.
   for (let f = -1; f <= 3; f++) {
@@ -96,7 +97,7 @@ export function makePlan(connected=false) {
   if(connected){
     for(const side of [-1,1])block(side*13.725,37,20.55,.3,-1,1.3);
   }else block(0,37,48,.3,-1,1.3);
-  return { walls, block, connected };
+  return {walls,block,connected,passage:guardPassage(block,rise)};
 }
 export function ground(x,z) {
   if (z <= 19.2 && x>=-8.8 && x<=3.6) return 0;
@@ -107,6 +108,7 @@ export function ground(x,z) {
 export function createWalker(plan) {
   const body = {x:0, y:-.96, z:32.2, floor:0, flight:null, yaw:0, pitch:.12};
   const r = .36;
+  const routes=flights.concat(secretFlight);
   function travel(dx,dz,open=1) {
     const p = body;
     let x=p.x+dx, z=p.z+dz;
@@ -114,10 +116,12 @@ export function createWalker(plan) {
     if(walkTerrace(p,x,z,rise))return;
     // Enter a flight only from an end. Slide along the rail if approaching sideways.
     if (!p.flight) {
-      for (const stair of flights) {
+      for (const stair of routes) {
         if (f!==stair.level && f!==stair.level+1) continue;
         if (stair.central && f!==0 && f!==1) continue;
         const half=stair.width/2;
+        // The unopened stair is sealed behind two solid bookcases.
+        if(stair.secret&&!plan.passage.passable)continue;
         const a=stair.start,b=stair.end;
         if (z<=b || z>=a) continue;
         const cx=stair.center((a-z)/9);
