@@ -1,5 +1,6 @@
+import {pavilionPages,swingCamera} from './pavilion.mjs';
 import {tables} from './placement.mjs';
-import {tableCamera,positionTray} from './serving-panel.mjs';
+import {examine,tableCamera,positionTray} from './serving-panel.mjs';
 import {tileAt} from './roof-plan.mjs';
 import {roofPages} from './roof-panel.mjs';
 import {roofCamera} from './roof-view.mjs';
@@ -65,6 +66,7 @@ function flash(i){
 }
 const ui=journal(p,book,car,{
   stop:release,get friend(){return friend},get adopted(){return adopted},pet(){petUntil=time+4},
+  push:home.rooms.pavilion.push,get reduced(){return reduced.matches},
   flash,positionTray:(draft,e)=>positionTray(camera,scene.position,draft,e),
 },plan,root);
 function toggle(){
@@ -169,7 +171,14 @@ function resize(){
 // Resize and render on the same frame. Updating the WebGL drawing buffer
 // between frames clears it, particularly during a phone rotation.
 let viewWidth=0,viewHeight=0,pixelRatio=0;
+let frameBounds;
 function view(dt) {
+  if(ui.step==='inspect'){
+    examine(camera,$('card'),book.data.items[ui.editor.piece],ui.editor.orbit);return true;
+  }
+  if(pavilionPages.includes(ui.step)){
+    frameBounds=swingCamera(camera,$('card'),ui.step,ui.editor);return ui.step!=='sit';
+  }
   if(Object.hasOwn(tables,ui.step)){
     tableCamera(camera,ui.step,$('card'));return true;
   }
@@ -244,7 +253,10 @@ function draw(now,frameTime) {
   $('hud').classList.toggle('reading',!!ui.step);
   Object.assign(avatar,{x:p.x,y:p.y,z:p.z,ground:p.y,time,firstPerson});
   home.rooms.service.update(state.items,p,avatar,camera,ui.step,ui.draft);
-  animate(avatar);
+  const seated=ui.step==='sit',pose=seated?{...avatar}:avatar;
+  home.rooms.pavilion.update(dt,state.awning,ui.editor.turn,seated,reduced.matches,pose);
+  animate(pose);
+  if(ui.step==='postcard'||ui.step==='print')cat.root.visible=false;
   // The outdoor character casts a long directional decal at valley height.
   // Leave the small contact shadow on the actual landing.
   for(const o of actor.children)if(o.isMesh&&o.position.y===.06)o.visible=false;
@@ -253,6 +265,7 @@ function draw(now,frameTime) {
     camera.position.add(scene.position);
     link.render(camera,p,ui.step,dt);
   }else renderer.render(scene,camera);
+  if(ui.step==='postcard'||ui.step==='print')ui.capture(renderer.domElement,frameBounds);
 }
 if(link){
   spots.garden=[0,0,35.9];

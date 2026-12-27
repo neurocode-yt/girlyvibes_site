@@ -12,6 +12,7 @@ export function memories(store) {
   const saved=readSave(key,store);
   const data={
     items:restoreItems(saved.items),
+    awning:saved.awning!==false,
     roof:restoreRoof(saved.roof),
     charm:['suite','held','roof'].includes(saved.charm)?saved.charm:null,
     bedding:[0,1,2,3].includes(saved.bedding)?saved.bedding:0,

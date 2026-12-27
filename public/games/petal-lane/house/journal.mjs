@@ -1,3 +1,5 @@
+import {pavilionPages} from './pavilion.mjs';
+import {pavilionPanel,postcard} from './pavilion-panel.mjs';
 import {servingPanel,serviceTitle,startDraft} from './serving-panel.mjs';
 import {tables} from './placement.mjs';
 import {roofPanel,roofPages} from './roof-panel.mjs';
@@ -10,12 +12,14 @@ export function journal(p,book,car,controls,plan,root=document) {
   const guideTo=directions(plan);
   const {data}=book,editor={pot:0};
   const card=$('card'),page=$('page');
+  editor.frame=element('div','',card);
+  editor.frame.id='photoFrame';editor.frame.hidden=true;
   let step='',round,notes='',trail='',tour=false,saveIssue=false;
   let promptUntil=0,tip='',courtOnly=false;
   const en=()=>data.lang==='en';
   const tr=(e,a)=>en()?e:a;
   const title=id=>({
-    garden:tr('Garden exit','مخرج الحديقة'),bridge:tr('Skybridge','جسر السماء'),lanterns:tr('Lantern garden','حديقة الفوانيس'),
+    swing:tr('Rose swing','أرجوحة الورد'),garden:tr('Garden exit','مخرج الحديقة'),bridge:tr('Skybridge','جسر السماء'),lanterns:tr('Lantern garden','حديقة الفوانيس'),
     bed:tr('Canopy bed','السرير الملكي'),desk:tr('Invitation','الدعوة'),guest:tr('Pet the kitten','لاعبي القطة'),suite:tr('My desk','مكتبي'),
     school:tr('Violet schoolbag','الحقيبة البنفسجية'),telescope:tr('Telescope','التلسكوب'),
     lift:tr('East lift','المصعد الشرقي'),fountain:tr('Rose fountain','نافورة الورد'),
@@ -45,6 +49,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     if(step)draw();else msg(tr('English','العربية'),1400);
   }
   function leave(){
+    editor.shutter=false;editor.photo=null;editor.frame.replaceChildren();
     step='';editor.draft=null;notes='';card.close();$('view').focus({preventScroll:true});
   }
   function show(id){
@@ -69,8 +74,15 @@ export function journal(p,book,car,controls,plan,root=document) {
   function draw() {
     const focus=Array.from(page.querySelectorAll('button')).indexOf(root.activeElement);
     page.replaceChildren();
-    const table=Object.hasOwn(tables,step);
-    card.classList.toggle('rooftop',table||roofPages.includes(step));
+    const table=Object.hasOwn(tables,step),pavilion=pavilionPages.includes(step);
+    editor.frame.hidden=step!=='postcard'&&step!=='print';
+    editor.frame.replaceChildren();
+    if(step==='print'){
+      const img=element('img','',editor.frame);
+      img.src=editor.photo;img.alt=tr('Fountain postcard','بطاقة النافورة');
+    }else{editor.shutter=step==='postcard'&&editor.shutter;editor.photo=null}
+
+    card.classList.toggle('rooftop',step==='inspect'||pavilion||table||roofPages.includes(step));
     card.classList.toggle('study',roofPages.includes(step)||['school','pack','won','bed'].includes(step));
     $('chapter').textContent=step==='pack'||step==='school'?tr('School Studio','مرسم المدرسة'):tr('Maryam House','بيت مريم');
     const h=(e,a)=>{element('h1',tr(e,a)).id='heading'};
@@ -83,7 +95,9 @@ export function journal(p,book,car,controls,plan,root=document) {
       if(!round.zip(guided)){notes='needs';draw();return}
       save();show('won');
     };
-    if(table||step==='belongings'||step==='returnItem'){
+    if(pavilion){
+      pavilionPanel({step,editor,page,data,tr,button,element,h,grid,primary,show,leave,save,draw,controls,select});
+    }else if(table||step==='inspect'||step==='belongings'||step==='returnItem'){
       servingPanel({step,editor,items:data.items,page,title,tr,button,element,grid,show,leave,save,draw,select});
     } else if(step==='guide'){
       h('Where shall we go?','نروح فين؟');
@@ -92,7 +106,7 @@ export function journal(p,book,car,controls,plan,root=document) {
         trail?('الوجهة هي '+title(trail)):'الحقيبة في الأعلى على اليسار. المصعد النحاسي خلف السلم الأيمن.');
       button(tr('Tray & flowers','الصينية والورد'),()=>show('belongings'));
       const g=grid();
-      for(const id of ['desk','school','guest','suite','telescope','fountain','bridge','lanterns',...Object.keys(tables)]){
+      for(const id of ['desk','school','guest','suite','telescope','fountain','bridge','lanterns','swing',...Object.keys(tables)]){
         if(id==='guest'&&controls.friend.following){
           button(title(id),()=>show('guest'),g);continue;
         }
@@ -247,7 +261,16 @@ export function journal(p,book,car,controls,plan,root=document) {
     label('tip',performance.now()<promptUntil?tip:'');
   }
   locale();
-  return {get draft(){return editor.draft},get step(){return step},interact,update,msg,tr,help(){
+  function capture(canvas,bounds){
+    if(step!=='postcard'&&step!=='print')return;
+    try{
+      const photo=postcard(canvas,bounds,editor,tr);
+      if(photo){editor.photo=photo;editor.failed=false;show('print')}
+    }catch{
+      editor.shutter=false;editor.failed=true;draw();
+    }
+  }
+  return {editor,capture,get draft(){return editor.draft},get step(){return step},interact,update,msg,tr,help(){
     msg(tr('Walk with WASD or the stick · Drag to look · Find the letter on your left',
       'تحرّكي بالعصا واسحبي لتغيير اتجاه النظر · الرسالة على يسارك'),7800);
   }};

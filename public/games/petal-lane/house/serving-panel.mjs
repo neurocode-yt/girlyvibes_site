@@ -1,3 +1,4 @@
+import {frameCamera} from './pavilion.mjs';
 import {tables,pieces,heldItem,pickUp,preview,valid,putDown,resetItem} from './placement.mjs';
 import {rise} from './layout.mjs';
 
@@ -12,7 +13,16 @@ export function serviceTitle(id,tr){
 export function servingPanel({step,editor,items,page,title,tr,button,element,grid,show,leave,save,draw,select}){
   const held=heldItem(items);
   const heading=s=>{element('h1',s).id='heading'};
-  if(step==='belongings'){
+  if(step==='inspect'){
+    heading(title(editor.piece));
+    const g=grid();
+    for(const side of [-1,1]){
+      button(side<0?tr('Look left','انظري لليسار'):tr('Look right','انظري لليمين'),()=>{
+        editor.orbit=(editor.orbit+side+8)%8;
+      },g);
+    }
+    button(tr('Back to table','العودة إلى الطاولة'),()=>show(items[editor.piece].room),page,'primary');
+  }else if(step==='belongings'){
     heading(tr('Tray & flowers','الصينية والورد'));
     for(const id of pieces){
       const {room,held}=items[id];
@@ -61,6 +71,12 @@ export function servingPanel({step,editor,items,page,title,tr,button,element,gri
         }
       },page,'primary');
     }
+    if(here.length){
+      const g=grid();
+      for(const id of here)button(id==='tray'?tr('Examine tray','تأمّلي الصينية'):tr('Examine roses','تأمّلي الورد'),()=>{
+        editor.piece=id;editor.orbit=0;show('inspect');
+      },g);
+    }
     button(tr('Find or return an item','البحث عن غرض أو إعادته'),()=>show('belongings'));
     button(tr('Done','تم'),leave);
   }
@@ -93,4 +109,12 @@ export function positionTray(camera,origin,draft,e){
   if(!ray.ray.intersectPlane(plane,target))return;
   const next={...draft,x:target.x-origin.x-x,z:target.z-origin.z-z};
   if(valid(next))Object.assign(draft,next);
+}
+
+export function examine(camera,card,item,orbit){
+  const [f,x,z]=tables[item.room];
+  const flower=item.id==='flower',a=orbit*Math.PI/4;
+  const u=x+item.x,v=z+item.z,y=f*rise+item.y;
+  frameCamera(camera,card,[u+.72*Math.sin(a),y+(flower?.83:.74),v+.72*Math.cos(a)],
+    [u,y+(flower?.39:.095),v],flower?.85:1.07,flower?1:.77);
 }

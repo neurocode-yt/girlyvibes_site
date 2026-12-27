@@ -7,7 +7,7 @@ const pi=Math.PI;
 const grips={tray:{x:.32,y:1.075,z:.374},flower:{x:.062,y:1.04,z:.346}};
 
 export function teaService(kit,floors){
-  const {inGroup,group,local,box,post,beam,ball,pearl,hoop,bow,shade}=kit;
+  const {inGroup,group,local,box,post,beam,ball,pearl,hoop,bow,shade,use}=kit;
   const models={tray:group(),flower:group()},marks={};
   const tints={pavilion:blush,tea:lilac,kitchen:mint,flowers:pink};
   for(const [id,[f,x,z]] of Object.entries(tables)){
@@ -66,17 +66,23 @@ export function teaService(kit,floors){
     }
     // A gold-edged porcelain cup, tea, saucer, folded napkin and berry pancakes.
     box(.143,.051,.026,.196,.009,.288,lilac,0,-.13);
-    post(.128,.068,-.018,.115,.024,white);
+    const porcelain=(x,y,z,r,h,c)=>use('post',x,y,z,r,h,r,c,0,0,0,c===brass?'gold':'silk');
+    porcelain(.128,.068,-.018,.115,.024,white);
     ball(.128,.125,-.018,.086,.065,.086,white,0,0,0,'silk');
-    post(.128,.156,-.018,.084,.055,blush);
-    post(.128,.186,-.018,.086,.01,brass);
-    post(.128,.192,-.018,.077,.005,0xa44828);
-    hoop(.208,.136,-.018,.041,brass);
-    post(-.118,.062,0,.147,.025,white);
+    porcelain(.128,.156,-.018,.084,.055,blush);
+    porcelain(.128,.186,-.018,.086,.01,brass);
+    porcelain(.128,.192,-.018,.077,.005,0xa44828);
+    ball(.096,.195,-.044,.022,.0016,.007,0xe9955d,0,-.36);
+    for(let i=0;i<3;i++)hoop(.21+i*.001,.136,-.018,.039+.003*i,brass);
+    porcelain(-.118,.062,0,.147,.025,white);
     hoop(-.118,.077,0,.132,brass,true);
     for(let i=0;i<3;i++){
-      post(-.118,.091+i*.029,.002,.103,.028,0xf0b563);
-      post(-.118,.102+i*.029,.002,.099,.012,0xbb693a);
+      porcelain(-.118,.091+i*.029,.002,.103,.028,0xf0b563);
+      porcelain(-.118,.102+i*.029,.002,.099,.012,0xbb693a);
+    }
+    for(let i=0;i<4;i++){
+      const a=i*1.68;
+      ball(-.118+.099*Math.cos(a),.147,.002+.099*Math.sin(a),.009,.024,.012,0xb75c21);
     }
     for(let i=0;i<7;i++)pearl(-.118+.048*Math.cos(i*2),.175+.004*i,.05*Math.sin(i*2),.024,i%2?berry:0x664676);
     ball(-.108,.204,0,.019,.009,.037,leaf,0,0,.45);
@@ -122,7 +128,7 @@ export function teaService(kit,floors){
         model.scale.setScalar(Math.min(.68,half*camera.aspect*2.18));
         offset.set(0,-half*(id==='tray'?.68:1.32),-.58).applyQuaternion(camera.quaternion);
         model.position.copy(camera.position).add(offset);
-        model.rotation.set(camera.rotation.x,pi+p.yaw,0,'YXZ');
+        model.rotation.set(-camera.rotation.x,pi+p.yaw,0,'YXZ');
       }else{
         const a=avatar.facing,g=grips[id];
         model.position.set(p.x+g.z*Math.sin(a),p.y+(id==='tray'?1.02:.854),p.z+g.z*Math.cos(a));

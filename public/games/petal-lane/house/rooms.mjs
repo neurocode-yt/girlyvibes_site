@@ -1,3 +1,4 @@
+import {pavilion} from './pavilion.mjs';
 import {teaService} from './tea-service.mjs';
 import {lowerGarden} from './lower-garden.mjs';
 import {canopy} from './canopy.mjs';
@@ -270,7 +271,7 @@ export function furnish(kit,tex,floor,plan,floors) {
     }
   });
   const bedding=canopy(kit,floor,floors[3]);
-  return {service:teaService(kit,floors),charm,bulbs,bedding,water(on,dt){
+  return {pavilion:pavilion(kit,floors[4]),service:teaService(kit,floors),charm,bulbs,bedding,water(on,dt){
     jets.visible=drops.visible=on;
     valve.rotation.z=THREE.MathUtils.damp(valve.rotation.z,on?0:2.7,7,dt);
   },update(p,t,day){
