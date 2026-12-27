@@ -1,3 +1,4 @@
+import {restoreDish} from './breakfast.mjs';
 import {restoreStudy} from './study-state.mjs';
 import {restoreItems} from './placement.mjs';
 import {restoreRoof} from './roof-state.mjs';
@@ -7,6 +8,7 @@ export const rooms=['hall','kitchen','school','suite','court','pavilion'];
 
 function profile(saved={}){
   return {
+    dish:restoreDish(saved.dish),
     study:restoreStudy(saved.study),
     items:restoreItems(saved.items),
     awning:saved.awning!==false,

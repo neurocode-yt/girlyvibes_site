@@ -1,3 +1,5 @@
+import {newBatch,cook,canPull} from './breakfast.mjs';
+import {breakfastPanel} from './breakfast-panel.mjs';
 import {guestPages,guestPanel} from './guest-panel.mjs';
 import {studyPanel} from './study-panel.mjs';
 import {pavilionPages} from './pavilion.mjs';
@@ -51,11 +53,12 @@ export function journal(p,book,car,controls,plan,root=document) {
     if(step)draw();else msg(tr('English','العربية'),1400);
   }
   function leave(){
-    editor.shutter=false;editor.photo=null;editor.frame.replaceChildren();
+    editor.batch=null;editor.shutter=false;editor.photo=null;editor.frame.replaceChildren();
     step='';editor.draft=null;notes='';card.close();$('view').focus({preventScroll:true});
   }
   function show(id){
     controls.stop();
+    editor.batch=id==='breakfast'?newBatch():null;
     editor.drawer=false;editor.detail='desk';
     editor.draft=startDraft(data.items,id);
     step=id;notes='';
@@ -85,7 +88,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       img.src=editor.photo;img.alt=tr('Fountain postcard','بطاقة النافورة');
     }else{editor.shutter=step==='postcard'&&editor.shutter;editor.photo=null}
 
-    card.classList.toggle('rooftop',step==='tools'||step==='inspect'||pavilion||table||roofPages.includes(step));
+    card.classList.toggle('rooftop',step==='breakfast'||step==='tools'||step==='inspect'||pavilion||table||roofPages.includes(step));
     card.classList.toggle('study',roofPages.includes(step)||['school','pack','won','bed'].includes(step));
     $('chapter').textContent=step==='pack'||step==='school'?tr('School Studio','مرسم المدرسة'):tr('Maryam House','بيت مريم');
     const h=(e,a)=>{element('h1',tr(e,a)).id='heading'};
@@ -98,7 +101,9 @@ export function journal(p,book,car,controls,plan,root=document) {
       if(!round.zip(guided)){notes='needs';draw();return}
       save();show('won');
     };
-    if(guestPages.includes(step)){
+    if(step==='breakfast'){
+      breakfastPanel({data,b:editor.batch,p,h,explain,line,tr,button,primary,grid,save,draw,show});
+    }else if(guestPages.includes(step)){
       guestPanel({book,step,editor,tr,h,grid,button,primary,line,explain,show,changed(){
         trail='';tour=false;round=null;promptUntil=0;
         save();show('guests');
@@ -292,7 +297,16 @@ export function journal(p,book,car,controls,plan,root=document) {
       editor.shutter=false;editor.failed=true;draw();
     }
   }
-  return {editor,capture,get draft(){return editor.draft},get step(){return step},interact,update,msg,tr,help(){
+  function breakfast(dt,reduced){
+    if(step!=='breakfast'||!canPull(p))return null;
+    const b=editor.batch;
+    if(cook(b,dt,reduced)){
+      if(b.stage==='done'){show('kitchen');return null}
+      draw();
+    }
+    return b;
+  }
+  return {editor,capture,breakfast,get draft(){return editor.draft},get step(){return step},interact,update,msg,tr,help(){
     msg(tr('Walk with WASD or the stick · Drag to look · Find the letter on your left',
       'تحرّكي بالعصا واسحبي لتغيير اتجاه النظر · الرسالة على يسارك'),7800);
   }};
