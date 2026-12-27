@@ -176,7 +176,7 @@ try{
   await click('Rose');await close();await page.reload();await ready();await restored();
   assert.equal((await saved()).study.sticker,'suite');
   await walk([0,-3.6],[15.2,-3.6],[15.2,-5.45]);await lift('2 · My Suite');
-  await walk([15.2,4.8],[-5.75,4.8]);await use();await shot('quilt');await close();
+  await walk([15.2,6.2],[-1.6,6.2],[-1.6,4.8],[-5.75,4.8]);await use();await shot('quilt');await close();
   await guide();await click('Guest saves');await click('Reset one room');
   await click('My Suite');await shot('resetEN');await click('Cancel');
   assert.equal((await saved()).bedding,2);
