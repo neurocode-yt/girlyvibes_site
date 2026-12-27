@@ -176,10 +176,10 @@ function createKitten() {
     mix(c, [232, 156, 131], 0.22 * spot(ax - 0.65, y - 0.65, 0.26, 0.17));
     if (face > 0) {
       mix(c, [172, 91, 97], face * 0.42 * spot(ax - 0.39, y + 0.14, 0.244, 0.33));
-      mix(c, [255, 119, 139], face * 0.81 * spot(ax - 0.626, y + 0.34, 0.175, 0.119));
+      mix(c, [255, 120, 139], face * 0.95 * spot(ax - 0.65, y + 0.345, 0.193, 0.146));
       mix(c, [255, 252, 239], face * 0.85 * spot(x, y + 0.374, 0.278, 0.198));
     }
-    const fluff = (random() - 0.5) * 4 + grain * 160 - 16 * smooth(-y, 0.46, 1);
+    const fluff = (random() - 0.5) * 4 + grain * 160 - 8 * smooth(-y, 0.46, 1);
     c[0] += fluff;
     c[1] += fluff;
     c[2] += fluff;
@@ -214,29 +214,32 @@ function createKitten() {
       r = Math.hypot(x, y),
       a = Math.atan2(y, x);
     const c = [40, 20, 44];
-    mix(c, [20, 66, 89], 1 - smooth(r, 0.86, 0.96));
-    const ring = (1 - smooth(r, 0.84, 0.9)) * smooth(-y, -0.35, 0.88);
-    mix(c, [61, 211, 194], ring);
-    mix(c, [185, 252, 211], ring * spot(x, y + 0.72, 0.63, 0.19) * 0.86);
-    mix(c, [255, 249, 162], ring * 0.22 * pow(abs(sin(a * 36 + 0.8 * cos(a * 20))), 7));
-    const pupil = Math.hypot(x / 0.747, (y - 0.091) / 0.758);
+    mix(c, [61, 63, 135], 1 - smooth(r, 0.84, 0.95));
+    const ring = (1 - smooth(r, 0.81, 0.88)) * smooth(-y, -0.42, 0.78);
+    mix(c, [49, 209, 195], ring);
+    mix(c, [181, 255, 220], ring * spot(x, y + 0.71, 0.63, 0.19) * 0.87);
+    mix(c, [255, 249, 162], ring * 0.32 * pow(abs(sin(a * 23 + 0.8 * cos(a * 12))), 8));
+    const pupil = Math.hypot(x / 0.714, (y - 0.08) / 0.732);
     mix(c, [27, 15, 42], 1 - smooth(pupil, 0.965, 1));
-    mix(c, [97, 69, 134], 0.48 * spot(x + 0.1, y - 0.5, 0.81, 0.34));
+    mix(c, [144, 98, 173], 0.54 * spot(x + 0.1, y - 0.5, 0.81, 0.31));
     mix(c, [150, 227, 255], 0.27 * spot(x - 0.6, y - 0.21, 0.14, 0.28));
     mix(c, [139, 251, 255], 0.3 * spot(x + 0.3, y - 0.36, 0.32, 0.33));
     const shine = Math.hypot(x + 0.286, y - 0.37);
-    mix(c, [255, 255, 255], 1 - smooth(shine, 0.207, 0.229));
-    mix(c, [243, 255, 255], 1 - smooth(Math.hypot(x - 0.235, y - 0.56), 0.064, 0.087));
+    mix(c, [215, 236, 255], 0.5 * spot(x + 0.286, y - 0.37, 0.31, 0.3));
+    mix(c, [255, 255, 255], 1 - smooth(shine, 0.211, 0.233));
+    mix(c, [255, 235, 244], 1 - smooth(Math.hypot(x - 0.235, y - 0.56), 0.081, 0.096));
+    mix(c, [187, 240, 255], 1 - smooth(Math.hypot(x + 0.51, y - 0.05), 0.047, 0.065));
     const diamond = pow(abs((x - 0.367) / 0.148), 0.63) + pow(abs((y + 0.295) / 0.18), 0.63);
     mix(c, [255, 255, 230], 1 - smooth(diamond, 0.87, 1.08));
     mix(c, [235, 255, 255], 1 - smooth(Math.hypot(x + 0.3, y + 0.65), 0.037, 0.052));
     return c;
   });
+  iris.wrapS = T.ClampToEdgeWrapping;
   const glass = new T.MeshBasicMaterial({ map: iris });
+  const heart = Art.heartGeometry();
   const eyes = [],
     ears = [],
     legs = [],
-    lids = joint(head),
     mouth = joint(head);
   for (const k of [-1, 1]) {
     // Eyelids and lens meet on the cheek surface, even in profile.
@@ -251,7 +254,8 @@ function createKitten() {
     for (let j = 0; j < position.count; j++)
       uv.setXY(j, 0.5 + position.getX(j) / 0.162, 0.5 + position.getY(j) / 0.168);
     eye.add(new T.Mesh(lens, glass));
-    eyes.push(eye);
+    const lids = joint(head);
+    eyes.push({ eye, lids, k });
     const onFace = (x, y, z = 0.003) => [k * x, y, faceZ(x, y) + z];
     const rim = (x, y) => [k * (x - 0.121), y + 0.024, faceZ(x, y) + 0.0035];
     stroke(
@@ -286,16 +290,18 @@ function createKitten() {
     );
     // Freckled, rosy cheeks and tapered whiskers.
     for (let i = 0; i < 3; i++) {
-      const x = 0.17 + i * 0.019,
-        y = -0.085 + 0.01 * (i % 2);
-      ball(head, milk, ...onFace(x, y, 0.001), 0.0046, 0.0038, 0.004);
+      const x = 0.185 + i * 0.021,
+        y = -0.089 + 0.013 * (i % 2);
+      if (i === 1)
+        shape(head, heart, milk, ...onFace(x, y, 0.002), 0.02, 0.018, 0.013, 0.23, k * 0.56, -k * 0.19);
+      else ball(head, milk, ...onFace(x, y, 0.001), 0.0046, 0.0038, 0.004);
       const p = onFace(0.084 + 0.013 * i, -0.097 - i * 0.013, 0.003);
       ball(head, 0xe39074, ...p, 0.0036);
       const base = onFace(0.143, -0.101 - 0.014 * i, 0.002);
       stroke(
         head,
-        0xbe7763,
-        0.00225,
+        0xbe796f,
+        0.00185,
         base,
         [k * 0.226, -0.097 - 0.026 * i, 0.224],
         [k * 0.31, -0.083 - 0.041 * i, 0.192],
@@ -312,9 +318,23 @@ function createKitten() {
       onFace(0.051, -0.087, 0.005),
     );
     // Tapered wisps angled back from each cheek.
-    lock(head, ivory, 0.036, [k * 0.235, -0.069, 0.042], [k * 0.29, -0.087, 0.059], [k * 0.342, -0.061, 0.009]);
-    lock(head, milk, 0.04, [k * 0.222, -0.087, 0.057], [k * 0.27, -0.12, 0.06], [k * 0.326, -0.115, 0.016]);
-    lock(head, milk, 0.031, [k * 0.192, -0.122, 0.038], [k * 0.24, -0.151, 0.051], [k * 0.294, -0.158, 0.006]);
+    lock(head, ivory, 0.038, [k * 0.238, -0.072, 0], [k * 0.3, -0.09, 0.005], [k * 0.365, -0.049, -0.037]);
+    lock(
+      head,
+      milk,
+      0.043,
+      [k * 0.222, -0.092, 0.024],
+      [k * 0.281, -0.118, 0.018],
+      [k * 0.352, -0.099, -0.038],
+    );
+    lock(
+      head,
+      milk,
+      0.038,
+      [k * 0.194, -0.121, 0.027],
+      [k * 0.252, -0.154, 0.011],
+      [k * 0.313, -0.149, -0.043],
+    );
 
     const ear = joint(head, k * 0.177, 0.127, -0.034);
     ears.push(ear);
@@ -358,14 +378,43 @@ function createKitten() {
       );
   }
   // Heart-shaped nose and little pink tongue behind the smile.
-  const heart = Art.heartGeometry();
   shape(head, heart, 0xb8495b, 0, -0.07, 0.282, 0.04, 0.031, 0.034);
   shape(head, heart, coral, 0, -0.068, 0.287, 0.035, 0.024, 0.03);
   ball(head, 0xffe0d7, -0.007, -0.065, 0.293, 0.005, 0.003, 0.002);
   ball(mouth, 0x833048, 0, -0.107, 0.271, 0.023, 0.021, 0.006, 0, 0.27);
   ball(mouth, 0xff829a, 0, -0.113, 0.276, 0.018, 0.014, 0.004, 0, 0.27);
-  lock(head, ivory, 0.026, [-0.052, 0.211, 0.005], [-0.034, 0.244, 0.017], [0.023, 0.266, 0.014]);
-  lock(head, milk, 0.025, [-0.015, 0.222, 0.026], [0.024, 0.245, 0.036], [0.061, 0.252, 0.043]);
+  // A swept forelock follows the brow. Keep the tips clear of the eye rims.
+  lock(head, ivory, 0.031, [-0.067, 0.197, 0.008], [-0.032, 0.254, 0.028], [0.037, 0.272, 0.011]);
+  lock(head, milk, 0.03, [-0.016, 0.216, 0.035], [0.031, 0.249, 0.049], [0.074, 0.235, 0.057]);
+  const fringe = (t) => 0.037 * sqrt(1 - pow(t, 2)) * (0.68 + 0.35 * sin(pi * t));
+  sweep(
+    head,
+    ivory,
+    [
+      [0.017, 0.195, 0.075],
+      [0.005, 0.195, 0.135],
+      [-0.038, 0.17, 0.157],
+      [-0.083, 0.164, 0.174],
+    ],
+    fringe,
+    0.88,
+    16,
+    12,
+  );
+  sweep(
+    head,
+    milk,
+    [
+      [0.024, 0.201, 0.088],
+      [0.041, 0.183, 0.145],
+      [0.031, 0.152, 0.19],
+      [-0.019, 0.133, 0.208],
+    ],
+    fringe,
+    1,
+    16,
+    12,
+  );
   // A short, round body with a milk bib and a saddle that wraps over the back.
   const saddle = new T.Color(apricot),
     patch = new T.Color(cocoa);
@@ -413,11 +462,15 @@ function createKitten() {
       const leg = joint(root, k * (front ? 0.098 : 0.146), 0.264, front ? 0.144 : -0.181);
       legs.push({ leg, k, front });
       const cuff = front ? (k < 0 ? apricot : ivory) : k > 0 ? cocoa : apricot;
-      if (!front) ball(leg, cuff, 0, -0.054, 0, 0.101, 0.132, 0.116);
+      if (!front) {
+        ball(leg, cuff, 0, -0.054, 0, 0.101, 0.132, 0.116);
+        shape(leg, heart, ivory, k * 0.097, -0.05, 0.006, 0.065, 0.073, 0.025, 0, (k * pi) / 2, k * 0.08);
+      }
       ball(leg, cuff, 0, -0.07, 0, 0.073, 0.122, 0.076);
       ball(leg, milk, 0, -0.142, 0.008, 0.07, 0.093, 0.072);
       ball(leg, ivory, 0, -0.202, 0.035, 0.081, 0.058, 0.093);
       ball(leg, coral, 0, -0.258, 0.021, 0.039, 0.009, 0.032);
+      shape(leg, heart, 0xffb5b7, 0, -0.267, 0.019, 0.044, 0.039, 0.013, pi / 2);
       for (let j = -1; j <= 1; j++) {
         ball(leg, milk, j * 0.042, -0.213, 0.086 - 0.012 * j * j, 0.036, 0.044, 0.051);
         ball(leg, 0xffa4a3, j * 0.036, -0.255, 0.084 - 0.01 * j * j, 0.014, 0.008, 0.017);
@@ -427,6 +480,8 @@ function createKitten() {
   const tail = joint(root, 0, 0.29, -0.267);
   const stripe = new T.Color(toast),
     tip = new T.Color(milk);
+  const tailSteps = 58,
+    tailSides = 16;
   sweep(
     tail,
     (c, t) => {
@@ -445,21 +500,52 @@ function createKitten() {
       [0.525, 0.206, 0.037],
       [0.446, 0.166, 0.055],
     ],
-    (t) => 0.06 + 0.021 * sin(pi * t * 0.82) - 0.071 * pow(t, 17),
+    (t) => (0.061 + 0.027 * sin(pi * t * 0.83)) * sqrt(1 - pow(t, 13)),
     1,
-    58,
-    16,
+    tailSteps,
+    tailSides,
   );
+
+  // Bend the distal half of the tail with two cached curves. Each ring
+  // shares a weight, so the tip follows the base without stretching the coat.
+  function curlTail(geo) {
+    const pivot = new T.Vector3(0.324, 0.226, -0.15);
+    const axis = new T.Vector3(-0.21, 0.58, 1).normalize();
+    for (const attr of ['position', 'normal']) {
+      const source = geo.attributes[attr];
+      geo.morphAttributes[attr] = [-1, 1].map((direction) => {
+        const bent = source.clone();
+        for (let i = 0; i < source.count; i++) {
+          const t = Math.floor(i / (tailSides + 1)) / tailSteps;
+          const angle = direction * 0.44 * smooth(t, 0.38, 0.94);
+          v.fromBufferAttribute(source, i);
+          if (attr === 'position') v.sub(pivot);
+          v.applyAxisAngle(axis, angle);
+          if (attr === 'position') v.add(pivot);
+          bent.setXYZ(i, v.x, v.y, v.z);
+        }
+        return bent;
+      });
+    }
+  }
 
   const looks = [];
   const palette = [ribbon, 0x12bc9e, 0x9363dc, 0xe62950, 0x376ace, 0xffbc31];
   function bow(g, size, c) {
     const pink = new T.Color(c),
-      glow = new T.Color(0xffdeac);
+      glow = new T.Color(0xffdeac),
+      fold = pink.clone().multiplyScalar(0.56);
     for (const k of [-1, 1]) {
-      const satin = (color, p) => color.copy(pink).lerp(glow, 0.28 * smooth(p.y, -0.42, 1));
+      const satin = (color, p) =>
+        color
+          .copy(pink)
+          .lerp(glow, 0.4 * smooth(p.y, -0.36, 1))
+          .lerp(fold, 0.74 * spot(p.x + 0.29 * k, p.y + 0.13, 0.53, 0.19));
       ball(g, satin, 0.055 * k * size, 0, 0, 0.061 * size, 0.047 * size, 0.029 * size, k * 0.19);
       ball(g, c, 0.05 * k * size, -0.023 * size, 0, 0.055 * size, 0.033 * size, 0.027 * size, -k * 0.5);
+      for (let j = 0; j < 3; j++) {
+        ball(g, milk, k * (0.094 + 0.005 * j) * size, (0.022 - 0.012 * j) * size, 0.022 * size, 0.004 * size);
+      }
       stroke(
         g,
         0xffdfbe,
@@ -470,15 +556,15 @@ function createKitten() {
       );
       stroke(
         g,
-        c,
-        0.004 * size,
+        fold,
+        0.003 * size,
         [k * 0.021 * size, 0, 0.022 * size],
         [k * 0.042 * size, -0.006 * size, 0.03 * size],
         [k * 0.063 * size, -0.003 * size, 0.028 * size],
       );
     }
     shape(g, heart, gold, 0, -0.005 * size, 0.032 * size, 0.068 * size, 0.064 * size, 0.042 * size);
-    shape(g, heart, 0xfff6c7, 0, 0, 0.04 * size, 0.048 * size, 0.044 * size, 0.032 * size);
+    shape(g, heart, 0xffa6ba, 0, 0, 0.04 * size, 0.048 * size, 0.044 * size, 0.032 * size);
     ball(g, milk, -0.011 * size, 0.01 * size, 0.048 * size, 0.006 * size);
   }
   function daisy(g, x, y, z, r, c) {
@@ -503,9 +589,9 @@ function createKitten() {
     const knot = joint(bib, 0, 0.237, 0.313, trim);
     bow(knot, 0.88, c);
     if (id === 0) {
-      const clip = joint(hat, 0.21, 0.143, 0.094, trim);
-      clip.rotation.set(-0.05, 0.32, -0.39);
-      bow(clip, 1.035, c);
+      const clip = joint(hat, 0.209, 0.156, 0.115, trim);
+      clip.rotation.set(-0.09, 0.23, -0.32);
+      bow(clip, 1.09, c);
     }
     if (id === 1 || id === 4) {
       // Drape both sides of a lined cape over the shoulders.
@@ -552,7 +638,9 @@ function createKitten() {
     if (id === 2) {
       for (let i = 0; i < 14; i++) {
         const a = (tau * i) / 14;
-        const flower = joint(hat, 0.221 * sin(a), 0.181 - 0.044 * abs(sin(a)), 0.186 * cos(a), trim);
+        // Bring the centre blooms over the swept forelock.
+        const z = 0.186 * cos(a) + 0.038 * pow(Math.max(0, cos(a)), 8);
+        const flower = joint(hat, 0.221 * sin(a), 0.181 - 0.044 * abs(sin(a)), z, trim);
         flower.rotation.y = a;
         flower.rotation.x = -0.38;
         daisy(flower, 0, 0, 0, 0.048, [c, 0xffafe0, 0xfff4f5, 0xc697ff][i % 4]);
@@ -617,6 +705,7 @@ function createKitten() {
       ])
         geo.setAttribute(attr, new T.Float32BufferAttribute(data, 3));
       geo.setIndex(a.i);
+      if (g === tail) curlTail(geo);
       if (a.material === trim && pieces.get(g.parent)?.material === trim) {
         shape(
           g.parent,
@@ -636,6 +725,7 @@ function createKitten() {
     pieces.clear();
   }
   finish();
+  const bends = tail.children[0].morphTargetInfluences;
   // Most visits use a single outfit. Build and cache others on first try-on.
   function dress(choice) {
     if (!Number.isInteger(choice) || choice < 0 || choice >= palette.length) choice = 0;
@@ -651,7 +741,7 @@ function createKitten() {
     dip = 0,
     hug = 0,
     joy = 0;
-  function pose(t, phase, pace, action = '', sit = 0, focus = 0, dt) {
+  function pose(t, phase, pace, action = '', sit = 0, { lookX = 0, lookY = 0, hello = 0 } = {}, dt) {
     const sleep = action === 'nap',
       eat = action === 'feed' || action === 'water';
     const love = action === 'pet' || action === 'brush' || action === 'hug',
@@ -662,8 +752,8 @@ function createKitten() {
     hug = lerp(hug, +(action === 'hug'), weight);
     joy = lerp(joy, +love, weight);
     const blink = (t + 1.48) % 4.19;
-    const closed =
-      sleep || love || dip > 0.57 ? 0 : smooth(Math.min(abs(blink - 0.48), abs(blink - 3.22)), 0.024, 0.116);
+    const open =
+      sleep || love || dip > 0.57 ? 0 : smooth(Math.min(abs(blink - 0.48), abs(blink - 3.22)), 0.035, 0.14);
     const breathe = 0.006 * sin(t * (sleep ? 2.5 : 3.45)),
       bob = 0.019 * pace * abs(sin(phase));
     const curious = pow(Math.max(0, cos(t * 1.18)), 5);
@@ -671,23 +761,43 @@ function createKitten() {
     head.position.y = 0.561 - 0.175 * rest + (0.021 * sin(t * 10) - 0.202) * dip + 0.017 * joy;
     head.position.z = 0.18 - 0.061 * sit + 0.077 * rest + 0.12 * dip;
     const tilt = 0.042 * sin(t * 1.7) - 0.15 * curious;
+    const side = lookX < 0 ? -1 : 1;
+    const interest = 1 - Math.max(rest, dip);
+    const focus = lookX * interest;
+    // Let the eyes move a little farther than the nose when following a toy.
+    iris.offset.set(-0.041 * focus, 0.035 * lookY * interest);
     head.rotation.set(
-      -0.086 + 0.041 * cos(t * 2.4) - 0.048 * pace + 0.186 * rest + 0.79 * dip - 0.124 * joy,
-      focus + 0.088 * sin(t * 1.53),
-      lerp(lerp(tilt, 0.173 * cos(t * 4), joy), 0.244, rest),
+      -0.086 +
+        0.041 * cos(t * 2.4) -
+        0.048 * pace +
+        0.186 * rest +
+        0.79 * dip -
+        0.124 * joy +
+        0.18 * lookY * interest,
+      (play ? 0.17 : 0.285) * focus + 0.079 * sin(t * 1.53),
+      lerp(lerp(tilt, 0.12 * cos(t * 4) - 0.21 * focus, joy), 0.244, rest) + 0.15 * side * hello,
     );
-    lids.visible = closed < 0.42;
-    eyes.forEach((e) => {
-      e.visible = !lids.visible;
-      e.scale.y = Math.max(0.4, closed);
+    eyes.forEach(({ eye, lids, k }) => {
+      const openness = hello > 0.23 ? (k === side ? 0 : 1) : open;
+      lids.visible = openness < 0.56;
+      eye.visible = !lids.visible;
+      eye.scale.y = Math.max(0.61, openness);
     });
-    mouth.visible = play || love || eat || (!sleep && curious > 0.64);
+    mouth.visible = play || love || eat || hello > 0.23 || (!sleep && curious > 0.64);
+    mouth.position.y = 0.004 * sin(t * (eat ? 14 : 6));
     ears.forEach((e, i) => {
       const flick = pow(Math.max(0, cos(3 * t + i * 2)), 22);
       e.rotation.z = (i ? -1 : 1) * (0.32 + 0.025 * sin(t * 2.4) + 0.117 * flick + 0.31 * rest);
-      e.rotation.x = lerp(0.045 * sin(t * 3 + i), -0.22, rest);
+      e.rotation.x = lerp(0.045 * sin(t * 3 + i) + (i ? 1 : -1) * 0.2 * focus, -0.22, rest);
     });
     tail.position.y = lerp(0.294 - 0.09 * sit, 0.103, rest);
+    const curl = lerp(
+      0.56 * sin(t * 2.35 - 1.2) + 0.29 * sin(t * 4.7) + 0.15 * joy,
+      0.24 + 0.06 * sin(t * 1.9),
+      rest,
+    );
+    bends[0] = Math.max(0, -curl);
+    bends[1] = Math.max(0, curl);
     tail.rotation.set(
       lerp(-0.5 * sit + 0.15 * pace + 0.083 * sin(t * 2.2), -0.3, rest),
       lerp(-0.28 * sit + 0.31 * sin(t * 2.72), -0.93, rest),
@@ -695,13 +805,14 @@ function createKitten() {
     );
     for (const { leg, k, front } of legs) {
       const step = phase + (k < 0 ? pi : 0) + (front ? 0 : pi);
-      const wave = front && k === (focus < 0 ? -1 : 1) && play;
+      const wave = front && k === side && play;
+      const greet = front && k === side ? hello : 0;
       const curl = front ? hug : 0;
       const swing = 0.68 * pace * sin(step);
       leg.rotation.set(
-        wave ? -1.66 + 0.33 * sin(t * 7) : swing - 1.25 * curl,
-        0,
-        wave ? 0.55 * k : k * (0.06 * sit - 0.28 * curl),
+        wave ? -1.66 + 0.33 * sin(t * 7) : swing - 1.25 * curl - 1.9 * greet,
+        0.32 * k * greet,
+        wave ? 0.55 * k : k * (0.06 * sit - 0.28 * curl + (0.37 + 0.22 * sin(t * 12)) * greet),
       );
       leg.position.z = front ? 0.139 + 0.066 * rest : -0.181 + 0.102 * sit;
       leg.position.x = k * (front ? 0.096 : 0.139 + 0.035 * sit);

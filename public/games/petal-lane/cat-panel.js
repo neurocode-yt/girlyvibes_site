@@ -113,6 +113,10 @@ function createCatPanel(care,kitten,pause,resume) {
   const actor=kitten.root;
   let renderer, frame, tab, selected, action='',until=0,angle=0,drag,catchCount=0;
   let sound, lastSound=-1000, lastDraw=0, nextCheck=0, shown=-1, chase=0;
+  const attention={lookX:0,lookY:0,hello:0};
+  const target=new T.Vector2();
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let glanceUntil=0,petSide=1,petStart;
   function voice(happy=false) {
     if(!Town.state.sound||!window.AudioContext||performance.now()-lastSound<430)return;
     lastSound=performance.now();
@@ -136,20 +140,23 @@ function createCatPanel(care,kitten,pause,resume) {
     }catch { /* Silent play is available without Web Audio. */ }
   }
   function cue(what,text,icon='💗',duration=1900) {
+    petStart=undefined;
     action=what; until=performance.now()+duration;
     message.textContent=text;
     reaction.textContent=icon;
     prop.textContent=what==='brush'?'🪮':'';
     if(icon){
-      const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const still=reduced.matches;
       reaction.animate([{opacity:1,transform:still?'none':'translateY(8px) scale(.6)'},
         {opacity:0,transform:still?'none':'translateY(-39px) scale(1.2)'}],{duration:1300,fill:'forwards'});
     }
     voice(what!=='play');
   }
-  function pet() {
+  function pet(x=0) {
     if(!yarn.hidden) return;
+    petSide=x<0?-1:1;
     cue('pet',t('Purrr… right there!','خررر… هنا بالضبط!'));
+    petStart=performance.now();
   }
   function button(parent,label,click,cls='') {
     const b=document.createElement('button');
@@ -228,6 +235,9 @@ function createCatPanel(care,kitten,pause,resume) {
   };
   function openTab(name){
     tab=name; selected=data.worn; angle=-.07;
+    glanceUntil=0;
+    target.set(0,0);
+    attention.lookX=attention.lookY=attention.hello=0;
     kitten.dress(selected);
     action='';prop.textContent='';yarn.hidden=true;
     reaction.textContent='';
@@ -320,17 +330,35 @@ function createCatPanel(care,kitten,pause,resume) {
       cue('hug',first?t('Best friends forever!','صديقتان إلى الأبد!'):data.name);
     }
   };
+  // A light touch attracts her attention. A swipe still turns the model.
+  function glance(e){
+    const rect=canvas.getBoundingClientRect();
+    target.set((e.clientX-rect.left)/rect.width-.5,(e.clientY-rect.top)/rect.height-.38);
+    target.multiplyScalar(2.8).clampScalar(-1,1);
+    glanceUntil=performance.now()+1600;
+  }
   canvas.onpointerdown=e=>{
+    if(drag)return;
+    glance(e);
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,angle,moved:false};
     canvas.setPointerCapture(e.pointerId);
   };
   canvas.onpointermove=e=>{
+    if(!drag&&e.pointerType==='mouse')glance(e);
     if(drag?.id!==e.pointerId)return;
     if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7)drag.moved=true;
-    if(drag.moved)angle=drag.angle+(e.clientX-drag.x)*.016;
+    if(drag.moved){
+      glanceUntil=0;
+      angle=drag.angle+(e.clientX-drag.x)*.016;
+    }
   };
-  canvas.onpointerup=e=>{if(drag?.id===e.pointerId&&!drag.moved)pet();drag=null;};
-  canvas.onpointercancel=()=>{drag=null;};
+  canvas.onpointerup=e=>{
+    if(drag?.id!==e.pointerId)return;
+    if(!drag.moved)pet(target.x);
+    drag=null;
+  };
+  canvas.onpointerleave=()=>{if(!drag)glanceUntil=0;};
+  canvas.onpointercancel=e=>{if(drag?.id===e.pointerId)drag=null;};
   function render(ms){
     if(!box.open)return;
     frame=requestAnimationFrame(render);
@@ -355,15 +383,28 @@ function createCatPanel(care,kitten,pause,resume) {
     const playing=action==='play';
     const side=playing&&!yarn.hidden?[-1,1,-.3][catchCount]:0;
     chase=T.MathUtils.damp(chase,side,10,dt);
+    const tracking=!reduced.matches&&!action&&(ms<glanceUntil||(drag&&!drag.moved));
+    const stroking=!reduced.matches&&action==='pet'&&petStart!==undefined;
+    const elapsed=stroking?(ms-petStart)/1000:0;
+    const {smoothstep,damp}=T.MathUtils;
+    // Lean into the pat first, then wink and lift the paw on that side.
+    attention.hello=stroking?smoothstep(elapsed,.48,.83)*(1-smoothstep(elapsed,1.35,1.77)):0;
+    const aimX=playing?side:stroking?petSide*(.71-.55*attention.hello):tracking?target.x:0;
+    const aimY=playing?.71:tracking?target.y:0;
+    attention.lookX=damp(attention.lookX,aimX,12,dt);
+    attention.lookY=damp(attention.lookY,aimY,12,dt);
     const leap=playing?Math.min(1,Math.abs(chase-side)*1.35):0;
     actor.rotation.y=angle+(eating?-.68:chase*.37);
     actor.position.x=chase*.13;
     actor.position.y=playing?.025*Math.abs(Math.sin(6*time))+.047*leap:0;
     shades.rotation.y=actor.rotation.y;
     shades.position.x=actor.position.x;
-    for(const foot of feet)foot.visible=action!=='hug'&&!playing;
+    feet.forEach((foot,i)=>{
+      foot.visible=action!=='hug'&&!playing;
+      foot.material.opacity=i===(petSide<0?0:1)?1-attention.hello:1;
+    });
     dish.position.set(Math.sin(actor.rotation.y)*.48,.035,Math.cos(actor.rotation.y)*.48);
-    kitten.pose(time,0,0,action,tab==='outfits'||eating||playing?0:1,side*.17,dt);
+    kitten.pose(time,0,0,action,tab==='outfits'||eating||playing?0:1,attention,dt);
     camera.position.set(0,.845,2.35*Math.max(1,1.12/camera.aspect));
     camera.lookAt(0,.365,0);
     renderer.render(scene,camera);

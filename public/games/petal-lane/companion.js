@@ -16,7 +16,15 @@ function createCompanion(scene, exterior, view, canvas, input) {
   mat.post(.52,.26,-.23,.02,.48,0xffbf56);
   mat.finish();
   home.position.set(1.19,0,Valley.destinations.home.z-1.45);
-  let phase=0, idle=0, pace=0, waiting=false, placed=false, stuck=0;
+  let phase=0, idle=0, pace=0, seated=0, waiting=false, placed=false, stuck=0;
+  const greeting={lookX:0,lookY:0,hello:0};
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  function greet(time,watch){
+    const {smoothstep}=T.MathUtils;
+    greeting.hello=reduced.matches?0:smoothstep(time,0,.34)*(1-smoothstep(time,.87,1.25));
+    greeting.lookX=-greeting.hello*.13;
+    greeting.lookY=-.56*watch;
+  }
   const target=new T.Vector3(), pointer=new T.Vector2(), ray=new T.Raycaster();
   const before=new T.Vector3();
   const panel=createCatPanel(care,kitten,()=>{
@@ -45,7 +53,7 @@ function createCompanion(scene, exterior, view, canvas, input) {
     pointer.set(2*(e.clientX-box.left)/box.width-1,1-2*(e.clientY-box.top)/box.height);
     ray.setFromCamera(pointer,view);
     cat.localToWorld(target.set(0,.39,.07));
-    if(view.position.distanceTo(target)<13 && ray.ray.distanceToPoint(target)<(s.riding?.24:.43))
+    if(view.position.distanceTo(target)<13 && ray.ray.distanceToPoint(target)<.45*cat.scale.x)
       panel.open(true);
   });
   function safe(x,z) {
@@ -68,7 +76,9 @@ function createCompanion(scene, exterior, view, canvas, input) {
       stuck=0;
     }
     const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);
-    let step=Math.min(8.4*dt,d*(1-Math.exp(-4.8*dt)));
+    // Catch up a little faster during a sprint so she stays in the camera frame.
+    const run=T.MathUtils.smoothstep(s.speed,2.8,6);
+    let step=Math.min(8.4*dt,d*(1-Math.exp(-(5.4+2.6*run)*dt)));
     if(d<.065)step=0;
     if(step>0){
       const tx=p.x+dx*step/d,tz=p.z+dz*step/d;
@@ -78,14 +88,16 @@ function createCompanion(scene, exterior, view, canvas, input) {
       else step=0;
     }
     stuck=!step&&d>.5?stuck+dt:0;
-    phase+=step*8.7;
+    phase+=step*(8.2-2.6*run);
     pace=T.MathUtils.damp(pace,Math.min(1,step/Math.max(.001,dt*2.7)),13,dt);
     idle=pace<.08?idle+dt:0;
+    seated=T.MathUtils.damp(seated,T.MathUtils.smoothstep(idle,1.1,1.65),12,dt);
     // When she catches up, turn to greet the player as she sits down.
     const yaw=idle>1?Math.atan2(view.position.x-p.x,view.position.z-p.z):d>.12?Math.atan2(dx,dz):cat.rotation.y;
     const delta=yaw-cat.rotation.y;
     cat.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-9*dt));
-    kitten.pose(s.time,phase,pace,'',T.MathUtils.smoothstep(idle,1.4,2.1));
+    greet(idle-1.8,seated);
+    kitten.pose(s.time,phase,pace,'',seated,greeting);
   }
   return dt=>{
     care.earn(s.amount);
@@ -95,12 +107,14 @@ function createCompanion(scene, exterior, view, canvas, input) {
     const ride=!away&&s.riding&&care.data.name&&basket;
     const parent=ride?basket:exterior;
     if(cat.parent!==parent){parent.add(cat);placed=false;}
+    if(ride||away||!placed)idle=pace=seated=0;
     cat.visible=true;
     cat.scale.setScalar(ride?.66:home.visible?1.18:1.08);
     if(home.visible){
       cat.position.copy(home.position); cat.position.y=.166;
       cat.rotation.y=-.21;
-      kitten.pose(s.time,0,0,'',1);
+      greet(s.time%15-2,1);
+      kitten.pose(s.time,0,0,'',1,greeting);
     } else if(ride){
       cat.position.set(0,1.176,.728);
       cat.rotation.y=.12*Math.sin(s.time*2);

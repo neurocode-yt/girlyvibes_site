@@ -79,7 +79,7 @@ for(const i of choices){
 let face;
 rig.root.traverseVisible(o=>{if(o.isMesh&&o.material.map&&o.material.isMeshStandardMaterial)face=o;});
 function faceHeight(action,dt){
-  rig.pose(1,0,0,action,1,0,dt);
+  rig.pose(1,0,0,action,1,{},dt);
   rig.root.updateMatrixWorld();
   return face.matrixWorld.elements[13];
 }
@@ -88,7 +88,31 @@ const lowering=faceHeight('nap',.04);
 const napping=faceHeight('nap');
 assert(sitting>lowering && lowering>napping && napping>.24 && napping<.34);
 assert.equal(faceHeight(''),sitting);
-console.log('Kitten ownership, calendar, wardrobe, restart and pose checks passed.');
+
+// Both eyes track a toy. During a greeting only the eye next to the lifted
+// paw should close. The next ordinary frame must clear the wink and gaze.
+const eyes=[];
+let tail;
+rig.root.traverseVisible(o=>{
+  if(o.material?.isMeshBasicMaterial && o.material.map)eyes.push(o);
+  if(o.morphTargetInfluences?.length)tail=o;
+});
+assert.equal(eyes.length,2);
+assert(tail);
+for(const morphs of Object.values(tail.geometry.morphAttributes)){
+  for(const attr of morphs)assert(attr.array.every(Number.isFinite));
+}
+const bends=tail.morphTargetInfluences.slice();
+for(const side of [-1,1]){
+  rig.pose(2,0,0,'play',0,{lookX:side,lookY:.6});
+  assert(eyes.every(eye=>eye.parent.visible && eye.material.map.offset.x*side<0));
+  assert.notDeepEqual(tail.morphTargetInfluences,bends);
+  rig.pose(2,0,0,'pet',1,{lookX:side,hello:1});
+  for(const eye of eyes)assert.equal(eye.parent.visible,eye.parent.position.x*side<0);
+}
+rig.pose(1,0,0);
+assert(eyes.every(eye=>eye.parent.visible && eye.material.map.offset.length()===0));
+console.log('Kitten ownership, calendar, wardrobe, restart, tracking, wink and pose checks passed.');
 
 // Trial credit is independent of the hunt and permanent purchases.
 const {trialStart,trialEnd}=CatCare;

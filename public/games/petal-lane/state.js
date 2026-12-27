@@ -1,4 +1,5 @@
 const Town = (() => {
+  const footPace = 0.92;
   const coins = [
     [-1.35, 25],
     [-2.31, 21.5],
@@ -346,7 +347,7 @@ const Town = (() => {
       return;
     }
     const { right, forward, sprint, steer = 0 } = input.motion();
-    const pace = s.riding ? (sprint ? 11 : 7.8) : sprint ? 6.6 : 3.35;
+    const pace = s.riding ? (sprint ? 11 : 7.8) : (sprint ? 6.6 : 3.35) * footPace;
     const strength = Math.hypot(right, forward);
     const speed = strength < 0.04 ? 0 : pace / Math.max(1, strength);
     // Only steering and deliberate look gestures change a held bearing.
@@ -399,8 +400,11 @@ const Town = (() => {
     const distance = Math.min(Math.hypot(s.x - x, s.z - z), Math.hypot(s.vx, s.vz) * dt);
     s.speed = THREE.MathUtils.damp(s.speed, distance / dt, 15, dt);
     const smooth = THREE.MathUtils.smoothstep;
-    s.gait = THREE.MathUtils.damp(s.gait, smooth(s.speed, 0, 2.4), 16, dt);
-    s.dash = THREE.MathUtils.damp(s.dash, smooth(s.speed, 3.3, 6.4), 10, dt);
+    // Keep the walk/run poses at the same stick positions. Footfalls below
+    // still advance by actual distance, including on slopes and after jumps.
+    const gaitSpeed = s.riding ? s.speed : s.speed / footPace;
+    s.gait = THREE.MathUtils.damp(s.gait, smooth(gaitSpeed, 0, 2.4), 16, dt);
+    s.dash = THREE.MathUtils.damp(s.dash, smooth(gaitSpeed, 3.3, 6.4), 10, dt);
     if (s.riding) {
       Cycling.roll(s, dt, distance);
     } else {
