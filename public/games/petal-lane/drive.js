@@ -230,7 +230,9 @@ const ScenicDrive=(()=>{
     }
     if(turn)c.tapTime+=dt;
     c.tapSide=turn;
-    if(c.tapTime>.19||brake||c.speed<4||c.hand>.1||input.assist===false)c.tapLane=null;
+    // Keep a tap that arrives with the accelerator. Lateral speed is still
+    // limited by forward motion, so there is no sideways jump at launch.
+    if(c.tapTime>.19||brake||input.reverse||(!gas&&c.speed<4)||c.hand>.1||input.assist===false)c.tapLane=null;
     let target=turn*maxSide*Math.sign(c.speed);
     if(!turn&&input.assist!==false){
       const lane=c.tapLane??(Math.floor((c.x+c.lateral*.08)/width)+.5)*width;

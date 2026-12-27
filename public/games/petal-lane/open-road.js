@@ -52,6 +52,8 @@ function createOpenRoad(renderer,canvas,input,clouds){
   const lite=!!renderer.lite;
   const ar=new URLSearchParams(location.search).get('lang')==='ar';
   const text=(en,arabic)=>ar?arabic:en;
+  const gateCount=n=>n+(n===1?text(' gate',' بوابة'):text(' gates',' بوابات'));
+  const passCount=n=>n+(n===1?text(' pass',' تجاوز'):text(' passes',' تجاوزات'));
   const hud=document.getElementById('hud'),overlay=document.createElement('section');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mobile=matchMedia('(pointer:coarse)').matches;
@@ -250,10 +252,10 @@ function createOpenRoad(renderer,canvas,input,clouds){
     controlsOff();storeTrip();landscape.save();
     set(el('.gt-head h2'),result?title(run.id):text('Open Road','الطريق المفتوح'));
     const circles=run.donuts?'  ·  '+run.donuts+' × 360°':'';
-    const split=run.next?run.points+text(' pts · ',' نقطة · ')+run.cleared+text(' gates',' بوابات'):
+    const split=run.next?run.points+text(' pts · ',' نقطة · ')+gateCount(run.cleared):
       car.beast&&best('beast')?text('Best 0–2,000 · ','أفضل زمن ٠–٢٠٠٠ · ')+E.format('beast',best('beast')):'';
-    const stats=run.traffic?' · '+run.traffic.passes+text(' passes · Best streak ',' تجاوزات · أفضل سلسلة ')+run.traffic.bestChain+
-      (run.traffic.doubles?' · '+run.traffic.doubles+text(' double passes',' تجاوز مزدوج'):''):'';
+    const stats=run.traffic?' · '+passCount(run.traffic.passes)+text(' · Best streak ',' · أفضل سلسلة ')+run.traffic.bestChain+
+      (run.traffic.doubles?' · '+run.traffic.doubles+text(run.traffic.doubles===1?' double pass':' double passes',' تجاوز مزدوج'):''):'';
     set(el('.gt-menu p'),(result||split||(run.traffic?E.format('rush',run.points):text('Longest drive · ','أطول رحلة · ')+(longest/1000).toFixed(2)+' km'))+circles+stats);
     for(const b of overlay.querySelectorAll('[data-event]')){
       const id=b.dataset.event,n=best(id);
@@ -474,7 +476,7 @@ function createOpenRoad(renderer,canvas,input,clouds){
       brakeButton.classList.toggle('suggested',t.warning&&!side);
       const pass=run.flash?(run.message==='double'?text('Double pass','تجاوز مزدوج'):run.message==='tight'?text('Near miss','تجاوز دقيق'):text('Pass','تجاوز'))+
         '  ×'+run.multiplier+'  +'+t.award:'';
-      set(combo,(t.warning?alert:pass||alert)||(run.chain?run.chain+text(' passes · ×',' تجاوزات · ×')+run.multiplier:''));
+      set(combo,(t.warning?alert:pass||alert)||(run.chain?passCount(run.chain)+' · ×'+run.multiplier:''));
       if(!run.flash)run.message='';
       guide.hidden=flash<=0||!!combo.textContent;
       keysHint.hidden=true;
@@ -547,7 +549,7 @@ function createOpenRoad(renderer,canvas,input,clouds){
       const pb=E.record(run.id,run.result,best(run.id));
       if(pb)save('gt.record.'+run.id,run.result);
       pause((pb?text('New best · ','رقم جديد · '):text('Result · ','النتيجة · '))+E.format(run.id,run.result)+
-        (run.penalty?'  (+'+run.penalty+' s)':'')+(run.next?' · '+run.cleared+text(' gates',' بوابات'):''));
+        (run.penalty?'  (+'+run.penalty+' s)':'')+(run.next?' · '+gateCount(run.cleared):''));
     }
     return true;
   };

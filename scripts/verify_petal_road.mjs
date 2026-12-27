@@ -391,6 +391,14 @@ assert(player.hits===1&&!passes.chain&&passes.points===200&&player.speed<lane.sp
 console.log('Traffic Rush, precision taps, tunnels, radar warnings, passes, impacts and retry state passed');
 
 // Press/release pairs can occur within one animation frame on touch devices.
+for(const site of ['rush','beast'])for(const side of [-1,1]){
+  const c=D.start(site);
+  for(let i=0;i<300;i++)D.step(c,step,{...go,turn:i<5?side:0,taps:i===0?2*side:0});
+  assert(Math.abs(c.x-2-2*D.width*side)<.03,'lost taps while launching');
+  const parked=D.start(site);
+  D.step(parked,step,{turn:side,gas:0,taps:side});
+  assert.equal(parked.tapLane,null);
+}
 for(const site of ['rush','beast'])for(const side of [-1,1])for(const delay of [0,8,19]){
   const c=Object.assign(D.start(site),{speed:site==='rush'?80:D.beastLimit});
   for(let n=0;n<170;n++){
