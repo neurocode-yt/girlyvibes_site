@@ -25,6 +25,7 @@ function icon(parent,id){
 export function guestPanel({book,step,editor,tr,h,grid,button,primary,line,explain,show,changed}){
   const labels={
     rose:tr('Rose','ورد'),moon:tr('Moon','قمر'),butterfly:tr('Butterfly','فراشة'),
+    library:tr('Story Library','مكتبة القصص'),
     hall:tr('Grand Hall','البهو الكبير'),school:tr('School Studio','مرسم المدرسة'),
     kitchen:tr('Kitchen','المطبخ'),suite:tr('My Suite','جناحي'),
     court:tr('Rose Court','فناء الورد'),pavilion:tr('Sunset Pavilion','جناح الغروب'),
@@ -59,6 +60,7 @@ export function guestPanel({book,step,editor,tr,h,grid,button,primary,line,expla
   if(room){
     h('Reset '+labels[id]+'?', 'إعادة ضبط '+labels[id]+'؟');
     const changes={
+      library:['Take the pressed flowers out of these three books.','أزيلي الزهور المجفّفة من القصص الثلاث.'],
       hall:['Light the lamp and tidy the flower table.','أضيئي المصباح ورتّبي طاولة الورد.'],
       kitchen:['Close the window and tidy the island. If the tray is here, restore its pancakes and lilac napkin.','أغلقي النافذة ورتّبي الطاولة. إذا كانت الصينية هنا، سيعود البان كيك والمنديل الليلكي.'],
       school:['Light the lamp, zip the case and remove the reminder.','أضيئي المصباح وأغلقي المقلمة وامسحي التذكير.'],

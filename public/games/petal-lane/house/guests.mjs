@@ -1,3 +1,4 @@
+import {restoreFlowers} from './stories.mjs';
 import {restorePantry} from './pantry-plan.mjs';
 import {restoreDish} from './breakfast.mjs';
 import {restoreStudy} from './study-state.mjs';
@@ -5,10 +6,11 @@ import {restoreItems} from './placement.mjs';
 import {restoreRoof} from './roof-state.mjs';
 
 export const guests=['rose','moon','butterfly'];
-export const rooms=['hall','kitchen','school','suite','court','pavilion'];
+export const rooms=['hall','kitchen','school','suite','court','pavilion','library'];
 
 function profile(saved={}){
   return {
+    bookmarks:restoreFlowers(saved.bookmarks),
     pantry:restorePantry(saved.pantry),
     dish:restoreDish(saved.dish),
     study:restoreStudy(saved.study),
@@ -34,6 +36,7 @@ function tidy(data,id){
       data.pantry.linen='lilac';data.dish='pancakes';
     }
   }
+  if(id==='library')data.bookmarks={};
   if(id==='hall')data.lamp=true;
   if(id==='court')data.water=true;
   if(id==='pavilion')data.awning=true;
