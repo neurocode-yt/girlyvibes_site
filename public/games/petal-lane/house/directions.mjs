@@ -1,3 +1,4 @@
+import {onRoof} from './roof-plan.mjs';
 import {spots,flights,lift,rise,ground,clamp} from './layout.mjs';
 
 // Build a small distance field only when the chosen room or the level changes.
@@ -13,7 +14,8 @@ function map(plan,f,x,z){
   const stairs=flights.filter(s=>f===s.level||s.level+1===f);
   for(let i=0;i<d.length;i++){
     const X=px(i),Z=pz(i);
-    if(Math.abs(X)>23.31||Z<(f<=0?-22.38:-16.32)||Z>(f===0?36.36:f===2?20.8:16.32))continue;
+    if(Math.abs(X)>23.31||Z<(f<=0?-22.38:-16.32)||Z>(f===0?36.36:f===2?20.8:f===3?28:16.32))continue;
+    if(f===3&&!onRoof(X,Z))continue;
     if(f===0&&Z>18.68&&Z<21.9&&(Math.abs(X)>3.13&&Math.abs(X+6.9)>1.42))continue;
     if(f===0&&Z>21.84&&Z<28.23&&Math.abs(Math.abs(X+6.9)-1.88)<.6)continue;
     if(f===1&&Z>-2.01&&Math.abs(X)<10.65)continue;
@@ -68,7 +70,7 @@ export function directions(plan){
       const s=p.flight,up=f>s.level;
       return [s.center(clamp((s.start-p.z)/9,0,1)),up?s.end-.78:s.start+.78];
     }
-    let goal=[x,z+({desk:1.54,school:2,suite:1.87,telescope:1.91,guest:0,fountain:0}[id])];
+    let goal=[x,z+({desk:1.54,school:2,suite:1.87,telescope:1.91,bridge:0,lanterns:0,guest:0,fountain:0}[id])];
     if(id==='fountain')goal=[x-3.52,z];
     if(p.floor===0&&f===1){
       const sx=p.x>0?6.25:-6.25;

@@ -262,18 +262,9 @@ export function furnish(kit,tex,floor,plan,floors) {
     floor(0,0,-rise+.01,7.3,19,'carpet');
   });
   inGroup(floors[4],()=>{
-    local(0,rise*3,-7.6,0,()=>{
-      for(let i=0;i<3;i++){
-        const a=tau*i/3;
-        beam(0,1.22,0,.748*Math.sin(a),0,.748*Math.cos(a),.062,dark);
-      }
-      post(0,1.29,0,.127,.392,brass);
-      for(const [from,to,r,c] of [[-.93,.92,.177,roof],[-1,-.8,.143,brass],[.64,1.1,.211,brass],[1.1,1.12,.199,sky],[-.4,-.31,.19,gold]])
-        beam(0,1.48+from*.48,-from,0,1.48+to*.48,-to,r,c);
-    });
     for(const side of [-1,1]){
       for(const x of [4,9,14,19])light(side*x,1.2+rise*3,-16.58,.88);
-      for(const z of [-5,5,14])bouquet(side*8,rise*3,z,1.19);
+      for(const z of [-9.2,5,14])bouquet(side*8,rise*3,z,1.19);
     }
   });
   const bedding=canopy(kit,floor,floors[3]);

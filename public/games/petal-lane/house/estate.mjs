@@ -1,6 +1,7 @@
 import {atelier,ink} from './atelier.mjs';
 import {glass,surfaces} from './glass.mjs';
 import {rise,flights,spots,lift,clamp} from './layout.mjs';
+import {rooftop} from './rooftop.mjs';
 import {furnish} from './rooms.mjs';
 
 const T=THREE, pi=Math.PI, tau=2*pi;
@@ -164,7 +165,7 @@ export function estate(scene,plan) {
       });
       if(f===3){
         for(const side of [-1,1]) {
-          rail(-24,17*side,24,17*side,y);
+          if(side<0)rail(-24,-17,24,-17,y);
           rail(side*24,-17,side*24,17,y);
           rail(side*18.94,-13,side*18.94,-4,y);
           rail(side*22.29,-13,side*22.29,-4,y);
@@ -255,8 +256,9 @@ export function estate(scene,plan) {
         for(const y of [0,rise,rise*2])column(side*pos,y,17.31,4.8,.27);
       }
       // Slate mansard behind the balcony.
-      box(side*14.1,15.16,17.79,10.83,.24,2.73,roof,.83);
-      for(const base of [10.7,13.9]){
+      box(side*9.48,15.16,17.79,1.85,.24,2.73,roof,.83);
+      box(side*15.1,15.16,17.79,1.2,.24,2.73,roof,.83);
+      for(const base of [9.34]){
         const xx=side*base;
         box(xx,15.15,18.04,1.58,1.48,1.12,shell);
         local(xx,14.55,18.61,0,()=>windowBay(1.04,1.21));
@@ -340,8 +342,9 @@ export function estate(scene,plan) {
     bow(lift.x,y+4.23,-6.33,.69);
   }
   const rooms=furnish(kit,tex,floor,plan,floors);
+  const roofWalk=rooftop(kit,floor);
   kit.finish();
-  return {cab, doors, gates, petals, rooms, update(p,time,open,petal,day){
+  return {cab, doors, gates, petals, rooms, roofWalk, update(p,time,open,petal,day){
     const inside=p.z<17.2&&p.z>-17.2;
     exterior.visible=p.z>12||p.y>rise*2;
     const low=Math.floor(p.y/rise),high=Math.ceil(p.y/rise);
@@ -358,6 +361,7 @@ export function estate(scene,plan) {
     petals[0].material.emissive.set(petal?0x8336cf:0x000000);
     petals[0].scale.set(petal?.45:.13,.034,petal?.92:.37);
     medallion.material.opacity=(.5+.11*Math.sin(time*.86))*(petal?1.25:1);
+    sunset.material.color.setRGB(.18+.82*day,.19+.81*day,.42+.58*day);
     ambient.intensity=1.27+.5*day;
     sun.intensity=.43+.96*day;
     chandelierLight.intensity=24+(1-day)*12;

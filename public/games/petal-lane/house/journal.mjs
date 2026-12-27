@@ -1,16 +1,18 @@
+import {roofPanel,roofPages} from './roof-panel.mjs';
 import {directions} from "./directions.mjs";
 import {levels,spots} from './layout.mjs';
 import {schoolRound,supplies,near} from './journey.mjs';
 const $=id=>document.getElementById(id);
 export function journal(p,book,car,controls,plan) {
   const guideTo=directions(plan);
-  const {data}=book;
+  const {data}=book,editor={pot:0};
   const card=$('card'),page=$('page');
-  let step='',round,notes='',stars=new Set(),trail='',tour=false,saveIssue=false;
+  let step='',round,notes='',trail='',tour=false,saveIssue=false;
   let promptUntil=0,tip='';
   const en=()=>data.lang==='en';
   const tr=(e,a)=>en()?e:a;
   const title=id=>({
+    bridge:tr('Skybridge','جسر السماء'),lanterns:tr('Lantern garden','حديقة الفوانيس'),
     bed:tr('Canopy bed','السرير الملكي'),desk:tr('Invitation','الدعوة'),guest:tr('Pet the kitten','لاعبي القطة'),suite:tr('My desk','مكتبي'),
     school:tr('Violet schoolbag','الحقيبة البنفسجية'),telescope:tr('Telescope','التلسكوب'),
     lift:tr('East lift','المصعد الشرقي'),fountain:tr('Rose fountain','نافورة الورد'),
@@ -63,7 +65,8 @@ export function journal(p,book,car,controls,plan) {
   function draw() {
     const focus=Array.from(page.querySelectorAll('button')).indexOf(document.activeElement);
     page.replaceChildren();
-    card.classList.toggle('study',['school','pack','won','bed'].includes(step));
+    card.classList.toggle('rooftop',roofPages.includes(step));
+    card.classList.toggle('study',roofPages.includes(step)||['school','pack','won','bed'].includes(step));
     $('chapter').textContent=step==='pack'||step==='school'?tr('School Studio','مرسم المدرسة'):tr('Maryam House','بيت مريم');
     const h=(e,a)=>{element('h1',tr(e,a)).id='heading'};
     const line=(e,a)=>element('p',tr(e,a));
@@ -81,7 +84,7 @@ export function journal(p,book,car,controls,plan) {
       explain(trail?('Heading to '+title(trail)):'The bag is upstairs on the left. Find the brass lift behind the right staircase.',
         trail?('الوجهة هي '+title(trail)):'الحقيبة في الأعلى على اليسار. المصعد النحاسي خلف السلم الأيمن.');
       const g=grid();
-      for(const id of ['desk','school','guest','suite','telescope','fountain']){
+      for(const id of ['desk','school','guest','suite','telescope','fountain','bridge','lanterns']){
         if(id==='guest'&&controls.friend.following){
           button(title(id),()=>show('guest'),g);continue;
         }
@@ -165,23 +168,8 @@ export function journal(p,book,car,controls,plan) {
           if(saveIssue)msg(tr('Kept for this session only.','الحفظ للجلسة الحالية فقط.'));
         });
       }
-    } else if(step==='telescope'){
-      h('The ribbon constellation','كوكبة الفيونكة');
-      line('Touch three stars to tie a bow in the sky.','المسي ثلاث نجمات لربط فيونكة في السماء.');
-      const g=element('div','',page,'sky');
-      for(let i=0;i<3;i++){
-        const b=button(stars.has(i)?'★':'☆',()=>{
-          stars.add(i);
-          if(stars.size===3){data.bow=true;save()}
-          draw();
-        },g,stars.has(i)?'chosen':'');
-        b.setAttribute('aria-label',tr('Star ','نجمة ')+(i+1));
-      }
-      if(data.bow)explain('Look above the telescope for your bow!','شوفي الفيونكة فوق التلسكوب!');
-      if(held||roof)button(held?tr('Hang charm here','علّقيها هنا'):tr('Take charm back','خذي التعليقة'),()=>{
-        data.charm=held?'roof':'held';save();draw();
-      });
-      primary('Look up','انظري للأعلى',()=>{p.yaw=0;p.pitch=.44;controls.sky();select('')});
+    } else if(roofPages.includes(step)){
+      roofPanel({step,page,data,tr,button,element,h,line,grid,primary,show,leave,save,draw,controls,editor});
     } else if(step==='guest'){
       h('A little purr','خرخرة صغيرة');
       if(controls.adopted)line('Your kitten is visiting the house with you.','قطتك تزور البيت معك.');
@@ -206,7 +194,7 @@ export function journal(p,book,car,controls,plan) {
     if(step||car.active)return;
     const id=near(p);if(!id)return;
     if(id==='school')round=schoolRound(data);
-    if(id==='telescope')stars.clear();
+    if(id==='lanterns')editor.pot=Math.max(0,Math.min(4,Math.round((p.x+13.88)/1.09)));
     show(id);
   }
   $('guide').onclick=$('place').onclick=()=>{if(!car.active)show('guide')};
@@ -226,6 +214,9 @@ export function journal(p,book,car,controls,plan) {
     if(p.floor===1&&p.x< -10&&p.z> -2)room=tr('School Studio','مرسم المدرسة');
     if(p.floor===0&&p.z>17)room=tr('Rose Court','فناء الورد');
     if(p.floor===2&&p.z>17)room=tr('Balcony','الشرفة');
+    if(p.floor===3){
+      room=n==='lanterns'?title('lanterns'):p.z>17?title('bridge'):p.z< -2?room:tr('Tower walk','ممشى الأبراج');
+    }
     label('room',car.active?title('lift'):room);
     $('petal').classList.toggle('lit',!!data.charm);
     $('use').hidden=!n||car.active;

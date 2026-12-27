@@ -1,3 +1,4 @@
+import {guardRoof,onRoof,scopeZ} from './roof-plan.mjs';
 // Metres. Positive z faces the front court. Every storey shares one frame.
 export const rise = 4.8;
 export const levels = [
@@ -10,8 +11,9 @@ export const levels = [
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export const lift = { x: 15.2, z: -8.5, stop: -5.45 };
 export const spots = {
+  bridge:[3,0,23.9], lanterns:[3,-11.7,26.54],
   fountain: [0, 6.6, 26], desk: [0, -3.69, 10.7], school: [1, -14.6, 2],
-  bed: [2, -5.75, 1.62], suite: [2, -6, 9.3], telescope: [3, 0, -7.6], guest: [1, -3.4, -4.5],
+  bed: [2, -5.75, 1.62], suite: [2, -6, 9.3], telescope: [3, 0, scopeZ], guest: [1, -3.4, -4.5],
 };
 export function flight(side, central, level) {
   const start = central ? 7 : -4;
@@ -38,6 +40,7 @@ export function makePlan() {
       block(side * 22.25, -8.5, .16, 9, y, 1.2);
     }
     for (const sign of [-1, 1]) {
+      if(f===3&&sign===1)continue;
       const gap = (f === 0 || (f === 2 && sign > 0) || (f === -1 && sign < 0)) ? 2.85 : 0;
       for (const side of [-1, 1]) block(side*(12+gap/2), sign*17, 24-gap,.42,y,f===3 ? 1.18 : rise);
     }
@@ -71,6 +74,7 @@ export function makePlan() {
     block(side*17.85,18.02,4.68,4.82,-1,16);
     block(side*4.8,34,.6,.6,-1,4);
   }
+  guardRoof(block,3*rise);
   block(0,37,48,.3,-1,1.3);
   return { walls, block };
 }
@@ -137,8 +141,9 @@ export function createWalker(plan) {
       if (Math.abs(p.x-w.x)>=rx-.0001) x=w.x+(p.x<w.x?-rx:rx);
       else z=w.z+(p.z<w.z?-rz:rz);
     }
+    if(f===3&&!onRoof(x,z))return;
     p.x=clamp(x,-23.43,23.43);
-    p.z=clamp(z,f===0||f===-1?-22.5:-16.42,f===0?36.45:f===2?20.92:16.42);
+    p.z=clamp(z,f===0||f===-1?-22.5:-16.42,f===0?36.45:f===2?20.92:f===3?28.3:16.42);
     p.y=f===0&&p.z>17?ground(p.x,p.z):f*rise;
   }
   // A swept camera arm cannot pass through the wall behind the player.

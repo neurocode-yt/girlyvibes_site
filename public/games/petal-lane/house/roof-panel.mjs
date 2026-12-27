@@ -1,0 +1,134 @@
+import {stars,jewels,aim,aimedStar,linkStar,setLantern,turnLantern,earnedColors} from './roof-state.mjs';
+
+export const roofPages=['bridge','glass','lanterns','lawn','telescope','sight','skyview'];
+export function roofPanel({step,page,data,tr,button,element,h,line,grid,primary,show,leave,save,draw,controls,editor}){
+  const r=data.roof;
+  function commit(){save();draw()}
+  function swatches(fn,active){
+    const list=element('div','',page,'swatches');
+    jewels.forEach(([color,e,a],i)=>{
+      const b=button(active===i?'✓':i===0&&data.charm?'✿':'',()=>fn(i),list);
+      b.setAttribute('aria-label',tr(e,a));b.title=tr(e,a);b.setAttribute('aria-pressed',active===i);
+      b.style.setProperty('--tint','#'+color.toString(16).padStart(6,'0'));
+    });
+  }
+  if(step==='bridge'){
+    h('Light the skybridge','نوّري جسر السماء');
+    line('Choose a tile or walk over the glass jewels beside the rail.','اختاري لون أو امشي على البلاط الملوّن بجانب السور.');
+    swatches(i=>{controls.flash(i);commit()},r.tile);
+    if(earnedColors(data).length){
+      button(tr('✿ Echo my School petal','✿ لوّني الجسر ببتلة المدرسة'),()=>{
+        controls.flash(earnedColors(data)[0]);commit();
+      });
+    }
+    primary('Look through the glass','بصّي من خلال الزجاج',()=>show('glass'));
+  }else if(step==='glass'){
+    h('The fountain below','النافورة تحتك');
+    line('The same fountain you can turn on in the courtyard.','دي نفس النافورة اللي تقدري تشغّليها من الفناء.');
+    primary('Back to the rail','ارجعي للسور',()=>show('bridge'));
+  }else if(step==='lanterns'){
+    h('Lantern garden','حديقة الفوانيس');
+    line('Pick a pot, then plant a color.','اختاري مكان الفانوس وبعدها لونه.');
+    const row=element('div','',page,'pots');
+    r.beds.forEach(({color},i)=>{
+      const b=button(String(i+1),()=>{editor.pot=i;draw()},row,editor.pot===i?'chosen':'');
+      b.setAttribute('aria-label',tr('Pot ','مكان ')+(i+1));
+      b.setAttribute('aria-pressed',editor.pot===i);
+      if(color>=0)b.style.borderBottom='6px solid #'+jewels[color][0].toString(16);
+    });
+    const pot=r.beds[editor.pot];
+    swatches(i=>{setLantern(r,editor.pot,i);commit()},pot.color);
+    const actions=element('div','',page,'lamp-actions');
+    const spin=button(tr('Turn shade','لفّي الغطاء')+' · '+(pot.turn*45)+'°',()=>{
+      turnLantern(r,editor.pot,1);commit();
+    },actions);
+    const remove=button(tr('Lift out','شيلي الفانوس'),()=>{
+      setLantern(r,editor.pot,-1);commit();
+    },actions);
+    spin.disabled=remove.disabled=pot.color===-1;
+    primary('See from the lawn at night','شوفيها من الحديقة ليلًا',()=>show('lawn'));
+  }else if(step==='lawn'){
+    h('From the lawn','من الحديقة');
+    line('A night preview. Your house clock stays where you left it.','معاينة ليلية من غير ما نغيّر ساعة البيت.');
+    primary('Back to the garden','ارجعي للفوانيس',()=>show('lanterns'));
+  }else if(step==='telescope'){
+    h('The observatory','المرصد');
+    line('Open the dome and bring three stars into focus.','افتحي القبة وركّزي على ثلاث نجوم.');
+    button(r.open?tr('Close dome','اقفلي القبة'):tr('Open dome','افتحي القبة'),()=>{
+      r.open=!r.open;commit();
+    },page,r.open?'':'primary');
+    if(r.open){
+      primary('Aim telescope','وجّهي التلسكوب',()=>show('sight'));
+      if(data.bow)button(tr('Look up','انظري للأعلى'),()=>show('skyview'));
+    }
+    if(data.charm==='held'||data.charm==='roof'){
+      button(data.charm==='held'?tr('Hang charm here','علّقيها هنا'):tr('Take charm back','خذي التعليقة'),()=>{
+        data.charm=data.charm==='held'?'roof':'held';commit();
+      });
+    }
+  }else if(step==='sight'){
+    h('The ribbon constellation','كوكبة الفيونكة');
+    const hint=element('p',tr('Touch a star or move the sight, then link it.','المسي نجمة أو حرّكي المنظار ثم اربطيها.'));
+    const sky=element('div','',page,'eyepiece');
+    sky.tabIndex=0;sky.dir='ltr';
+    sky.setAttribute('aria-label',tr('Use arrow keys to aim','استخدمي الأسهم للتوجيه'));
+    for(let i=0;i<3;i++){
+      const [x,y]=stars[i],linked=!!(r.links&(1<<i));
+      const b=button('★',()=>{aim(r,x,y);sync();save()},sky,linked?'lit':'');
+      b.setAttribute('aria-label',tr('Star ','نجمة ')+(i+1));
+      b.setAttribute('aria-pressed',linked);
+      position(b,x,y);
+    }
+    const ring=element('div','',sky,'reticle');
+    const label=element('label',tr('Focus','التركيز'),page,'focus');
+    const dial=element('input','',label);
+    dial.type='range';dial.min='0';dial.max='100';dial.value=String(Math.round(r.focus*100));
+    dial.oninput=()=>{r.focus=dial.valueAsNumber/100;sync()};
+    dial.onchange=save;
+    const next=button('',()=>{
+      if(r.links===7){show('skyview');return}
+      if(linkStar(data))commit();
+    },page,'primary');
+    if(r.links===7)button(tr('Link again','اربطِي من جديد'),()=>{r.links=0;commit()});
+    button(tr('Back to telescope','ارجعي للتلسكوب'),()=>show('telescope'));
+    function position(el,x,y){
+      el.style.left=(50+x*43)+'%';el.style.top=(50-y*41)+'%';
+    }
+    function sync(){
+      const i=aimedStar(r),done=r.links===7;
+      position(ring,r.az,r.alt);
+      const out=Math.abs(r.focus-.55)>.18;
+      sky.style.setProperty('--blur',Math.max(0,Math.abs(r.focus-.55)-.08)*8+'px');
+      const count=stars.filter((_,j)=>r.links&(1<<j)).length;
+      const picked=i>=0&&(r.links&(1<<i));
+      next.textContent=done?tr('Look up','انظري للأعلى'):tr('Link star','اربطي النجمة')+' · '+count+'/3';
+      next.disabled=!done&&(i<0||!!picked);
+      hint.textContent=done?tr('Your bow is shining!','الفيونكة بتنور!'):
+        out?tr('Move focus towards the middle.','حرّكي مؤشر التركيز للمنتصف.'):
+        picked?tr('Find another star.','اختاري نجمة ثانية.'):
+        tr('Touch a star or move the sight, then link it.','المسي نجمة أو حرّكي المنظار ثم اربطيها.');
+    }
+    function point(e){
+      const b=sky.getBoundingClientRect();
+      aim(r,((e.clientX-b.left)/b.width-.5)/.43,(.5-(e.clientY-b.top)/b.height)/.41);sync();
+    }
+    sky.onpointerdown=e=>{
+      if(e.target!==sky)return;
+      sky.setPointerCapture(e.pointerId);point(e);
+    };
+    sky.onpointermove=e=>{if(sky.hasPointerCapture(e.pointerId))point(e)};
+    sky.onlostpointercapture=save;
+    sky.onkeydown=e=>{
+      if(!e.key.startsWith('Arrow'))return;
+      e.preventDefault();
+      aim(r,r.az+.1*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),
+        r.alt+.1*((e.key==='ArrowUp')-(e.key==='ArrowDown')));
+      sync();save();
+    };
+    sync();
+  }else if(step==='skyview'){
+    h('A bow in the stars','فيونكة في السماء');
+    primary('Back to telescope','ارجعي للتلسكوب',()=>show('telescope'));
+    button(tr('Keep exploring','كمّلي الاستكشاف'),leave);
+  }
+}

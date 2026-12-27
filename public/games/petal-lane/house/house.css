@@ -79,3 +79,38 @@ p{margin:0;font-weight:500;text-wrap:pretty}
 
 #hud.reading{visibility:hidden}
 @media(min-width:621px){dialog.study::backdrop{background:#47223821}}
+
+/* The scene remains beside the control sheet while the camera follows a tool. */
+dialog.rooftop{width:min(404px,45vw);margin: auto max(var(--edge),2vw) auto auto;padding:12px 16px 17px}
+dialog.rooftop::backdrop{background:transparent}
+dialog.rooftop #page{gap:8px}
+dialog.rooftop h1{font-size:24px;margin-top:1px}
+dialog.rooftop button:disabled{opacity:.53;cursor:default}
+.swatches,.pots,.lamp-actions,.focus{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr)}
+.swatches button{background:var(--tint);padding:0;font-size:21px;border:2px solid #fff9eb;color:#401f3a}
+.swatches button[aria-pressed=true]{outline:2px solid var(--ink)}
+.pots{gap:4px}
+.pots button{flex:1;min-width:40px;padding:.35em}
+.lamp-actions button{flex:1;padding-inline:6px;font-size:14px}
+.focus input{min-height:38px;accent-color:#922957;flex:1;min-width:90px;direction:ltr}
+.eyepiece{height:144px;position:relative;overflow:hidden;touch-action:none;border:3px double #ffda99;
+ border-radius:60px;background:radial-gradient(ellipse at 37% 16%,#a97ba5,#543772 42%,#211d42 97%);cursor:crosshair}
+.eyepiece::before{content:'';position:absolute;inset:0;background:radial-gradient(#ffffdeb3 .8px,transparent 1.25px) 0 0/37px 29px,radial-gradient(#fff7eb85 .8px,transparent 1px) 0 0/21px 37px;pointer-events:none}
+.eyepiece button,.reticle{position:absolute;transform:translate(-50%,-50%);border-radius:50%}
+.eyepiece button,.eyepiece button:hover{color:#fff4b7;background:none;font:29px Georgia;text-shadow:0 0 10px #ffbc52;box-shadow:none;border:0;padding:0;filter:blur(var(--blur))}
+.eyepiece button.lit{color:#ff91d9;text-shadow:0 0 8px white}
+.eyepiece button:focus-visible{outline:2px solid white}
+.reticle{pointer-events:none;width:43px;height:43px;border:2px solid #fff8ed;box-shadow:0 0 0 3px #95437375,inset 0 0 0 2px #95437375}
+@media(max-width:750px) and (orientation:portrait){
+ dialog.rooftop{margin:auto auto max(9px,env(safe-area-inset-bottom));width:min(450px,calc(100vw - 16px));max-height:62dvh;padding:9px 13px 12px}
+ dialog.rooftop #page{gap:6px}
+ dialog.rooftop h1{font-size:21px}
+ .eyepiece{height:115px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ dialog.rooftop{width:min(392px,48vw);max-height:94dvh;padding:7px 12px 12px}
+ dialog.rooftop #page{gap:6px}
+ dialog.rooftop h1{font-size:21px}
+ .eyepiece{height:112px}
+}

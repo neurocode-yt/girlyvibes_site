@@ -1,3 +1,5 @@
+import {roofActivity} from './roof-plan.mjs';
+import {restoreRoof} from './roof-state.mjs';
 import {rise,clamp,lift,spots} from './layout.mjs';
 
 export const key='petal-lane.maryam-house.v1';
@@ -8,6 +10,7 @@ export function readSave(name,store) {
 export function memories(store) {
   const saved=readSave(key,store);
   const data={
+    roof:restoreRoof(saved.roof),
     charm:['suite','held','roof'].includes(saved.charm)?saved.charm:null,
     bedding:[0,1,2,3].includes(saved.bedding)?saved.bedding:0,
     bow:saved.bow===true, lamp:saved.lamp!==false,water:saved.water!==false,
@@ -40,9 +43,10 @@ export function schoolRound(data) {
 export function near(p) {
   if(p.flight)return '';
   if(Math.abs(p.x-lift.x)<2 && p.z>=-6.3 && p.z<=-3.06)return 'lift';
+  if(p.floor===3&&roofActivity(p.x,p.z))return roofActivity(p.x,p.z);
   let best='',distance=Infinity;
   for(const [id,[f,x,z]] of Object.entries(spots)){
-    if(id==='guest'&&p.withKitten)continue;
+    if(id==='bridge'||id==='lanterns'||id==='guest'&&p.withKitten)continue;
     const d=Math.hypot(p.x-x,p.z-z);
     if(f===p.floor&&d<distance&&d<(id==='fountain'?4.42:id==='guest'?2.32:id==='bed'?4.08:3.04)){
       best=id;distance=d;

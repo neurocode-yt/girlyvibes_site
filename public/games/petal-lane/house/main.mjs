@@ -1,3 +1,6 @@
+import {tileAt} from './roof-plan.mjs';
+import {roofPages} from './roof-panel.mjs';
+import {roofCamera} from './roof-view.mjs';
 import {makePlan,createWalker,clamp,spots,rise} from './layout.mjs';
 import {estate} from './estate.mjs';
 import {memories,readSave,near,elevator} from './journey.mjs';
@@ -48,9 +51,14 @@ const pressed=new Set();
 function release(){
   pressed.clear();horizontal=forward=0;drag=pad=null;stick.firstElementChild.style.transform='';
 }
+let lastTile=-1;
+function flash(i){
+  home.roofWalk.flash(i);
+  book.data.roof.tile=i;
+}
 const ui=journal(p,book,car,{
   stop:release,friend,adopted,pet(){petUntil=time+4},
-  sky(){eye=true;$('eyes').setAttribute('aria-pressed','true')},
+  flash,
 },plan);
 function toggle(){
   if(car.active)return;
@@ -102,6 +110,14 @@ canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(drag?.id===e.pointerId
 canvas.onpointerup=e=>{
   if(drag?.id!==e.pointerId)return;
   const id=near(p);
+  if(p.floor===3&&drag.moved<9&&p.z>=19.6){
+    const ray=new T.Raycaster();
+    ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-2*e.clientY/innerHeight},camera);
+    const hit=ray.intersectObjects(home.roofWalk.keys,false)[0];
+    if(hit&&hit.distance<12){
+      flash(home.roofWalk.keys.indexOf(hit.object));book.save();drag=null;return;
+    }
+  }
   if(id&&drag.moved<9&&spots[id]){
     const [f,x,z]=spots[id];
     const center=new T.Vector3(x,f*rise+(id==='guest'?.54:1.3),z).project(camera);
@@ -144,6 +160,10 @@ function resize(){
 // between frames clears it, particularly during a phone rotation.
 let viewWidth=0,viewHeight=0,pixelRatio=0;
 function view(dt) {
+  if(roofPages.includes(ui.step)){
+    roofCamera(camera,ui.step,$('card'));return true;
+  }
+  if(camera.view?.enabled){camera.clearViewOffset();resize()}
   if(ui.step==='bed'){
     const [,x,z]=spots.bed;
     const portrait=innerWidth<=620&&innerHeight>480;
@@ -183,8 +203,12 @@ function draw(now) {
     else move(dt);
   }
   open=T.MathUtils.damp(open,Math.abs(p.x)<4.4&&Math.abs(p.z-17)<4.09&&(p.floor===0||p.floor===2)?1:0,6,dt);
-  const day=clamp((Math.sin((sky.minute/720-.5)*pi)+.22)*1.8,0,1);
+  const day=ui.step==='lawn'?0:clamp((Math.sin((sky.minute/720-.5)*pi)+.22)*1.8,0,1);
   const state=book.data;
+  const tile=p.floor===3?tileAt(p.x,p.z):-1;
+  if(tile!==lastTile&&tile!==-1){flash(tile);book.save()}
+  lastTile=tile;
+  home.roofWalk.update(p,state,dt,day,reduced.matches,ui.step==='lawn');
   lamp.intensity=state.lamp?3.4:0;
   home.rooms.bulbs[0].material.color.set(state.lamp?0xffde89:0xb97a6e);
   home.rooms.bedding(state.bedding);
@@ -195,7 +219,7 @@ function draw(now) {
   if(state.charm==='held')charm.position.set(p.x+.42*Math.cos(avatar.facing),p.y+.94,p.z-.42*Math.sin(avatar.facing));
   else if(state.charm==='roof')charm.position.set(.3,3*rise+1.15,-7.47);
   else charm.position.set(-6,2*rise+1.4,9.3);
-  ribbon.visible=state.bow;
+  ribbon.visible=state.bow&&ui.step!=='sight';
   p.withKitten=friend.following;
   const {at,pace,phase,yaw}=friend.tick(ui.step?0:dt,car.active);
   cat.root.visible=Math.abs(p.y-at.y)<5&&Math.hypot(p.x-at.x,p.z-at.z)<21;
