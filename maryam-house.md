@@ -66,7 +66,7 @@ Pack a schoolbag, make a film with Maryam or climb to the observatory. Open the 
 
 **First playable preview · 27 December 2026** · [Start in the hall](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/) · [Start by the fountain](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court) · [ابدئي بالعربية](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?lang=ar) · [Source](https://github.com/neurocode-yt/girlyvibes_site/tree/codex/maryam-house/public/games/petal-lane/house/) · [Acceptance walk](#roomplan-23)
 
-**44 of 138 checklist items verified** through [Fountain Court](https://github.com/neurocode-yt/girlyvibes_site/commit/f114338997d8edd53d5b3d8d8a09ba1ae446b5d6). This counts checks of different sizes. Several of the 30 destinations are still open shells. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
+**45 of 138 checklist items verified** through [Lost Letters](https://github.com/neurocode-yt/girlyvibes_site/commit/7fbfe7d6087d10d410093eee1e7b4626f66c3423). This counts checks of different sizes. Several of the 30 destinations are still open shells. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
 
 ### Walk in from Petal Lane
 
@@ -129,9 +129,15 @@ Choose **House guide → G · Rose fountain**. Open the valve and steer with the
 
 `node scripts/verify_maryam_court.mjs` checks both directions, all the wheel stops, safe loading and guest isolation. The three-location constellation lamp remains open under G06.
 
+### Find the lost letters
+
+Go to **B · Garden vaults** by the lift or stairs. The arrow for **B · Lost Letters** leads to the bookcase just east of the rear garden exit. Roll the ladder, slide the drawer and lift the envelope. Look at its wax seal before opening it. Match each clue to a season, topic or object. A wrong tray gives another try. The current guest keeps the opened letter, filed cards and star discovery. A room reset restocks the envelopes.
+
+These are original letters for the local activity. The two-way secret shelf and episode cards are still pending. Run `node scripts/verify_maryam_archive.mjs` for the drawer and ladder sequence, guest saves, all three filing modes and the route from the lift.
+
 ### Where to pick up
 
-**Next shared milestone** — R05a is reserved for the Lost Letters Archive. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. The house origin in Petal Lane is `(−84, 0.98, −298)`.
+**Next shared milestone** — G03 is reserved for the rose window and the house guide. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. The house origin in Petal Lane is `(−84, 0.98, −298)`.
 
 | Work to claim | Starting files | Acceptance check |
 | --- | --- | --- |
@@ -195,7 +201,9 @@ Choose **House guide → G · Rose fountain**. Open the valve and steer with the
 | 27 Dec 2026 | `codex/maryam-house` · [Story Library](https://github.com/neurocode-yt/girlyvibes_site/commit/8eb016f1633faec68668239891bc5e8da83e1f11) | R07a, R07b passed. Walked to the west bookcase and tested all three bilingual books, real covers and curved leaves, per-guest flower saves, filters, the ribbon trail and the brass map bell. Checked touch in portrait and landscape, reload in Arabic and instant turns under reduced motion. Thirteen Node scripts and the Chromium walk passed. | R02b is reserved for the Fountain Court. |
 | 27 Dec 2026 | `codex/maryam-house` · Scope | R02b. Court boat, brass wheel, jet alignment and first three-star mark. House rooms, journal, camera, guest saves and test hooks. Check valve, motion, marks, reset and both languages. | R02b is reserved for the Fountain Court. |
 | 27 Dec 2026 | `codex/maryam-house` · [Fountain Court](https://github.com/neurocode-yt/girlyvibes_site/commit/f114338997d8edd53d5b3d8d8a09ba1ae446b5d6) | R02b passed. Put the eight streams over the petals, steered the boat to the gold heart and inspected the first star seal. Checked valve interlock, reversal, both directions, both languages, reduced motion, saved discovery, reload and replay. Fourteen Node scripts and the Chromium route passed. | R05a is reserved for the Lost Letters Archive. |
-| 27 Dec 2026 | `codex/maryam-house` · Active claim · House team | R05a. Basement archive ladder, sliding drawer, wax seal, illustrated letter and brass trays. Room, guide, camera, guest save and test hooks. Check lift access, clearance, filing, reload and Arabic touch. | R05a is reserved for the Lost Letters Archive. |
+| 27 Dec 2026 | `codex/maryam-house` · Scope | R05a. Basement archive ladder, sliding drawer, wax seal, illustrated letter and brass trays. Room, guide, camera, guest save and test hooks. Check lift access, clearance, filing, reload and Arabic touch. | R05a is reserved for the Lost Letters Archive. |
+| 27 Dec 2026 | `codex/maryam-house` · [Lost Letters](https://github.com/neurocode-yt/girlyvibes_site/commit/7fbfe7d6087d10d410093eee1e7b4626f66c3423) | R05a passed. Moved the ladder both ways, pulled the drawer, broke the seal and filed three original letters. Tested a wrong tray, reload during a letter, Arabic touch, instant motion, the rear exit and lift return. Fifteen Node scripts and the Chromium route passed. The moving shelf and two-way route still belong to R05b. | G03 is reserved for the rose window and the house guide. |
+| 27 Dec 2026 | `codex/maryam-house` · Active claim · House team | G03. Eight theme symbols and colors on the glass, projection and house map. Check English and Arabic, small screens, control focus and progress after reload. Leave the shared roof work alone. | G03 is reserved for the rose window and the house guide. |
 
 ### A · Prove the walk
 
@@ -253,7 +261,7 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 - [ ] R03b. Move a pot into sunlight, redirect rain and find the plant on the suite sill later.
 - [ ] R04a. **Moonlit Grotto** — Create a dry, railed walk behind the waterfall with two mirrors.
 - [ ] R04b. Route colored light to the paw tile, retrieve the glass star and carry it upstairs.
-- [ ] R05a. **Lost Letters Archive** — Slide the ladder, open a real drawer, break a seal and file a letter.
+- [x] R05a. **Lost Letters Archive** — Slide the ladder, open a real drawer, break a seal and file a letter.
 - [ ] R05b. Sort by subject, object or season. Discover the second star mark and a two-way shelf route.
 - [ ] R06a. **Lantern Theatre** — Tear a ticket, fold down a seat, draw curtains and turn the focus dial.
 - [ ] R06b. Read a reviewed synopsis, choose whether to watch and resume in the same seat.
