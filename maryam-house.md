@@ -66,7 +66,7 @@ Pack a schoolbag, make a film with Maryam or climb to the observatory. Open the 
 
 **First playable preview · 27 December 2026** · [Start in the hall](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/) · [Start by the fountain](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court) · [ابدئي بالعربية](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?lang=ar) · [Source](https://github.com/neurocode-yt/girlyvibes_site/tree/codex/maryam-house/public/games/petal-lane/house/) · [Acceptance walk](#roomplan-23)
 
-**51 of 138 checklist items verified** through [the rooftop and rose window](https://github.com/neurocode-yt/girlyvibes_site/commit/5d68bb9b5f6c162ab3280e6884c30ad1a3409f4f). This counts checks of different sizes. Several of the 30 destinations are still open shells. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
+**54 of 138 checklist items verified** through [the lantern show](https://github.com/neurocode-yt/girlyvibes_site/commit/770b54bada262da438ce48a27996db9b8266234c). This counts checks of different sizes. Several of the 30 destinations are still open shells. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
 
 ### Walk in from Petal Lane
 
@@ -96,6 +96,13 @@ Open **House guide → Rose window**. Each pane has a symbol and a color. Tap a 
 3. Cross to **R · Lantern garden**. Pick a planter and a theme color. Fill all eight, turn a shade in 45° steps and view your pattern from the lawn at night. Return without moving the valley clock. Changing a light later keeps Calm lit. Earlier five-planter saves keep their colors and shade angles.
 
 Run `node scripts/verify_maryam_house.mjs` for the guarded roof, routes, saves and guest checks. With Playwright, Chromium and the local server above, run `node scripts/check_maryam_chromium.mjs --roof` for the rendered walk. Run it again without the flag for the other rooms. The normal Petal Lane game still opens without the house.
+
+### Try the sundial and lanterns
+
+- Choose **R · Sundial Court** and follow the arrow to the west roof. Tap an hour on the dial, drag the ruby slider or use Earlier and Later to match the nearest hour to the shadow. In rain, clouds, snow or darkness, light the brass sun for a 3 pm shadow. Open the drawer and collect the wax rose. Each guest keeps one seal. Walk back by either stair tower.
+- Choose **R · Lantern garden**. Fill eight pots and choose **Rehearse the light show**. Each shade and color changes a petal. Replay, pause, look up from the lawn or look down at the path. A guest's last complete arrangement survives removing one light. Reduced motion shows the finished flower immediately.
+- When all eight theme petals are earned, the same control offers the crowned celebration. Three themes currently have earnable petals. The full version was tested with an isolated eight-petal playback in Chromium. Rehearsal never awards missing progress.
+- Run `node scripts/verify_maryam_sundial.mjs` and `node scripts/verify_maryam_lights.mjs`. With Chromium and the local server running, use `node scripts/check_maryam_chromium.mjs --sundial` and repeat with `--lights`.
 
 ### Take breakfast to the roof
 
@@ -147,7 +154,7 @@ These are original letters for the local activity. The two-way secret shelf and 
 
 ### Where to pick up
 
-**Next shared milestone** — Start with G02, the three optional welcome choices. Keep the invitation skippable and preserve each guest’s existing rooms. A11 and E01 are also open for separate work. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. The house origin in Petal Lane is `(−84, 0.98, −298)`.
+**Next shared milestone** — Check the active claims first. G02 and the two studio rooms are reserved. Keep the invitation skippable and preserve each guest’s existing rooms. A11 and E01 are also open for separate work. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. The house origin in Petal Lane is `(−84, 0.98, −298)`.
 
 | Work to claim | Starting files | Acceptance check |
 | --- | --- | --- |
@@ -172,7 +179,7 @@ These are original letters for the local activity. The two-way secret shelf and 
 - Run `node scripts/verify_maryam_approach.mjs` for the valley approach, parking, entrance, return, terrace guards, ramp reversals and kitten. The garden ramp runs between X +20 and −20 at Z −26 and rises 4.8 metres. The flat landings are at X ±22.
 - Connected Chromium WebGL check, 752 × 468. Used scripted movement from the normal valley start, through the garden and up the curved stairs. Took the lift to the suite, walked out to the balcony overlooking the real rotunda and trees, checked the keepsake desk and continued to R. Returned via the Skybridge, east stairs, archive, garden ramp and front court to the original starting point. Used accelerated movement frames with rendering at checkpoints. No travel commands or player position resets. Third person used rain at 13:45 and first person used clear skies at 21:45. Each trip preserved the same clock object, held time, weather, sound off, sensitivity 83 and camera mode on return. The standalone Arabic guide also opened at 390 × 780. Physical phone performance remains unverified.
 - On 27 Dec, all 11 `scripts/verify_maryam_*.mjs` checks passed. The separate Chromium rooftop walk covered English and Arabic, keyboard focus, touch, reload and a second guest. It checked the guide at 320 × 650, 390 × 810, 844 × 390 and 768 × 1024, and the tower and bridge at 900 × 550. On the 790 × 480 connected route, we walked in from Rose Walk, opened the Arabic window, selected the lantern route and walked back out. The joystick hid during the close-up and returned on dismissal. These are emulated views. Physical phone checks remain open.
-- The three available petals use existing guest progress and the eight-planter arrangement. G04 still needs every souvenir and five more activities. R29b still needs the eight-petal celebration on the dome. The nighttime lawn view is available now. M02, the remaining rooms, indoor weather and sound are still open. No channel videos have been approved or embedded.
+- The three available petals use existing guest progress and the eight-planter arrangement. G04 still needs every souvenir and five more activities. The dome replay is ready. The full eight-petal unlock still depends on the remaining G04 activities. M02, the remaining rooms, indoor weather and sound are still open. No channel videos have been approved or embedded.
 
 ### How to continue from another account
 
@@ -221,7 +228,9 @@ These are original letters for the local activity. The two-way secret shelf and 
 | 27 Dec 2026 | `codex/maryam-house` · Window scope | G03. Eight theme symbols and colors on the glass, projection and house map. Check English and Arabic, small screens, control focus and progress after reload. | Continued from `9daa0b8`. |
 | 27 Dec 2026 | `codex/maryam-house` · [Rooftop and rose window](https://github.com/neurocode-yt/girlyvibes_site/commit/5d68bb9b5f6c162ab3280e6884c30ad1a3409f4f) | A10, R26a, R26b, R27a, R29a and G03 passed. Walked both tower routes, tested 11 barriers, linked the bow, echoed a petal and reloaded eight lanterns. Matched the window, map and floor markers across guests in English and Arabic. Crossed the Petal Lane gate both ways and checked that the joystick returns. | No outstanding claims from this pass. Pick up G02 next. G04 and the R29b dome replay remain open. |
 | 27 Dec 2026 | `codex/maryam-house` · Active claim | G02, R17a, R17b, R18a, R18b. Welcome choices, Dream Atelier, Calm Room, suite display, rooms, directions, guest saves, journal and camera hooks. | Check both languages, three guests, reload, reduced motion, placement and connected entry. |
-| 27 Dec 2026 | `house/R30-sundial-b41e504` · Active claim | R30a, R30b and R29b. Sundial Court, wax seal and replayable dome lights. Keeping artwork, state and actions in rooftop modules with small guide and rendering hooks. | Walk both towers. Check the rain model, guests, touch, both languages, reduced motion and lawn view. |
+| 27 Dec 2026 | `codex/maryam-house` · [Sundial Court](https://github.com/neurocode-yt/girlyvibes_site/commit/a6408ff5929979237cebaae05557b09af3188cd6) | R30a and R30b passed. Checked all hour stops, tap and slider, rain model, both towers, drawer, rose seal, touch, keyboard, both languages, reload and guest isolation. | The seal is stored for a future letter. |
+| 27 Dec 2026 | `codex/maryam-house` · [Lantern show](https://github.com/neurocode-yt/girlyvibes_site/commit/770b54bada262da438ce48a27996db9b8266234c) | R29b passed. Verified the rehearsal and a separate full playback with eight theme flags. Checked the curved dome, night lawn, path, pause, replay, Arabic, guest saves and reduced motion. A connected walk from Rose Walk through the sundial and show preserved rain, held time, controls and the joystick. | G04 still needs the other theme rewards. |
+| 27 Dec 2026 | `house/R30-sundial-b41e504` · Active claim | R28a and R28b in the west rooftop Clock Room. Working on the gears, opening miniature and independent hall lighting. | Verify daylight changes, guest saves, touch, reduced motion and no change to the valley clock. |
 
 ### A · Prove the walk
 
@@ -329,9 +338,9 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 - [ ] R28a. **Clock Room** — Turn gears safely behind glass and move the miniature sun.
 - [ ] R28b. Preview hall lighting independently of valley time and open the miniature house.
 - [x] R29a. **Lantern Garden** — Plant a light for each theme, turn shades and arrange a pattern.
-- [ ] R29b. Replay the eight-petal celebration and see the glow from the lawn.
-- [ ] R30a. **Sundial Court** — Slide a marker to a shadow and reveal a sealed drawer.
-- [ ] R30b. Use the model during rain, collect the seal and return through either tower.
+- [x] R29b. Replay the eight-petal celebration and see the glow from the lawn.
+- [x] R30a. **Sundial Court** — Slide a marker to a shadow and reveal a sealed drawer.
+- [x] R30b. Use the model during rain, collect the seal and return through either tower.
 
 ### G · Guides, rewards and discoveries
 
