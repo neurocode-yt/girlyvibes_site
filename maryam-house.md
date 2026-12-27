@@ -66,7 +66,7 @@ Pack a schoolbag, make a film with Maryam or climb to the observatory. Open the 
 
 **First playable preview · 27 December 2026** · [Start in the hall](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/) · [Start by the fountain](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court) · [ابدئي بالعربية](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?lang=ar) · [Source](https://github.com/neurocode-yt/girlyvibes_site/tree/codex/maryam-house/public/games/petal-lane/house/) · [Acceptance walk](#roomplan-23)
 
-**41 of 138 checklist items verified** through [East kitchen](https://github.com/neurocode-yt/girlyvibes_site/commit/48529a00d890eed2276a7d668312097f9e8a7daf). This counts checks of different sizes. Several of the 30 destinations are still open shells. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
+**43 of 138 checklist items verified** through [Story Library](https://github.com/neurocode-yt/girlyvibes_site/commit/8eb016f1633faec68668239891bc5e8da83e1f11). This counts checks of different sizes. Several of the 30 destinations are still open shells. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
 
 ### Walk in from Petal Lane
 
@@ -117,9 +117,15 @@ Select **House guide → G · China cupboard** and follow the arrow to the east 
 
 Run `node scripts/verify_maryam_pantry.mjs` with Three.js installed to check the sweep, stops, clearances, directions and saves.
 
+### Read at the west bookcase
+
+Select **House guide → G · Story Library**. The reading stand is between the west tower and the rear arch. Pick a book, turn a page, press a flower and put the book back. Open it again in either language to find your place. The ribbon offers a walk to a related object. The small brass bell opens the guide. Resetting just the library removes the current guest’s flowers.
+
+The three illustrated reads are original offline stories. The channel review queue remains separate. Run `node scripts/verify_maryam_library.mjs` with Three.js for the folded paper, book stops, walking, guest and filter checks.
+
 ### Where to pick up
 
-**Next shared milestone** — R07a and R07b are reserved for the Story Library. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. The house origin in Petal Lane is `(−84, 0.98, −298)`.
+**Next shared milestone** — R02b is reserved for the Fountain Court. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. The house origin in Petal Lane is `(−84, 0.98, −298)`.
 
 | Work to claim | Starting files | Acceptance check |
 | --- | --- | --- |
@@ -179,7 +185,9 @@ Run `node scripts/verify_maryam_pantry.mjs` with Three.js installed to check the
 | 27 Dec 2026 | `codex/maryam-house` · [Breakfast board](https://github.com/neurocode-yt/girlyvibes_site/commit/02dd16b7d276940e21e589b966d057ea1a6a76f8) | R10a passed. Mixed berries and oats, set the dial, served a yogurt bowl and took it upstairs. Checked the near-side clearance, queued turns, Arabic touch layout with reduced motion and the apricot dish after reload. Eleven Node scripts and the Chromium route passed. R10b remains open for the service arch and cooking game. | M05 is reserved for the east kitchen window and cupboards. |
 | 27 Dec 2026 | `codex/maryam-house` · Scope | M05. East wall aperture, kitchen cupboard, drawer and glass pivots. Use the existing room, guide, save, camera and collision hooks. Check interior and exterior clearance, physical stops, reload, both languages and nearby routes. | M05 is reserved for the east kitchen window and cupboards. |
 | 27 Dec 2026 | `codex/maryam-house` · [East kitchen](https://github.com/neurocode-yt/girlyvibes_site/commit/48529a00d890eed2276a7d668312097f9e8a7daf) | M05 passed. Swung both cupboard doors, opened the east window and changed the tray linen. Measured the actual meshes through 181 poses, including a reversal. Chromium covered blocked opens, stops, reload and Arabic touch in both orientations. Twelve Node scripts passed, including a kitchen reset with the tray on the roof. | R07a and R07b are reserved for the Story Library. |
-| 27 Dec 2026 | `codex/maryam-house` · Active claim · House team | R07a and R07b. West bookcase, page turns, guest bookmarks, reading filters and map bell. House room, guide, camera, save and test hooks. Check the walk from the hall, reload and both languages. | R07a and R07b are reserved for the Story Library. |
+| 27 Dec 2026 | `codex/maryam-house` · Scope | R07a and R07b. West bookcase, page turns, guest bookmarks, reading filters and map bell. House room, guide, camera, save and test hooks. Check the walk from the hall, reload and both languages. | R07a and R07b are reserved for the Story Library. |
+| 27 Dec 2026 | `codex/maryam-house` · [Story Library](https://github.com/neurocode-yt/girlyvibes_site/commit/8eb016f1633faec68668239891bc5e8da83e1f11) | R07a, R07b passed. Walked to the west bookcase and tested all three bilingual books, real covers and curved leaves, per-guest flower saves, filters, the ribbon trail and the brass map bell. Checked touch in portrait and landscape, reload in Arabic and instant turns under reduced motion. Thirteen Node scripts and the Chromium walk passed. | R02b is reserved for the Fountain Court. |
+| 27 Dec 2026 | `codex/maryam-house` · Active claim · House team | R02b. Court boat, brass wheel, jet alignment and first three-star mark. House rooms, journal, camera, guest saves and test hooks. Check valve, motion, marks, reset and both languages. | R02b is reserved for the Fountain Court. |
 
 ### A · Prove the walk
 
@@ -241,8 +249,8 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 - [ ] R05b. Sort by subject, object or season. Discover the second star mark and a two-way shelf route.
 - [ ] R06a. **Lantern Theatre** — Tear a ticket, fold down a seat, draw curtains and turn the focus dial.
 - [ ] R06b. Read a reviewed synopsis, choose whether to watch and resume in the same seat.
-- [ ] R07a. **Story Library** — Take a book from a shelf, turn pages and mark a page with a flower.
-- [ ] R07b. Restore the bookmark, filter stories by topic or duration and call the map with the bell.
+- [x] R07a. **Story Library** — Take a book from a shelf, turn pages and mark a page with a flower.
+- [x] R07b. Restore the bookmark, filter stories by topic or duration and call the map with the bell.
 - [x] R08a. **Grand Hall** — Open an invitation, toggle the lamp and see the room respond.
 - [ ] R08b. Unroll a directory, stamp a destination and inspect eight earned petal symbols.
 - [ ] R09a. **Girly Talks Salon** — Settle by the fire, adjust a cushion and tune a topic on the radio.
