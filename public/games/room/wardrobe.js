@@ -1,4 +1,4 @@
-import { fitted } from "./fittings.js?v=detail1";
+import { fitted as loadFitting } from "./fittings.js?v=detail1";
 import { hairLayers } from "./hair.js?v=3";
 import { carriedBag } from "./bag-light.js?v=1";
 import { sleeveFor } from "./arm.js?v=arm7";
@@ -68,7 +68,7 @@ function print(g, item, image) {
   }
 }
 export async function thumbnail(item) {
-  item = await fitted(item);
+  item = await loadFitting(item);
   const image = new Image();
   if (item.group === "shoes") {
     const { href } = await window.studioFootwear.preview({
@@ -539,7 +539,7 @@ export async function dress(tone, look, onLayer) {
       onLayer?.(files.length);
       return image;
     })),
-    Promise.all(slots.map((slot) => fitted(look[slot]))),
+    Promise.all(slots.map((slot) => loadFitting(look[slot]))),
   ]);
   const [skin, head, ...images] = decoded;
   const [socks, footwear, lower, tops] = garments;
@@ -551,9 +551,9 @@ export async function dress(tone, look, onLayer) {
   const hairFront = hair && images.pop();
   const bagImage = look.bags && images.pop();
   const bodyLayer = { part: "body", file: tone.image, offsetX: tone.bodyOffsetX || 0 };
-  const fitted = [skin, ...images];
-  window.studioFootwear.fit([bodyLayer, ...stack], fitted);
-  if (shoes) images[stack.indexOf(shoes)] = fitted[stack.indexOf(shoes) + 1];
+  const fittedImages = [skin, ...images];
+  window.studioFootwear.fit([bodyLayer, ...stack], fittedImages);
+  if (shoes) images[stack.indexOf(shoes)] = fittedImages[stack.indexOf(shoes) + 1];
   const parts = [];
   const body = surface();
   body.drawImage(skin, tone.bodyOffsetX / scale, 0, skin.width / scale, H);
