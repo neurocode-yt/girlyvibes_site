@@ -76,3 +76,6 @@ p{margin:0;font-weight:500;text-wrap:pretty}
  #page{gap:6px}
  h1{font-size:22px}
 }
+
+#hud.reading{visibility:hidden}
+@media(min-width:621px){dialog.study::backdrop{background:#47223821}}

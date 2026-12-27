@@ -11,7 +11,7 @@ const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.045,190);
 const plan=makePlan(),walker=createWalker(plan),p=walker.body;
 const saved=readSave('petal-lane.street.v1'),sky=ValleyClock.restore(saved.sky),book=memories();
 const options=new URLSearchParams(location.search);
-if(options.get('start')!=='court')Object.assign(p,{z:12.9,y:0,pitch:.008});
+if(options.get('start')!=='court')Object.assign(p,{z:11.64,y:0,pitch:.049});
 if(['en','ar'].includes(options.get('lang')))book.data.lang=options.get('lang');
 const sensitivity=Number.isFinite(saved.sensitivity)?clamp(saved.sensitivity,35,150)/100:.75;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -24,7 +24,7 @@ cat.root.scale.setScalar(1.24);
 const avatar={style:Wardrobe.restore(saved.style,0,0),gait:0,dash:0,landing:0,turn:0,
   speed:0,stride:0,facing:pi,bike:{},riding:false};
 const lamp=new T.PointLight(0xffb166,3.1,4.3,1.6);
-lamp.position.set(-5.49,1.84,10.49);scene.add(lamp);
+lamp.position.set(spots.desk[1]-1.19,1.84,spots.desk[2]-.19);scene.add(lamp);
 const ribbon=new T.Group();scene.add(ribbon);
 for(const side of [-1,1]){
   const curve=new T.CatmullRomCurve3([[0,0],[2,1.4],[3.6,1.23],[3.42,-.44],[1.96,-.33],[0,0],[1,-1.43],[1.98,-2.65]]
@@ -127,7 +127,7 @@ function move(dt) {
 }
 function resize(){
   camera.aspect=innerWidth/innerHeight;
-  camera.fov=camera.aspect<.85?74:camera.aspect<1.3?62:55;
+  camera.fov=camera.aspect<.85?77:camera.aspect<1.3?65:60;
   camera.updateProjectionMatrix();
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.65,Math.sqrt(1920000/(innerWidth*innerHeight))));
   renderer.setSize(innerWidth,innerHeight,false);
@@ -140,14 +140,14 @@ function view(dt) {
       rise+(innerWidth<=620&&innerHeight>480?.22:1.56),2);
     return true;
   }
-  const length=(p.flight?2.66:3.83)*Math.cos(p.pitch);
-  const dx=Math.sin(p.yaw)*length,dz=Math.cos(p.yaw)*length,dy=Math.min(2.28,1.08-3.8*Math.sin(p.pitch));
+  const length=(p.flight?2.94:4.74)*Math.cos(p.pitch);
+  const dx=Math.sin(p.yaw)*length,dz=Math.cos(p.yaw)*length,dy=Math.min(2.28,1.03-4.4*Math.sin(p.pitch));
   const reach=walker.boom(p,dx,dy,dz);
   arm=Math.min(reach,T.MathUtils.damp(arm,reach,11,dt));
   const fp=eye||car.active||length*arm<.93;
   const scale=fp?0:arm;
   camera.position.set(p.x+dx*scale,p.y+1.51+dy*scale,p.z+dz*scale);
-  camera.rotation.set(p.pitch-(fp?0:.111),p.yaw,0,'YXZ');
+  camera.rotation.set(p.pitch-(fp?0:arm<.7?.238:.122),p.yaw,0,'YXZ');
   return fp;
 }
 function draw(now) {
@@ -175,6 +175,7 @@ function draw(now) {
     cat.pose(time,0,0,time<petUntil?'pet':'',1,{hello:time<petUntil?1:0},dt);
   }
   const firstPerson=view(dt);
+  $('hud').classList.toggle('reading',!!ui.step);
   Object.assign(avatar,{x:p.x,y:p.y,z:p.z,ground:p.y,time,firstPerson});
   animate(avatar);
   // The outdoor character casts a long directional decal at valley height.

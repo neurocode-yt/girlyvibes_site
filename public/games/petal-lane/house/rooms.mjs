@@ -167,7 +167,7 @@ export function furnish(kit,tex,floor,plan,floors) {
   });
   inGroup(zip,()=>{pearl(.36,.038,.023,.052,brass);glow(.36,.042,.12,.44)});
   inGroup(floors[1],()=>{
-    local(-4.3,0,10.7,0,()=>{
+    local(spots.desk[1],0,spots.desk[2],0,()=>{
       table(); lamp(-1.19,-.19);
       box(0,1.083,.14,.92,.047,.53,cream);
       for(const side of [-1,1])beam(.454*side,1.11,-.11,0,1.11,.195,.01,brass);

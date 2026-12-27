@@ -10,6 +10,7 @@ export function estate(scene,plan) {
     shade,path,spindle,rail,light,column,arch,bow,use,glow,random}=kit;
   const {cream,white,shell,sand,brass,gold,dark,oak,berry,pink,blush,leaf,moss,velvet,lilac,mint,roof,slate}=ink;
   const floors=Array.from({length:5},()=>group()), stairGroups=[];
+  const exterior=group(),slabs=Array.from({length:5},()=>group());
   const sunset=mesh(new T.SphereGeometry(134,48,32),new T.MeshBasicMaterial({map:tex.sky,side:T.BackSide,fog:false,depthWrite:false}),0,0,0);
   sunset.renderOrder=-3;
   scene.fog=new T.FogExp2(0xffd5c1,.009);
@@ -148,6 +149,7 @@ export function estate(scene,plan) {
   for(let f=-1;f<=3;f++){
     const y=f*rise;
     inGroup(floors[f+1],()=>{
+      inGroup(slabs[f+1],()=>{
       // Partition the slab around actual openings. The void, lift shaft and
       // stair apertures share their dimensions with the walkable plan.
       const xs=[-24,-22.4,-18.8,-10.3,10.3,lift.x-1.76,lift.x+1.76,18.8,22.4,24];
@@ -159,6 +161,7 @@ export function estate(scene,plan) {
         else if(f===1 && x===0)slab(-17,-2);
         else slab(-17,17);
       }
+      });
       if(f===3){
         for(const side of [-1,1]) {
           rail(-24,17*side,24,17*side,y);
@@ -193,6 +196,22 @@ export function estate(scene,plan) {
           box(0,y-h,-2,20.55,d,.43,c);
         bow(0,y-.28,-1.7,.83);
         floor(0,-4.3,y+.01,19.8,2.78,'carpet');
+        // The gallery screen leaves a through passage behind both stairheads.
+        local(0,y,-6.33,0,()=>{
+          for(const side of [-1,1]){
+            column(side*2.42,0,0,rise,.237);
+            light(side*2.42,1.41,.373,.71);
+            beam(side*2.42,.31,0,side*1.18,.56,0,.074,brass);
+          }
+          mesh(new T.CircleGeometry(2.09,80),tex.stained,0,2.35,0);
+          for(const [r,c] of [[2.1,brass],[2.19,cream],[2.26,brass]])hoop(0,2.35,0,r,c);
+          for(let i=0;i<32;i++){
+            const a=i*pi/16;
+            pearl(Math.cos(a)*2.2,2.35+Math.sin(a)*2.2,.117,.057,gold);
+          }
+          post(0,.16,0,.25,.35,brass);
+          bow(0,.43,.16,.65,velvet);
+        });
       }
     });
   }
@@ -206,7 +225,7 @@ export function estate(scene,plan) {
     for(const z of [-11,1,13]) {
       bouquet(side*9.45,0,z,.92);shade(side*9.45,0,z,1.85,1.75);
     }
-    // Rows of decorative dormers, chimney courses and corner turrets.
+    // Four spires outside the protected rooftop path.
     for(const z of [15.3,-15.3]) {
       const x=side*25.46;
       post(x,15.3,z,1.86,1.78,shell);post(x,16.23,z,2,.27,cream);
@@ -215,6 +234,40 @@ export function estate(scene,plan) {
       plan.block(x,z,3.56,3.56,14.4,3);
     }
   }
+  inGroup(exterior,()=>{
+    for(const side of [-1,1]){
+      const x=side*17.85;
+      post(x,6.87,18,2.46,15.52,shell);
+      for(const h of [-.42,4.49,9.28,14.08,14.53]){
+        post(x,h,18,2.59,.29,cream);
+        post(x,h+.174,18,2.63,.075,brass);
+      }
+      for(const y of [.74,5.54,10.34]){
+        for(const a of [-1.13,0,1.13])local(x+Math.sin(a)*2.42,y,18+Math.cos(a)*2.42,a,()=>windowBay(1.67,3.03));
+      }
+      cone(x,17.87,18,2.94,6.54,roof);
+      for(let i=0;i<8;i++){
+        const a=i*pi/4;
+        beam(x+2.87*Math.sin(a),14.64,18+2.87*Math.cos(a),x,21.13,18,.042,slate);
+      }
+      post(x,21.39,18,.048,1.1,brass);pearl(x,21.91,18,.19,gold);
+      for(const pos of [3.28,9.49,14.84]){
+        for(const y of [0,rise,rise*2])column(side*pos,y,17.31,4.8,.27);
+      }
+      // Slate mansard behind the balcony.
+      box(side*14.1,15.16,17.79,10.83,.24,2.73,roof,.83);
+      for(const base of [10.7,13.9]){
+        const xx=side*base;
+        box(xx,15.15,18.04,1.58,1.48,1.12,shell);
+        local(xx,14.55,18.61,0,()=>windowBay(1.04,1.21));
+        cone(xx,16.28,18.06,1.25,1.09,roof);
+      }
+      for(const y of [4.76,9.57,14.35]){
+        box(side*12.4,y,17.22,17.76,.14,.44,cream);
+        box(side*12.4,y-.14,17.22,17.76,.062,.46,gold);
+      }
+    }
+  });
   const medallion=mesh(new T.CircleGeometry(4.45,96),tex.pool,0,.019,3.2,-pi/2);
   for(const r of [4.48,4.63]) {
     mesh(new T.RingGeometry(r,r+.048,96),new T.MeshBasicMaterial({color:brass}),0,.021,3.2,-pi/2);
@@ -290,10 +343,16 @@ export function estate(scene,plan) {
   kit.finish();
   return {cab, doors, gates, petals, rooms, update(p,time,open,petal,day){
     const inside=p.z<17.2&&p.z>-17.2;
-    for(let i=0;i<floors.length;i++)floors[i].visible=!inside ||
-      (i>=Math.floor(p.y/rise)+1 && i<=Math.ceil(p.y/rise)+2) ||
-      (i===1 && p.y<=rise) || (i===3 && p.y<rise);
-    for(const {g,s} of stairGroups)g.visible=Math.abs(s.level+.5-p.y/rise)<1.7;
+    exterior.visible=p.z>12||p.y>rise*2;
+    const low=Math.floor(p.y/rise),high=Math.ceil(p.y/rise);
+    for(let i=0;i<floors.length;i++){
+      const f=i-1;
+      floors[i].visible=!inside||f>=low&&f<=high||
+        (p.y<=rise&&f===0)||(p.y>=0&&p.y<=rise&&f===1);
+      slabs[i].visible=floors[i].visible||f===high+1||f===2&&p.y<=rise;
+    }
+    for(const {g,s} of stairGroups)g.visible=s.central?p.y<=rise:
+      s.level>=low-1&&s.level<=high;
     for(const {pivot,side} of doors)pivot.rotation.y=side*open*1.5;
     petals[0].material.color.set(petal?0xab76ed:0xffded5);
     petals[0].material.emissive.set(petal?0x8336cf:0x000000);

@@ -1,0 +1,103 @@
+// Run from the repository root with node scripts/verify_maryam_house.mjs.
+// No game save, rendering context or remote dependency is used.
+import assert from 'node:assert/strict';
+import {createWalker,makePlan,rise,flights,lift,ground} from '../public/games/petal-lane/house/layout.mjs';
+import {near,memories,elevator,schoolRound,key} from '../public/games/petal-lane/house/journey.mjs';
+
+const plan=makePlan();
+const {body:p,travel,boom}=createWalker(plan);
+const place=(x,floor,z)=>Object.assign(p,{x,z,floor,y:floor*rise,flight:null});
+function approx(a,b,tol=.001){assert(Math.abs(a-b)<=tol,a+' differs from '+b)}
+function walk(dx,dz,opening=1){
+  const n=Math.ceil(Math.hypot(dx,dz)/.033);
+  for(let i=0;i<n;i++){
+    const old=p.y;
+    travel(dx/n,dz/n,opening);
+    assert(Math.abs(p.y-old)<.105,'Discontinuous floor change');
+    assert(Number.isFinite(p.x+p.y+p.z));
+  }
+}
+function to(x,z){walk(x-p.x,z-p.z);approx(p.x,x,.035);approx(p.z,z,.035)}
+
+for(const s of flights) {
+  place(s.center(0),s.level,s.start+.8);
+  for(const off of [1.3,4.5,7.65]){
+    walk(0,-off-.8);assert.equal(p.flight,s);
+    approx(p.y,(s.level+off/9)*rise);
+    walk(0,off+.8);assert.equal(p.flight,null);approx(p.y,s.level*rise);
+  }
+  walk(0,-10.6);
+  assert.equal(p.floor,s.level+1);approx(p.y,(s.level+1)*rise);approx(p.x,s.center(1),.033);
+  walk(0,10.6);assert.equal(p.floor,s.level);approx(p.y,s.level*rise);
+  walk(0,-5.3);walk(s.side*4,0);
+  assert(Math.abs(p.x-s.center(.5))<=s.width/2-.35);
+  walk(0,5.3);assert(!p.flight);
+}
+for(const side of [-1,1]){
+  place(20.6*side,-1,-2.65);
+  for(let f=0;f<=3;f++){
+    to(20.6*side,-14.96);assert.equal(p.floor,f);
+    to(17.86*side,-14.96);to(17.86*side,-2.65);to(20.6*side,-2.65);
+  }
+  for(let f=2;f>=-1;f--){
+    to(17.86*side,-2.65);to(17.86*side,-14.96);to(side*20.6,-14.96);
+    to(side*20.6,-2.65);assert.equal(p.floor,f);
+  }
+}
+console.log('All 10 flights in both directions, midflight reversals and both full tower circuits passed.');
+
+place(0,0,32);p.y=ground(p.x,p.z);
+to(0,18);approx(p.y,0);walk(0,-2,0);assert(p.z>17);
+to(0,11.85);to(-4.3,11.85);assert.equal(near(p),'desk');
+to(-6.25,11.85);to(-6.25,-4.31);assert.equal(p.floor,1);
+to(-3.4,-4.31);assert.equal(near(p),'guest');
+to(-11.68,-4.31);to(-11.68,4.26);to(-14.6,4.26);assert.equal(near(p),'school');
+to(-11.68,4.26);to(-11.68,-4.31);to(6.25,-4.31);to(6.25,12.16);
+assert.equal(p.floor,0);to(0,12.16);to(0,18.49);to(-6.9,18.49);to(-6.9,31);approx(p.y,-.96);
+to(-6.9,18.49);approx(p.y,0);to(0,18.49);to(0,12.1);to(0,-20.1);to(0,12.1);
+place(0,2,15);walk(0,12);assert(p.z>20&&p.z<21.4);walk(16,0);assert(p.x<9);
+place(0,1,-4);walk(0,8);assert(p.z< -2.1);
+place(0,3,15);walk(0,4);assert(p.z<16.6);
+place(-22.8,0,2);assert(boom(p,-3.8,.8,0)<.4);
+console.log('Court, ramp, double doors, desk, gallery, bag, return, balcony, roof and one camera obstruction passed.');
+
+const gates=[-1,0,1,2,3].flatMap(f=>[-1,1].map(side=>({f,side,gate:{position:{}}})));
+const cab={position:{y:0}},car=elevator(p,{gates,cab});
+for(let f=-1;f<=3;f++)for(let to=-1;to<=3;to++){
+  place(lift.x+1.21,f,lift.stop+.83);
+  assert.equal(near(p),'lift');
+  assert.equal(car.go(to),f!==to);if(f===to)continue;
+  let tick=0;
+  while(car.active){
+    car.tick(.016);assert(++tick<700);
+    if(p.z< -6.58)approx(p.y,cab.position.y);
+    if(Math.abs(p.y/rise-Math.round(p.y/rise))>.01){
+      for(const {gate} of gates)approx(Math.abs(gate.position.x-lift.x),.72);
+    }
+  }
+  assert.equal(p.floor,to);approx(p.y,rise*to);approx(p.z,lift.stop);
+  for(const {gate} of gates)approx(Math.abs(gate.position.x-lift.x),.72);
+  walk(0,1);assert(p.z>lift.stop);
+}
+console.log('All 20 directed lift journeys, including empty calls and gate interlocks, passed.');
+
+const values=new Map([['petal-lane.street.v1','untouched'],[key,'invalid JSON']]);
+const store={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
+let save=memories(store);
+assert.equal(save.data.charm,null);
+const round=schoolRound(save.data);
+assert.equal(round.toggle('book'),false);assert.equal(round.zip(),false);
+round.toggle('pencil');round.toggle('sketchbook');assert(!round.zip());
+assert.equal(save.data.charm,null);
+round.toggle('eraser');round.toggle('ruler');round.packed.pop();assert(round.zip());
+assert.equal(save.data.charm,'suite');assert(save.save());
+save=memories(store);assert.equal(save.data.charm,'suite');
+for(const id of ['held','roof','suite']){
+  save.data.charm=id;assert(save.save());save=memories(store);
+  assert.equal(save.data.charm,id);
+  assert(schoolRound(save.data).zip(true));assert.equal(save.data.charm,id);
+}
+assert.equal(values.get('petal-lane.street.v1'),'untouched');
+save=memories({getItem(){throw Error('denied')},setItem(){throw Error('denied')}});
+assert(schoolRound(save.data).zip(true));assert.equal(save.data.charm,'suite');assert(!save.save());
+console.log('Manual, guided and repeat packing, charm locations and blocked or malformed storage passed.');

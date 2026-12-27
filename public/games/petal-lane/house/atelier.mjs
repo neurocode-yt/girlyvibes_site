@@ -12,10 +12,11 @@ export function atelier(scene) {
   const random=Art.random(987654);
   const geo = {
     box:new T.BoxGeometry(), post:new T.CylinderGeometry(1,1,1,20),
-    cone:new T.CylinderGeometry(.01,1,1,24), bud:new T.SphereGeometry(1,10,7),
+    cone:new T.CylinderGeometry(.01,1,1,24), bud:new T.SphereGeometry(1,9,6),
     drop:new T.OctahedronGeometry(), ring:new T.TorusGeometry(1,.033,7,44),
-    heart:Art.heartGeometry(), beam:new T.CylinderGeometry(1,1,1,7),
-    pearl:new T.SphereGeometry(1,7,5),
+    heart:Art.heartGeometry(), beam:new T.CylinderGeometry(1,1,1,6,1,true),
+    pin:new T.CylinderGeometry(1,1,1,8),
+    pearl:new T.SphereGeometry(1,6,4),
   };
   const finishes = {
     matte:new T.MeshLambertMaterial(),
@@ -46,7 +47,7 @@ export function atelier(scene) {
     o.updateMatrix();batch.instances.push([o.matrix.clone().premultiply(transform),c]);
   }
   const box=(...a)=>use('box',...a), ball=(...a)=>use('bud',...a);
-  const post=(x,y,z,r,h,c,finish)=>use('post',x,y,z,r,h,r,c,0,0,0,finish);
+  const post=(x,y,z,r,h,c,finish)=>use(r<.19?'pin':'post',x,y,z,r,h,r,c,0,0,0,finish);
   const cone=(x,y,z,r,h,c)=>use('cone',x,y,z,r,h,r,c);
   const hoop=(x,y,z,r,c,flat=false)=>use('ring',x,y,z,r,r,r,c,flat?pi/2:0);
   const heart=(x,y,z,r,c)=>use('heart',x,y,z,r,r,r,c);
@@ -129,7 +130,7 @@ export function atelier(scene) {
   function arch(x,y,z,w,h,c=shell,depth=.14) {
     const r=w/2,top=y+h-r;
     for(const side of [-1,1])box(x+side*r,(top+y)/2,z,depth,top-y,.23,c);
-    const arc=Array.from({length:33},(_,i)=>[x+r*Math.cos(pi*i/32),top+r*Math.sin(pi*i/32),z]);
+    const arc=Array.from({length:25},(_,i)=>[x+r*Math.cos(pi*i/24),top+r*Math.sin(pi*i/24),z]);
     path(arc,depth*.56,c);
     box(x,y+h,z,depth*1.45,depth*2.1,depth*1.42,brass);
   }

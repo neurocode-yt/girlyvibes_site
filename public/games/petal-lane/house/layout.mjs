@@ -10,7 +10,7 @@ export const levels = [
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export const lift = { x: 15.2, z: -8.5, stop: -5.45 };
 export const spots = {
-  fountain: [0, 6.6, 26], desk: [0, -4.3, 10.7], school: [1, -14.6, 2],
+  fountain: [0, 6.6, 26], desk: [0, -3.69, 10.7], school: [1, -14.6, 2],
   suite: [2, -6, 9.3], telescope: [3, 0, -7.6], guest: [1, -3.4, -4.5],
 };
 export function flight(side, central, level) {
@@ -50,6 +50,7 @@ export function makePlan() {
   for (const side of [-1,1]) {
     block(side*10.3,7.5,.26,18.9,rise,1.18);
   }
+  block(0,-6.33,5.34,.62,rise,4.8);
   block(0,-2,9.1,.23,rise,1.18);
   for (const side of [-1,1]) block(side*9.2,-2,2.2,.2,rise,1.18);
   for (const id of ['desk','school','suite','telescope','fountain']) {
@@ -65,6 +66,7 @@ export function makePlan() {
   }
   for (const side of [-1,1]) {
     block(side*23.7,27,.3,20,-1,1.3);
+    block(side*17.85,18.02,4.68,4.82,-1,16);
     block(side*4.8,34,.6,.6,-1,4);
   }
   block(0,37,48,.3,-1,1.3);
