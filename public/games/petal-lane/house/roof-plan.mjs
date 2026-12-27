@@ -1,3 +1,4 @@
+import {clockGuards} from './clock-plan.mjs';
 import {dialSpot} from './sundial-plan.mjs';
 // The same runs build the model and block feet. The two four-metre openings
 // in the south parapet align with level galleries, clear of the slate slopes.
@@ -18,6 +19,7 @@ export const columns=[[-4.35,0],[4.35,0],[-3.08,3.08],[3.08,3.08],
   [-3.08,-3.08],[3.08,-3.08],[0,-4.35]];
 export const scopeZ=-7.6;
 export function guardRoof(block,y) {
+  clockGuards(block,y);
   for(const [x,z,u,v] of roofRails){
     block((x+u)/2,(z+v)/2,Math.abs(u-x)+.19,Math.abs(v-z)+.19,y,1.31);
   }

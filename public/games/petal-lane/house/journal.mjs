@@ -31,6 +31,7 @@ export function journal(p,book,car,controls,plan,root=document) {
   const en=()=>data.lang==='en';
   const tr=(e,a)=>en()?e:a;
   const title=id=>({
+    clock:tr('Clock Room','غرفة الساعة'),
     sundial:tr('Sundial Court','فناء المزولة'),
     archive:tr('Lost Letters','الرسائل المفقودة'),
     library:tr('Story Library','مكتبة القصص'),
@@ -151,7 +152,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       button(tr('Tray & flowers','الصينية والورد'),()=>show('belongings'),actions);
       button(tr('Guest saves','ملفات الضيفات'),()=>show('guests'),actions);
       const g=grid();
-      for(const id of ['desk','school','guest','suite','telescope','fountain','bridge','lanterns','sundial','swing','pantry','library','archive',...Object.keys(tables)]){
+      for(const id of ['desk','school','guest','suite','telescope','fountain','bridge','lanterns','sundial','clock','swing','pantry','library','archive',...Object.keys(tables)]){
         if(id==='guest'&&controls.friend.following){
           button(title(id),()=>show('guest'),g);continue;
         }
@@ -280,7 +281,9 @@ export function journal(p,book,car,controls,plan,root=document) {
   card.onclick=e=>{if(e.target===card){
     const r=card.getBoundingClientRect();
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){
-      if(step==='sundial'){
+      if(step==='clock'){
+        if(controls.touchClock(e)){save();draw()}
+      }else if(step==='sundial'){
         if(controls.touchDial(e,editor.dial)){save();draw()}
       }else if(step==='library'&&controls.read(e,editor.reader))draw();
       else if(editor.draft?.id==='tray'){controls.positionTray(editor.draft,e);draw()}
@@ -297,7 +300,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     if(p.floor===0&&p.z>17)room=tr('Rose Court','فناء الورد');
     if(p.floor===2&&p.z>17)room=tr('Balcony','الشرفة');
     if(p.floor===3){
-      room=n==='sundial'||n==='lanterns'?title(n):p.z>17?title('bridge'):p.z< -2?room:tr('Tower walk','ممشى الأبراج');
+      room=n==='clock'||n==='sundial'||n==='lanterns'?title(n):p.z>17?title('bridge'):p.z< -2?room:tr('Tower walk','ممشى الأبراج');
     }
     if(n==='archive'||n==='pantry'||n==='library'||Object.hasOwn(tables,n))room=title(n);
     label('room',car.active?title('lift'):room);

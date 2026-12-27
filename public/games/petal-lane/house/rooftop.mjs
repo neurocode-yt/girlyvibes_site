@@ -1,3 +1,4 @@
+import {clockRoom} from './clock-room.mjs';
 import {domeLights} from './dome-lights.mjs';
 import {lanternX} from './lantern-show.mjs';
 import {sundial} from './sundial.mjs';
@@ -223,8 +224,8 @@ export function rooftop(kit,floor){
     }
   }
 
-  let dial,lights;
-  inGroup(root,()=>{bridge();garden();observatory();dial=sundial(kit,y)});
+  let dial,lights,clock;
+  inGroup(root,()=>{bridge();garden();observatory();dial=sundial(kit,y);clock=clockRoom(kit,y)});
   // Create the celebration only on first use. Other guests reuse the geometry.
   function playShow(play,dt,reduced){
     if(play&&!lights)inGroup(root,()=>{lights=domeLights(kit,y,halo)});
@@ -239,6 +240,7 @@ export function rooftop(kit,floor){
     root.visible=p.y>rise*2||p.z>13||overlook;
     if(!root.visible)return;
     const r=state.roof;
+    clock.update(r.clock,dt,reduced);
     progress=reduced?Number(r.open):T.MathUtils.damp(progress,Number(r.open),5,dt);
     for(const {door,side} of shutters)door.rotation.y=side*progress*.92;
     const [a,h]=angles(r.az,r.alt);
@@ -277,5 +279,5 @@ export function rooftop(kit,floor){
       bulbs.instanceColor.needsUpdate=true;
     }
   }
-  return {dial,get lights(){return lights},update,flash,keys,lamps,scope,rotor,shutters};
+  return {dial,clock,get lights(){return lights},update,flash,keys,lamps,scope,rotor,shutters};
 }

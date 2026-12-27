@@ -1,3 +1,4 @@
+import {restoreClock} from './clock-plan.mjs';
 import {currentPattern,restorePattern} from './lantern-show.mjs';
 import {restoreDial} from './sundial-plan.mjs';
 import {themes,litIndices,petalMask} from './petals.mjs';
@@ -16,6 +17,7 @@ export function restoreRoof(raw){
     color:integer(old.beds?.[i]?.color,7),turn:integer(old.beds?.[i]?.turn,7,0)
   }));
   return {
+    clock:restoreClock(old.clock),
     dial:restoreDial(old.dial),
     tile:integer(old.tile,7),open:old.open===true,links:integer(old.links,7,0),
     az:limit(old.az,-1,1,0),alt:limit(old.alt,-1,1,0),focus:limit(old.focus,0,1,.55),

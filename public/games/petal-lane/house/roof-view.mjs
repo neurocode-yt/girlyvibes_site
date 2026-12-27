@@ -1,4 +1,5 @@
 import {rise} from './layout.mjs';
+import {clockSpot} from './clock-plan.mjs';
 import {dialSpot} from './sundial-plan.mjs';
 import {scopeZ} from './roof-plan.mjs';
 
@@ -11,6 +12,14 @@ export function roofCamera(camera,page,card,editor){
   let pos,target,span;
   if(page==='rose'){
     pos=[0,rise+2.35,-1.3];target=[0,rise+2.35,-6.33];span=61;
+  }else if(page==='clock'){
+    const [,x,z]=clockSpot;
+    pos=[x,y+3.12,z+4.36];target=[x,y+2.94,z-.73];span=51;
+  }else if(page==='model'){
+    const [,x,z]=clockSpot;
+    pos=[x,y+2.08,z+3.12];target=[x,y+1.889,z];span=57;
+  }else if(page==='hallPreview'){
+    pos=[.08,2.73,13.96];target=[0,3,-1];span=72;
   }else if(page==='sundial'){
     const [,x,z]=dialSpot;
     if(editor.dial.open){

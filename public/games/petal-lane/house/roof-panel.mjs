@@ -1,10 +1,12 @@
+import {clockPages} from './clock-plan.mjs';
+import {clockPanel} from './clock-panel.mjs';
 import {lanternShow,showPages} from './lantern-show.mjs';
 import {sundialPanel} from './sundial-panel.mjs';
 import {badge} from './petal-panel.mjs';
 import {themes,petalMask} from './petals.mjs';
 import {stars,jewels,aim,aimedStar,linkStar,setLantern,turnLantern,earnedColors} from './roof-state.mjs';
 
-export const roofPages=[...showPages,'sundial','bridge','glass','lanterns','lawn','telescope','sight','skyview'];
+export const roofPages=[...clockPages,...showPages,'sundial','bridge','glass','lanterns','lawn','telescope','sight','skyview'];
 export function roofPanel({step,page,data,tr,button,element,h,line,grid,primary,show,leave,save,draw,controls,editor}){
   const r=data.roof,earned=earnedColors(data);
   function commit(){save();draw()}
@@ -18,7 +20,9 @@ export function roofPanel({step,page,data,tr,button,element,h,line,grid,primary,
       b.style.setProperty('--tint','#'+color.toString(16).padStart(6,'0'));
     });
   }
-  if(step==='sundial'){
+  if(clockPages.includes(step)){
+    clockPanel({step,data,tr,h,line,page,grid,button,element,primary,save,draw,show,leave});
+  }else if(step==='sundial'){
     sundialPanel({data,editor,controls,h,tr,line,button,primary,element,page,grid,save,draw,leave});
   }else if(step==='bridge'){
     h('Light the skybridge','نوّري جسر السماء');

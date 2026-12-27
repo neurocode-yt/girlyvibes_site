@@ -1,3 +1,4 @@
+import {clockSpot} from './clock-plan.mjs';
 import {dialSpot} from './sundial-plan.mjs';
 import {archiveSpot} from './letters.mjs';
 import {pantry,eastWall} from './pantry-plan.mjs';
@@ -18,7 +19,7 @@ export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export const lift = { x: 15.2, z: -8.5, stop: -5.45 };
 export const spots = {
   swing,pantry,...tables,archive:archiveSpot,library:[0,-15.9,-15.96],
-  sundial:dialSpot,
+  clock:clockSpot,sundial:dialSpot,
   bridge:[3,0,23.9], lanterns:[3,-11.7,26.54],
   fountain: [0, 6.6, 26], desk: [0, -3.69, 10.7], school: [1, -14.6, 2],
   bed: [2, -5.75, 1.62], suite: [2, -6, 9.3], telescope: [3, 0, scopeZ], guest: [1, -3.4, -4.5],

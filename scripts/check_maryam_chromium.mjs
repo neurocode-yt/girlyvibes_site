@@ -1,5 +1,6 @@
 // Start python3 -m http.server 4173 --bind 127.0.0.1 --directory public.
 // With Playwright and Chromium installed, run node scripts/check_maryam_chromium.mjs.
+// Pass --clock for the brass gears, miniature and hall-light preview.
 // Pass --lights to test projection, playback and guest saves.
 // Pass --roof for the skybridge, telescope, lanterns and rose guide.
 // Pass --sundial for the two tower approaches, rain model and rose seal.
@@ -77,7 +78,11 @@ try{
   const shared=()=>page.evaluate(()=>['petal-lane.street.v1','petal-lane.companion.v1'].map(k=>localStorage.getItem(k)));
   const original=await shared();
   assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),1);
-  if(process.argv.includes('--lights')){
+  if(process.argv.includes('--clock')){
+    const {checkClock}=await import('./check_maryam_clock.mjs');
+    await checkClock({page,tick,shot,walk,use,click,close,lift,size,ready,saved});
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--lights')){
     const {checkLights}=await import('./check_maryam_lights.mjs');
     await checkLights({page,tick,shot,walk,use,click,close,lift,size,ready,saved});
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);

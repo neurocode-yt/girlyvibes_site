@@ -5,6 +5,7 @@ import {studyCamera} from './school-tools.mjs';
 import {pavilionPages,swingCamera} from './pavilion.mjs';
 import {tables} from './placement.mjs';
 import {examine,tableCamera,positionTray} from './serving-panel.mjs';
+import {daylight,timeForPreview,clockPages} from './clock-plan.mjs';
 import {nightView,showPages} from './lantern-show.mjs';
 import {sunHour} from './sundial-plan.mjs';
 import {tileAt} from './roof-plan.mjs';
@@ -73,6 +74,7 @@ function flash(i){
 const lightHour=()=>sunHour(sky.minute,ValleyClock.condition(sky));
 const ui=journal(p,book,car,{
   get hour(){return lightHour()},
+  touchClock:e=>home.roofWalk.clock.touch(camera,e,book.data.roof.clock),
   touchDial(e,view){
     if(view.open||lightHour()===null&&!view.model)return false;
     const hit=home.roofWalk.dial.hit(camera,e);
@@ -259,15 +261,19 @@ function draw(now,frameTime) {
     else if(dt>0)move(dt);
   }
   open=T.MathUtils.damp(open,Math.abs(p.x)<4.4&&Math.abs(p.z-17)<4.09&&(p.floor===0||p.floor===2)?1:0,6,dt);
-  const day=nightView(ui.step)?0:clamp((Math.sin((sky.minute/720-.5)*pi)+.22)*1.8,0,1);
   const state=book.data;
+  const hall=ui.step==='hallPreview';
+  const previewHour=hall?timeForPreview(ui.step,state.roof.clock,sky):null;
+  const day=nightView(ui.step)?0:daylight(previewHour??sky.minute);
+  // Borrow the hall's visibility and light without moving the visitor or pet.
+  const viewer=hall?{x:0,y:0,z:12,floor:0}:p;
   const tile=p.floor===3?tileAt(p.x,p.z):-1;
   if(tile!==lastTile&&tile!==-1){flash(tile);book.save()}
   lastTile=tile;
   home.roofWalk.dial.update(state.roof.dial,lightHour(),ui.step==='sundial'?ui.editor.dial:null,dt,reduced.matches);
   const playback=showPages.includes(ui.step)?ui.editor.lights:null;
   if(playback&&playback.still!==reduced.matches)ui.refresh();
-  home.roofWalk.update(p,state,dt,day,reduced.matches,nightView(ui.step),playback);
+  home.roofWalk.update(viewer,state,dt,day,reduced.matches,nightView(ui.step),playback);
   lamp.intensity=state.lamp?3.4:0;
   home.rooms.bulbs[0].material.color.set(state.lamp?0xffde89:0xb97a6e);
   if(home.rooms.library.update(dt,ui.step==='library'?ui.editor.reader:null,state,reduced.matches))ui.map();
@@ -278,7 +284,7 @@ function draw(now,frameTime) {
   if(home.rooms.archive.update(dt,ui.step==='archive'?ui.editor.archive:null,state,reduced.matches))ui.refresh();
   const fountain=ui.step==='fountain'?ui.editor.court:null;
   if(home.rooms.court.update(state,dt,fountain,reduced.matches,p,time))ui.refresh();
-  home.update(p,reduced.matches?0:time,open,petalMask(state),day,ui.step==='rose'?(ui.editor.petal??0):-1);
+  home.update(viewer,reduced.matches?0:time,open,petalMask(state),day,ui.step==='rose'?(ui.editor.petal??0):-1,previewHour);
   const charm=home.rooms.charm;
   charm.visible=!!state.charm;
   if(state.charm==='held')charm.position.set(p.x+.42*Math.cos(avatar.facing),p.y+.94,p.z-.42*Math.sin(avatar.facing));
@@ -300,14 +306,14 @@ function draw(now,frameTime) {
   const seated=ui.step==='sit',pose=seated?{...avatar}:avatar;
   home.rooms.pavilion.update(dt,state.awning,ui.editor.turn,seated,reduced.matches,pose);
   animate(pose);
-  if(['sundial','rose','archive','fountain','library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
+  if(clockPages.includes(ui.step)||['sundial','rose','archive','fountain','library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
   // The outdoor character casts a long directional decal at valley height.
   // Leave the small contact shadow on the actual landing.
   for(const o of actor.children)if(o.isMesh&&o.position.y===.06)o.visible=false;
   ui.update();
   if(link){
     camera.position.add(scene.position);
-    link.render(camera,p,ui.step,dt);
+    link.render(camera,viewer,ui.step,dt,previewHour);
   }else renderer.render(scene,camera);
   if(ui.step==='postcard'||ui.step==='print')ui.capture(renderer.domElement,frameBounds);
 }
