@@ -1,3 +1,4 @@
+import {restoreStudy} from './study-state.mjs';
 import {restoreItems} from './placement.mjs';
 import {roofActivity} from './roof-plan.mjs';
 import {restoreRoof} from './roof-state.mjs';
@@ -11,6 +12,7 @@ export function readSave(name,store) {
 export function memories(store) {
   const saved=readSave(key,store);
   const data={
+    study:restoreStudy(saved.study),
     items:restoreItems(saved.items),
     awning:saved.awning!==false,
     roof:restoreRoof(saved.roof),

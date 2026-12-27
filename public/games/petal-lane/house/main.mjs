@@ -1,3 +1,4 @@
+import {studyCamera} from './school-tools.mjs';
 import {pavilionPages,swingCamera} from './pavilion.mjs';
 import {tables} from './placement.mjs';
 import {examine,tableCamera,positionTray} from './serving-panel.mjs';
@@ -173,6 +174,9 @@ function resize(){
 let viewWidth=0,viewHeight=0,pixelRatio=0;
 let frameBounds;
 function view(dt) {
+  if(ui.step==='tools'){
+    studyCamera(camera,$('card'),ui.editor.detail);return true;
+  }
   if(ui.step==='inspect'){
     examine(camera,$('card'),book.data.items[ui.editor.piece],ui.editor.orbit);return true;
   }
@@ -233,6 +237,8 @@ function draw(now,frameTime) {
   home.roofWalk.update(p,state,dt,day,reduced.matches,ui.step==='lawn');
   lamp.intensity=state.lamp?3.4:0;
   home.rooms.bulbs[0].material.color.set(state.lamp?0xffde89:0xb97a6e);
+  const studying=ui.step==='tools';
+  home.rooms.study.update(state.study,dt,studying&&ui.editor.drawer,studying,reduced.matches);
   home.rooms.bedding(state.bedding);
   home.rooms.water(state.water,dt);
   home.update(p,reduced.matches?0:time,open,!!state.charm,day);

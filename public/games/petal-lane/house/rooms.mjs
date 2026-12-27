@@ -1,3 +1,4 @@
+import {schoolTools} from './school-tools.mjs';
 import {pavilion} from './pavilion.mjs';
 import {teaService} from './tea-service.mjs';
 import {lowerGarden} from './lower-garden.mjs';
@@ -115,7 +116,7 @@ export function furnish(kit,tex,floor,plan,floors) {
     }
   });
 
-  function table() {
+  function table(study=false) {
     shade(0,0,0,4.9,2.8);
     for(const side of [-1,1]) {
       for(const z of [-.49,.49]){
@@ -124,6 +125,7 @@ export function furnish(kit,tex,floor,plan,floors) {
         for(const y of [.1,.6,.75])post(x,y,z,.126,.061,brass);
         ball(x,.37,z,.12,.2,.12,dark);
       }
+      if(study&&side===1)continue;
       box(side*.79,.8,0,1.52,.31,1.16,dark);
       box(side*.79,.8,.59,1.41,.245,.064,oak);
       ball(side*.79,.8,.674,.063,.061,.043,gold);
@@ -209,7 +211,7 @@ export function furnish(kit,tex,floor,plan,floors) {
     seat(-22.68,rise,6.45,pi/2);
     for(const z of [4.18,8.65])bouquet(-22.52,rise,z,1.22);
     local(sx,rise,sz,0,()=>{
-      table();lamp(-1.28,-.23);
+      table(true);lamp(-1.28,-.23);
       // Gussets, straps, double seams, ribbon and brass slider.
       for(const side of [-1,1]){
         ball(side*.463,1.47,-.058,.167,.329,.21,grape);
@@ -242,8 +244,6 @@ export function furnish(kit,tex,floor,plan,floors) {
       });
       box(1,1.53,-.485,.723,.695,.066,brass,-.12);
       mesh(new THREE.PlaneGeometry(.68,.652),new THREE.MeshBasicMaterial({map:diary}),1,1.53,-.442,-.12);
-      box(.95,1.145,.443,.747,.167,.28,blush);
-      box(.95,1.236,.441,.72,.019,.025,grape);
       for(let j=0;j<3;j++)box(-.81+.073*j,1.085,.134,.05,.05,.67,[gold,pink,mint][j],0,-.17);
       box(-1.27,1.092,.364,.185,.071,.12,pink);
     });
@@ -271,7 +271,7 @@ export function furnish(kit,tex,floor,plan,floors) {
     }
   });
   const bedding=canopy(kit,floor,floors[3]);
-  return {pavilion:pavilion(kit,floors[4]),service:teaService(kit,floors),charm,bulbs,bedding,water(on,dt){
+  return {study:schoolTools(kit,floors,bulbs),pavilion:pavilion(kit,floors[4]),service:teaService(kit,floors),charm,bulbs,bedding,water(on,dt){
     jets.visible=drops.visible=on;
     valve.rotation.z=THREE.MathUtils.damp(valve.rotation.z,on?0:2.7,7,dt);
   },update(p,t,day){

@@ -119,6 +119,27 @@ try{
   assert.equal((await saved()).items.tray.room,'kitchen');
   assert.equal((await saved()).items.flower.room,'flowers');
   assert.equal((await saved()).charm,'roof');assert.deepEqual(errors,[]);
+  await size(900,540);
+  const school=async()=>walk([0,12.1],[-6.25,12.1],[-6.25,-4.31],[-11.68,-4.31],[-11.68,4.26],[-14.6,4.26]);
+  await school();await use();await click('Use the study desk');await shot('study');
+  await click('Lamp off');await click('Unzip pencil case');await tick(22);await shot('pencils');
+  await click('Open drawer');await tick(15);await shot('drawer');await click('Pocket the flower sticker');
+  await click('Close drawer');await tick(15);await click('Tomorrow’s task');
+  await click('Fill a water bottle');await shot('note');await close();
+  await walk([-11.68,4.26],[-11.68,-3],[-20.6,-3],[-20.6,-14.44],[-17.86,-14.44],
+    [-17.86,-12],[-1.6,-12],[-1.6,10.75],[-6,10.75]);
+  await use();await click('Stick flower on journal');await close();
+  await page.reload();await ready();
+  assert.deepEqual(await page.evaluate(()=>walkTest.book.data.study),
+    {lamp:false,unzipped:true,task:2,sticker:'suite'});
+  await school();await use();await size(390,780);
+  await click('Use the study desk',true);await page.locator('#translate').tap();
+  await shot('studyAR');await click('أضيئي المصباح',true);await click('أغلقي المقلمة',true);
+  await tick(20);await click('افتحي الدرج',true);await tick(15);await shot('drawerAR');await close();
+  assert.equal((await saved()).study.unzipped,false);
+  assert.equal((await saved()).study.lamp,true);
+  assert.deepEqual(errors,[]);
+  console.log('School tools, task, west tower, journal sticker and reload passed.');
   console.log('Chromium carry, inspection, dining, swing, postcard, reload and return passed.');
 }finally{
   await browser.close();

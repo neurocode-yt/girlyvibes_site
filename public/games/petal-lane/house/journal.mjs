@@ -1,3 +1,4 @@
+import {studyPanel} from './study-panel.mjs';
 import {pavilionPages} from './pavilion.mjs';
 import {pavilionPanel,postcard} from './pavilion-panel.mjs';
 import {servingPanel,serviceTitle,startDraft} from './serving-panel.mjs';
@@ -54,6 +55,7 @@ export function journal(p,book,car,controls,plan,root=document) {
   }
   function show(id){
     controls.stop();
+    editor.drawer=false;editor.detail='desk';
     editor.draft=startDraft(data.items,id);
     step=id;notes='';
     if(!card.open)card.showModal();
@@ -82,7 +84,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       img.src=editor.photo;img.alt=tr('Fountain postcard','بطاقة النافورة');
     }else{editor.shutter=step==='postcard'&&editor.shutter;editor.photo=null}
 
-    card.classList.toggle('rooftop',step==='inspect'||pavilion||table||roofPages.includes(step));
+    card.classList.toggle('rooftop',step==='tools'||step==='inspect'||pavilion||table||roofPages.includes(step));
     card.classList.toggle('study',roofPages.includes(step)||['school','pack','won','bed'].includes(step));
     $('chapter').textContent=step==='pack'||step==='school'?tr('School Studio','مرسم المدرسة'):tr('Maryam House','بيت مريم');
     const h=(e,a)=>{element('h1',tr(e,a)).id='heading'};
@@ -133,6 +135,8 @@ export function journal(p,book,car,controls,plan,root=document) {
           f===p.floor?'chosen':'');
         b.disabled=f===p.floor;
       }
+    } else if(step==='tools'){
+      studyPanel({p,editor,study:data.study,tr,h,line,grid,button,primary,save,draw,show,explain});
     } else if(step==='school'){
       h('What would you check first?','إيه أول حاجة هتبصّي عليها؟');
       line('Tomorrow is drawing day. Let’s pack just what you’ll use.','بكرة عندك رسم. نختار بس الأدوات اللي هنستخدمها.');
@@ -142,6 +146,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       if(notes==='friend')explain('She might have a different class. Look at your own timetable.','يمكن حصتها مختلفة. بصّي على جدولك.');
       if(notes==='drawer')explain('That’s a lot to carry. Let’s pick one lesson.','ده كتير على الشنطة. نختار حصة واحدة الأول.');
       button(tr('Skip to packing','ابدئي التجهيز'),()=>show('pack'));
+      button(tr('Use the study desk','استخدمي مكتب المذاكرة'),()=>show('tools'));
     } else if(step==='pack'){
       h('Pack the violet bag','جهّزي الشنطة');
       line('✎ Tomorrow · Drawing','✎ بكرة · رسم');
@@ -168,6 +173,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       line(desk?'Your heart charm is on your suite desk. Take the east lift to floor 2.':held?'Your charm is with you.':'Your charm is by the telescope.',
         desk?'تعليقة القلب على مكتب جناحك. خدي المصعد الشرقي للطابق الثاني.':held?'تعليقة القلب معاكِ.':'تعليقة القلب عند التلسكوب.');
       primary('Keep exploring','كمّلي الاستكشاف',()=>select(tour?(desk?'suite':'telescope'):'',tour));
+      button(tr('Leave a task for tomorrow','اختاري مهمّة للغد'),()=>show('tools'));
       button(tr('Pack again','لعبيها تاني'),()=>{round=schoolRound(data);show('school')});
     } else if(step==='bed'){
       h('Choose your quilt','اختاري لون اللحاف');
@@ -181,6 +187,12 @@ export function journal(p,book,car,controls,plan,root=document) {
       primary('Done','تم',leave);
     } else if(step==='suite'){
       h('My keepsake tray','صينية الذكريات');
+      if(data.study.sticker!=='drawer'){
+        const pocket=data.study.sticker==='pocket';
+        button(pocket?tr('Stick flower on journal','ألصقي الزهرة على الدفتر'):tr('Peel off sticker','انزعي الملصق'),()=>{
+          data.study.sticker=pocket?'suite':'pocket';save();draw();
+        });
+      }
       if(!data.charm||roof){
         line(roof?'Your charm is waiting by the telescope.':'A violet bag on floor 1 has a surprise for you.',
           roof?'تعليقتك عند التلسكوب.':'الشنطة البنفسجية في الطابق الأول فيها مفاجأة.');
