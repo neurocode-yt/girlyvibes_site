@@ -1,6 +1,7 @@
 // Start python3 -m http.server 4173 --bind 127.0.0.1 --directory public.
 // With Playwright and Chromium installed, run node scripts/check_maryam_chromium.mjs.
 // Pass --roof for the skybridge, telescope, lanterns and rose guide.
+// Pass --sundial for the two tower approaches, rain model and rose seal.
 // A clean, temporary context owns all saves. Accelerate movement, never set
 // coordinates. Render the real WebGL scene on demand for the screenshots.
 import {chromium} from 'playwright';
@@ -24,7 +25,7 @@ try{
       .replaceAll('renderer.setAnimationLoop(now=>draw(now))','renderer.setAnimationLoop(null)')
       .replace('draw(performance.now());',`
         window.walkTest={
-          p,ui,book,car,avatar,home,friend,cat,
+          p,ui,book,car,avatar,home,friend,cat,sky,camera,
           tick(n=1){for(let i=0;i<n;i++)draw(100,.05)},
           to(x,z){
             const d=Math.hypot(x-p.x,z-p.z),n=Math.ceil(d/.22);
@@ -75,7 +76,11 @@ try{
   const shared=()=>page.evaluate(()=>['petal-lane.street.v1','petal-lane.companion.v1'].map(k=>localStorage.getItem(k)));
   const original=await shared();
   assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),1);
-  if(process.argv.includes('--roof')){
+  if(process.argv.includes('--sundial')){
+    const {checkSun}=await import('./check_maryam_sundial.mjs');
+    await checkSun({page,tick,shot,walk,use,click,close,lift,size,ready,saved});
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--roof')){
     const guide=async()=>{await page.locator('#guide').tap();await tick()};
     const inspectRose=async count=>{
       await guide();

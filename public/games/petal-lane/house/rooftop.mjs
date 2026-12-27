@@ -1,3 +1,4 @@
+import {sundial} from './sundial.mjs';
 import {petalMask} from './petals.mjs';
 import {ink} from './atelier.mjs';
 import {rise,clamp} from './layout.mjs';
@@ -220,7 +221,8 @@ export function rooftop(kit,floor){
     }
   }
 
-  inGroup(root,()=>{bridge();garden();observatory()});
+  let dial;
+  inGroup(root,()=>{bridge();garden();observatory();dial=sundial(kit,y)});
   let progress=0,age=99,choice=-1,origin=0,wasReduced=false;
   function flash(i){
     if(i<0||i>=keys.length)return;
@@ -266,5 +268,5 @@ export function rooftop(kit,floor){
       bulbs.instanceColor.needsUpdate=true;
     }
   }
-  return {update,flash,keys,lamps,scope,rotor,shutters};
+  return {dial,update,flash,keys,lamps,scope,rotor,shutters};
 }

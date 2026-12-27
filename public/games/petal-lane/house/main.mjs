@@ -5,6 +5,7 @@ import {studyCamera} from './school-tools.mjs';
 import {pavilionPages,swingCamera} from './pavilion.mjs';
 import {tables} from './placement.mjs';
 import {examine,tableCamera,positionTray} from './serving-panel.mjs';
+import {sunHour} from './sundial-plan.mjs';
 import {tileAt} from './roof-plan.mjs';
 import {roofPages} from './roof-panel.mjs';
 import {roofCamera} from './roof-view.mjs';
@@ -68,7 +69,16 @@ function flash(i){
   home.roofWalk.flash(i);
   book.data.roof.tile=i;
 }
+const lightHour=()=>sunHour(sky.minute,ValleyClock.condition(sky));
 const ui=journal(p,book,car,{
+  get hour(){return lightHour()},
+  touchDial(e,view){
+    if(view.open||lightHour()===null&&!view.model)return false;
+    const hit=home.roofWalk.dial.hit(camera,e);
+    if(hit===null)return false;
+    book.data.roof.dial.marker=hit;
+    return true;
+  },
   stop:release,get friend(){return friend},get adopted(){return adopted},pet(){petUntil=time+4},
   push:home.rooms.pavilion.push,get reduced(){return reduced.matches},
   read:(e,r)=>home.rooms.library.touch(camera,e,r,book.data),
@@ -206,7 +216,7 @@ function view(dt) {
     tableCamera(camera,ui.step,$('card'));return true;
   }
   if(ui.step==='rose'||roofPages.includes(ui.step)){
-    roofCamera(camera,ui.step,$('card'));return true;
+    roofCamera(camera,ui.step,$('card'),ui.editor);return true;
   }
   if(camera.view?.enabled){camera.clearViewOffset();resize()}
   if(ui.step==='bed'){
@@ -253,6 +263,7 @@ function draw(now,frameTime) {
   const tile=p.floor===3?tileAt(p.x,p.z):-1;
   if(tile!==lastTile&&tile!==-1){flash(tile);book.save()}
   lastTile=tile;
+  home.roofWalk.dial.update(state.roof.dial,lightHour(),ui.step==='sundial'?ui.editor.dial:null,dt,reduced.matches);
   home.roofWalk.update(p,state,dt,day,reduced.matches,ui.step==='lawn');
   lamp.intensity=state.lamp?3.4:0;
   home.rooms.bulbs[0].material.color.set(state.lamp?0xffde89:0xb97a6e);
@@ -286,7 +297,7 @@ function draw(now,frameTime) {
   const seated=ui.step==='sit',pose=seated?{...avatar}:avatar;
   home.rooms.pavilion.update(dt,state.awning,ui.editor.turn,seated,reduced.matches,pose);
   animate(pose);
-  if(['rose','archive','fountain','library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
+  if(['sundial','rose','archive','fountain','library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
   // The outdoor character casts a long directional decal at valley height.
   // Leave the small contact shadow on the actual landing.
   for(const o of actor.children)if(o.isMesh&&o.position.y===.06)o.visible=false;

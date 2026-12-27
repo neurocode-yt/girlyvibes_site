@@ -1,15 +1,23 @@
 import {rise} from './layout.mjs';
+import {dialSpot} from './sundial-plan.mjs';
 import {scopeZ} from './roof-plan.mjs';
 
 // Shift the projection centre into the visible part of the viewport. The 3D
 // scene stays full size when the sheet moves below it on a portrait screen.
-export function roofCamera(camera,page,card){
+export function roofCamera(camera,page,card,editor){
   const y=rise*3,b=card.getBoundingClientRect(),w=innerWidth,h=innerHeight;
   const below=b.width>w*.52;
   const width=below?w:Math.max(130,b.left),height=below?Math.max(100,b.top):h;
   let pos,target,span;
   if(page==='rose'){
     pos=[0,rise+2.35,-1.3];target=[0,rise+2.35,-6.33];span=61;
+  }else if(page==='sundial'){
+    const [,x,z]=dialSpot;
+    if(editor.dial.open){
+      pos=[x+.28,y+1.61,z+2.51];target=[x,y+.695,z+1.43];span=54;
+    }else{
+      pos=[x,y+4.06,z+1.4];target=[x,y+1.08,z];span=51;
+    }
   }else if(page==='bridge'){
     pos=[10.02,y+3.1,24.67];target=[3.4,y+.44,23.39];span=63;
   }else if(page==='glass'){

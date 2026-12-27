@@ -1,3 +1,4 @@
+import {restoreDial} from './sundial-plan.mjs';
 import {themes,litIndices,petalMask} from './petals.mjs';
 // Only explicit choices are saved. Older house saves have no roof object.
 const names=[
@@ -14,6 +15,7 @@ export function restoreRoof(raw){
     color:integer(old.beds?.[i]?.color,7),turn:integer(old.beds?.[i]?.turn,7,0)
   }));
   return {
+    dial:restoreDial(old.dial),
     tile:integer(old.tile,7),open:old.open===true,links:integer(old.links,7,0),
     az:limit(old.az,-1,1,0),alt:limit(old.alt,-1,1,0),focus:limit(old.focus,0,1,.55),
     beds,pattern:old.pattern===true||beds.every(b=>b.color>=0),

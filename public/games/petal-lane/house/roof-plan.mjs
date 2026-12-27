@@ -1,3 +1,4 @@
+import {dialSpot} from './sundial-plan.mjs';
 // The same runs build the model and block feet. The two four-metre openings
 // in the south parapet align with level galleries, clear of the slate slopes.
 export const roofRails=[
@@ -28,6 +29,9 @@ export function guardRoof(block,y) {
     for(const z of [-9.2,5,14])block(side*8,z,1.11,1.11,y,1.72,false);
   }
   for(const [x,dz] of columns)block(x,scopeZ+dz,.56,.56,y,3.42);
+  // Reserve the full slide of the seal drawer, including its handle.
+  block(dialSpot[1],dialSpot[2],2.63,2.63,y,1.76);
+  block(dialSpot[1],dialSpot[2]+1.61,1.03,.76,y,.87);
   block(-11.7,28.04,5.6,.78,y,1.32);
 }
 // Eight jewel buttons run along the stone edge, clear of the viewing strip.

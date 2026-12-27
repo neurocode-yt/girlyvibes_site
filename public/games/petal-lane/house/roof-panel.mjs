@@ -1,8 +1,9 @@
+import {sundialPanel} from './sundial-panel.mjs';
 import {badge} from './petal-panel.mjs';
 import {themes} from './petals.mjs';
 import {stars,jewels,aim,aimedStar,linkStar,setLantern,turnLantern,earnedColors} from './roof-state.mjs';
 
-export const roofPages=['bridge','glass','lanterns','lawn','telescope','sight','skyview'];
+export const roofPages=['sundial','bridge','glass','lanterns','lawn','telescope','sight','skyview'];
 export function roofPanel({step,page,data,tr,button,element,h,line,grid,primary,show,leave,save,draw,controls,editor}){
   const r=data.roof,earned=earnedColors(data);
   function commit(){save();draw()}
@@ -16,7 +17,9 @@ export function roofPanel({step,page,data,tr,button,element,h,line,grid,primary,
       b.style.setProperty('--tint','#'+color.toString(16).padStart(6,'0'));
     });
   }
-  if(step==='bridge'){
+  if(step==='sundial'){
+    sundialPanel({data,editor,controls,h,tr,line,button,primary,element,page,grid,save,draw,leave});
+  }else if(step==='bridge'){
     h('Light the skybridge','نوّري جسر السماء');
     line('Choose a tile or walk over the glass jewels beside the rail.','اختاري لون أو امشي على البلاط الملوّن بجانب السور.');
     swatches(i=>{controls.flash(i);commit()},r.tile);

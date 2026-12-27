@@ -30,6 +30,7 @@ export function journal(p,book,car,controls,plan,root=document) {
   const en=()=>data.lang==='en';
   const tr=(e,a)=>en()?e:a;
   const title=id=>({
+    sundial:tr('Sundial Court','فناء المزولة'),
     archive:tr('Lost Letters','الرسائل المفقودة'),
     library:tr('Story Library','مكتبة القصص'),
     pantry:tr('China cupboard','خزانة الأواني'),
@@ -68,6 +69,7 @@ export function journal(p,book,car,controls,plan,root=document) {
   }
   function show(id){
     controls.stop();
+    editor.dial=id==='sundial'?{open:false,model:false}:null;
     editor.archive=id==='archive'?archiveView(data.archive):null;
     editor.court=id==='fountain'?{detail:'court',ready:false}:null;
     editor.reader=id==='library'?{}:null;
@@ -148,7 +150,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       button(tr('Tray & flowers','الصينية والورد'),()=>show('belongings'),actions);
       button(tr('Guest saves','ملفات الضيفات'),()=>show('guests'),actions);
       const g=grid();
-      for(const id of ['desk','school','guest','suite','telescope','fountain','bridge','lanterns','swing','pantry','library','archive',...Object.keys(tables)]){
+      for(const id of ['desk','school','guest','suite','telescope','fountain','bridge','lanterns','sundial','swing','pantry','library','archive',...Object.keys(tables)]){
         if(id==='guest'&&controls.friend.following){
           button(title(id),()=>show('guest'),g);continue;
         }
@@ -266,7 +268,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     if(step||car.active)return;
     const id=near(p);if(!id)return;
     if(id==='school')round=schoolRound(data);
-    if(id==='lanterns')editor.pot=Math.max(0,Math.min(4,Math.round((p.x+13.88)/1.09)));
+    if(id==='lanterns')editor.pot=Math.max(0,Math.min(7,Math.round((p.x+11.7)/.69+3.5)));
     show(id);
   }
   $('guide').onclick=$('place').onclick=()=>{if(!car.active)show('guide')};
@@ -277,7 +279,9 @@ export function journal(p,book,car,controls,plan,root=document) {
   card.onclick=e=>{if(e.target===card){
     const r=card.getBoundingClientRect();
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){
-      if(step==='library'&&controls.read(e,editor.reader))draw();
+      if(step==='sundial'){
+        if(controls.touchDial(e,editor.dial)){save();draw()}
+      }else if(step==='library'&&controls.read(e,editor.reader))draw();
       else if(editor.draft?.id==='tray'){controls.positionTray(editor.draft,e);draw()}
       else leave();
     }
@@ -292,7 +296,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     if(p.floor===0&&p.z>17)room=tr('Rose Court','فناء الورد');
     if(p.floor===2&&p.z>17)room=tr('Balcony','الشرفة');
     if(p.floor===3){
-      room=n==='lanterns'?title('lanterns'):p.z>17?title('bridge'):p.z< -2?room:tr('Tower walk','ممشى الأبراج');
+      room=n==='sundial'||n==='lanterns'?title(n):p.z>17?title('bridge'):p.z< -2?room:tr('Tower walk','ممشى الأبراج');
     }
     if(n==='archive'||n==='pantry'||n==='library'||Object.hasOwn(tables,n))room=title(n);
     label('room',car.active?title('lift'):room);
