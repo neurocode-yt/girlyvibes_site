@@ -1,3 +1,4 @@
+import { catalog } from "./fittings.js?v=detail1";
 import { createArrival } from "./arrival.js?v=1";
 
 const screen = document.querySelector("#welcome");
@@ -41,21 +42,20 @@ async function openRoom() {
   const arrival = createArrival(screen, tr);
   const salon = new Image();
   salon.src = "./room/salon.png";
-  const [game] = await Promise.all([
-    ready(import("./game.js?v=tiles1"), 10),
-    ready(import("../dress-up/catalog.js?v=44"), 18),
+  const [game, index] = await Promise.all([
+    ready(import("./game.js?v=detail1"), 10),
+    ready(catalog(), 18),
     ready(import("../dress-up/shoe-fit.js?v=1"), 4),
     ready(salon.decode(), 8),
   ]);
   step.textContent = tr("Putting on your outfit…", "نجهّز إطلالتك…");
   const room = await game.startRoom({
-    layer: (count) => advance(35 / count),
+    layer: (count) => advance(45 / count),
     cards: () => advance(8),
-    music: () => advance(10),
     dressed: () => {
       if (!failed) step.textContent = tr("Adding the finishing touches…", "نضيف اللمسات الأخيرة…");
     },
-  }, salon);
+  }, salon, index);
   await document.fonts.ready;
   // Give the first dressed frame a chance to paint under the curtain.
   await frame();

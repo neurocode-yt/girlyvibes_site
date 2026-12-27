@@ -6,29 +6,33 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="/favicon.svg" />
     <title>Girly Vibes · Dressing Room</title>
-    <!-- Start the opening look while the wardrobe index downloads. -->
-    <link
-      rel="preload"
-      as="image"
-      href="./dress-up/assets/skin-tones/1 (2).webp"
-      fetchpriority="high"
-    />
-    <link
-      rel="preload"
-      as="image"
-      href="./dress-up/assets/skin-tones/1.webp"
-      fetchpriority="high"
-    />
-    <link
-      rel="preload"
-      as="image"
-      href="./dress-up/assets/original-wardrobe/tops-dresses/blue-puff.webp"
-    />
-    <link
-      rel="preload"
-      as="image"
-      href="./dress-up/assets/original-wardrobe/bottoms/blue-plaid-mini.webp"
-    />
+    <link rel="preload" as="fetch" href="./room/fits/index.json" crossorigin />
+    <link rel="modulepreload" href="./room/welcome.js?v=detail1" />
+    <link rel="modulepreload" href="./dress-up/shoe-fit.js?v=1" />
+    <script>
+      // Returning players can be wearing a different tone and a saved dress.
+      // Reserve early bandwidth for the outfit they will actually see.
+      let savedLook;
+      try {
+        savedLook = JSON.parse(localStorage.getItem("gv-dressing-room-outfit-v1"));
+      } catch {}
+      if (!savedLook?.pieces) {
+        for (const path of [
+          "skin-tones/1 (2).webp",
+          "skin-tones/1.webp",
+          "original-wardrobe/tops-dresses/blue-puff.webp",
+          "original-wardrobe/bottoms/blue-plaid-mini.webp",
+          "original-wardrobe/socks/white-ruffle-cuff-knee-socks.webp",
+          "original-wardrobe/footwear/black-patent-strap-mary-janes.webp",
+        ]) {
+          const hint = document.createElement("link");
+          hint.rel = "preload";
+          hint.as = "image";
+          hint.href = "./dress-up/assets/" + path;
+          document.head.append(hint);
+        }
+      }
+    </script>
     <link rel="preload" as="image" href="./room/salon.png" />
     <link
       rel="preload"
@@ -37,8 +41,7 @@
       href="/fonts/dancing-script-latin-700-normal.woff2"
       crossorigin
     />
-    <link rel="modulepreload" href="./dress-up/catalog.js?v=44" />
-    <link rel="modulepreload" href="./room/game.js?v=tiles1" />
+    <link rel="modulepreload" href="./room/game.js?v=detail1" />
     <link rel="stylesheet" href="./room/room.css?v=tiles1" />
     <link rel="stylesheet" href="./room/welcome.css?v=arrival1" />
     <link rel="stylesheet" href="./dress-up/feedback.css?v=1" />
@@ -176,7 +179,7 @@
       </aside>
     </main>
     <script type="module">
-      import("./room/welcome.js?v=tiles1").catch(() => {
+      import("./room/welcome.js?v=detail1").catch(() => {
         const ar = new URLSearchParams(location.search).get("lang") === "ar";
         document.querySelector("#step").textContent = ar
           ? "تعذّر فتح الغرفة"

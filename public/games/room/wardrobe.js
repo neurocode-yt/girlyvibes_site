@@ -1,3 +1,4 @@
+import { fitted } from "./fittings.js?v=detail1";
 import { hairLayers } from "./hair.js?v=3";
 import { carriedBag } from "./bag-light.js?v=1";
 import { sleeveFor } from "./arm.js?v=arm7";
@@ -67,6 +68,7 @@ function print(g, item, image) {
   }
 }
 export async function thumbnail(item) {
+  item = await fitted(item);
   const image = new Image();
   if (item.group === "shoes") {
     const { href } = await window.studioFootwear.preview({
@@ -522,23 +524,29 @@ function addBag(parts, look, image, forearm) {
 }
 
 export async function dress(tone, look, onLayer) {
-  const { tops, bottoms, dresses, socks } = look;
-  // The fitting pass annotates a disposable shoe layer. Keep the source
-  // catalogue and its wardrobe thumbnails independent of the selected tone.
-  const shoes = look.shoes ? { ...look.shoes } : null;
-  const stack = [socks, shoes, ...(dresses ? [dresses] : [bottoms, tops])].filter(Boolean);
-  const files = [tone.image, tone.preview, ...stack.map((x) => x.file)];
-  if (look.bags) files.push(look.bags.file);
   const { hair } = look;
+  const slots = ["socks", "shoes", ...(look.dresses ? ["dresses"] : ["bottoms", "tops"])];
+  const files = [tone.image, tone.preview];
+  for (const slot of slots) if (look[slot]) files.push(look[slot].file);
+  if (look.bags) files.push(look.bags.file);
   if (hair) files.push(hair.file);
   if (hair?.backFile) files.push(hair.backFile);
-  const [skin, head, ...images] = await Promise.all(
-    files.map(async (file) => {
+  // Start contours and artwork together. Fit only the active pieces, and
+  // never annotate the catalog records used by the shop or saved looks.
+  const [decoded, garments] = await Promise.all([
+    Promise.all(files.map(async (file) => {
       const image = await load(file);
       onLayer?.(files.length);
       return image;
-    }),
-  );
+    })),
+    Promise.all(slots.map((slot) => fitted(look[slot]))),
+  ]);
+  const [skin, head, ...images] = decoded;
+  const [socks, footwear, lower, tops] = garments;
+  const shoes = footwear ? { ...footwear } : null;
+  const dresses = look.dresses ? lower : null;
+  const bottoms = dresses ? null : lower;
+  const stack = [socks, shoes, lower, tops].filter(Boolean);
   const hairBack = hair?.backFile && images.pop();
   const hairFront = hair && images.pop();
   const bagImage = look.bags && images.pop();

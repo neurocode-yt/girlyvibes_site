@@ -1,5 +1,5 @@
 import { armMesh, elbowFrame, softwareArm, xs, ys } from "./arm.js?v=arm7";
-import { W, H, leftGrip } from "./wardrobe.js?v=wardrobe2";
+import { W, H, leftGrip } from "./wardrobe.js?v=detail1";
 import { handTile, wrist } from "./hand.js?v=arm5";
 import { blinkPatch, eyeTile } from "./blink.js?v=1";
 import { hairMotion, hairShader } from "./hair-motion.js?v=2";
@@ -253,7 +253,11 @@ void main(){
   // derivatives there would sample a distant mip, leaking through
   // the border. Filter at the actual painted resolution of the doll.
   vec2 sampleAt=piece==7 ? vec2(tex.x,(tex.y+mouth)/${lipFrames}.) : tex;
-  vec4 ink=textureLod(paint,sampleAt,log2(float(textureSize(paint,0).x)/(bounds.z*scale)));
+  // A fractional mip bias keeps fine stitches and patterns readable when
+  // downsampling fabric. Do not sharpen skin, hair or the animated mouth.
+  float lod=log2(float(textureSize(paint,0).x)/(bounds.z*scale));
+  bool fabric=piece==0||piece==2||piece==3||piece==4;
+  vec4 ink=textureLod(paint,sampleAt,fabric ? max(0.,lod-.32) : lod);
   if(piece==9){
     float value=dot(ink.rgb,vec3(.25,.6,.15));
     float sheen=smoothstep(.04,.57,value)*(1.-smoothstep(.78,1.,value));
@@ -532,6 +536,7 @@ function canvasRenderer(canvas) {
     },
     draw(scale, floorY, centerX, bones, body, hem, wind, blink, lift, reach, mouth, palm, hair) {
       g.resetTransform();
+      g.imageSmoothingQuality = "high";
       g.clearRect(0, 0, canvas.width, canvas.height);
       g.translate(canvas.width / 2, floorY);
       g.scale(scale, scale);

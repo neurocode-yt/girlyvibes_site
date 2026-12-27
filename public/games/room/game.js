@@ -5,14 +5,14 @@ import { birthdayScene } from "./birthday.js?v=party1";
 import { createSoundtrack } from "./sound.js?v=welcome1";
 import { collection } from "./collection.js?v=bags1";
 import { readOutfit, removable, resolveOutfit, saveOutfit } from "./outfit.js";
-import { downloadPortrait } from "./portrait.js?v=wardrobe2";
+import { downloadPortrait } from "./portrait.js?v=detail1";
 import { shelves } from "./shelves.js?v=bags1";
-import { dress, headFor, portraitFor, thumbnail, hairCard, load, H, W } from "./wardrobe.js?v=wardrobe2";
+import { dress, headFor, portraitFor, thumbnail, hairCard, load, H, W } from "./wardrobe.js?v=detail1";
 import { hairColors } from "./hair.js?v=3";
 import { bagCard } from "./bag-light.js?v=1";
 import { createVanity } from "../dress-up/vanity.js?v=blink1";
 import { makeupName } from "../dress-up/looks.js?v=1";
-import { createModel } from "./front.js?v=wardrobe2";
+import { createModel } from "./front.js?v=detail1";
 import { lensChoices, lensCard } from "../dress-up/lenses.js?v=1";
 import { pose, durations } from "./motion.js?v=arm5";
 const $ = (s) => document.querySelector(s);
@@ -139,21 +139,58 @@ let model,
 const preview = new Map();
 const colors = hairColors(tr);
 const closeTab = (key) => key === "lenses" || key === "makeup" || key === "hair";
-let bagDetail = false;
-const bagZoom = $("#bag-zoom");
-function setBagDetail(active) {
-  bagDetail = active;
-  bagZoom.setAttribute("aria-pressed", String(active));
-  bagZoom.innerHTML = icon(active ? "bagOut" : "bagIn");
+// Cache the painted extent of an outfit, including split cuffs and footwear.
+// This small readback happens only on a request for a close-up.
+const detailBoxes = new WeakMap();
+function detailBox(parts, key) {
+  let byTab = detailBoxes.get(parts);
+  if (!byTab) detailBoxes.set(parts, (byTab = new Map()));
+  if (byTab.has(key)) return byTab.get(key);
+  const c = document.createElement("canvas");
+  c.width = Math.ceil(W / 4);
+  c.height = Math.ceil(H / 4);
+  const pen = c.getContext("2d", { willReadFrequently: true });
+  pen.scale(c.width / W, c.height / H);
+  for (const part of parts) {
+    const cuff = (key === "tops" || key === "dresses") && part.kind === "sleeve";
+    if (part.kind === key || cuff) pen.drawImage(part.map, ...(part.bounds ?? [0, 0, W, H]));
+  }
+  const pixels = pen.getImageData(0, 0, c.width, c.height).data;
+  let l = c.width, r = 0, t = c.height, b = 0;
+  for (let i = 3; i < pixels.length; i += 4) {
+    if (pixels[i] < 8) continue;
+    const x = (i >> 2) % c.width, y = Math.floor((i >> 2) / c.width);
+    l = Math.min(l, x);
+    r = Math.max(r, x + 1);
+    t = Math.min(t, y);
+    b = Math.max(b, y + 1);
+  }
+  const box = r <= l ? [W / 2, H / 2, W, H] : [
+    (l + r) * W / (2 * c.width), (t + b) * H / (2 * c.height),
+    (r - l) * W / c.width + 64, (b - t) * H / c.height + 66,
+  ];
+  byTab.set(key, box);
+  return box;
+}
+const canZoom = (outfit) => !!outfit?.[tab] && !closeTab(tab) &&
+  !(outfit.dresses && (tab === "tops" || tab === "bottoms"));
+let detailActive = false;
+const detailButton = $("#bag-zoom");
+function setDetail(active) {
+  detailActive = active;
+  detailButton.setAttribute("aria-pressed", String(active));
+  detailButton.innerHTML = icon(active ? "bagOut" : "bagIn");
   label(
-    bagZoom,
-    active ? tr("Show full outfit", "عرض الإطلالة كاملة") : tr("Zoom in on bag", "تكبير الحقيبة"),
+    detailButton,
+    active ? tr("Show full outfit", "عرض الإطلالة كاملة") :
+      tab === "bags" ? tr("Zoom in on bag", "تكبير الحقيبة") :
+      tr("Zoom in on clothing", "تكبير تفاصيل الملابس"),
   );
 }
-setBagDetail(false);
-bagZoom.onclick = () => {
+setDetail(false);
+detailButton.onclick = () => {
   if (stage.dataset.emote) stopMotion();
-  setBagDetail(!bagDetail);
+  setDetail(!detailActive);
   resize();
 };
 let comparing = false;
@@ -257,7 +294,7 @@ function stopMotion() {
   stage.removeAttribute("data-waiting");
   for (const btn of emotes.children) btn.setAttribute("aria-pressed", "false");
   effects.replaceChildren();
-  if (party || closeTab(tab) || bagDetail) resize();
+  if (party || closeTab(tab) || detailActive) resize();
   else repaint();
 }
 document.addEventListener("visibilitychange", () => {
@@ -343,7 +380,7 @@ function play(key) {
     if (!$("#party").childElementCount)
       birthdayScene($("#party"), tr("Happy Birthday!", "عيد ميلاد سعيد!"));
     resize();
-  } else if (closeTab(tab) || bagDetail) resize();
+  } else if (closeTab(tab) || detailActive) resize();
   stop.disabled = false;
   emotes.querySelector('[data-move="' + key + '"]').setAttribute("aria-pressed", "true");
   waiting = true;
@@ -364,6 +401,10 @@ for (const [key, name] of Object.entries(names)) {
       ? tr("Birthday · Sung by CHiAKi (DiffSinger)", "ميلاد · غناء CHiAKi (DiffSinger)")
       : name,
   );
+  // Only fetch a soundtrack when its action is targeted.
+  const warm = () => { if (enabled && !navigator.connection?.saveData) sound.warm(key); };
+  btn.addEventListener("pointerdown", warm);
+  btn.addEventListener("focus", warm);
   btn.onclick = () => play(key);
   emotes.append(btn);
 }
@@ -384,9 +425,12 @@ function repaint(now = performance.now()) {
 let camera,
   cameraFrame;
 function resize() {
-  const density = Math.min(2, Math.max(devicePixelRatio || 1, 1.5));
   const width = stage.clientWidth;
   const height = stage.clientHeight;
+  // Resolve fine embroidery on high-DPI phones without allocating a
+  // tablet-sized 3x canvas. Keep the original ceiling for large displays.
+  const budget = Math.sqrt(1650000 / Math.max(1, width * height));
+  const density = Math.min(Math.max(2, Math.min(3, budget)), Math.max(devicePixelRatio || 1, 1.5));
   // Reserve the dock before the first frame. The scale stays identical
   // through every pose, even on a narrow phone with the wardrobe open.
   const dock = stage.querySelector("#emotes");
@@ -412,12 +456,18 @@ function resize() {
   // Keep the eyes between the controls. Magnify the native head texture,
   // never the already rasterized full-length view.
   const close =
-    (closeTab(tab) || bagDetail) &&
+    (closeTab(tab) || detailActive) &&
     !document.querySelector("main").inert &&
     !$("aside").hidden &&
     !stage.dataset.emote;
   let target = [artHeight, foot, W / 2];
-  if (close && bagDetail) {
+  if (close && detailActive && tab !== "bags" && worn) {
+    const [x, y, span, depth] = detailBox(worn.parts, tab);
+    const side = width <= 540 ? 96 : 36;
+    const inset = width > 540 ? Math.max(0, 70 - top) : 0;
+    const scale = Math.min((room - inset) / depth, (width - side) / span, 1.65);
+    target = [H * scale, top + (room + inset) / 2 + (H - y) * scale, x];
+  } else if (close && detailActive) {
     // A fixed camera preserves the relative sizes when comparing bags.
     const scale = Math.min(room / 631, width / 565, 1.42);
     target = [H * scale, top + room * 0.5 + (H - 1006) * scale, 728];
@@ -478,7 +528,7 @@ window.addEventListener("keydown", (e) => {
   if (document.querySelector(".pw-checkout[open]")) return;
   if (e.key === "Escape" && stage.dataset.emote) stopMotion();
   else if (e.key === "Escape" && $("aside").hidden) focusRoom();
-  else if (e.key === "Escape" && bagDetail) bagZoom.click();
+  else if (e.key === "Escape" && detailActive) detailButton.click();
 });
 function refresh() {
   const selectedLook = worn?.look ?? look;
@@ -491,7 +541,8 @@ function refresh() {
   }
   for (const btn of document.querySelectorAll("[data-tone]"))
     btn.setAttribute("aria-pressed", String(btn.dataset.tone === (worn?.tone ?? tone).id));
-  bagZoom.hidden = tab !== "bags" || !selectedLook.bags;
+  detailButton.hidden = !canZoom(selectedLook);
+  if (!detailButton.hidden) setDetail(detailActive);
   $("#clear").hidden = !removable.has(tab) || !selectedLook[tab];
   $("#clear").textContent =
     tab === "dresses" && !compact.matches ? tr("Wear separates", "قطعتان") : tr("Remove", "إزالة");
@@ -531,10 +582,10 @@ async function update(onLayer, control) {
     if (current !== version) return;
     model.wear(parts);
     const reframe =
-      (bagDetail && !look.bags) ||
+      detailActive ||
       (tab === "hair" && worn?.look.hair?.cut !== look.hair?.cut) ||
       Boolean(worn?.look.hair) !== Boolean(look.hair);
-    if (bagDetail && !look.bags) setBagDetail(false);
+    if (detailActive && !canZoom(look)) setDetail(false);
     worn = { ...requested, parts };
     if (!onLayer && !comparing) saveOutfit(tone, look, groups);
     if (reframe) resize();
@@ -708,9 +759,9 @@ filters.addEventListener(
   { passive: false },
 );
 function show(key, control) {
-  const cameraChange = closeTab(key) || closeTab(tab) || bagDetail;
-  if (key !== "bags") bagZoom.hidden = true;
-  if (bagDetail && key !== "bags") setBagDetail(false);
+  const cameraChange = closeTab(key) || closeTab(tab) || detailActive;
+  if (key !== tab) setDetail(false);
+  detailButton.hidden = closeTab(key);
   tab = key;
   if (closeTab(tab) && stage.dataset.emote) stopMotion();
   if (cameraChange) resize();
@@ -877,24 +928,12 @@ async function visibleCards() {
     );
   } while (first !== pieces.firstElementChild);
 }
-async function musicReady() {
-  if (!enabled || navigator.connection?.saveData) return;
-  // Keep the wardrobe playable even when the audio host is slow.
-  let timeout;
-  await Promise.race([
-    Promise.all(Object.keys(names).map((key) => sound.warm(key))),
-    new Promise((resolve) => {
-      timeout = setTimeout(resolve, 6000);
-    }),
-  ]);
-  clearTimeout(timeout);
-}
-export async function startRoom(progress, salon) {
+export async function startRoom(progress, salon, index = window.GIRLY_VIBES_CATALOG) {
   download.onclick = () => downloadLook(salon);
   model = createModel(canvas);
   new ResizeObserver(resize).observe(stage);
   resize();
-  ({ groups, tones } = collection(window.GIRLY_VIBES_CATALOG, tr));
+  ({ groups, tones } = collection(index, tr));
   groups.hair = colors.flatMap(({ items }) => items);
   groups.lenses = lensChoices(tr);
   for (const [key, [name, color]] of Object.entries(categories)) {
@@ -949,7 +988,6 @@ export async function startRoom(progress, salon) {
       progress.dressed();
       return layers;
     }),
-    musicReady().then(progress.music),
     visibleCards().then(progress.cards),
   ]);
   function motionChanged() {
