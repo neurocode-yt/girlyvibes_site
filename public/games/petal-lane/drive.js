@@ -63,31 +63,79 @@ const ScenicDrive=(()=>{
     return {x:g.x-(g.r-offset)*Math.cos(a),d:g.d+(g.r-offset)*Math.sin(a)+Math.max(0,s-arc),
       y:Math.min(1,s/arc)*g.top,a};
   }
+  // Ramp coordinates are distance along the centre line and signed offset.
+  // Keep the heading relative to the road so the wheels can carve a line
+  // across the ramp without confusing the two overlapping floors.
   function join(c,level,down){
-    const facing=Math.cos(c.yaw)<0?Math.PI:0;
-    c.ramp={s:down?total:0,level,facing,offset:clamp(c.x-(g.x-g.r),-4,4)};
-    c.speed=clamp(c.speed,-6,10);
-    c.air=c.vy=c.slide=c.rate=c.slip=c.hand=c.spin=0;c.drifting=false;c.deck=false;
+    const facing=Math.cos(c.course)<0?Math.PI:0;
+    const angle=Math.atan2(Math.sin(c.course-facing),Math.cos(c.course-facing));
+    const s=down?total+Math.min(0,c.d-level-g.bridge):Math.max(0,c.d-level-g.d);
+    c.ramp={s,level,facing,angle:clamp(angle,-.85,.85),offset:clamp(c.x-(g.x-g.r),-5.4,5.4)};
+    c.air=c.vy=c.slip=c.hand=c.spin=0;c.drifting=false;c.deck=false;
+    recordSlide(c,0);
   }
   function climb(c,dt,input){
-    const r=c.ramp,sign=input.reverse?-1:1,old=c.speed;
-    c.braking=!!input.brake;
-    const accel=input.brake?-9:input.gas?3.7:-1.7;
-    c.speed=sign*clamp(Math.abs(old)+accel*dt,0,sign<0?6:10);
-    c.throttle=input.brake?0:input.gas;
-    const travel=c.speed*dt,ds=travel*Math.cos(r.facing);
+    const r=c.ramp,old=c.speed,v=Math.abs(old),dir=input.reverse?-1:1;
+    const facing=Math.cos(r.facing),turn=clamp(input.turn,-1,1);
+    const brake=!!input.brake||old*dir<-.15;
+    const gas=!!input.gas&&!brake,rolling=gas?dir:Math.sign(old)||dir;
+    const curved=r.s<arc,rad=g.r-r.offset;
+    const slope=curved?g.top/(g.end*rad):0;
+    const grade=slope*facing*Math.cos(r.angle);
+    c.throttle=damp(c.throttle,+gas,gas?11:16,dt);
+    if(c.boost>.24)c.lockout=false;
+    c.boosting=!!(gas&&input.boost&&dir>0&&c.boost>0&&!c.lockout&&!c.cooldown);
+    c.boost=clamp(c.boost+(c.boosting?-.28:.055)*dt,0,1);
+    if(!c.boost)c.lockout=true;
+    const thrust=(dir<0?6:input.sport?11.9:8)/(1+.01*v)+(c.boosting?7:0);
+    const drive=gas?thrust*c.throttle*(c.shift>.062?.36:1):0;
+    const resistance=.4+.004*v*v+(gas?0:.46);
+    let accel=drive-resistance-rolling*9.81*grade-(brake?18:0);
+    // Cornering load rises with v²/r. Brake progressively before a bend,
+    // then accelerate along the straight bridge. Keep momentum on entry.
+    const grip=c.boosting?14:input.sport?11.8:9.4;
+    const bendSpeed=Math.sqrt(grip*rad);
+    const approach=Math.sqrt(bendSpeed*bendSpeed+30*Math.max(0,r.s-arc));
+    const limit=rolling<0?8.5:curved?bendSpeed:rolling*facing<0?Math.min(23,approach):c.boosting?28:22;
+    if(gas||v>limit)accel=Math.min(accel,Math.max(-19,(limit-v)*3.5));
+    c.braking=brake||accel< -4;
+    c.speed=rolling*Math.max(0,v+accel*dt);
+    if(!gas&&Math.abs(c.speed)<.09)c.speed=0;
+    const speed=Math.abs(c.speed),travel=c.speed*dt;
+    // Feed forward the wheel angle of the bend. Wheel input changes yaw,
+    // and the resulting velocity, rather than the button, changes offset.
+    const centre=input.assist===false?0:clamp(r.offset*.115,-.47,.47);
+    const aim=rolling*clamp(turn*(input.steering??1)*.42-facing*centre,-.58,.58);
+    const tangent=facing*Math.cos(r.angle);
+    const curvature=(curved?tangent/rad:0)+rolling*(aim-r.angle)*4.6/Math.max(4,speed);
+    c.steer=damp(c.steer,clamp(Math.atan(wheelbase*curvature),-.56,.56),14,dt);
+    const maxRate=18/Math.max(1,speed);
+    c.rate=clamp(c.speed*Math.tan(c.steer)/wheelbase,-maxRate,maxRate);
+    const a=Math.min(r.s,arc)/g.r;
+    const ds=travel*tangent*(curved?g.r/rad:1)/Math.hypot(1,slope);
     r.s=clamp(r.s+ds,0,total);
-    r.offset=clamp(r.offset+input.turn*travel*.34,-g.half+2,g.half-2);
+    const offset=r.offset+travel*facing*Math.sin(r.angle);
+    const rail=g.half-1.55;
+    r.offset=clamp(offset,-rail,rail);
     const p=path(r.s,r.offset);
-    c.x=p.x;c.d=p.d+r.level;c.y=p.y;
-    c.yaw=c.course=p.a+r.facing;
-    c.steer=damp(c.steer,(r.s<arc?Math.cos(r.facing)*.1:0)+input.turn*.15,6,dt);
-    c.tilt=damp(c.tilt,r.s<arc?Math.cos(r.facing)*Math.atan(g.top/arc):0,9,dt);
-    c.pitch=c.bank=c.roll=c.impact=0;
+    r.angle=clamp(r.angle+c.rate*dt-(p.a-a),-1.12,1.12);
+    if(r.offset!==offset){
+      // Scrub speed once on contact and shed outward velocity. A held
+      // arrow may run along the rail but cannot pin the car in place.
+      if(Math.abs(r.angle)>.12&&!c.cooldown)impact(c,.79);
+      r.angle=0;c.steer=curved?Math.atan(wheelbase*facing/rad):0;
+    }
+    c.x=p.x;c.d=p.d+r.level;c.vy=(p.y-c.y)/dt;c.y=p.y;
+    c.yaw=c.course=p.a+r.facing+r.angle;
+    c.tilt=damp(c.tilt,Math.atan(grade),12,dt);
+    c.bank=damp(c.bank,Math.atan(-slope*facing*Math.sin(r.angle)),12,dt);
+    c.roll=damp(c.roll,clamp(c.speed*c.rate*.004,-.07,.07),8,dt);
+    c.pitch=damp(c.pitch,clamp((c.speed-old)/dt*.004,-.061,.045),8,dt);
+    c.impact=damp(c.impact,0,10,dt);
     c.travel+=Math.abs(travel);c.wheel=(c.wheel-travel/radius)%(2*Math.PI);
     if((r.s===total&&ds>0)||(r.s===0&&ds<0)){
-      c.deck=r.s===total;c.ramp=null;
-      c.throttle=0;c.d+=Math.sign(ds)*.02;
+      c.deck=r.s===total;c.ramp=null;c.vy=0;
+      c.d+=Math.sign(ds)*.02;
     }
   }
   const signX=lanes*width*.5+10;
@@ -172,6 +220,7 @@ const ScenicDrive=(()=>{
     const [x,d]=sites[site];
     const deck=site==='sky',rush=site==='rush',beast=site==='beast';
     return {x,d,beast,rush,highway:beast||rush,lateral:0,tapSide:0,tapTime:0,tapLane:null,
+      driftHold:0,driftSide:0,circling:false,
       gear:1,shift:0,shifts:0,rpm:950,boost:1,boosting:false,lockout:false,
       slip:0,hand:0,spin:0,hit:0,hits:0,cooldown:0,deck,ramp:null,y:deck?g.top:height(x,d),vy:0,speed:0,throttle:0,yaw:heading(d),course:heading(d),steer:0,rate:0,wheel:0,
       tilt:0,bank:0,pitch:0,roll:0,travel:0,braking:false,drifting:false,
@@ -188,6 +237,40 @@ const ScenicDrive=(()=>{
     const kmh=Math.abs(c.speed)*3.6;
     return c.highway?Math.floor(kmh):Math.round(kmh);
   }
+  // Once the tyres have scrubbed enough speed, turn the velocity vector
+  // itself. Use its midpoint to integrate a continuous, reversible arc.
+  function tightTurn(c,dt,turn,drift,response,bound){
+    const prev=c.course;
+    if(drift){
+      const r=6.4/(1+.72*(response-1));
+      c.rate=damp(c.rate,turn*Math.min(2.6,c.speed/r),12,dt);
+      c.course+=c.rate*dt;
+    }else{
+      // Take the shortest route back to the forward tangent. Do not snap
+      // the body or camera when the player releases halfway around a donut.
+      const error=Math.atan2(Math.sin(prev),Math.cos(prev));
+      const step=clamp(-error,-3.4*dt,3.4*dt);
+      c.rate=step/dt;c.course+=step;
+      if(Math.abs(error)<.002)c.circling=false;
+    }
+    const mid=(prev+c.course)*.5;
+    const x=c.x+c.speed*dt*Math.sin(mid);
+    c.x=clamp(x,-bound,bound);
+    c.d+=c.speed*dt*Math.cos(mid);
+    if(x!==c.x){
+      // A switched figure eight can reach the rail. Deflect the velocity
+      // inward and let the driver continue the turn from there.
+      c.course=-Math.sign(x)*Math.max(.32,Math.abs(Math.atan2(Math.sin(c.course),Math.cos(c.course))));
+      impact(c,.82);
+    }
+    if(!c.circling)c.course=c.rate=0;
+    c.lateral=c.speed*Math.sin(c.course);
+    c.slip=damp(c.slip,drift?.82*turn:0,drift?8:11,dt);
+    c.yaw=c.course+c.slip;
+    c.steer=damp(c.steer,drift?turn*.42:0,13,dt);
+    c.roll=damp(c.roll,clamp(c.speed*c.rate*.003,-.06,.06),8,dt);
+    c.tapLane=null;c.tapSide=0;c.tapTime=0;
+  }
   // The two expressways share a flat surface and lateral motion. Traffic
   // Rush has shorter gearing and reserves its last 80 km/h for nitro.
   function highwayStep(c,dt,input){
@@ -197,27 +280,61 @@ const ScenicDrive=(()=>{
     c.hit=damp(c.hit,0,7,dt);
     const dir=input.reverse?-1:1,brake=!!input.brake||old*dir<-.15;
     const gas=!!input.gas&&!brake;
+    const turn=clamp(input.turn,-1,1),response=input.steering??1;
+    const sliding=c.beast&&!!input.drift&&!!turn&&dir>0&&!brake;
+    if(!sliding||Math.sign(turn)!==c.driftSide)c.driftHold=0;
+    if(sliding)c.driftHold+=dt;
+    c.driftSide=sliding?Math.sign(turn):0;
     c.braking=brake;
     c.throttle=damp(c.throttle,+gas,gas?14:18,dt);
     if(c.boost>.24)c.lockout=false;
-    c.boosting=!!(input.boost&&gas&&dir>0&&!c.lockout&&c.boost>0&&(speed<limit||c.rush)&&!c.cooldown);
+    c.boosting=!!(input.boost&&gas&&dir>0&&!sliding&&!c.circling&&!c.lockout&&c.boost>0&&(speed<limit||c.rush)&&!c.cooldown);
     c.boost=clamp(c.boost+dt*(c.boosting?-.28:.06),0,1);
     if(!c.boost)c.lockout=true;
     const power=c.rush?17-9*fraction:34-12*fraction**1.3;
     const thrust=dir<0?7:power*(c.boosting?1.65:1)*(c.shift>.07?.48:1);
     const drag=c.rush?3+8*fraction:4+24*fraction;
-    const accel=brake?-(c.rush?29+18*fraction:38+142*fraction):gas?thrust*c.throttle:-drag;
+    let accel=brake?-(c.rush?29+18*fraction:38+142*fraction):gas?thrust*c.throttle:-drag;
+    if(sliding){
+      // A flick gives a high-speed powerslide. Sustained lock trades speed
+      // for a tighter radius. Countersteering keeps the fast slide alive.
+      const scrub=THREE.MathUtils.smoothstep(c.driftHold,.56,1.16);
+      const target=gas?12.8:0;
+      const decel=clamp((target-speed)*4,-94-.32*speed,22);
+      const mix=c.circling||speed<21?1:scrub;
+      accel+=(decel-accel)*mix;
+    }else if(c.circling&&!brake)accel=Math.min(0,accel);
     const cap=c.rush&&!c.boosting?Math.max(320/3.6,speed-13*dt):limit;
     c.speed=(brake?Math.sign(old):dir)*clamp(speed+accel*dt,0,brake||dir>0?cap:9);
     if(!c.speed)c.throttle=0;
 
     // At 2,000 km/h a fixed steering angle would cross the entire road in
     // one turn. Limit sideways speed instead and feather it near the rails.
-    const v=Math.abs(c.speed),turn=clamp(input.turn,-1,1),response=input.steering??1;
+    const v=Math.abs(c.speed);
     const drift=!!input.drift&&!!turn&&c.speed>5&&!brake;
     c.hand=damp(c.hand,drift?Math.abs(turn):0,drift?10:8,dt);
     const maxSide=Math.min(.58*v,(c.rush?11+5*fraction:14+8*fraction)*response*(1+.32*c.hand));
     const bound=(c.rush?rushEdge:beastEdge)-width/2;
+    if(sliding&&v>5&&v<16&&c.driftHold>.22&&bound-c.driftSide*c.x>17){
+      if(!c.circling)c.rate=0;
+      c.circling=true;
+    }
+    if(c.circling){
+      tightTurn(c,dt,turn,drift,response,bound);
+    }else{
+      laneMotion(c,dt,input,turn,maxSide,bound,brake,sliding);
+    }
+    const dist=c.speed*dt;
+    c.travel+=Math.abs(dist);
+    c.drifting=c.hand>.1&&Math.abs(c.slip)>.16&&c.speed>5&&!brake&&(c.beast||Math.abs(c.lateral)>.5);
+    recordSlide(c,dist);
+    c.wheel=(c.wheel-dist/radius)%(2*Math.PI);
+    c.spin=(c.spin-11*c.hand*c.throttle*dt/radius)%(2*Math.PI);
+    c.pitch=damp(c.pitch,clamp((c.speed-old)/dt*.0012,-.05,.04),8,dt);
+    transmission(c,dt);
+  }
+  function laneMotion(c,dt,input,turn,maxSide,bound,brake,sliding){
+    const v=Math.abs(c.speed);
     // Capture a short tap before the finger lifts. A held turn, braking
     // or a slide hands control back immediately, even midway through a tap.
     // Keyboard/touch edges can both fall between two animation frames. Count
@@ -232,32 +349,32 @@ const ScenicDrive=(()=>{
     c.tapSide=turn;
     // Keep a tap that arrives with the accelerator. Lateral speed is still
     // limited by forward motion, so there is no sideways jump at launch.
-    if(c.tapTime>.19||brake||input.reverse||(!gas&&c.speed<4)||c.hand>.1||input.assist===false)c.tapLane=null;
+    if(c.tapTime>.19||brake||input.reverse||(!input.gas&&c.speed<4)||c.hand>.1||sliding||input.assist===false)c.tapLane=null;
     let target=turn*maxSide*Math.sign(c.speed);
-    if(!turn&&input.assist!==false){
+    if(sliding){
+      // Leave room for both rear tyres and a full loop. Ease the car away
+      // from the rail before rotating if the slide starts on the shoulder.
+      const k=c.driftSide;
+      target=k*clamp(1.25*(bound-21-k*c.x),-.72*maxSide,maxSide);
+    }else if(!turn&&input.assist!==false&&(!c.beast||c.hand<.08)){
       const lane=c.tapLane??(Math.floor((c.x+c.lateral*.08)/width)+.5)*width;
       target=clamp(6.6*(lane-c.x),-maxSide,maxSide);
     }
     if(target&&turn)target*=clamp((bound-Math.sign(target)*c.x)/3,0,1);
-    c.lateral=clamp(damp(c.lateral,target,turn?15:18,dt),-maxSide,maxSide);
+    const grip=c.beast&&c.hand>.08?(sliding?6:4.8):turn?15:18;
+    c.lateral=clamp(damp(c.lateral,target,grip,dt),-maxSide,maxSide);
     const dx=clamp(c.x+c.lateral*dt,-bound,bound)-c.x;
     c.x+=dx;
     const dist=c.speed*dt;
     c.d+=Math.sign(dist)*Math.sqrt(Math.max(0,dist*dist-dx*dx));
-    c.travel+=Math.abs(dist);
     const prev=c.course;
     c.course=dist?Math.asin(clamp(dx/dist,-1,1)):0;
     c.rate=(c.course-prev)/dt;
-    c.slip=damp(c.slip,turn*c.hand*.38*THREE.MathUtils.smoothstep(v,5,24),11,dt);
+    const angle=(c.beast?.76:.38)*THREE.MathUtils.smoothstep(v,5,c.beast?12:24);
+    c.slip=damp(c.slip,turn*c.hand*angle,c.beast?8:11,dt);
     c.yaw=c.course+c.slip;
     c.steer=damp(c.steer,turn*.34/(1+v*.058),14,dt);
-    c.drifting=c.hand>.1&&Math.abs(c.slip)>.16&&c.speed>5&&!brake&&Math.abs(dx)>.5*dt;
-    recordSlide(c,dist);
-    c.wheel=(c.wheel-dist/radius)%(2*Math.PI);
-    c.spin=(c.spin-11*c.hand*c.throttle*dt/radius)%(2*Math.PI);
     c.roll=damp(c.roll,clamp((target-c.lateral)*.006,-.055,.055),8,dt);
-    c.pitch=damp(c.pitch,clamp((c.speed-old)/dt*.0012,-.05,.04),8,dt);
-    transmission(c,dt);
   }
   function step(c,dt,input){
     if(!(dt>0))return;
@@ -295,6 +412,15 @@ const ScenicDrive=(()=>{
         const driftSpeed=(input.sport?12.8:10.8)+12*(1-magnitude);
         const drive=input.gas?clamp((driftSpeed-speed)*3.6,-18,11.5):-(6+speed*.17);
         dv+=(drive-dv)*c.hand;
+      }
+      // Slow into the garage using the remaining braking distance. This
+      // avoids the instantaneous speed cut when crossing onto the spiral.
+      if(!c.deck&&Math.abs(c.x-g.x+g.r)<g.half&&dir*sd>.82){
+        const remaining=g.d-(c.d-base(c.d));
+        if(remaining>0&&remaining<56){
+          const safe=Math.sqrt(13*13+28*remaining);
+          if(speed>safe){dv=Math.min(dv,-16);c.braking=true;}
+        }
       }
       if(speed>.15||push)dv-=dir*9.81*grade;
       c.speed=(brake?Math.sign(old):dir)*clamp(speed+dv*dt,0,Math.max(limit,speed-6*dt));

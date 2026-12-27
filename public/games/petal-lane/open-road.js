@@ -58,7 +58,7 @@ function createOpenRoad(renderer,canvas,input,clouds){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mobile=matchMedia('(pointer:coarse)').matches;
   const requestedSite=new URLSearchParams(location.search).get('site');
-  let firstSite=['beast','rush','drift','gates'].includes(requestedSite)?requestedSite:'road';
+  let firstSite=['beast','rush','drift','gates','garage'].includes(requestedSite)?requestedSite:'road';
   const E=RoadEvents, events=E.events;
   const title=id=>text(...events[id].name);
   const colours=[0xff6409,0xec195d,0x1ba8e6,0x95cd27,0xeeece6,0x292937];
@@ -200,8 +200,8 @@ function createOpenRoad(renderer,canvas,input,clouds){
     overlay.classList.remove('is-paused');resetCamera();model?.colour(colours[colour]);
     if(lite&&!car.highway)renderer.loadValley();
     if(car.rush)note(text('Tap to change lanes · Pass between two cars for a bonus','انقري لتغيير المسار · تجاوزي بين سيارتين لمكافأة'),6);
-    if(car.beast&&!run.next)note(mobile?text('Hold Go to reach 2,000 km/h','استمري بالضغط على انطلاق لبلوغ ٢٠٠٠ كم/س'):
-      text('Hold W or ↑ to reach 2,000 km/h','اضغطي باستمرار على W أو ↑ لبلوغ ٢٠٠٠ كم/س'),6);
+    if(car.beast&&!run.next)note(mobile?text('Go for 2,000 · Hold Drift + ← or → for circles','انطلاق لبلوغ ٢٠٠٠ · انزلاق مع سهم للدوران'):
+      text('W for 2,000 · Hold Space + ← or → for circles','W لبلوغ ٢٠٠٠ · المسافة مع سهم للدوران'),6);
     if(site==='drift')note(mobile?
       text('Hold Drift + ← or → for circles · Switch sides for an 8','اضغطي انزلاق مع سهم للدوران وبدّلي الاتجاه لرسم ٨'):
       text('Hold W + Space + A or D · Switch sides for a figure eight','اضغطي W والمسافة مع A أو D وبدّلي الاتجاه لرسم ٨'),8);
@@ -225,7 +225,7 @@ function createOpenRoad(renderer,canvas,input,clouds){
       weatherSurface(landscape.pavement,sky.uniforms,lamps);
       model=buildRoadster(world);markers=roadMarkers(world);
     }
-    if(firstSite==='drift')launch('road','drift');else launch(firstSite);
+    if(firstSite==='drift'||firstSite==='garage')launch('road',firstSite);else launch(firstSite);
     firstSite='road';draw(0);
   }
   function exit(){
@@ -329,7 +329,7 @@ function createOpenRoad(renderer,canvas,input,clouds){
       if(paused||e.button!==0)return;
       if(b.dataset.key==='back'||b.dataset.key==='gas')setAuto(false);
       if(audible)engine.start();
-      if(b.dataset.key==='boost'||b.dataset.key==='back'){
+      if((b.dataset.key==='boost'&&!car.beast)||b.dataset.key==='back'){
         driftMode=false;driftPointer=null;syncButtons();
       }
       steerPress(b.dataset.key);
@@ -417,7 +417,8 @@ function createOpenRoad(renderer,canvas,input,clouds){
     set(distance,(car.travel/1000).toFixed(2)+' km');
     const t=car.d-ScenicDrive.base(car.d), x=car.x-ScenicDrive.center(car.d);
     const offRoad=!ScenicDrive.paved(car.x,car.d);
-    const district=car.ramp?text('Spiral','المنحدر')+' '+Math.round(car.y/ScenicDrive.garage.top*100)+'%':
+    const bridge=car.ramp&&car.ramp.s>=ScenicDrive.arc;
+    const district=bridge?text('Sky bridge','جسر السطح'):car.ramp?text('Spiral','المنحدر')+' '+Math.floor(car.y/ScenicDrive.garage.top*100)+'%':
       car.deck?text('Sky garage','موقف السطح'):offRoad?
       text('Open fields','الحقول'):t>=10&&t<=270&&Math.abs(x)>ScenicDrive.edge(car.d)?
       x<0?text('Stunt park','ساحة القفز'):text('Sky garage','موقف السطح'):
@@ -450,7 +451,17 @@ function createOpenRoad(renderer,canvas,input,clouds){
     if(run.id==='speed')label=Math.round(Math.max(0,250-car.d))+' m';
     if(run.id==='jump')label=car.airDistance.toFixed(1)+' m';
     if(run.id==='parking')label=car.deck?text('Stop in the bay','توقفي في الموقف'):run.time.toFixed(1)+' s';
+    if(car.ramp&&run.id==='road')label=bridge?
+      Math.ceil(reverse?car.ramp.s-ScenicDrive.arc:ScenicDrive.total-car.ramp.s)+' m':
+      (car.vy<-.01?'↓ ':car.vy>.01?'↑ ':'')+car.y.toFixed(1)+' / '+ScenicDrive.garage.top+' m';
     set(status,label);
+    if(car.beast&&!run.next&&!car.drifting&&(driftPointer!==null||driftMode||pressed('drift'))){
+      note(text('Steer ← or → to slide · Keep holding for circles','اختاري سهمًا للانزلاق واستمري للدوران'),.45);
+    }
+    if(car.ramp&&Math.abs(car.speed)<1&&!reverse&&!car.braking){
+      note(mobile?text('Hold Go or tap Auto to climb','اضغطي انطلاق أو تلقائي للصعود'):
+        text('Hold W or press F to climb','اضغطي W أو F للصعود'),.6);
+    }
     if(run.next){
       const dx=run.next.x-car.x,side=Math.abs(dx)<=run.next.r?0:Math.sign(dx);
       const distance=Math.ceil(run.next.d-car.d)+' m';
@@ -486,7 +497,9 @@ function createOpenRoad(renderer,canvas,input,clouds){
       const messages={gate:text('Checkpoint','بوابة'),miss:text('Missed gate · +3 s','بوابة فائتة · +٣ ث'),lost:text('Combo lost','خسرت المضاعفة'),retry:text('Missed · Restart to retry','أعيدي المحاولة')};
       note(messages[run.message]||run.message,1.15);run.message='';
     }
-    const turn=run.flash?'360°!':run.arc?Math.floor(Math.abs(run.arc)*180/Math.PI)+'°':'';
+    const turn=run.flash?'360°!':car.beast&&car.drifting&&!car.circling?
+      text('Drift ','انزلاق ')+Math.round(Math.abs(car.slip)*180/Math.PI)+'°':
+      run.arc?Math.floor(Math.abs(run.arc)*180/Math.PI)+'°':'';
     set(combo,run.combo?turn+'   ×'+run.multiplier+'   '+Math.round(run.combo)+' pts':
       car.air?text('Air  ','طيران  ')+car.airDistance.toFixed(1)+' m':'');
     guide.hidden=flash<=0||!!combo.textContent;
@@ -506,7 +519,8 @@ function createOpenRoad(renderer,canvas,input,clouds){
     // Touch boost doubles as a pedal so the other thumb stays on steering.
     const boost=pressed('boost'),back=pressed('back');
     const turn=pressed('right')-pressed('left')||Math.sign(taps);
-    const powered=driftPointer!==null&&!!turn&&!back&&!boost;
+    const handbrake=driftPointer!==null||driftMode||pressed('drift');
+    const powered=!!turn&&!back&&(car.beast?handbrake:driftPointer!==null&&!boost);
     const forward=pressed('gas')||+autoGas||+powered||+(boost&&Array.from(touch.values()).includes('boost'));
     // Leave a moment to release the brake at a standstill. A steady brake
     // in the marked bay should complete parking without rolling back out.
@@ -519,7 +533,7 @@ function createOpenRoad(renderer,canvas,input,clouds){
     const brake=(forward&&back)||(forward&&!back&&reverse)||(back&&!forward&&!reverse);
     const control={gas:brake?0:forward||back,brake,reverse,sport,assist,boost,taps,
       steering:steeringRates[steering],obstacles:landscape.obstacles,
-      drift:!boost&&!back&&(powered||driftMode||pressed('drift')),turn};
+      drift:!back&&(car.beast||!boost)&&handbrake,turn};
     elapsed+=dt;flash-=dt;
     if(car.travel>5&&((run.id==='road'&&locationId!=='drift')||(car.beast&&!run.maxAt)))flash=Math.min(flash,.7);
     if(control.gas&&!fingers.size&&Math.abs(car.speed)>3){

@@ -68,6 +68,43 @@ assert(down.deck);
 down.yaw=down.course=Math.PI;
 drive(down,48);
 assert(!down.ramp&&!down.deck&&down.y===0&&down.d<150);
+// The spiral is a sloping road. Keep entry momentum, let the driver
+// steer across it, stop at 29 percent, and pull away in either direction.
+for(const turn of [-1,1]){
+  const c=D.start('garage');
+  const throttle={...go,sport:true};
+  for(let i=0;i<120*10&&!c.ramp;i++){
+    const v=c.speed;
+    D.step(c,1/120,throttle);
+    assert(Math.abs(v-c.speed)<.2,'instant speed change at the garage entrance');
+  }
+  assert(c.ramp&&c.speed>11);
+  drive(c,4,throttle);
+  assert(c.rate>.4&&c.tilt>.04&&c.roll>.02&&c.vy>.6);
+  const before=c.ramp.offset;
+  drive(c,.52,{...throttle,turn});
+  assert((c.ramp.offset-before)*turn>.3&&c.ramp.angle*turn>.08);
+  drive(c,2,stop);
+  assert.equal(c.speed,0);
+  const p=D.path(.29*D.arc);
+  Object.assign(c,{x:p.x,y:p.y,d:p.d,yaw:p.a,course:p.a,steer:0});
+  Object.assign(c.ramp,{s:.29*D.arc,offset:0,angle:0});
+  drive(c,1,stop);assert.equal(c.y,p.y);
+  drive(c,1,{...throttle,reverse:turn<0});
+  assert((c.y-p.y)*turn>.08&&turn*c.speed>3);
+  assert(Math.abs(c.y-D.path(c.ramp.s,c.ramp.offset).y)<1e-7);
+  if(turn>0){
+    const beforeBoost=c.boost;
+    drive(c,.6,{...throttle,boost:true});assert(c.boosting&&c.boost<beforeBoost);
+    const cruise=c.speed;
+    drive(c,1,{gas:0,turn:0});assert(c.speed>0&&c.speed<cruise);
+    for(let j=0;j<45*120&&!c.deck;j++){
+      D.step(c,1/120,throttle);
+      if(c.ramp)assert(Math.abs(c.ramp.offset)<D.garage.half-1);
+    }
+    assert(c.deck&&c.y===D.garage.top);
+  }
+}
 const stunt=D.start('stunts');drive(stunt,10);assert(stunt.jumps>0);render(stunt);
 for(const turn of [-1,1]){
   const car=D.start('stunts');car.x=-142;car.d=62;
@@ -330,6 +367,31 @@ for(const boost of [false,true]){
   drive(c,2,{...go,reverse:true});assert(c.speed<0&&c.speed>=-9);
 }
 assert(splits[1]<splits[0]);
+// At maximum speed a flick keeps momentum, held lock produces a genuine
+// closed path and release regains the straight. Include both shoulders.
+for(const side of [-1,1])for(const steering of [.72,1,1.28]){
+  const c=Object.assign(D.start('beast'),{speed:D.beastLimit,x:side*62});
+  const event=E.start('beast');
+  const controls={...go,boost:true,drift:true,turn:side,steering};
+  for(let i=0;i<120*13;i++){
+    D.step(c,step,controls);E.step(event,c,step);
+    assert(Math.abs(c.x)<=D.beastEdge-2&&Number.isFinite(c.d+c.yaw));
+    if(i===59)assert(c.drifting&&side*c.slip>.55&&D.speedKmh(c)===2000&&!c.boosting);
+    if(i%4===0){
+      chase(c,step*4,.46,0,0,0,1,false,false);camera.updateMatrixWorld();
+      for(const x of [-1,1])for(const z of [-2.35,2.35]){
+        const corner=new THREE.Vector3(x,.1,z).applyAxisAngle(new THREE.Vector3(0,1,0),-c.yaw).project(camera);
+        assert(Math.abs(corner.x)<1&&Math.abs(corner.y)<1,'car cropped in portrait drift');
+      }
+    }
+  }
+  assert(c.circling&&event.donuts>=1&&c.drifting&&c.speed<16);
+  for(let j=0;j<120*2;j++)D.step(c,step,{...controls,turn:-side});
+  assert(c.rate*side<0&&c.slip*side<0);
+  for(let j=0;j<120*3;j++)D.step(c,step,go);
+  assert(!c.circling&&!c.drifting&&Math.abs(c.yaw)<.01&&c.speed>30);
+}
+console.log('Spiral steering, hill starts, boost, sustained Beast drifts, circles and exits passed');
 const expressway=scene.getObjectByName('Beast expressway');
 const poolSize=expressway.children.length;
 for(const d of [-300,-.01,0,249.99,250,2000000,2000249.99]){

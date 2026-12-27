@@ -2,20 +2,21 @@
 // path during a slide so that both the exit and the rear wheels remain visible.
 function roadCamera(camera){
   const {clamp,damp,smoothstep}=THREE.MathUtils;
-  let yaw=0,lift=0,velocity=0,boost=0,was=null,reverse=0,tilt=0;
+  let yaw=0,lift=0,velocity=0,boost=0,was=null,reverse=0,tilt=0,driftRoom=0;
   let side=0,sideSign=1,ring=0,centreX=0,centreD=0,ringSize=0;
   function update(c,dt,aspect,mode,orbit,elevation,zoom,lookBack,reduced,jumpCam=!reduced){
     const hood=mode===2&&!lookBack, high=mode===3,inside=mode===4&&!lookBack;
     // Keep tracking behind the scenes in overhead view for an instant cut back.
-    const target=c.highway?(c.rush?.28:.55)*c.course+.09*c.slip:c.course+.22*c.slip;
+    const target=c.ramp?c.course+clamp(c.rate*.22,-.21,.21):
+      c.highway&&!c.circling?(c.rush?.28:.55)*c.course+.09*c.slip:c.course+.22*c.slip;
     const speed=Math.abs(c.speed);
     if(c!==was){
-      yaw=target;lift=c.y;velocity=speed;boost=reverse=tilt=side=ring=0;was=c;
+      yaw=target;lift=c.y;velocity=speed;boost=reverse=tilt=side=ring=driftRoom=0;was=c;
     }
     // On a sustained donut, frame the whole circle from a stable bearing.
     // Wait for a settled turn so a quick flick never moves the camera away.
     const radius=speed/Math.max(.01,Math.abs(c.rate));
-    const circling=!c.highway&&c.drifting&&c.hand>.85&&Math.abs(c.slip)>.58&&
+    const circling=(!c.highway||c.circling)&&c.drifting&&c.hand>.85&&Math.abs(c.slip)>.58&&
       speed<15.5&&radius>4&&radius<10&&!c.air;
     const canFrame=(mode<2||high)&&!lookBack&&!orbit&&!elevation;
     if(!canFrame||c.air)ring=0;
@@ -42,6 +43,7 @@ function roadCamera(camera){
     reverse=damp(reverse,(c.speed<-1.2&&!reduced)?Math.PI:0,5.3,dt);
     velocity=damp(velocity,speed,4,dt);
     boost=damp(boost,+c.boosting,6,dt);
+    driftRoom=c.beast?Math.max(Math.abs(c.slip),c.circling?.82:0,damp(driftRoom,0,2.8,dt)):0;
     const rush=c.beast&&!reduced?smoothstep(velocity,48,ScenicDrive.beastLimit):0;
     const push=reduced?0:c.beast?.44*smoothstep(velocity,3,105)+1.24*rush:smoothstep(velocity,3,80);
     const motion=reduced?0:boost;
@@ -80,8 +82,11 @@ function roadCamera(camera){
     }else{
       const far=mode===1||high;
       camera.fov=(high?49:far?56:47)+push*7+motion*4+13*narrow+ring*5;
-      const chaseRange=(high?14.6:far?10.8:7.08)+push*.6+motion*.27+2*narrow+side*narrow*3;
-      const fit=(ringSize+3.7)*(far?2.13:1.91)*Math.max(1,.9/Math.max(.32,aspect));
+      // Leave extra horizontal room for the outside corners of a sideways
+      // car on a tall phone, including the transition into a full circle.
+      const slideRoom=narrow*driftRoom*3.3;
+      const chaseRange=(high?14.6:far?10.8:7.08)+push*.6+motion*.27+2*narrow+side*narrow*3+slideRoom;
+      const fit=(ringSize+3.7)*(far?2.42:2.24)*Math.max(1,.88/Math.max(.32,aspect));
       const range=(chaseRange+(fit-chaseRange)*ring)*zoom;
       const usual=(high?.86:far?.364:.212)+elevation-side*.10+(c.rush&&!high?.068:0);
       const pitch=clamp(usual+((high?1.34:far?1.05:.86)-usual)*ring,.055,1.43);

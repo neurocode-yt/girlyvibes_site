@@ -325,6 +325,13 @@ function buildScenicRoad(scene,ar=false){
           strip(k*(W-.72),k*(W-.45),.03,.03,ivory);
           strip(k*W,k*W,-.53,.76,teal);
           strip(k*W,k*(W-.33),.77,.77,gold);
+          if(i===0||i===5)strip(k*(W-.015),k*(W-.015),.12,.73,ivory);
+          // The chevrons follow the same elevation as the tyre contact.
+          if((lap%2===0&&i===4)||(lap===32&&i%3===0)){
+            const s=a+(b-a)*.5;
+            quad(point(s-.63,1.7*k,.048),point(s-.18,1.7*k,.048),
+              point(s+.43,0,.048),point(s+.88,0,.048),0x74efd5);
+          }
         }
       }
     });

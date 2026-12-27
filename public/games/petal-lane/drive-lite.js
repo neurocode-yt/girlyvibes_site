@@ -320,7 +320,7 @@ function liteRoadRenderer(canvas){
       const end=Math.min(s+4,D.total);
       poly('#4a6180',[point(s,-7),point(s,7),point(end,7),point(end,-7)],true);
       for(const k of sides)line(mint,2,point(s,7*k),point(end,7*k));
-      if(s%8===0)line(gold,2,point(s,0),point(end,0));
+      if(s%20===0)for(const k of sides)line(mint,3,point(s,1.7*k),point(s+1.2,0));
     }
   }
   // Cross sections in local car coordinates. Project the same shell from

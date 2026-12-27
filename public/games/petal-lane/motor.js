@@ -107,7 +107,7 @@ function roadEngine() {
     const scrub=v*Math.abs(Math.sin(c.slip))+c.hand*load*4;
     const slide=c.air?0:Math.min(1,scrub*c.hand/14+(c.braking&&v>14?.18:0));
     set(slip.g,slide*.44);set(tyre.g,slide*.25);
-    set(slip.hz,900+v*9+slide*155+Math.sin(now*24)*44);
+    set(slip.hz,900+Math.min(v,110)*9+slide*155+Math.sin(now*24)*44);
     set(tyre.hz,650+slide*214+Math.sin(now*12)*29+Math.sin(now*3)*45);
     function impulse(p,peak,decay){
       p.cancelScheduledValues(now);p.setValueAtTime(peak,now);

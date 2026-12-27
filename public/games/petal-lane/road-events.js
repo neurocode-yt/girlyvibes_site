@@ -103,7 +103,10 @@ const RoadEvents=(()=>{
       r.chain+=dt;
       r.multiplier=Math.min(5,1+Math.floor(r.chain/1.6));
       r.combo+=Math.abs(c.speed)*Math.abs(c.slip)*r.multiplier*dt*9;
-      circle(r,c);
+      if(c.beast&&!c.circling){
+        // Do not start a donut hundreds of metres back in the approach slide.
+        r.lastCourse=null;r.arc=0;
+      }else circle(r,c);
       r.grace=1.15;
     }else{
       r.lastCourse=null;r.arc=0;
@@ -201,7 +204,7 @@ function roadRadar(canvas){
     delay-=dt;
     if(last===c&&delay>0)return;
     last=c;delay=1/12;
-    const scale=c.rush?1:c.beast?1.4-.53*Math.abs(c.speed)/D.beastLimit:.82-Math.abs(c.speed)*.003;
+    const scale=c.ramp?2.25:c.rush?1:c.beast?1.4-.53*Math.abs(c.speed)/D.beastLimit:.82-Math.abs(c.speed)*.003;
     ctx.clearRect(0,0,240,240);
     ctx.save();ctx.translate(120,120);ctx.rotate(-a);ctx.scale(scale,scale);
     if(traffic){
@@ -237,6 +240,22 @@ function roadRadar(canvas){
       for(let d=c.d%100-200;d<190;d+=100){
         for(const side of [-1,1])ctx.fillRect(side*D.beastEdge-3,d,6,8);
       }
+    }else if(c.ramp){
+      // Show the current floor and the actual turn ahead instead of a dot.
+      const ramp=c.ramp,up=Math.cos(ramp.facing)*(c.speed<0?-1:1)>0;
+      function path(start,end,width,colour){
+        ctx.beginPath();
+        const n=Math.ceil(Math.abs(end-start)/2)||1;
+        for(let i=0;i<=n;i++){
+          const q=D.path(start+(end-start)*i/n);
+          ctx.lineTo(q.x-c.x,c.d-ramp.level-q.d);
+        }
+        ctx.lineWidth=width;ctx.strokeStyle=colour;ctx.stroke();
+      }
+      const from=Math.max(0,ramp.s-75),to=Math.min(D.total,ramp.s+75);
+      path(from,to,D.garage.half*2+1,'#b0c4d3');
+      path(from,to,D.garage.half*2-1,'#273753');
+      path(ramp.s,up?to:from,2.1,'#73ffcf');
     }else drawValley(c,t,scale);
     ctx.restore();ctx.save();ctx.translate(120,120);ctx.rotate(-a);
     if(traffic){ctx.translate(0,52);ctx.scale(.55,.55);}
