@@ -33,7 +33,7 @@ jobs:
       - name: Preview frames from the empty test profile
         if: always()
         run: |
-          for name in court still dry current wake dock aligned emblem leafAR starsAR wheelAR postcard; do
+          for name in archive rolling mail seal wax paper file trays ladderAR paperAR mailAR traysAR; do
             path="test-results/maryam/$name.jpg"
             if test -s "$path"; then
               echo "Frame $name"

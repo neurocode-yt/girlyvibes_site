@@ -1,3 +1,4 @@
+import {lostLetters} from './archive.mjs';
 import {fountainCourt} from './fountain.mjs';
 import {storyLibrary} from './library.mjs';
 import {schoolTools} from './school-tools.mjs';
@@ -142,6 +143,7 @@ export function furnish(kit,tex,floor,plan,floors) {
         for(let j=0;j<19;j++){
           const h=.31+random()*.21,xx=(j-9)*.196;
           // Preserve the seeded heights of the rest of the room.
+          if(y===-rise&&x===spots.archive[1]&&i<2&&j>=4&&j<=14)continue;
           if(y===0&&x===spots.library[1]&&i===2&&j>=4&&j<=14)continue;
           box(xx,yy+.054+h/2,.064,.176,h,.42,[velvet,roof,berry,blush,mint,brass,lilac][(i*5+j*3)%7]);
           for(const offset of [.121,h-.016])box(xx,yy+offset,.28,.151,.025,.021,gold);
@@ -252,7 +254,7 @@ export function furnish(kit,tex,floor,plan,floors) {
     }
   });
   const bedding=canopy(kit,floor,floors[3]);
-  return {library:storyLibrary(kit,floors[1]),study:schoolTools(kit,floors,bulbs),pavilion:pavilion(kit,floors[4]),service:teaService(kit,floors),charm,bulbs,bedding,court,update(p,t,day){
+  return {archive:lostLetters(kit,floors[0]),library:storyLibrary(kit,floors[1]),study:schoolTools(kit,floors,bulbs),pavilion:pavilion(kit,floors[4]),service:teaService(kit,floors),charm,bulbs,bedding,court,update(p,t,day){
     terrace.visible=p.z< -7||p.y>rise*2;
     zip.position.y=rise+1.5+.038*Math.sin(t*2);
     charm.rotation.y=Math.sin(.95*t)*.37;

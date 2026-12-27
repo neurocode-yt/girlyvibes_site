@@ -77,7 +77,7 @@ export function directions(plan){
       const s=p.flight,up=f>s.level;
       return [s.center(clamp((s.start-p.z)/9,0,1)),up?s.end-.78:s.start+.78];
     }
-    let goal=[x,z+({library:2.4,desk:1.54,school:2,suite:1.87,telescope:1.91,garden:0,bridge:0,lanterns:0,guest:0,fountain:0,swing:2.1}[id]??1.65)];
+    let goal=[x,z+({archive:2.54,library:2.4,desk:1.54,school:2,suite:1.87,telescope:1.91,garden:0,bridge:0,lanterns:0,guest:0,fountain:0,swing:2.1}[id]??1.65)];
     if(id==='pantry')goal=[21.4,0];
     if(id==='fountain')goal=[x-3.52,z];
     if(p.floor===0&&f===1){
