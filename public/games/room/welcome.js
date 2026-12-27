@@ -52,7 +52,7 @@ async function openRoom() {
     }
   }
   const [game, index] = await Promise.all([
-    ready(import("./game.js?v=detail1"), 10),
+    ready(import("./game.js?v=rack1"), 10),
     ready(catalog(), 18),
     ready(import("../dress-up/shoe-fit.js?v=1"), 4),
     ready(loadSalon(), 8),

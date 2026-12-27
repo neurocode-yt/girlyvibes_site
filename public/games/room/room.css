@@ -223,18 +223,6 @@
   color: white;
   background: #bd396a;
 }
-#stage[data-waiting] button[data-move][aria-pressed="true"] svg {
-  border-radius: 50%;
-  stroke: transparent;
-  border: 2px solid #ffffff60;
-  border-top-color: white;
-  animation: loading-song 0.9s linear infinite;
-}
-@keyframes loading-song {
-  to {
-    transform: rotate(1turn);
-  }
-}
 @container (max-width:790px) {
   #emotes button {
     min-width: 0;
@@ -683,12 +671,47 @@ nav button[aria-pressed="true"],
   cursor: pointer;
 }
 #pieces {
-  display: grid;
-  min-height: 0;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(78px, 1fr));
-  gap: 9px;
+  display: flex;
   flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+#pieces::-webkit-scrollbar {
+  display: none;
+}
+.rack-page {
+  display: grid;
+  flex: 0 0 100%;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  padding: 1px 2px 3px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+#pieces .piece:focus-visible {
+  outline-offset: -4px;
+}
+@media (prefers-reduced-motion: no-preference) and (any-pointer: coarse),
+  (prefers-reduced-motion: no-preference) and (max-width: 1180px) {
+  .piece :is(img, canvas) {
+    animation: rack-entry 200ms ease-out both;
+  }
+  [dir="rtl"] .piece {
+    --rack-enter: -12px;
+  }
+  @keyframes rack-entry {
+    from {
+      transform: translateX(var(--rack-enter, 12px));
+      opacity: 0;
+    }
+  }
 }
 .piece {
   position: relative;
@@ -822,9 +845,13 @@ nav button[aria-pressed="true"],
     height: 21px;
   }
   #pieces {
+    flex: none;
+    height: clamp(120px, 23.5dvh, 280px);
+  }
+  .rack-page {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: clamp(78px, 14dvh, 150px);
-    gap: 7px;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 6px;
   }
   .piece {
     flex-direction: column;
@@ -885,10 +912,10 @@ nav button[aria-pressed="true"],
   nav svg {
     height: 20px;
   }
-  #pieces {
+  .rack-page {
     gap: 4px;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: minmax(74px, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
   }
   .piece {
     font-size: 12px;
@@ -939,6 +966,72 @@ nav button[aria-pressed="true"],
   .piece i svg {
     width: 13px;
     height: 13px;
+  }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  aside {
+    gap: 3px;
+    padding-top: 7px;
+  }
+  #pieces {
+    height: clamp(116px, 21dvh, 148px);
+  }
+  .rack-page {
+    gap: 4px;
+  }
+  nav button {
+    height: 39px;
+  }
+  header .tools {
+    gap: 5px;
+  }
+  header .round {
+    width: 33px;
+    height: 33px;
+  }
+}
+@media (orientation: landscape) and (max-height: 432px) {
+  aside {
+    position: relative;
+    padding: 7px 10px;
+    gap: 4px;
+  }
+  .title {
+    position: absolute;
+    inset-inline-end: 9px;
+    bottom: 6px;
+  }
+  .title h1,
+  .tones h3 {
+    display: none;
+  }
+  .tones {
+    margin-inline-end: 38px;
+    justify-content: center;
+    padding: 2px 0;
+  }
+  #tones {
+    gap: 5px;
+  }
+  #tones button {
+    width: clamp(23px, 4.45vw, 28px);
+  }
+  nav button {
+    height: 37px;
+  }
+}
+@media (orientation: portrait) and (max-height: 700px), (max-height: 432px) {
+  #pieces .piece[data-sku] {
+    padding: 2px;
+    gap: 1px;
+  }
+  #pieces .pw-tag {
+    font-size: 10px;
+    height: 15px;
+    padding-inline: 4px;
+  }
+  .pw-tag[data-kind="price"]::before {
+    width: 1.15em;
   }
 }
 @media (min-aspect-ratio: 2/1) {

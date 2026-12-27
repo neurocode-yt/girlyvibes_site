@@ -2,7 +2,7 @@ import { cardURL, pickerFeedback } from "../dress-up/feedback.js?v=1";
 import { createCloset } from "../pookies/closet.js?v=tiles1";
 import { wearable } from "../pookies/prices.js";
 import { birthdayScene } from "./birthday.js?v=party1";
-import { createSoundtrack } from "./sound.js?v=welcome1";
+import { createSoundtrack } from "./sound.js?v=rack1";
 import { collection } from "./collection.js?v=bags1";
 import { readOutfit, removable, resolveOutfit, saveOutfit } from "./outfit.js";
 import { downloadPortrait } from "./portrait.js?v=detail1";
@@ -239,8 +239,22 @@ let current = null,
   cycle = 0,
   performanceId = 0;
 let repeat = false,
-  enabled = true,
-  waiting = false;
+  enabled = true;
+
+// The animation poses are already in memory. Only warm the compressed
+// music after the room is usable. Leave bandwidth free for outfit changes.
+let tracks = [];
+let warming = 0;
+function preloadMusic() {
+  if (!enabled || document.hidden || navigator.connection?.saveData) return;
+  while (tracks.length && warming < 2) {
+    warming++;
+    sound.warm(tracks.shift()).finally(() => {
+      warming--;
+      preloadMusic();
+    });
+  }
+}
 function tool(btn, id, text, title) {
   btn.innerHTML = icon(id) + "<span>" + text + "</span>";
   label(btn, title);
@@ -276,29 +290,30 @@ music.onclick = () => {
     if (audioTime) started = performance.now() - audioTime();
     audioTime = null;
     sound.stop();
-    startClock();
-  } else if (stage.dataset.emote) playMusic(stage.dataset.emote);
+  } else {
+    if (stage.dataset.emote) playMusic(stage.dataset.emote);
+    preloadMusic();
+  }
 };
 stop.onclick = stopMotion;
 function stopMotion() {
   performanceId++;
   musicDone?.(false);
   audioTime = null;
-  waiting = false;
   cancelAnimationFrame(motionFrame);
   sound.stop();
   current = null;
   stop.disabled = true;
   const party = stage.dataset.emote === "birthday";
   stage.removeAttribute("data-emote");
-  stage.removeAttribute("data-waiting");
   for (const btn of emotes.children) btn.setAttribute("aria-pressed", "false");
   effects.replaceChildren();
   if (party || closeTab(tab) || detailActive) resize();
   else repaint();
 }
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) savePendingOutfit();
+  if (!document.hidden) return preloadMusic();
+  savePendingOutfit();
   if (document.hidden && stage.dataset.emote) stopMotion();
 });
 window.addEventListener("pagehide", stopMotion);
@@ -335,22 +350,13 @@ function tick(now) {
   repaint(now);
   motionFrame = requestAnimationFrame(tick);
 }
-function startClock() {
-  if (!waiting) return;
-  waiting = false;
-  stage.removeAttribute("data-waiting");
-  started = performance.now();
-  cycle = 0;
-  sparkle(stage.dataset.emote);
-  motionFrame = requestAnimationFrame(tick);
-}
 async function playMusic(key) {
   const id = performanceId;
-  musicDone = playing(waiting ? emotes.querySelector('[data-move="' + key + '"]') : music);
+  musicDone = playing(music);
   let timeout;
   try {
     const clock = await Promise.race([
-      sound.play(key, () => (waiting ? 0 : performance.now() - started), durations[key]),
+      sound.play(key, () => performance.now() - started, durations[key]),
       new Promise((_, reject) => {
         timeout = setTimeout(() => reject(Error("Audio timeout")), 12000);
       }),
@@ -366,10 +372,7 @@ async function playMusic(key) {
   } finally {
     clearTimeout(timeout);
   }
-  if (id === performanceId) {
-    musicDone(enabled);
-    startClock();
-  }
+  if (id === performanceId) musicDone(enabled);
 }
 function play(key) {
   const same = stage.dataset.emote === key;
@@ -383,12 +386,13 @@ function play(key) {
   } else if (closeTab(tab) || detailActive) resize();
   stop.disabled = false;
   emotes.querySelector('[data-move="' + key + '"]').setAttribute("aria-pressed", "true");
-  waiting = true;
-  // Keep the first beat even when a short performance is downloaded on demand.
-  if (enabled) {
-    stage.dataset.waiting = "true";
-    playMusic(key);
-  } else startClock();
+  // Move on the next frame even on a slow connection. If the music
+  // arrives later, the soundtrack starts at the matching beat.
+  started = performance.now();
+  cycle = 0;
+  sparkle(key);
+  motionFrame = requestAnimationFrame(tick);
+  if (enabled) playMusic(key);
 }
 for (const [key, name] of Object.entries(names)) {
   const btn = document.createElement("button");
@@ -401,8 +405,10 @@ for (const [key, name] of Object.entries(names)) {
       ? tr("Birthday · Sung by CHiAKi (DiffSinger)", "ميلاد · غناء CHiAKi (DiffSinger)")
       : name,
   );
-  // Only fetch a soundtrack when its action is targeted.
-  const warm = () => { if (enabled && !navigator.connection?.saveData) sound.warm(key); };
+  // A requested track can skip ahead of the background queue.
+  const warm = () => {
+    if (enabled && !navigator.connection?.saveData) sound.warm(key, "high");
+  };
   btn.addEventListener("pointerdown", warm);
   btn.addEventListener("focus", warm);
   btn.onclick = () => play(key);
@@ -670,10 +676,12 @@ function choose(key, item, button) {
   update(undefined, button);
 }
 const compact = matchMedia("(max-aspect-ratio: 1/1), (max-height: 620px)");
-const sizeOfPage = () => (compact.matches ? 3 : 6);
+const pageSize = 6;
 const pages = $("#pages"),
   filters = $("#filters"),
   pieces = $("#pieces");
+pieces.setAttribute("role", "group");
+pieces.setAttribute("aria-label", tr("Wardrobe items", "قطع خزانة الملابس"));
 const browsing = new Map();
 const closet = createCloset(tr, () => {
   browsing.clear();
@@ -723,45 +731,17 @@ for (const [id, step, name] of [
   const btn = $("#" + id);
   btn.innerHTML = icon(id);
   label(btn, name);
-  btn.onclick = () => turn(step, btn);
+  btn.onclick = () => turn(step);
 }
-pages.onchange = () => drawPage(Number(pages.value));
+pages.onchange = () => goToPage(Number(pages.value));
 compact.addEventListener("change", () => {
   placeClear();
-  const state = browsing.get(tab);
-  if (!state) return;
-  const selected = state.items.indexOf(look[tab]);
-  const visible = selected >= state.start && selected < state.start + pieces.childElementCount;
-  drawPage(Math.floor((visible ? selected : state.start) / sizeOfPage()));
+  if (worn) refresh();
 });
-function turn(step, button) {
-  if (tab === "makeup") return;
-  drawPage((pages.selectedIndex + step + pages.length) % pages.length, button);
+function turn(step) {
+  if (tab === "makeup" || pages.length < 2) return;
+  goToPage((pages.selectedIndex + step + pages.length) % pages.length);
 }
-let touch;
-pieces.addEventListener(
-  "touchstart",
-  (e) => {
-    touch = e.touches.length === 1 ? e.touches[0] : null;
-  },
-  { passive: true },
-);
-pieces.addEventListener(
-  "touchend",
-  (e) => {
-    if (!touch) return;
-    const dx = e.changedTouches[0].clientX - touch.clientX;
-    if (
-      Math.abs(dx) > 42 &&
-      Math.abs(dx) > 1.5 * Math.abs(e.changedTouches[0].clientY - touch.clientY)
-    ) {
-      e.preventDefault();
-      turn((arabic ? 1 : -1) * Math.sign(dx));
-    }
-    touch = null;
-  },
-  { passive: false },
-);
 filters.addEventListener(
   "wheel",
   (e) => {
@@ -786,6 +766,7 @@ function show(key, control) {
   if (key === "makeup") {
     $("h2").textContent = title;
     const finish = browsingCards(control);
+    mounted.clear();
     pieces.replaceChildren();
     Promise.resolve(vanity.update(tone, look)).then(() => finish());
     return;
@@ -805,7 +786,7 @@ function show(key, control) {
       b.setAttribute("aria-pressed", String(i === index));
     filters.children[index].scrollIntoView({ block: "nearest", inline: "nearest" });
     pieces.style.setProperty("--tile", bin.color || tile);
-    drawPage(Math.floor(start / sizeOfPage()), button);
+    drawPage(Math.floor(start / pageSize), button);
   }
   filters.replaceChildren(
     ...bins.map(({ name, color, swatch, items }, i) => {
@@ -867,29 +848,17 @@ async function previewCard(item) {
     return thumbnail(item);
   }
 }
-function drawPage(number, control) {
-  const finish = browsingCards(control);
-  const key = tab,
-    [, , en, ar] = categories[key];
-  const state = browsing.get(key);
-  const { items } = state;
-  const size = sizeOfPage();
-  const start = number * size;
-  state.start = start;
-  const count = Math.ceil(items.length / size);
-  pages.replaceChildren(
-    ...Array.from({ length: count }, (_, i) => {
-      const end = Math.min(items.length, (i + 1) * size);
-      return new Option(
-        (i * size + 1 === end ? end : i * size + 1 + "–" + end) + " / " + items.length,
-        i,
-      );
-    }),
-  );
-  pages.selectedIndex = number;
-  $("#previous").disabled = $("#next").disabled = count === 1;
-  pieces.replaceChildren(
-    ...items.slice(start, start + size).map((item) => {
+// Each empty sheet is a snap target. Mount only the sheets in view so a
+// long rack never downloads hundreds of previews or holds offscreen canvases.
+const mounted = new Set();
+let sheetWidth = 0;
+function fillSheet(sheet, number) {
+  const key = tab;
+  const [, , en, ar] = categories[key];
+  const { items } = browsing.get(key);
+  const start = number * pageSize;
+  sheet.replaceChildren(
+    ...items.slice(start, start + pageSize).map((item) => {
       const index = groups[key].indexOf(item);
       const btn = document.createElement("button");
       btn.className = "piece preview-loading";
@@ -918,7 +887,75 @@ function drawPage(number, control) {
       return btn;
     }),
   );
-  refresh();
+}
+
+function syncRack(position) {
+  const state = browsing.get(tab);
+  if (!state || !pieces.childElementCount) return;
+  const page = Math.round(position);
+  pages.selectedIndex = page;
+  state.start = page * pageSize;
+  // Ignore fractional layout rounding when a scroll settles on a boundary.
+  const first = Math.floor(position + 0.005);
+  const last = Math.ceil(position - 0.005);
+  for (const index of mounted) {
+    if (index >= first && index <= last) continue;
+    pieces.children[index].replaceChildren();
+    mounted.delete(index);
+  }
+  let changed = false;
+  for (let index = first; index <= last; index++) {
+    if (mounted.has(index)) continue;
+    fillSheet(pieces.children[index], index);
+    mounted.add(index);
+    changed = true;
+  }
+  if (changed) refresh();
+}
+
+function goToPage(number, instant = false) {
+  if (!pieces.firstElementChild) return;
+  sheetWidth = pieces.firstElementChild.getBoundingClientRect().width;
+  const current = sheetWidth ? Math.abs(pieces.scrollLeft) / sheetWidth : 0;
+  // A jump across the rack must not fetch every intervening page.
+  const slide = !instant && !reduced.matches && Math.abs(number - current) <= 1.01;
+  if (!slide) syncRack(number);
+  pieces.scrollTo({
+    left: (arabic ? -1 : 1) * number * sheetWidth,
+    behavior: slide ? "smooth" : "instant",
+  });
+}
+
+pieces.addEventListener("scroll", () => {
+  if (!sheetWidth || !pieces.clientWidth || !pieces.childElementCount) return;
+  const position = Math.abs(pieces.scrollLeft) / sheetWidth;
+  syncRack(Math.min(position, pieces.childElementCount - 1));
+}, { passive: true });
+new ResizeObserver(() => {
+  if (pieces.clientWidth && pieces.firstElementChild) goToPage(pages.selectedIndex, true);
+}).observe(pieces);
+
+function drawPage(number, control) {
+  const finish = browsingCards(control);
+  const { items } = browsing.get(tab);
+  const count = Math.ceil(items.length / pageSize);
+  const sheets = [];
+  const options = [];
+  for (let i = 0; i < count; i++) {
+    const start = i * pageSize + 1;
+    const end = Math.min(items.length, (i + 1) * pageSize);
+    const range = (start === end ? end : start + "–" + end) + " / " + items.length;
+    options.push(new Option(range, i));
+    const sheet = document.createElement("div");
+    sheet.className = "rack-page";
+    sheets.push(sheet);
+  }
+  pages.replaceChildren(...options);
+  $("#previous").disabled = $("#next").disabled = count < 2;
+  mounted.clear();
+  pieces.replaceChildren(...sheets);
+  if (count) goToPage(Math.min(Math.max(number, 0), count - 1), true);
+  else refresh();
   if (control) visibleCards().then(() => finish());
 }
 function setOutfit(firstTab, onLayer, saved) {
@@ -930,17 +967,11 @@ function setOutfit(firstTab, onLayer, saved) {
 }
 async function visibleCards() {
   if (tab === "makeup") return;
-  // Rotation can replace the visible page while the images are decoding.
-  let first;
-  do {
-    first = pieces.firstElementChild;
-    await Promise.allSettled(
-      Array.from(pieces.children, (button) => {
-        const id = button.dataset.piece;
-        return preview.get(previewKey(tab, id));
-      }),
-    );
-  } while (first !== pieces.firstElementChild);
+  const sheet = pieces.children[pages.selectedIndex];
+  if (!sheet) return;
+  await Promise.allSettled(
+    Array.from(sheet.children, (button) => preview.get(previewKey(tab, button.dataset.piece))),
+  );
 }
 export async function startRoom(progress, salon, index = window.GIRLY_VIBES_CATALOG) {
   download.onclick = () => downloadLook(salon);
@@ -1026,6 +1057,10 @@ export async function startRoom(progress, salon, index = window.GIRLY_VIBES_CATA
     },
     reveal() {
       if (closeTab(tab)) resize();
+      requestAnimationFrame(() => {
+        tracks = Object.keys(names);
+        preloadMusic();
+      });
     },
   };
 }

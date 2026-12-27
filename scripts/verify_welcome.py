@@ -68,7 +68,7 @@ def verify(origin):
             values = page.evaluate("readings")
             assert values == sorted(values) and values[-1] == 100, values
             expect(page.locator("#welcome,main[inert]")).to_have_count(0)
-            expect(page.locator("#pieces canvas,#pieces img")).to_have_count(3 if mobile else 6)
+            expect(page.locator("#pieces canvas,#pieces img")).to_have_count(6)
             page.locator("[data-key=dresses]").click()
             page.locator("[data-piece=pink-gown]").click()
             page.wait_for_selector("#stage[aria-busy=false]")
