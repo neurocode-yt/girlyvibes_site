@@ -10,6 +10,22 @@ export const W = 941,
   H = 1672;
 const scale = 3.125;
 const hipLimit = new Path2D("M0 0H941V540H568V650C568 675 613 690 629.5 738L670 796H941V1672H0Z");
+const art = JSON.parse(document.getElementById("room-art")?.textContent || "{}");
+async function decode(file) {
+  const im = new Image();
+  if (art[file]) {
+    im.src = art[file];
+    try {
+      await im.decode();
+      return im;
+    } catch {
+      // A stale page can still use the original shared artwork.
+    }
+  }
+  im.src = new URL("../dress-up/" + file, import.meta.url);
+  await im.decode();
+  return im;
+}
 const wardrobeCache = new Map();
 const hairCache = new Map();
 const bagCache = new Map();
@@ -26,15 +42,10 @@ export function load(file) {
     cache.set(file, ready);
   } else {
     if (cache.size >= 14) cache.delete(cache.keys().next().value);
-    const im = new Image();
-    im.src = new URL("../dress-up/" + file, import.meta.url);
-    const request = im
-      .decode()
-      .then(() => im)
-      .catch((e) => {
-        if (cache.get(file) === request) cache.delete(file);
-        throw e;
-      });
+    const request = decode(file).catch((error) => {
+      if (cache.get(file) === request) cache.delete(file);
+      throw error;
+    });
     cache.set(file, request);
   }
   return cache.get(file);

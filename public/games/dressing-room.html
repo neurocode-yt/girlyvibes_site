@@ -9,7 +9,16 @@
     <link rel="preload" as="fetch" href="./room/fits/index.json" crossorigin />
     <link rel="modulepreload" href="./room/welcome.js?v=detail1" />
     <link rel="modulepreload" href="./dress-up/shoe-fit.js?v=1" />
+    <script id="room-art" type="application/json">{}</script>
     <script>
+      const roomArt = JSON.parse(document.getElementById("room-art").textContent);
+      const salonHint = document.createElement("link");
+      salonHint.id = "room-salon";
+      salonHint.rel = "preload";
+      salonHint.as = "image";
+      salonHint.href = roomArt["../room/salon.png"] || "./room/salon.png";
+      document.head.append(salonHint);
+
       // Returning players can be wearing a different tone and a saved dress.
       // Reserve early bandwidth for the outfit they will actually see.
       let savedLook;
@@ -28,12 +37,11 @@
           const hint = document.createElement("link");
           hint.rel = "preload";
           hint.as = "image";
-          hint.href = "./dress-up/assets/" + path;
+          hint.href = roomArt["assets/" + path] || "./dress-up/assets/" + path;
           document.head.append(hint);
         }
       }
     </script>
-    <link rel="preload" as="image" href="./room/salon.png" />
     <link
       rel="preload"
       as="font"
@@ -42,7 +50,7 @@
       crossorigin
     />
     <link rel="modulepreload" href="./room/game.js?v=detail1" />
-    <link rel="stylesheet" href="./room/room.css?v=tiles1" />
+    <link rel="stylesheet" href="./room/room.css?v=detail1" />
     <link rel="stylesheet" href="./room/welcome.css?v=arrival1" />
     <link rel="stylesheet" href="./dress-up/feedback.css?v=1" />
     <link rel="stylesheet" href="./dress-up/vanity.css?v=1" />

@@ -41,12 +41,21 @@ async function openRoom() {
   advance(0);
   const arrival = createArrival(screen, tr);
   const salon = new Image();
-  salon.src = "./room/salon.png";
+  async function loadSalon() {
+    salon.src = document.getElementById("room-salon").href;
+    try {
+      await salon.decode();
+    } catch {
+      salon.src = "./room/salon.png";
+      await salon.decode();
+    }
+    document.querySelector("#stage").style.backgroundImage = 'url("' + salon.src + '")';
+  }
   const [game, index] = await Promise.all([
     ready(import("./game.js?v=detail1"), 10),
     ready(catalog(), 18),
     ready(import("../dress-up/shoe-fit.js?v=1"), 4),
-    ready(salon.decode(), 8),
+    ready(loadSalon(), 8),
   ]);
   step.textContent = tr("Putting on your outfit…", "نجهّز إطلالتك…");
   const room = await game.startRoom({

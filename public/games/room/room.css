@@ -396,7 +396,7 @@ svg {
   position: relative;
   flex: 1;
   min-width: 0;
-  background: url(salon.png) center / 100% 100% no-repeat;
+  background: center / 100% 100% no-repeat;
   isolation: isolate;
   overflow: hidden;
 }
@@ -726,6 +726,12 @@ nav button[aria-pressed="true"],
   max-height: 85px;
   clip-path: ellipse(49% 46%);
   object-fit: cover;
+}
+.closeup.shoe-detail .shadow {
+  visibility: visible;
+  left: 50%;
+  width: min(80%, var(--shadow));
+  height: 7%;
 }
 .closeup .shadow, .closeup .logo {
   visibility: hidden;

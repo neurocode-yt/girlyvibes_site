@@ -461,12 +461,20 @@ function resize() {
     !$("aside").hidden &&
     !stage.dataset.emote;
   let target = [artHeight, foot, W / 2];
+  let sole;
   if (close && detailActive && tab !== "bags" && worn) {
     const [x, y, span, depth] = detailBox(worn.parts, tab);
     const side = width <= 540 ? 96 : 36;
     const inset = width > 540 ? Math.max(0, 70 - top) : 0;
     const scale = Math.min((room - inset) / depth, (width - side) / span, 1.65);
-    target = [H * scale, top + (room + inset) / 2 + (H - y) * scale, x];
+    if (tab === "shoes") {
+      // Anchor the actual soles on the rug for heels, boots and flats.
+      sole = y + depth / 2 - 33;
+      const ground = top + room - Math.min(28, room * 0.07);
+      target = [H * scale, ground + (H - sole) * scale, x];
+    } else {
+      target = [H * scale, top + (room + inset) / 2 + (H - y) * scale, x];
+    }
   } else if (close && detailActive) {
     // A fixed camera preserves the relative sizes when comparing bags.
     const scale = Math.min(room / 631, width / 565, 1.42);
@@ -490,11 +498,16 @@ function resize() {
   const from = camera ?? target;
   const moving = !reduced.matches && target.some((v, i) => v !== from[i]);
   stage.classList.toggle("closeup", close);
+  stage.classList.toggle("shoe-detail", !!sole);
   cancelAnimationFrame(cameraFrame);
   function pan(now) {
     const t = moving ? Math.min(1, Math.max(0, (now - start) / 320)) : 1;
     const ease = t * t * (3 - 2 * t);
     camera = target.map((v, i) => from[i] + (v - from[i]) * ease);
+    if (sole) {
+      stage.style.setProperty("--floor", camera[1] - (H - sole) * camera[0] / H + "px");
+      stage.style.setProperty("--shadow", camera[0] * 0.29 + "px");
+    }
     model.resize(camera[0] * density, camera[1] * density, camera[2]);
     repaint();
     if (t < 1) cameraFrame = requestAnimationFrame(pan);
