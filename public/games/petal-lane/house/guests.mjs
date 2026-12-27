@@ -1,0 +1,76 @@
+import {restoreStudy} from './study-state.mjs';
+import {restoreItems} from './placement.mjs';
+import {restoreRoof} from './roof-state.mjs';
+
+export const guests=['rose','moon','butterfly'];
+export const rooms=['hall','kitchen','school','suite','court','pavilion'];
+
+function profile(saved={}){
+  return {
+    study:restoreStudy(saved.study),
+    items:restoreItems(saved.items),
+    awning:saved.awning!==false,
+    roof:restoreRoof(saved.roof),
+    charm:['suite','held','roof'].includes(saved.charm)?saved.charm:null,
+    bedding:[0,1,2,3].includes(saved.bedding)?saved.bedding:0,
+    bow:saved.bow===true, lamp:saved.lamp!==false,water:saved.water!==false,
+  };
+}
+
+// Reset only the items on this table, leaving all carried objects alone.
+function tidy(data,id){
+  const table=({hall:'flowers',kitchen:'kitchen',suite:'tea',pavilion:'pavilion'})[id];
+  const fresh=restoreItems();
+  for(const item of Object.values(data.items)){
+    if(item.room===table&&!item.held)Object.assign(item,fresh[item.id],{room:table});
+  }
+  if(id==='hall')data.lamp=true;
+  if(id==='court')data.water=true;
+  if(id==='pavilion')data.awning=true;
+  if(id==='school')data.study={...restoreStudy(),sticker:data.study.sticker};
+  if(id==='suite'){
+    data.bedding=0;
+    if(data.study.sticker==='suite')data.study.sticker='pocket';
+  }
+}
+
+// One write keeps the active guest and two parked snapshots together.
+// Migrate the old single save lazily to Rose. The current house remains
+// readable at the root, with language shared like the valley controls.
+export function guestBook(key,store){
+  let raw,source={},blocked=false;
+  const storage=()=>store||localStorage;
+  try{raw=storage().getItem(key)}catch{blocked=true}
+  try{source=JSON.parse(raw)||{}}catch{}
+  const slots=source.guests;
+  if(slots?.version>2)blocked=true;
+  let active=guests.includes(slots?.active)?slots.active:guests[0];
+  const others={};
+  for(const id of guests){
+    const old=slots?.others?.[id];
+    if(id!==active&&old&&typeof old==='object')others[id]=profile(old);
+  }
+  const data={...profile(source),lang:source.lang==='ar'?'ar':'en'};
+  function save(){
+    try{
+      // A second tab, storage clear or newer release owns that value.
+      if(blocked||storage().getItem(key)!==raw)return false;
+      const next=JSON.stringify({...data,guests:{version:2,active,others}});
+      storage().setItem(key,next);raw=next;
+      return true;
+    }catch{return false}
+  }
+  function choose(id){
+    if(!guests.includes(id)||active===id)return false;
+    others[active]=profile(data);
+    Object.assign(data,profile(others[id]));
+    delete others[id];active=id;
+    return true;
+  }
+  function reset(id){
+    if(!rooms.includes(id))return false;
+    tidy(data,id);return true;
+  }
+  function clear(){Object.assign(data,profile())}
+  return {data,save,choose,reset,clear,get active(){return active}};
+}
