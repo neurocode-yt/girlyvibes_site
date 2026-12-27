@@ -1,5 +1,6 @@
 // Start python3 -m http.server 4173 --bind 127.0.0.1 --directory public.
 // With Playwright and Chromium installed, run node scripts/check_maryam_chromium.mjs.
+// Pass --post for the east gallery, correspondence, Friendship petal and mailbox.
 // Pass --clock for the brass gears, miniature and hall-light preview.
 // Pass --lights to test projection, playback and guest saves.
 // Pass --roof for the skybridge, telescope, lanterns and rose guide.
@@ -78,7 +79,11 @@ try{
   const shared=()=>page.evaluate(()=>['petal-lane.street.v1','petal-lane.companion.v1'].map(k=>localStorage.getItem(k)));
   const original=await shared();
   assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),1);
-  if(process.argv.includes('--clock')){
+  if(process.argv.includes('--post')){
+    const {checkPost}=await import('./check_maryam_post.mjs');
+    await checkPost({page,tick,shot,walk,use,click,close,lift,size,ready,saved});
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--clock')){
     const {checkClock}=await import('./check_maryam_clock.mjs');
     await checkClock({page,tick,shot,walk,use,click,close,lift,size,ready,saved});
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
@@ -134,8 +139,8 @@ try{
     await click('Calm · Lit',true);await page.locator('#translate').tap();await tick();
     await click('الفضول · مضيئة',true);await fits();await shot('roseAR');
     await size(844,390);await fits();await shot('roseLandscape');await page.locator('#translate').tap();
-    await size(320,650);await click('Friendship · Unlit');await fits();await shot('small');
-    assert.equal(await page.locator('.petal-picker [aria-pressed=true]').getAttribute('aria-label'),'Friendship · Unlit');
+    await size(320,650);await click('Style · Unlit');await fits();await shot('small');
+    assert.equal(await page.locator('.petal-picker [aria-pressed=true]').getAttribute('aria-label'),'Style · Unlit');
     assert.equal(await page.getByRole('button',{name:'Show the way'}).count(),0);
     await click('Back to guide');assert(await page.locator('.rose-strip').evaluate(b=>b===document.activeElement));
     await size(768,1024);await shot('guideTablet');await click('Guest saves');await click('Moon');await close();

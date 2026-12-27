@@ -1,3 +1,4 @@
+import {restorePost,tidyPost} from './friend-mail.mjs';
 import {restoreArchive} from './letters.mjs';
 import {restoreCourt} from './boat-plan.mjs';
 import {restoreFlowers} from './stories.mjs';
@@ -8,10 +9,11 @@ import {restoreItems} from './placement.mjs';
 import {restoreRoof} from './roof-state.mjs';
 
 export const guests=['rose','moon','butterfly'];
-export const rooms=['hall','kitchen','school','suite','court','pavilion','library','archive'];
+export const rooms=['hall','kitchen','school','suite','court','pavilion','library','archive','post'];
 
 function profile(saved={}){
   return {
+    post:restorePost(saved.post,saved.roof?.dial?.seal===true),
     archive:restoreArchive(saved.archive),
     court:restoreCourt(saved.court),
     bookmarks:restoreFlowers(saved.bookmarks),
@@ -40,6 +42,7 @@ function tidy(data,id){
       data.pantry.linen='lilac';data.dish='pancakes';
     }
   }
+  if(id==='post')tidyPost(data.post);
   if(id==='archive')data.archive={...restoreArchive(),mark:data.archive.mark};
   if(id==='library')data.bookmarks={};
   if(id==='hall')data.lamp=true;

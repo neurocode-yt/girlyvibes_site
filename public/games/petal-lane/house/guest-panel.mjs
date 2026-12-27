@@ -25,6 +25,7 @@ function icon(parent,id){
 export function guestPanel({book,step,editor,tr,h,grid,button,primary,line,explain,show,changed}){
   const labels={
     rose:tr('Rose','ورد'),moon:tr('Moon','قمر'),butterfly:tr('Butterfly','فراشة'),
+    post:tr('Friend Post Office','بريد الأصدقاء'),
     archive:tr('Lost Letters','الرسائل المفقودة'),
     library:tr('Story Library','مكتبة القصص'),
     hall:tr('Grand Hall','البهو الكبير'),school:tr('School Studio','مرسم المدرسة'),
@@ -61,6 +62,7 @@ export function guestPanel({book,step,editor,tr,h,grid,button,primary,line,expla
   if(room){
     h('Reset '+labels[id]+'?', 'إعادة ضبط '+labels[id]+'؟');
     const changes={
+      post:['Clear your unfinished card. Posted mail and replies stay in the mailbox.','امسحي البطاقة غير المكتملة. ستبقى الرسائل المرسلة والردود في صندوق البريد.'],
       archive:['Return the three letters and their seals. Keep the star discovery.','أعيدي الرسائل الثلاث وأختامها. ستبقى النجمات التي اكتشفتِها.'],
       library:['Take the pressed flowers out of these three books.','أزيلي الزهور المجفّفة من القصص الثلاث.'],
       hall:['Light the lamp and tidy the flower table.','أضيئي المصباح ورتّبي طاولة الورد.'],

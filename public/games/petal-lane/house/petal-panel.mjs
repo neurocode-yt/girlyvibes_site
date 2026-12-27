@@ -29,7 +29,7 @@ export function rosePanel({data,tr,h,element,page,button,show,select,editor,draw
   const notes=[
     ['Pack the violet bag to earn the heart charm.','جهّزي الحقيبة البنفسجية لتحصلي على تعليقة القلب.','school'],
     ['A mirror pin for practicing a kind reply.','دبوس مرآة للتدرّب على ردّ لطيف.'],
-    ['A reply to the card you post.','رسالة ردّ على بطاقتك.'],
+    ['Read a reply to a card you sent.','اقرئي ردًّا على بطاقة أرسلتِها.',data.post?.phase==='writing'?'post':'mailbox'],
     ['A framed sketch of your own.','رسمة من صنعك داخل إطار.'],
     ['Plant all eight lanterns to light this petal.','ضعي الفوانيس الثمانية لتضيئي هذه البتلة.','lanterns'],
     ['A sketch of the outfit you choose.','رسم للإطلالة التي تختارينها.'],

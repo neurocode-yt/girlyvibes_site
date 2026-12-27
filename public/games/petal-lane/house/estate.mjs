@@ -1,3 +1,4 @@
+import {postOffice} from './post-office.mjs';
 import {themes} from './petals.mjs';
 import {makePantry} from './pantry.mjs';
 import {atelier,ink} from './atelier.mjs';
@@ -365,6 +366,7 @@ export function estate(scene,plan) {
     bow(lift.x,y+4.23,-6.33,.69);
   }
   const rooms=furnish(kit,tex,floor,plan,floors);
+  rooms.post=postOffice(kit,floors[2],rise);
   rooms.pantry=makePantry(kit,floors[1]);
   const roofWalk=rooftop(kit,floor);
   kit.finish();

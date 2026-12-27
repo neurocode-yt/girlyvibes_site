@@ -13,6 +13,7 @@ export const themes=[
 export const tint=i=>'#'+themes[i][2].toString(16).padStart(6,'0');
 export function petalMask(data){
   let mask=data.charm?1:0;
+  if(data.post?.replies?.some(Boolean))mask|=1<<2;
   if(data.roof?.pattern)mask|=1<<4;
   if(data.bow||data.court?.mark||data.archive?.mark)mask|=1<<6;
   return mask;
