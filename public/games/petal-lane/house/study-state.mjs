@@ -23,6 +23,6 @@ export function studyMotion(){
     slide=toward(slide,Number(open),2.45);
     zip=toward(zip,Number(unzipped),1.22);
     const ease=t=>t*t*(3-2*t);
-    return {slide:.54*ease(slide),slider:Math.min(1,zip*2),lid:-1.91*ease(Math.max(0,2*zip-1))};
+    return {slide:.54*ease(slide),slider:Math.min(1,zip*2),lid:zip<=.5?0:-1.91*ease(2*zip-1)};
   };
 }
