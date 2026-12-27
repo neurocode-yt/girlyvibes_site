@@ -1,3 +1,5 @@
+import {moonlitGrotto} from './moonlit-grotto.mjs';
+import {starProjector} from './star-projector.mjs';
 import {buildPassage} from './secret-stair.mjs';
 import {secretFlight,stairX} from './secret-plan.mjs';
 import {confidenceSalon} from './salon.mjs';
@@ -377,6 +379,8 @@ export function estate(scene,plan) {
   rooms.post=postOffice(kit,floors[2],rise);
   rooms.pantry=makePantry(kit,floors[1]);
   const roofWalk=rooftop(kit,floor);
+  rooms.grotto=moonlitGrotto(kit,floors[0],rise);
+  rooms.projector=starProjector(kit,floors,rise,roofWalk.scope);
   kit.finish();
   return {cab, doors, gates, petals, rooms, roofWalk, update(p,time,open,mask,day,selected=-1,previewHour=null){
     setting.visible=selected>=0;

@@ -6,7 +6,7 @@ export const constellationMarks=[
   ['telescope','Telescope','التلسكوب'],
 ];
 export function constellationProgress(data){
-  const marks=[data.court?.mark===true,data.archive?.mark===true,data.roof?.links===7];
+  const marks=[data.court?.mark===true,data.archive?.mark===true,data.bow===true||data.roof?.links===7];
   const count=marks.filter(Boolean).length;
   return {marks,count,unlocked:count===3,lit:count===3&&data.constellationOn!==false};
 }

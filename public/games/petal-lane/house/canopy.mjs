@@ -7,9 +7,10 @@ export function canopy(kit,floor,level){
   const {inGroup,group,local,box,ball,beam,post,bow,pearl,shade,heart,hoop,glow,light}=kit;
   const {white,cream,blush,brass,gold,berry,oak,sand}=ink;
   const [f,x,z]=spots.bed,y=rise*f;
-  let fabric;
+  let fabric,shades,lights;
   inGroup(level,()=>{
     floor(x,z,y+.012,7.3,6.56,'carpet');
+    lights=group();shades=group();
     local(x,y,z,0,()=>{
       shade(0,.013,0,6.43,6.48);
       box(0,.41,0,4.15,.43,4.53,sand);
@@ -47,8 +48,11 @@ export function canopy(kit,floor,level){
           box(s*2.88,yy,-1.234,.92,.296,.079,sand);
           pearl(s*2.88,yy,-1.171,.064,gold);
         }
-        light(s*2.88,1.4,-1.7,.97);
-        glow(s*2.88,1.867,-1.409,1.24);
+        post(s*2.88,1.382,-1.7,.036,.823,brass);
+        inGroup(lights,()=>{
+          pearl(s*2.88,1.82,-1.7,.12,0xffe7ad,'light');
+          glow(s*2.88,1.867,-1.409,1.24);
+        });
       }
       box(0,4.015,0,4.12,.083,4.46,cream);
       bow(0,3.807,2.482,1.14,berry);heart(0,3.83,2.633,.204,gold);
@@ -65,7 +69,7 @@ export function canopy(kit,floor,level){
         ball(0,1.419,-.814,.68,.266,.246,white,0,0,0,'silk');
         for(const s of [-1,1]){
           ball(s*.96,3.879,2.21,1.09,.289,.147,white,0,0,s*.127,'silk');
-          ball(s*2.88,1.871,-1.7,.367,.267,.367,white,0,0,0,'silk');
+          inGroup(shades,()=>ball(s*2.88,1.871,-1.7,.367,.267,.367,white,0,0,0,'silk'));
         }
       });
       for(const s of [-1,1]){
@@ -76,12 +80,15 @@ export function canopy(kit,floor,level){
     });
   });
   let current=-1;
-  return function change(index){
-    if(index===current)return;
-    for(const part of fabric.children){
+  return function change(index,dim=false){
+    const key=2*index+Number(dim);
+    if(key===current)return;
+    lights.visible=!dim;
+    for(const g of [fabric,shades])for(const part of g.children){
       if(current===-1)part.material=part.material.clone();
       part.material.color.set([0xf78da9,0xbc99ee,0x71cfbc,0xf3b376][index]);
+      if(dim)part.material.color.multiplyScalar(g===fabric?.69:.21);
     }
-    current=index;
+    current=key;
   };
 }

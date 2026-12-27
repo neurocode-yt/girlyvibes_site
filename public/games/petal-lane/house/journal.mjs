@@ -1,3 +1,5 @@
+import {grottoPages,grottoPanel,bedside} from './grotto-panel.mjs';
+import {inGrotto} from './grotto-plan.mjs';
 import {constellationPanel,constellationProgress} from './constellation.mjs';
 import {passagePanel} from './passage-panel.mjs';
 import {secretSpots,passageView} from './secret-plan.mjs';
@@ -38,6 +40,7 @@ export function journal(p,book,car,controls,plan,root=document) {
   const en=()=>data.lang==='en';
   const tr=(e,a)=>en()?e:a;
   const title=id=>({
+    grotto:tr('Moonlit Grotto','مغارة القمر'),
     storyShelf:tr('Library shelf','رف المكتبة'),vaultShelf:tr('Archive shelf','رف الأرشيف'),musicBox:tr('Bridge music box','صندوق موسيقى الجسر'),
     salon:tr('Confidence Salon','صالون الثقة'),pins:tr('Courage board','لوحة الشجاعة'),
     post:tr('Friend Post Office','بريد الأصدقاء'),mailbox:tr('My mailbox','صندوق بريدي'),
@@ -81,6 +84,7 @@ export function journal(p,book,car,controls,plan,root=document) {
   }
   function show(id){
     controls.stop();
+    editor.aimGlass=null;editor.pickStar=null;editor.wrongStar=false;
     editor.passage=Object.hasOwn(secretSpots,id)?passageView():null;
     editor.salon=id==='salon'||id==='pins'?salonView():null;
     editor.mail=id==='post'||id==='mailbox'?mailView():null;
@@ -126,7 +130,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       img.src=editor.photo;img.alt=tr('Fountain postcard','بطاقة النافورة');
     }else{editor.shutter=step==='postcard'&&editor.shutter;editor.photo=null}
 
-    card.classList.toggle('rooftop',!!editor.passage||!!editor.salon||!!editor.mail||step==='rose'||step==='constellation'||step==='archive'||step==='fountain'||step==='library'||step==='pantry'||step==='breakfast'||step==='tools'||step==='inspect'||pavilion||table||roofPages.includes(step));
+    card.classList.toggle('rooftop',grottoPages.includes(step)||!!editor.passage||!!editor.salon||!!editor.mail||step==='rose'||step==='constellation'||step==='archive'||step==='fountain'||step==='library'||step==='pantry'||step==='breakfast'||step==='tools'||step==='inspect'||pavilion||table||roofPages.includes(step));
     card.classList.toggle('study',step==='rose'||roofPages.includes(step)||['school','pack','won','bed'].includes(step));
     $('chapter').textContent=step==='pack'||step==='school'?tr('School Studio','مرسم المدرسة'):tr('Maryam House','بيت مريم');
     const h=(e,a)=>{element('h1',tr(e,a)).id='heading'};
@@ -139,7 +143,9 @@ export function journal(p,book,car,controls,plan,root=document) {
       if(!round.zip(guided)){notes='needs';draw();return}
       save();show('won');
     };
-    if(editor.passage){
+    if(grottoPages.includes(step)){
+      grottoPanel({step,data,editor,tr,h,line,grid,button,primary,explain,save,draw,show,select,leave});
+    }else if(editor.passage){
       passagePanel({id:step,v:editor.passage,s:data.passage,ring:controls.ring,tr,h,line,button,primary,grid,explain,save,draw,leave,select});
     }else if(editor.salon){
       salonPanel({p,v:editor.salon,s:data.salon,atBoard:step==='pins',h,line,grid,tr,button,primary,explain,save,draw,leave,select});
@@ -174,7 +180,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       button(tr('Tray & flowers','الصينية والورد'),()=>show('belongings'),actions);
       button(tr('Guest saves','ملفات الضيفات'),()=>show('guests'),actions);
       const g=grid();
-      for(const id of ['desk','school','post','mailbox','salon','pins','guest','suite','telescope','fountain','bridge','lanterns','sundial','clock','swing','pantry','library','archive','musicBox',...(data.passage.found?['storyShelf','vaultShelf']:[]),...Object.keys(tables)]){
+      for(const id of ['desk','school','post','mailbox','salon','pins','guest','suite','telescope','fountain','bridge','lanterns','sundial','clock','swing','pantry','library','archive','grotto','bed','musicBox',...(data.passage.found?['storyShelf','vaultShelf']:[]),...Object.keys(tables)]){
         if(id==='guest'&&controls.friend.following){
           button(title(id),()=>show('guest'),g);continue;
         }
@@ -250,6 +256,7 @@ export function journal(p,book,car,controls,plan,root=document) {
         b.setAttribute('aria-pressed',data.bedding===i);
         b.style.borderBottom='6px solid '+['#ed87aa','#b79ae6','#61bba9','#e9aa68'][i];
       });
+      bedside({s:data.grotto,tr,line,button,show,save,draw});
       primary('Done','تم',leave);
     } else if(step==='constellation'){
       h('Constellation lamp','مصباح الكوكبة');
@@ -276,7 +283,7 @@ export function journal(p,book,car,controls,plan,root=document) {
         });
       }
     } else if(roofPages.includes(step)){
-      roofPanel({step,page,data,tr,button,element,h,line,grid,primary,show,leave,save,draw,controls,editor});
+      roofPanel({step,page,data,tr,button,element,h,line,grid,primary,show,leave,save,draw,controls,editor,select});
     } else if(step==='guest'){
       h('A little purr','خرخرة صغيرة');
       if(controls.adopted)line('Your kitten is visiting the house with you.','قطتك تزور البيت معك.');
@@ -309,7 +316,11 @@ export function journal(p,book,car,controls,plan,root=document) {
   card.onclick=e=>{if(e.target===card){
     const r=card.getBoundingClientRect();
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){
-      if(editor.passage)controls.touchPassage(e,step,editor.passage);
+      if(step==='grotto'||step==='glassStar')editor.aimGlass?.(controls.touchGlass(e));
+      else if(step==='kittenSky'){
+        const star=controls.touchSky(e);
+        if(star!==undefined)editor.pickStar?.(star);
+      }else if(editor.passage)controls.touchPassage(e,step,editor.passage);
       else if(editor.salon)controls.touchSalon(e,editor.salon);
       else if(editor.mail)controls.touchMail(e,editor.mail);
       else if(step==='clock'){
@@ -326,6 +337,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     const n=near(p);
     label('level',levels[p.floor+1][0]);
     let room=floor(p.floor);
+    if(inGrotto(p))room=title('grotto');
     if(inSalon(p))room=title('salon');
     if(inOffice(p))room=title('post');
     if(p.floor===1&&p.x< -10&&p.z> -2)room=tr('School Studio','مرسم المدرسة');

@@ -7,7 +7,7 @@ import {themes,petalMask} from './petals.mjs';
 import {stars,jewels,aim,aimedStar,linkStar,setLantern,turnLantern,earnedColors} from './roof-state.mjs';
 
 export const roofPages=[...clockPages,...showPages,'sundial','bridge','glass','lanterns','lawn','telescope','sight','skyview'];
-export function roofPanel({step,page,data,tr,button,element,h,line,grid,primary,show,leave,save,draw,controls,editor}){
+export function roofPanel({step,page,data,tr,button,element,h,line,grid,primary,show,leave,save,draw,controls,editor,select}){
   const r=data.roof,earned=earnedColors(data);
   function commit(){save();draw()}
   function swatches(fn,active){
@@ -97,21 +97,26 @@ export function roofPanel({step,page,data,tr,button,element,h,line,grid,primary,
     primary('Back to the garden','ارجعي للفوانيس',()=>show('lanterns'));
   }else if(step==='telescope'){
     h('The observatory','المرصد');
-    line('Open the dome and bring three stars into focus.','افتحي القبة وركّزي على ثلاث نجوم.');
+    if(controls.cloudy)line('The indoor sky works through rain, snow and clouds.','تعمل السماء الداخلية في المطر والثلج والغيوم.');
+    else line('Bring three stars into focus under the dome.','ركّزي على ثلاث نجوم تحت القبّة.');
     button(r.open?tr('Close dome','اقفلي القبة'):tr('Open dome','افتحي القبة'),()=>{
       r.open=!r.open;commit();
     },page,r.open?'':'primary');
-    if(r.open){
-      primary('Aim telescope','وجّهي التلسكوب',()=>show('sight'));
-      if(data.bow)button(tr('Look up','انظري للأعلى'),()=>show('skyview'));
-    }
+    if(r.open)primary('Aim telescope','وجّهي التلسكوب',()=>{editor.indoor=controls.cloudy;show('sight')});
+    button(tr('Use indoor sky','استخدمي السماء الداخلية'),()=>{editor.indoor=true;show('sight')},page,controls.cloudy?'primary':'');
+    if(data.bow)button(tr('Look up','انظري للأعلى'),()=>{editor.indoor=!r.open||controls.cloudy;show('skyview')});
+    if(data.grotto.star==='tile')button(tr('Find the glass star','ابحثي عن النجمة الزجاجية'),()=>select('grotto'));
+    else if(data.grotto.star==='carried')primary('Inspect the brass ring','تفقّدي الحلقة النحاسية',()=>show('socket'));
+    else button(tr('See the kitten stars','شاهدي نجوم القطة'),()=>show('kittenSky'));
     if(data.charm==='held'||data.charm==='roof'){
       button(data.charm==='held'?tr('Hang charm here','علّقيها هنا'):tr('Take charm back','خذي التعليقة'),()=>{
         data.charm=data.charm==='held'?'roof':'held';commit();
       });
     }
   }else if(step==='sight'){
-    h('The ribbon constellation','كوكبة الفيونكة');
+    const covered=editor.indoor||controls.cloudy;
+    if(covered)h('Indoor sky · Ribbon','السماء الداخلية · الفيونكة');
+    else h('The ribbon constellation','كوكبة الفيونكة');
     const hint=element('p',tr('Touch a star or move the sight, then link it.','المسي نجمة أو حرّكي المنظار ثم اربطيها.'));
     const sky=element('div','',page,'eyepiece');
     sky.tabIndex=0;sky.dir='ltr';
@@ -131,7 +136,7 @@ export function roofPanel({step,page,data,tr,button,element,h,line,grid,primary,
     dial.onchange=save;
     const next=button('',()=>{
       if(r.links===7){show('skyview');return}
-      if(linkStar(data))commit();
+      if(linkStar(data,covered))commit();
     },page,'primary');
     if(r.links===7)button(tr('Link again','اربطِي من جديد'),()=>{r.links=0;commit()});
     button(tr('Back to telescope','ارجعي للتلسكوب'),()=>show('telescope'));
@@ -139,7 +144,7 @@ export function roofPanel({step,page,data,tr,button,element,h,line,grid,primary,
       el.style.left=(50+x*43)+'%';el.style.top=(50-y*41)+'%';
     }
     function sync(){
-      const i=aimedStar(r),done=r.links===7;
+      const i=aimedStar(r,covered),done=r.links===7;
       position(ring,r.az,r.alt);
       const out=Math.abs(r.focus-.55)>.18;
       sky.style.setProperty('--blur',Math.max(0,Math.abs(r.focus-.55)-.08)*8+'px');
@@ -172,6 +177,8 @@ export function roofPanel({step,page,data,tr,button,element,h,line,grid,primary,
     sync();
   }else if(step==='skyview'){
     h('A bow in the stars','فيونكة في السماء');
+    line('The third mark belongs to the constellation lamp on your desk.','العلامة الثالثة تخصّ مصباح الكوكبة على مكتبك.');
+    button(tr('Find the desk lamp','إلى مصباح المكتب'),()=>select('suite'));
     primary('Back to telescope','ارجعي للتلسكوب',()=>show('telescope'));
     button(tr('Keep exploring','كمّلي الاستكشاف'),leave);
   }

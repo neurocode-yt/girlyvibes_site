@@ -50,7 +50,8 @@ export async function checkSun({page,tick,shot,walk,use,click,close,lift,size,re
   assert((await saved()).roof.dial.seal);
   await size(930,580);await page.emulateMedia({reducedMotion:'no-preference'});
   // Climb all three flights in the west tower. Take the east stairs back.
-  await walk([0,-3],[-20.6,-3]);
+  // The bookcase stair occupies the old straight crossing at z = -3.
+  await walk([0,12],[-12,12],[-12,3.2],[-20.6,3.2],[-20.6,-3]);
   for(let i=0;i<3;i++){
     await walk([-20.6,-14.9],[-17.86,-14.9],[-17.86,-3]);
     if(i<2)await walk([-20.6,-3]);

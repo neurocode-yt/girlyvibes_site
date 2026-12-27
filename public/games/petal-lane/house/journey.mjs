@@ -1,3 +1,4 @@
+import {atMirrors} from './grotto-plan.mjs';
 import {secretSpots,nearSecret} from './secret-plan.mjs';
 import {salonSpots,bySalon} from './salon-plan.mjs';
 import {inOffice,stations} from './post-plan.mjs';
@@ -33,11 +34,12 @@ export function schoolRound(data) {
 }
 export function near(p) {
   if(p.flight)return '';
+  if(atMirrors(p))return 'grotto';
   if(Math.abs(p.x-lift.x)<2 && p.z>=-6.3 && p.z<=-3.06)return 'lift';
   if(p.floor===3&&roofActivity(p.x,p.z))return roofActivity(p.x,p.z);
   let best='',distance=Infinity;
   for(const [id,[f,x,z]] of Object.entries(spots)){
-    if(id==='garden'||id==='bridge'||id==='lanterns'||id==='guest'&&p.withKitten)continue;
+    if(id==='grotto'||id==='garden'||id==='bridge'||id==='lanterns'||id==='guest'&&p.withKitten)continue;
     if(Object.hasOwn(secretSpots,id)&&!nearSecret(p,id))continue;
     if(Object.hasOwn(salonSpots,id)&&!bySalon(p,id))continue;
     if(Object.hasOwn(stations,id)&&!inOffice(p))continue;

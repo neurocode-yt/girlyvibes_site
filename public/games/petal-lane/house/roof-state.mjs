@@ -45,12 +45,12 @@ export function turnLantern(r,i,direction){
 export function aim(r,x,y){
   r.az=limit(x,-1,1,0);r.alt=limit(y,-1,1,0);
 }
-export function aimedStar(r){
-  if(!r.open||Math.abs(r.focus-.55)>.18)return -1;
+export function aimedStar(r,indoor=false){
+  if((!indoor&&!r.open)||Math.abs(r.focus-.55)>.18)return -1;
   return stars.findIndex(([x,y])=>Math.hypot(r.az-x,r.alt-y)<.18);
 }
-export function linkStar(data){
-  const i=aimedStar(data.roof);
+export function linkStar(data,indoor=false){
+  const i=aimedStar(data.roof,indoor);
   if(i<0)return false;
   data.roof.links|=1<<i;
   if(data.roof.links===7)data.bow=true;

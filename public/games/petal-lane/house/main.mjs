@@ -1,3 +1,4 @@
+import {indoorWeather} from './grotto-plan.mjs';
 import {constellationCamera} from './constellation-lamp.mjs';
 import {musicPins} from './passage-panel.mjs';
 import {petalMask} from './petals.mjs';
@@ -76,6 +77,9 @@ function flash(i){
 const lightHour=()=>sunHour(sky.minute,ValleyClock.condition(sky));
 const ui=journal(p,book,car,{
   get hour(){return lightHour()},
+  get cloudy(){return indoorWeather(ValleyClock.condition(sky))},
+  touchGlass:e=>home.rooms.grotto.touch(camera,e),
+  touchSky:e=>home.rooms.projector.touch(camera,e),
   ring:musicPins(link?.state??saved),
   touchPassage:(e,step,v)=>home.rooms.passage.touch(camera,e,step,v),
   touchSalon:(e,v)=>home.rooms.salon.touch(camera,e,v),
@@ -196,7 +200,17 @@ function resize(){
 // between frames clears it, particularly during a phone rotation.
 let viewWidth=0,viewHeight=0,pixelRatio=0,stairTilt=0;
 let frameBounds;
+function indoorSky(){
+  return (ui.step==='sight'||ui.step==='skyview')&&
+    (ui.editor.indoor||indoorWeather(ValleyClock.condition(sky)));
+}
 function view(dt) {
+  if(ui.step==='grotto'||ui.step==='glassStar'){
+    home.rooms.grotto.focus(camera,$('card'),ui.step==='glassStar');return true;
+  }
+  if(['kittenSky','socket','ceiling'].includes(ui.step)||indoorSky()){
+    home.rooms.projector.focus(camera,$('card'),ui.step);return true;
+  }
   if(ui.editor.passage){
     home.rooms.passage.focus(camera,$('card'),ui.step);return true;
   }
@@ -303,7 +317,9 @@ function draw(now,frameTime) {
   home.rooms.pantry.update(dt,ui.step==='pantry'?ui.editor:null,state.pantry,reduced.matches);
   const studying=ui.step==='tools';
   home.rooms.study.update(state.study,dt,studying&&ui.editor.drawer,studying,reduced.matches);
-  home.rooms.bedding(state.bedding);
+  home.rooms.bedding(state.bedding,state.grotto.dim);
+  home.rooms.grotto.update(state.grotto,dt,reduced.matches,viewer.y<0&&viewer.z<17.2);
+  home.rooms.projector.update(state,p,ui.step,indoorSky());
   home.rooms.constellation.update(state);
   if(home.rooms.archive.update(dt,ui.step==='archive'?ui.editor.archive:null,state,reduced.matches))ui.refresh();
   const fountain=ui.step==='fountain'?ui.editor.court:null;
@@ -314,7 +330,7 @@ function draw(now,frameTime) {
   if(state.charm==='held')charm.position.set(p.x+.42*Math.cos(avatar.facing),p.y+.94,p.z-.42*Math.sin(avatar.facing));
   else if(state.charm==='roof')charm.position.set(.3,3*rise+1.15,-7.47);
   else charm.position.set(-6,2*rise+1.4,9.3);
-  ribbon.visible=state.bow&&ui.step!=='sight';
+  ribbon.visible=state.bow&&ui.step!=='sight'&&!indoorSky()&&ui.step!=='kittenSky';
   p.withKitten=friend.following;
   const {at,pace,phase,yaw}=friend.tick(ui.step?0:dt,car.active);
   if(home.rooms.passage.update(dt,state,p,at,ui.editor.passage,reduced.matches))ui.refresh();
@@ -329,11 +345,12 @@ function draw(now,frameTime) {
   Object.assign(avatar,{x:p.x,y:p.y,z:p.z,ground:p.y,time,firstPerson});
   home.rooms.service.update(state.items,p,avatar,camera,ui.step,ui.draft,state.dish,batch,state.pantry.linen);
   home.rooms.post.carry(p,avatar,camera,ui.step,state.post);
+  home.rooms.projector.carry(state.grotto,p,avatar,camera,ui.step);
   const seated=ui.step==='sit',pose=seated?{...avatar}:avatar;
   home.rooms.pavilion.update(dt,state.awning,ui.editor.turn,seated,reduced.matches,pose);
   home.rooms.salon.reflect({renderer,scene,camera,animate,pose,p,step:ui.step,v:ui.editor.salon,dt,reduced:reduced.matches});
   animate(pose);
-  if(ui.editor.passage||ui.editor.salon||clockPages.includes(ui.step)||['sundial','rose','post','mailbox','archive','fountain','library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
+  if(ui.editor.passage||ui.editor.salon||clockPages.includes(ui.step)||['grotto','glassStar','kittenSky','socket','ceiling','sundial','rose','post','mailbox','archive','fountain','library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
   // The outdoor character casts a long directional decal at valley height.
   // Leave the small contact shadow on the actual landing.
   for(const o of actor.children)if(o.isMesh&&o.position.y===.06)o.visible=false;
@@ -368,6 +385,7 @@ if(link){
       Object.assign(s,{firstPerson:eye,facing:avatar.facing,stride:avatar.stride,time});
     },
     outside(t,day){
+      home.rooms.projector.star.visible=false;
       home.rooms.court.update(book.data,0,null,reduced.matches,null,t);
       home.update({x:0,y:-.96,z:38,floor:0},reduced.matches?0:t,0,petalMask(book.data),day);
     },

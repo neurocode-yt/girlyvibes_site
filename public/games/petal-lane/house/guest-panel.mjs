@@ -25,6 +25,7 @@ function icon(parent,id){
 export function guestPanel({book,step,editor,tr,h,grid,button,primary,line,explain,show,changed}){
   const labels={
     rose:tr('Rose','ورد'),moon:tr('Moon','قمر'),butterfly:tr('Butterfly','فراشة'),
+    grotto:tr('Moonlit Grotto','مغارة القمر'),
     salon:tr('Confidence Salon','صالون الثقة'),
     post:tr('Friend Post Office','بريد الأصدقاء'),
     archive:tr('Lost Letters','الرسائل المفقودة'),
@@ -63,6 +64,7 @@ export function guestPanel({book,step,editor,tr,h,grid,button,primary,line,expla
   if(room){
     h('Reset '+labels[id]+'?', 'إعادة ضبط '+labels[id]+'؟');
     const changes={
+      grotto:['Return the mirrors to their first positions. Keep your glass star and any stars you traced.','تعود المرآتان إلى وضعهما الأول. تبقى النجمة الزجاجية والنجوم التي ربطتِها.'],
       salon:['Light the lamps and clear the loose note. Pinned messages and Courage stay.','أضيئي المصابيح وامسحي الرسالة غير المثبّتة. تبقى الرسائل المثبّتة وبتلة الشجاعة.'],
       post:['Clear your unfinished card. Posted mail and replies stay in the mailbox.','امسحي البطاقة غير المكتملة. ستبقى الرسائل المرسلة والردود في صندوق البريد.'],
       archive:['Return the three letters and their seals. Keep the star discovery.','أعيدي الرسائل الثلاث وأختامها. ستبقى النجمات التي اكتشفتِها.'],
@@ -70,7 +72,7 @@ export function guestPanel({book,step,editor,tr,h,grid,button,primary,line,expla
       hall:['Light the lamp and tidy the flower table.','أضيئي المصباح ورتّبي طاولة الورد.'],
       kitchen:['Close the window and tidy the island. If the tray is here, restore its pancakes and lilac napkin.','أغلقي النافذة ورتّبي الطاولة. إذا كانت الصينية هنا، سيعود البان كيك والمنديل الليلكي.'],
       school:['Light the lamp, zip the case and remove the reminder.','أضيئي المصباح وأغلقي المقلمة وامسحي التذكير.'],
-      suite:['Restore the blush quilt, constellation lamp switch and tidy the table. Any sticker on the journal goes into your pocket.','أعيدي اللحاف الوردي ومفتاح مصباح الكوكبة ورتّبي الطاولة. يعود ملصق الدفتر إلى جيبك.'],
+      suite:['Restore the blush quilt, switch the lights back on and tidy the table. Any sticker on the journal goes into your pocket.','أعيدي اللحاف الوردي وأضيئي المصابيح ورتّبي الطاولة. يعود ملصق الدفتر إلى جيبك.'],
       court:['Restart the fountain, wheel and boat. Keep any stars you found.','أعيدي تشغيل النافورة واضبطي العجلة والقارب. ستبقى النجمات التي وجدتها.'],
       pavilion:['Open the awning and tidy the table.','افتحي المظلّة ورتّبي الطاولة.'],
     };

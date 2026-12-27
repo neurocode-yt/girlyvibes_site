@@ -139,3 +139,10 @@ dialog.rooftop button:disabled{opacity:.53;cursor:default}
  .petal-picker button{font-size:12px;gap:4px;padding-inline:4px}
  .petal-picker .petal-icon{width:26px;height:26px}
 }
+
+.mirror-row{display:grid;align-items:center;grid-template-columns:56px minmax(0,1fr) 56px;gap:6px;background:#e8f3fa;border-radius:17px;color:#344166}
+.mirror-row+.mirror-row{background:#f8dfe7;color:#713453}
+.mirror-row button{font:25px/1 system-ui;padding:6px}
+.moon-numbers{display:grid;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.moon-numbers button{padding:5px 2px;font-variant-numeric:tabular-nums}
+.moon-numbers button[aria-pressed=true]{background:#d7eeed;color:#214b5b}
