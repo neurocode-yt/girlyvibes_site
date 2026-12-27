@@ -721,7 +721,12 @@ function measureFilters() {
   if (!filters.clientWidth) return;
   more.hidden = filters.scrollWidth <= filters.clientWidth + more.offsetWidth;
 }
-new ResizeObserver(measureFilters).observe(filters.parentElement);
+// A rotation can resize the filter bar, the rack and the stage together.
+// Write layout on the next frame, outside the browser's observation pass.
+function observeLayout(element, updateLayout) {
+  new ResizeObserver(() => requestAnimationFrame(updateLayout)).observe(element);
+}
+observeLayout(filters.parentElement, measureFilters);
 label(pages, tr("Jump to items", "انتقلي إلى القطع"));
 label(filters, tr("Styles", "الأنماط"));
 for (const [id, step, name] of [
@@ -934,9 +939,9 @@ pieces.addEventListener("scroll", () => {
   const position = Math.abs(pieces.scrollLeft) / sheetWidth;
   syncRack(Math.min(position, pieces.childElementCount - 1));
 }, { passive: true });
-new ResizeObserver(() => {
+observeLayout(pieces, () => {
   if (pieces.clientWidth && pieces.firstElementChild) goToPage(pages.selectedIndex, true);
-}).observe(pieces);
+});
 
 function drawPage(number, control) {
   const finish = browsingCards(control);
@@ -979,7 +984,7 @@ async function visibleCards() {
 export async function startRoom(progress, salon, index = window.GIRLY_VIBES_CATALOG) {
   download.onclick = () => downloadLook(salon);
   model = createModel(canvas);
-  new ResizeObserver(resize).observe(stage);
+  observeLayout(stage, resize);
   resize();
   ({ groups, tones } = collection(index, tr));
   groups.hair = colors.flatMap(({ items }) => items);
