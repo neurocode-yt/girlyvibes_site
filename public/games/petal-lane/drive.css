@@ -74,6 +74,10 @@
 #drive-hud.is-rush .gt-combo {color:#8afce3;font-size:clamp(13px,2.3vmin,21px)}
 #drive-hud.is-rush.is-blocked .gt-combo {color:#fff4dd;background:#a83232ef}
 #drive-hud.is-rush.is-blocked .gt-status {border-color:#ffac79}
+#drive-hud [data-key].suggested {
+  color:#102936;background:#72ffda;border-color:#ecfffa;box-shadow:0 0 17px #55ffd599;
+}
+#drive-hud.is-rush [data-key=back].suggested {background:#ffbe81;border-color:#fff2d6}
 #drive-hud.is-beast.at-limit .gt-instruments b {color:#ffe3a3}
 #drive-hud.is-beast.at-limit .speed-readout {border-color:#ffcb77;box-shadow:0 0 23px #ffaa3738}
 .gt-map {bottom:var(--bottom);left:var(--left);width:clamp(116px,15vmin,168px);text-align:center}
@@ -146,6 +150,10 @@
 #drive-hud .gt-events button.selected {border-color:#72ebcc;background:#2471695e}
 .gt-events {grid-template-columns:repeat(6,minmax(0,1fr))}
 #drive-hud .gt-events button {grid-column:span 2}
+#drive-hud .gt-events button[data-event=gates] {
+  grid-column:1/-1;grid-row:2;flex-direction:row;align-items:center;justify-content:space-between;
+  color:#a8ffe9;background:linear-gradient(108deg,#155854,#183147);border-color:#72ebcc88;
+}
 #drive-hud .gt-events button:is([data-event=beast],[data-event=rush]) {
   grid-column:1/4;grid-row:1;gap:3px;
   color:#fff4d4;border-color:#ffbd6e99;font-style:italic;font-size:16px;padding:9px 12px;

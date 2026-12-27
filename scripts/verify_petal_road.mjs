@@ -7,7 +7,7 @@ const gradient=()=>({addColorStop(){}});
 const context=vm.createContext({AbortController,document:{createElement:()=>({
   getContext:()=>({fillRect(){},fillText(){},translate(){},scale(){},rotate(){},beginPath(){},moveTo(){},lineTo(){},arc(){},stroke(){},createRadialGradient:gradient,createLinearGradient:gradient}),
 })}});
-for(const name of ['vendor/three.min','art','drive','roadster','scenic-road','beast-road','traffic','road-camera','road-events','motor']){
+for(const name of ['vendor/three.min','art','drive','roadster','scenic-road','beast-road','traffic','road-camera','road-events','motor','drive-lite']){
   vm.runInContext(readFileSync(new URL(name+'.js',dir),'utf8'),context,{filename:name});
 }
 const {THREE,ScenicDrive:D,buildScenicRoad,buildRoadster}=vm.runInContext(
@@ -389,6 +389,83 @@ passes.previousD=0;E.step(passes,player,step);assert.equal(passes.points,200);
 player.x=lane.x;other.d=20;player.d=16;E.step(passes,player,step);
 assert(player.hits===1&&!passes.chain&&passes.points===200&&player.speed<lane.speed);
 console.log('Traffic Rush, precision taps, tunnels, radar warnings, passes, impacts and retry state passed');
+
+// Press/release pairs can occur within one animation frame on touch devices.
+for(const site of ['rush','beast'])for(const side of [-1,1])for(const delay of [0,8,19]){
+  const c=Object.assign(D.start(site),{speed:site==='rush'?80:D.beastLimit});
+  for(let n=0;n<170;n++){
+    const taps=side*(Number(n===0)+Number(n===delay));
+    D.step(c,step,{...go,turn:Math.sign(taps),taps});
+  }
+  assert(Math.abs(c.x-2-2*D.width*side)<.03,'missed a rapid lane change');
+}
+for(const open of [-1,0,1]){
+  const r=E.start('rush'),c=Object.assign(D.start('rush'),{travel:1,speed:85});
+  for(const [i,lane] of r.traffic.lanes.entries()){
+    lane.cars=[lane.cars[4]];
+    lane.cars[0].d=i===4?49:i===4+open?132:19;
+  }
+  E.step(r,c,step);
+  assert(r.traffic.warning);
+  assert.equal(r.traffic.gapX,open?c.x+D.width*open:null);
+}
+{
+  const r=E.start('rush'),c=Object.assign(D.start('rush'),{travel:6,d:6,speed:73});
+  for(const i of [3,5])r.traffic.lanes[i].cars[4].d=0;
+  E.step(r,c,step);
+  assert.equal(r.message,'double');assert.equal(r.traffic.doubles,1);assert.equal(r.points,900);
+}
+// Steer through an entire repeating course even on the slowest steering
+// setting. Cancelled or missed gates must not award points twice.
+for(const steering of [.72,1,1.28]){
+  const c=D.start('beast'),r=E.start('gates');
+  for(let i=0;i<8500&&r.index<26;i++){
+    const dx=r.next.x-c.x;
+    D.step(c,step,{...go,steering,turn:Math.abs(dx)>1.65?Math.sign(dx):0});
+    E.step(r,c,step);
+    if(i%60===0)markers(r,c,camera);
+  }
+  assert.equal(D.speedKmh(c),2000);assert.equal(r.cleared,26);assert.equal(r.lives,3);
+  assert(r.points>10000&&r.result===null&&r.multiplier===5);
+}
+{
+  const r=E.start('gates'),c=D.start('beast');
+  for(let i=0;i<2000&&r.result===null;i++){
+    D.step(c,step,{...go,turn:1});E.step(r,c,step);
+  }
+  assert.equal(r.lives,0);assert.equal(r.result,0);assert.equal(E.target(r),null);
+  assert.equal(E.start('gates').lives,3);
+}
+{
+  const r=E.start('beast'),c=D.start('beast');
+  for(let i=0;i<2700;i++){D.step(c,step,go);E.step(r,c,step);}
+  assert.equal(r.splits.length,4);assert.equal(r.splits[3],r.maxAt);
+  assert(r.splits.every((t,i)=>!i||t>r.splits[i-1]));
+}
+// Exercise the no-WebGL path without requiring a browser or native canvas.
+{
+  let drawn=0;
+  const check=(...args)=>{
+    for(const a of args)if(typeof a==='number')assert(Number.isFinite(a));
+    drawn++;
+  };
+  const canvas={width:390,height:812,getContext:kind=>{
+    assert.equal(kind,'2d');
+    return new Proxy({createRadialGradient:gradient,createLinearGradient:gradient},{get:(o,k)=>o[k]??check});
+  }};
+  const lite=context.liteRoadRenderer(canvas);
+  lite.loadValley();
+  for(const id of Object.keys(E.events)){
+    const r=E.start(id),c=D.start(E.events[id].site);
+    for(const mode of [0,1,2,3,4]){
+      const start=drawn;
+      chase(c,.02,390/812,mode,0,0,1,0,false);
+      lite.draw(c,camera,r,0xff6409,mode,990);
+      assert(drawn>start+10);
+    }
+  }
+}
+console.log('Rapid taps, traffic guidance, double passes, Gate Run, speed splits and Canvas cameras passed');
 
 for(const id of ['speed','jump','sprint','parking']){
   const run=E.start(id),c=D.start(E.events[id].site);

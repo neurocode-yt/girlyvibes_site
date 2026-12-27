@@ -7,6 +7,7 @@ const RoadEvents=(()=>{
     road:{site:'road',name:['Free drive','قيادة حرة']},
     beast:{site:'beast',name:['Beast Mode','وضع الوحش'],unit:'s',timed:true},
     rush:{site:'rush',name:['Traffic Rush','تحدي المرور'],unit:'pts'},
+    gates:{site:'beast',name:['Gate Run','سباق البوابات'],unit:'pts'},
     sprint:{site:'road',name:['Coast sprint','سباق الساحل'],unit:'s',timed:true},
     drift:{site:'drift',name:['Drift attack','تحدي الانزلاق'],unit:'pts'},
     jump:{site:'stunts',name:['Long jump','القفزة الطويلة'],unit:'m'},
@@ -15,14 +16,48 @@ const RoadEvents=(()=>{
   };
   const trap={x:0,d:250,r:12,y:0};
   const parking={x:84,d:239,r:2.85,y:18};
+  // Give even the smooth steering preset time to cross four lanes at
+  // 2,000 km/h. The distance between gates grows during the acceleration.
+  const route=[-2,1,4,0,-4,-7,-10,-6,-9,-5,-2,2,6,10,7,11,8,4,1,-2,-5,-1,3,1];
+  function nextGate(index,from){
+    const gap=index?Math.min(940,205+index*93):190;
+    return {x:(route[index%route.length]+.5)*ScenicDrive.width,d:from+gap,y:0,r:5.5};
+  }
+  function gateStep(r,c,dt){
+    r.flash=Math.max(0,r.flash-dt);
+    const t=r.next;
+    if(r.previousD<t.d&&c.d>=t.d){
+      // Interpolate to the crossing: a step can travel over four metres.
+      const f=(t.d-r.previousD)/(c.d-r.previousD);
+      const error=Math.abs(r.previousX+f*(c.x-r.previousX)-t.x);
+      if(error<=t.r){
+        const centre=error<1.6;
+        r.chain++;r.cleared++;
+        r.multiplier=Math.min(5,1+Math.floor(r.chain/4));
+        r.award=(100+25*Math.floor(ScenicDrive.speedKmh(c)/250)+(centre?100:0))*r.multiplier;
+        r.points+=r.award;
+        c.boost=Math.min(1,c.boost+(centre?.23:.12));
+        r.message=centre?'centre':'gate';
+      }else{
+        r.lives--;r.chain=0;r.multiplier=1;r.message='miss';
+        if(!r.lives)r.result=r.points;
+      }
+      r.flash=.72;
+      r.next=nextGate(++r.index,t.d);
+    }
+    r.previousX=c.x;r.previousD=c.d;
+  }
   function start(id){
     return {id,time:0,penalty:0,index:0,combo:0,multiplier:1,chain:0,grace:0,points:0,
       previousD:ScenicDrive.sites[events[id].site][1],hits:0,parked:0,result:null,message:'',
-      donuts:0,arc:0,lastCourse:null,startX:0,startD:0,flash:0,maxAt:0,
-      traffic:id==='rush'?TrafficRush.start():null};
+      donuts:0,arc:0,lastCourse:null,startX:0,startD:0,flash:0,maxAt:0,splits:[],
+      traffic:id==='rush'?TrafficRush.start():null,
+      next:id==='gates'?nextGate(0,0):null,previousX:ScenicDrive.sites[events[id].site][0],
+      cleared:0,lives:3,award:0};
   }
   function target(r){
     if(r.result!==null)return null;
+    if(r.next)return r.next;
     if(r.id==='sprint')return gates[r.index];
     if(r.id==='speed')return trap;
     if(r.id==='parking')return parking;
@@ -51,8 +86,12 @@ const RoadEvents=(()=>{
     if(r.result!==null||(!r.time&&c.travel===0))return;
     r.time+=dt;
     if(r.traffic)return TrafficRush.step(r,c,dt);
-    // Record the first 0–2,000 split without ending the endless drive.
-    if(c.beast&&!r.maxAt&&c.speed>=ScenicDrive.beastLimit)r.maxAt=r.time;
+    if(r.next)return gateStep(r,c,dt);
+    // Start the clock on movement and only score each speed once per run.
+    if(c.beast&&!r.maxAt){
+      while(r.splits.length<4&&c.speed>=(r.splits.length+1)*500/3.6)r.splits.push(r.time);
+      if(r.splits.length===4)r.maxAt=r.time;
+    }
     r.flash=Math.max(0,r.flash-dt);
     const hit=c.hits!==r.hits;
     if(hit){
@@ -122,7 +161,24 @@ function roadMarkers(scene){
   bar(gate,teal,0,5.56,0,2,.25,.25);
   bar(gate,white,0,.05,0,2,.03,.29);
   for(const k of [-1,1])bar(gate,white,k*.07,4.74,0,.023,1.3,.12).rotation.z=-k*.9;
+  // Paint a short row of chevrons in the recommended lane. No auto-steer.
+  const guide=new T.Group();
+  scene.add(guide);
+  const paint=new T.MeshBasicMaterial({color:0x5dffde,transparent:true,opacity:.82,depthWrite:false});
+  for(let i=0;i<3;i++)for(const k of [-1,1]){
+    bar(guide,paint,k*.56,.062,-4.5-i*3,.29,.012,1.66).rotation.y=k*.82;
+  }
+  // Keep the next opening visible on the ground even beyond the fog.
+  const runway=new T.Group();scene.add(runway);
+  const tint=new T.MeshBasicMaterial({color:0x21ffca,transparent:true,opacity:.13,depthWrite:false});
+  bar(runway,tint,0,.047,-.5,11,.006,1);
+  for(const k of [-1,1])bar(runway,paint,k*5.5,.052,-.5,.18,.01,1);
   return (r,c,camera)=>{
+    const next=r.result===null?r.next:null;
+    runway.visible=!!next;
+    if(next){runway.position.x=next.x-c.x;runway.scale.z=Math.min(225,Math.max(.01,next.d-c.d));}
+    guide.visible=!!next||r.traffic?.gapX!=null;
+    if(guide.visible)guide.position.x=(next?.x??r.traffic.gapX)-c.x;
     traffic.visible=!!r.traffic;
     if(r.traffic){
       drawCars??=buildTraffic(traffic);
@@ -152,6 +208,9 @@ function roadRadar(canvas){
       // Stretch the lane spacing to keep adjacent traffic legible on phones.
       ctx.translate(-c.x*4,52);
       ctx.fillStyle='#22304b';ctx.fillRect(-D.rushEdge*4,-200,D.rushEdge*8,400);
+      if(traffic.gapX!=null){
+        ctx.fillStyle='#3ddcb7';ctx.fillRect(traffic.gapX*4-5,-47,10,50);
+      }
       for(let x=-D.rushEdge;x<=D.rushEdge;x+=D.width){
         ctx.fillStyle=Math.abs(x)===D.rushEdge?'#69ffed':'#526080';
         ctx.fillRect(x*4-1,-200,2,400);
@@ -170,6 +229,11 @@ function roadRadar(canvas){
         ctx.fillRect(x-1,-190,2,380);
       }
       ctx.fillStyle='#70f7ef';
+      if(t){
+        const d=Math.min(93,Math.max(1,t.d-c.d));
+        ctx.fillStyle='#65ffd252';ctx.fillRect(t.x-t.r,-d,t.r*2,d);
+        ctx.fillStyle='#8bffdf';ctx.fillRect(t.x-t.r,-d-2,t.r*2,5);
+      }
       for(let d=c.d%100-200;d<190;d+=100){
         for(const side of [-1,1])ctx.fillRect(side*D.beastEdge-3,d,6,8);
       }

@@ -18,7 +18,30 @@ const TrafficRush=(()=>{
       }
       lanes.push(lane);
     }
-    return {lanes,cars,passes:0,tight:0,side:0,award:0,warning:false,draft:false,bestChain:0};
+    return {lanes,cars,passes:0,tight:0,side:0,award:0,warning:false,draft:false,bestChain:0,
+      gapX:null,doubles:0,lastPass:-1};
+  }
+
+  // Forecast the whole merge, including cars arriving from the rear.
+  // Keep the same suggestion until another opening is substantially better.
+  function opening(t,c,blockedX){
+    let best=-Infinity,choice=null;
+    for(const lane of t.lanes){
+      if(Math.abs(lane.x-blockedX)!==ScenicDrive.width)continue;
+      const closing=c.speed-lane.speed;
+      let score=2.5;
+      for(const o of lane.cars){
+        const gap=o.d-c.d;
+        const space=Math.abs(gap)-o.length-1.6;
+        const approach=Math.sign(gap)*closing;
+        if(space<0||space<Math.max(0,approach)*.82+3.5){score=-Infinity;break;}
+        if(approach>0)score=Math.min(score,space/approach);
+      }
+      if(t.gapX===lane.x)score+=.32;
+      if((lane.x-blockedX)*c.lateral>0)score+=.18;
+      if(score>best){best=score;choice=lane.x;}
+    }
+    return choice;
   }
 
   function step(run,c,dt){
@@ -27,7 +50,7 @@ const TrafficRush=(()=>{
     run.flash=Math.max(0,run.flash-dt);
     run.grace=Math.max(0,run.grace-dt);
     if(!run.grace)run.chain=0;
-    let hit=false;
+    let hit=false,blockedX=null,nearest=Infinity;
     for(const lane of t.lanes){
       const dx=lane.x-c.x,across=Math.abs(dx);
       let advance=lane.speed*dt;
@@ -66,7 +89,9 @@ const TrafficRush=(()=>{
             c.lateral=0;c.tapLane=null;
           }
         }
-        if(gap>0&&across<2.05&&c.speed>12&&gap<8+.94*Math.max(0,closing))t.warning=true;
+        if(gap>0&&gap<nearest&&across<1.99&&c.speed>12&&gap<9+1.24*Math.max(0,closing)){
+          blockedX=lane.x;nearest=gap;
+        }
         if(gap>o.length&&gap<35&&across<1.55&&c.speed>22&&!c.cooldown)t.draft=true;
         // Wait for the rear bumper to clear. Once a car is behind, braking
         // and overtaking that same car again cannot farm another bonus.
@@ -75,17 +100,23 @@ const TrafficRush=(()=>{
           if(closing<3||o.touched||c.cooldown||across<1.98)continue;
           const tight=across<3.2;
           t.passes++;if(tight)t.tight++;
-          t.side=Math.sign(dx);
+          // A pair of clean passes on opposite sides in a quarter second
+          // counts once. Do not reuse the same car for a second pair.
+          const pair=t.side===-Math.sign(dx)&&run.time-t.lastPass<=.25;
+          t.side=Math.sign(dx);t.lastPass=pair?-1:run.time;
+          if(pair)t.doubles++;
           run.chain++;run.grace=3.6;run.flash=.91;
           t.bestChain=Math.max(t.bestChain,run.chain);
           run.multiplier=Math.min(5,1+Math.floor(run.chain/2));
-          t.award=(tight?200:100)*run.multiplier;
+          t.award=((tight?200:100)+(pair?300:0))*run.multiplier;
           run.points+=t.award;
-          run.message=tight?'tight':'pass';
-          c.boost=Math.min(1,c.boost+(tight?.2:.1));
+          run.message=pair?'double':tight?'tight':'pass';
+          c.boost=Math.min(1,c.boost+(pair?.4:tight?.2:.1));
         }
       }
     }
+    t.warning=blockedX!==null;
+    t.gapX=t.warning?opening(t,c,blockedX):null;
     if(t.draft)c.boost=Math.min(1,c.boost+.34*dt);
     if(hit){
       run.message='contact';run.chain=run.flash=run.grace=0;run.multiplier=1;

@@ -1,12 +1,24 @@
 async function startGame() {
   const canvas = document.getElementById('street');
   const loading = document.getElementById('loading');
-  const renderer = new THREE.WebGLRenderer({
-    canvas,
-    antialias: true,
-    alpha: false,
-    powerPreference: 'high-performance',
-  });
+  const params = new URLSearchParams(location.search);
+  const direct = params.get('drive') === '1';
+  if (direct && params.get('lite') === '1') return startLiteDrive(canvas, loading);
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: false,
+      powerPreference: 'high-performance',
+    });
+  } catch (error) {
+    if (!direct) throw error;
+    // A partially initialised WebGL canvas may refuse a 2D context.
+    const fresh = canvas.cloneNode(false);
+    canvas.replaceWith(fresh);
+    return startLiteDrive(fresh, loading);
+  }
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   // The street is static. Bake its sun shadows once and animate contact shadows separately.
@@ -179,7 +191,7 @@ async function startGame() {
   let sampleTime = 0,
     sampleFrames = 0;
   let driving = false;
-  let directDrive = new URLSearchParams(location.search).get('drive') === '1';
+  let directDrive = direct;
   const driveRoad = createOpenRoad(renderer, canvas, ui.input, sky.uniforms.clouds.value);
   const updateCat = createCompanion(scene, exterior, camera.view, canvas, ui.input);
   // Limit fill cost on slower devices. Use long samples and separate thresholds
@@ -261,10 +273,16 @@ startGame().catch((error) => {
   const loading = document.getElementById('loading');
   const ar = new URLSearchParams(location.search).get('lang') === 'ar';
   loading.textContent = /WebGL/i.test(error.message)
-    ? 'Petal Lane needs WebGL 2. Open it in a browser with hardware acceleration enabled.'
+    ? (ar ? 'يتطلب الوادي WebGL 2. يمكنك لعب القيادة الخفيفة هنا.' : 'The valley needs WebGL 2. You can still play Open Road Lite here.')
     : (ar ? 'تعذّر تحميل اللعبة.' : 'Petal Lane could not finish loading.');
   const retry = document.createElement('button');
   retry.textContent = ar ? 'حاولي مجددًا' : 'Try again';
   retry.onclick = () => location.reload();
   loading.append(retry);
+  if (/WebGL/i.test(error.message)) {
+    const drive = document.createElement('button');
+    drive.textContent = ar ? 'ابدئي القيادة' : 'Play Open Road Lite';
+    drive.onclick = () => location.assign('?drive=1&lite=1' + (ar ? '&lang=ar' : ''));
+    loading.append(drive);
+  }
 });

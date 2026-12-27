@@ -220,20 +220,23 @@ const ScenicDrive=(()=>{
     const bound=(c.rush?rushEdge:beastEdge)-width/2;
     // Capture a short tap before the finger lifts. A held turn, braking
     // or a slide hands control back immediately, even midway through a tap.
-    if(turn&&turn!==c.tapSide){
-      const lane=(Math.floor(c.x/width)+.5)*width;
-      c.tapLane=clamp(lane+turn*width,-bound,bound);
+    // Keyboard/touch edges can both fall between two animation frames. Count
+    // each press once, and measure quick follow-up taps from the requested lane.
+    const taps=input.taps??(turn&&turn!==c.tapSide?turn:0);
+    if(taps){
+      const lane=c.tapLane??(Math.floor(c.x/width)+.5)*width;
+      c.tapLane=clamp(lane+taps*width,-bound,bound);
       c.tapTime=0;
     }
     if(turn)c.tapTime+=dt;
     c.tapSide=turn;
-    if(c.tapTime>.19||brake||c.speed<12||c.hand>.1||input.assist===false)c.tapLane=null;
+    if(c.tapTime>.19||brake||c.speed<4||c.hand>.1||input.assist===false)c.tapLane=null;
     let target=turn*maxSide*Math.sign(c.speed);
     if(!turn&&input.assist!==false){
       const lane=c.tapLane??(Math.floor((c.x+c.lateral*.08)/width)+.5)*width;
-      target=clamp(5*(lane-c.x),-maxSide,maxSide);
+      target=clamp(6.6*(lane-c.x),-maxSide,maxSide);
     }
-    if(target)target*=clamp((bound-Math.sign(target)*c.x)/3,0,1);
+    if(target&&turn)target*=clamp((bound-Math.sign(target)*c.x)/3,0,1);
     c.lateral=clamp(damp(c.lateral,target,turn?15:18,dt),-maxSide,maxSide);
     const dx=clamp(c.x+c.lateral*dt,-bound,bound)-c.x;
     c.x+=dx;
@@ -366,5 +369,5 @@ const ScenicDrive=(()=>{
     const counter=clamp(Math.atan2(wheelbase*c.rate,Math.max(1,c.speed))-c.slip,-.55,.55);
     return c.steer+(counter-c.steer)*c.hand;
   }
-  return {start,step,frontAngle,speedKmh,edge,paved,gears,height,profile,base,center,heading,garage,path,pads,sites,spacing,wheelbase,radius,lanes,coastLanes,width,arc,total,fieldStart,fieldSize,signX,beastLanes,beastEdge,beastLimit,rushLanes,rushEdge,rushLimit};
+  return {start,step,frontAngle,speedKmh,edge,paved,gears,height,profile,base,center,heading,garage,path,pads,sites,spacing,wheelbase,radius,lanes,coastLanes,width,arc,total,fieldStart,fieldSize,signX,columns,beastLanes,beastEdge,beastLimit,rushLanes,rushEdge,rushLimit};
 })();
