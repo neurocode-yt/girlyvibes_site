@@ -221,6 +221,7 @@ These are original letters for the local activity. The two-way secret shelf and 
 | 27 Dec 2026 | `codex/maryam-house` · Window scope | G03. Eight theme symbols and colors on the glass, projection and house map. Check English and Arabic, small screens, control focus and progress after reload. | Continued from `9daa0b8`. |
 | 27 Dec 2026 | `codex/maryam-house` · [Rooftop and rose window](https://github.com/neurocode-yt/girlyvibes_site/commit/5d68bb9b5f6c162ab3280e6884c30ad1a3409f4f) | A10, R26a, R26b, R27a, R29a and G03 passed. Walked both tower routes, tested 11 barriers, linked the bow, echoed a petal and reloaded eight lanterns. Matched the window, map and floor markers across guests in English and Arabic. Crossed the Petal Lane gate both ways and checked that the joystick returns. | No outstanding claims from this pass. Pick up G02 next. G04 and the R29b dome replay remain open. |
 | 27 Dec 2026 | `codex/maryam-house` · Active claim | G02, R17a, R17b, R18a, R18b. Welcome choices, Dream Atelier, Calm Room, suite display, rooms, directions, guest saves, journal and camera hooks. | Check both languages, three guests, reload, reduced motion, placement and connected entry. |
+| 27 Dec 2026 | `house/R30-sundial-b41e504` · Active claim | R30a, R30b and R29b. Sundial Court, wax seal and replayable dome lights. Keeping artwork, state and actions in rooftop modules with small guide and rendering hooks. | Walk both towers. Check the rain model, guests, touch, both languages, reduced motion and lawn view. |
 
 ### A · Prove the walk
 
