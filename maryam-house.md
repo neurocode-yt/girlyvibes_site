@@ -66,7 +66,7 @@ Pack a schoolbag, make a film with Maryam or climb to the observatory. Open the 
 
 **First playable preview · 27 December 2026** · [Start in the hall](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/) · [Start by the fountain](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court) · [ابدئي بالعربية](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?lang=ar) · [Source](https://github.com/neurocode-yt/girlyvibes_site/tree/codex/maryam-house/public/games/petal-lane/house/) · [Acceptance walk](#roomplan-23)
 
-**63 of 138 checklist items verified** through [the hidden bookcase stair](https://github.com/neurocode-yt/girlyvibes_site/commit/0cd22a54d6f72b83880270c77ef9acbe57d83a1c). This counts checks of different sizes. Several of the 30 destinations are still open shells. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
+**68 of 138 checklist items verified** through [Moonlit Grotto](https://github.com/neurocode-yt/girlyvibes_site/commit/e0ba318d468421a06a9ba54428c88230c8e88c0e). This counts checks of different sizes. Several of the 30 destinations are still open shells. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
 
 ### Walk in from Petal Lane
 
@@ -172,7 +172,7 @@ The three illustrated reads are original offline stories. The channel review que
 
 Choose **House guide → G · Rose fountain**. Open the valve and steer with the two side jets. The gold heart is on the eastern rim. Turn the brass wheel until the white streams fall on the eight gold rings. Inspect the stars, then take the steps or ramp back to the invitation. The court remembers the boat, wheel, valve and discovery for each guest. Resetting the court returns the boat and wheel to the start while keeping the discovery.
 
-`node scripts/verify_maryam_court.mjs` checks both directions, all the wheel stops, safe loading and guest isolation. The three-location constellation lamp is implemented under G06; its rendered acceptance walk and the missing-grotto-star ceiling remain open.
+`node scripts/verify_maryam_court.mjs` checks both directions, all the wheel stops, safe loading and guest isolation. Find all three marks to light the lamp on the suite desk.
 
 ### Find the lost letters
 
@@ -194,17 +194,33 @@ Run `node scripts/verify_maryam_passage.mjs` and `node scripts/check_maryam_chro
 
 Find the three stars beneath the fountain spray, open the star seal in Lost Letters, and link all three stars at the telescope. Walk to **2 · My desk**, then choose **View constellation lamp**. The three inlaid stars show which marks you have found. Each button leads to its own discovery. Complete the three marks to enable the lamp switch. Turning the lamp off never removes discoveries. Guest switches, reloads and isolated room resets preserve the appropriate marks and preferences. The close-up uses the actual 3D ornament on the suite desk, not a separate image.
 
-Run `node scripts/verify_maryam_constellation.mjs` for all eight discovery combinations, switch gating, reload, guests, room resets, desk bounds and actual lamp materials. The prepared Chromium walk is `node scripts/check_maryam_chromium.mjs --constellation`. It starts with the first two marks as an explicit returning-guest fixture and completes the telescope through normal controls. The local Chromium executable was missing from this environment, so the rendered walk remains pending. G06 stays unchecked until the rendered lamp is accepted and the separate grotto-star ceiling is finished.
+Run `node scripts/verify_maryam_constellation.mjs` for all eight discovery combinations, guest resets and lamp materials. The Chromium walk `node scripts/check_maryam_chromium.mjs --constellation` passed with the first two marks supplied as a returning guest. The full walk below earns all three from scratch.
+
+### Follow the missing star
+
+1. Take the east lift to **B · Garden vaults** and follow **Moonlit Grotto** on the guide. Enter through the arch by the lift or the west arch facing the archive. Both paths go behind the waterfall.
+2. Tap mirror I until the blue beam reaches II. Aim the pink beam at the paw. The arrow buttons and **Guide one mirror** also work. Open the recess, take the glass star and follow the arrow to the roof.
+3. At the telescope, inspect the brass ring, fit the glass star and follow the seven numbered stars. Undo a step or choose **Trace with me** for help. The ribbon and the kitten are separate discoveries. **Use indoor sky** lets you finish the ribbon with the dome closed, including in rain, snow and clouds.
+4. Choose **Find my bed**, ride to **2 · My Suite**, and turn off the bedside lights. The finished kitten shines above the bed. Turn the lights on to hide it. Resetting the mirrors preserves the star. Resetting the suite restores the lights and keeps your discoveries.
+
+Run `node scripts/verify_maryam_grotto.mjs` for the paths, guard rails, guide, 25 mirror positions, save recovery and guest isolation. The Chromium walk `node scripts/check_maryam_chromium.mjs --grotto` earned all three marks in one guest profile, reloaded while carrying the star, tested the closed dome in rain, fitted the star, traced the kitten and switched the bedside lights. It also tested Arabic touch controls, portrait and landscape layouts, reduced motion and a second guest. Phone layouts used Chromium emulation.
+
+### Check movement around the house
+
+Run `node scripts/verify_maryam_house.mjs` for the ten public flights, 20 directed lift trips and upper rails. Run `node scripts/verify_maryam_corners.mjs` for a 40 cm grid walk out from each lift landing. Of 18,529 wall and rail approaches, 348 tested corners. Six near the curved stair feet on G, around X ±4.3 and Z 7.02, needed a 40 cm sidestep around a post to return to the original point. No sampled position trapped the walker. The survey checks movement on this layout and should be repeated after moving walls.
+
+The Chromium walks `--landings` and `--passage` cover both directions on all ten public flights and the hidden stair, every lift stop, both bridge crossings, the kitten and the return from the roof. The `--sundial` walk now approaches the west tower around the bookcase stair at Z 3.2. The previous straight crossing at Z −3 ran into the side wall.
 
 ### Where to pick up
 
-**Next shared milestone** — Check the latest activity log. G02, Dream Atelier and Calm Room have an active claim. R08b, E01, M12 and Q03 are reserved in the latest log. G06 has an implemented three-mark lamp, awaiting a rendered walk; the missing star and ceiling remain open. A11 is available for separate work. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. The house origin in Petal Lane is `(−84, 0.98, −298)`.
+**Next shared milestone** — Check the latest activity log. G02, Dream Atelier and Calm Room have an active claim. R08b, E01, M12 and Q03 are reserved in the latest log. The grotto, telescope, ceiling, desk lamp and Q01 checks passed. A11 and R03a–b are available if still unclaimed. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. The house origin in Petal Lane is `(−84, 0.98, −298)`.
 
 | Work to claim | Starting files | Acceptance check |
 | --- | --- | --- |
 | A11 · Room boundaries | House `layout.mjs`, `estate.mjs`, `rooms.mjs` | Map all 30 room footprints to the directory. Walk through each signed doorway in both directions and check the walls and camera. |
 | R08b · Directory (claimed) | Hall desk and separate directory modules | Stamp a route and inspect the eight petal symbols. |
-| E01 · Catalog | New data file outside the rendering modules | Use the twelve IDs below. Leave all episode cards unpublished pending review. |
+| E01 · Catalog (claimed) | New data file outside the rendering modules | Use the twelve IDs below. Leave all episode cards unpublished pending review. |
+| R03a–b · Winter Garden | New greenhouse modules, guest saves and suite sill | Open the vent, direct rain and check the plant after a reload. |
 
 **Module guide** — `main.mjs` owns input, camera and rendering. `visit.mjs` connects the house to the valley. `layout.mjs` owns geometry for movement. `terrace.mjs` provides the slope used by the walker and `lower-garden.mjs`. `directions.mjs` routes around obstacles. `journey.mjs` connects guest saves, the round and lift. `kitten.mjs` follows the actual steps. `journal.mjs` and `house.css` handle both languages. `atelier.mjs`, `glass.mjs`, `estate.mjs`, `rooms.mjs` and `canopy.mjs` build the 3D scene. `petals.mjs` shares the symbols and progress rules with `petal-panel.mjs` and the stained glass. The roof uses `roof-plan.mjs`, `rooftop.mjs`, `roof-state.mjs`, `roof-view.mjs` and `roof-panel.mjs`.
 
@@ -226,7 +242,7 @@ Run `node scripts/verify_maryam_constellation.mjs` for all eight discovery combi
 - The rooftop pass ran all 18 Node checks, the regular Chromium route, `--roof`, `--sundial`, `--lights` and `--clock`. In a connected Chromium walk at 752 × 468, entered from Rose Walk, opened the miniature, tried morning and moonlight downstairs, collected the wax seal and played the lantern show. Returned through the front gate with the same held 13:45, rain, sensitivity, muted sound, camera and working joystick. No physical device measurements were made.
 - The Friend Post Office passed all 19 Node checks and the `--post` and `--roof` Chromium walks. In the connected game at 752 × 468, entered on Rose Walk, climbed the east staircase, sent Poppy a card, read the reply and left by the side doorway. The same clock, rain, sound setting, sensitivity, camera and joystick returned outside. Phone sizes were emulated.
 - The Confidence Salon passed 20 Node scripts and eight Chromium walks on [the review build](https://github.com/neurocode-yt/girlyvibes_site/actions/runs/52149631857). Checked the default route, roof, lights, sundial, clock, post, salon and connected valley. Compared two outfits in the hall and a third outfit on the connected walk. Checked English and Arabic, 3D taps, keyboard, guest changes, reload, drawer stops and reduced motion. Phone sizes were emulated.
-- Five petals now use guest progress. G04 still needs all souvenirs and three more activities. The dome replay is ready. The full eight-petal unlock still depends on the remaining G04 activities. M02, the remaining rooms, indoor weather and sound are still open. No channel videos have been approved or embedded.
+- Five petals now use guest progress. G04 still needs all souvenirs and three more activities. The dome replay is ready. The full eight-petal unlock still depends on the remaining G04 activities. M02, the remaining rooms, wider indoor weather effects and sound are still open. No channel videos have been approved or embedded.
 
 ### How to continue from another account
 
@@ -239,7 +255,7 @@ Run `node scripts/verify_maryam_constellation.mjs` for all eight discovery combi
 
 ### Copy into the next chat
 
-> Continue Maryam’s House in neurocode-yt/girlyvibes_site. Fetch the latest codex/maryam-house branch, check main, and read this checklist and the activity log. Respect open claims and preserve other contributors’ edits. The Salon, bridge model and secret stair are integrated. Check R08b for an active claim before working on the directory. Consider A11 or E01 if available. Keep the public valley unchanged and test walking in both directions, Arabic, touch, guest switching, reload and reduced motion. Run the Node checks and the relevant Chromium walks. Push the tested work to the preview branch, sync only maryam-house.md to main and keep production gameplay unchanged. Leave a new handoff with the commit, checks and next available IDs.
+> Continue Maryam’s House in neurocode-yt/girlyvibes_site. Fetch the latest codex/maryam-house branch, check main, and read this checklist and the activity log. Respect open claims and preserve other contributors’ edits. The Moonlit Grotto, telescope, suite ceiling, desk lamp and movement checks are complete. Consider R03a–b (Winter Garden) or A11 if still free. Check the log for other claims, including E01 and R08b. Keep the public valley unchanged and test walking in both directions, Arabic, touch, guest switching, reload and reduced motion. Run the Node checks and the relevant Chromium walks. Push the tested work to the preview branch, sync only maryam-house.md to main and keep production gameplay unchanged. Leave a new handoff with the commit, checks and next available IDs.
 
 ### Activity log
 
@@ -287,6 +303,7 @@ Run `node scripts/verify_maryam_constellation.mjs` for all eight discovery combi
 | 27 Dec 2026 | `house/R05-stair-f6fa8686` · Active claim | E01. Use the site feed to seed the twelve proposed episode IDs and their original titles in an offline catalog under scripts. | Check every ID, duration and room, duplicate records, disabled links and unavailable states. Keep all entries unpublished. |
 | 27 Dec 2026 | `house/R05-stair-f6fa8686` · Active claim | M12 and Q03. House startup, lifecycle and connected Chromium checks for backgrounding, lost WebGL, lift reload and a rainy night return. | Test context restoration at the mirror, an interrupted load and a delayed kitten on a round trip with the tray in both views. |
 | 28 Dec 2026 | `codex/maryam-house` · G06 partial | Implemented the brass constellation lamp, three-mark progress, bilingual trail and guest-scoped switch, including a dedicated close-up. All eight state combinations, real Three.js materials and bounds, guest resets and 16 Node verification scripts passed. Chromium could not launch because its executable is absent; the new rendered acceptance script is ready. | Finish G06 with the rendered walk and missing grotto star/ceiling. No active claim from this pass. |
+| 28 Dec 2026 | `codex/maryam-house` · [Moonlit Grotto](https://github.com/neurocode-yt/girlyvibes_site/commit/e0ba318d468421a06a9ba54428c88230c8e88c0e) | R04a, R04b, R27b, G06 and Q01 passed. Built the mirror walk, glass star, indoor sky, moon kitten and bedroom projection. Verified the three-mark lamp. | 20 Node checks and 12 Chromium walks passed, including the connected gate round trip. See the movement notes for six sidesteps. Physical phone testing remains open. Next free work includes R03a–b or A11. |
 
 ### A · Prove the walk
 
@@ -342,8 +359,8 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 - [x] R02b. Steer a leaf boat, align the jets and find the first three-star mark.
 - [ ] R03a. **Winter Garden** — Build the glass roof, opening vent, water barrel and seed tray.
 - [ ] R03b. Move a pot into sunlight, redirect rain and find the plant on the suite sill later.
-- [ ] R04a. **Moonlit Grotto** — Create a dry, railed walk behind the waterfall with two mirrors.
-- [ ] R04b. Route colored light to the paw tile, retrieve the glass star and carry it upstairs.
+- [x] R04a. **Moonlit Grotto** — Create a dry, railed walk behind the waterfall with two mirrors.
+- [x] R04b. Route colored light to the paw tile, retrieve the glass star and carry it upstairs.
 - [x] R05a. **Lost Letters Archive** — Slide the ladder, open a real drawer, break a seal and file a letter.
 - [x] R05b. Sort by subject, object or season. Discover the second star mark and a two-way shelf route.
 - [ ] R06a. **Lantern Theatre** — Tear a ticket, fold down a seat, draw curtains and turn the focus dial.
@@ -390,7 +407,7 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 - [x] R26a. **Skybridge** — Walk between towers behind stone and brass rails with a glass viewing strip.
 - [x] R26b. Touch tiles to send light down the rail and echo earned petal colors.
 - [x] R27a. **Observatory** — Open the dome, aim the telescope and link three stars into a bow.
-- [ ] R27b. Fit the grotto star, find the third mark and use an indoor sky in bad weather.
+- [x] R27b. Fit the grotto star, find the third mark and use an indoor sky in bad weather.
 - [x] R28a. **Clock Room** — Turn gears safely behind glass and move the miniature sun.
 - [x] R28b. Preview hall lighting independently of valley time and open the miniature house.
 - [x] R29a. **Lantern Garden** — Plant a light for each theme, turn shades and arrange a pattern.
@@ -405,7 +422,7 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 - [x] G03. Show School, Courage, Friendship, Making, Calm, Style, Curiosity and Care in the rose window and map using both symbols and color.
 - [ ] G04. Save one reward per theme and test repeats, guided completion and leaving early. No deadlines or streak penalties.
 - [x] G05. Connect the music box and library to the two-way secret stair. Keep normal doors open.
-- [ ] G06. Join the fountain, archive and telescope marks to unlock a constellation lamp. **Lamp implemented and Node-verified; rendered walk pending.** Let the missing star change the suite ceiling (still open).
+- [x] G06. Join the fountain, archive and telescope marks to unlock a constellation lamp. Let the missing star change the suite ceiling.
 - [ ] G07. Hide a stamp on every level and link the dollhouse chair to the ballroom chair.
 - [ ] G08. Add curated letters, seasonal decor and replayable festivities. Keep the house single-player and free of public chat.
 
@@ -443,7 +460,7 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 
 ### Q · Release checks
 
-- [ ] Q01. Test both stair directions, every landing, all lift stops, wall corners, upper rails and returning from the roof. Document any trapped positions.
+- [x] Q01. Test both stair directions, every landing, all lift stops, wall corners, upper rails and returning from the roof. Document any trapped positions.
 - [x] Q02. Walk from Petal Lane to the rooftop and back by a different route in both camera modes without teleporting or opening a separate game.
 - [ ] Q03. Repeat in rain and at night, with a tray, a delayed pet and the camera against a wall. Verify safe reunion.
 - [x] Q04. Carry a sticker to the suite, reload, restore the avatar and pet and reset only that room.
