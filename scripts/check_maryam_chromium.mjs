@@ -87,7 +87,7 @@ try{
   await click('Winter');assert.equal((await saved()).archive.filed,0);
   await page.getByText(/Try another tray/).waitFor();
   await click('Spring');await tick(18);await shot('file');await tick(16);await shot('trays');
-  assert.deepEqual((await saved()).archive,{filed:1,opened:false,mark:true});
+  assert.deepEqual((await saved()).archive,{filed:1,opened:false,mark:true,by:'season'});
   await click('Another letter');await click('Pull the drawer');await tick(16);
   await click('Take the envelope');await tick(28);await click('Break the wax seal');await tick(19);
   assert((await saved()).archive.opened);await close();await page.reload();await ready();
@@ -102,7 +102,7 @@ try{
   await shot('mailAR');await click('قارب',true);await shot('traysAR');assert.equal((await saved()).archive.filed,3);
   await page.locator('#translate').tap();await close();await page.emulateMedia({reducedMotion:'no-preference'});
   await size(900,540);await page.reload();await ready();await archiveWalk();
-  await page.getByText(/All three are safe/).waitFor();await close();
+  await page.getByText(/All three are safe/).waitFor();assert.equal((await saved()).archive.by,'object');await close();
   await walk([0,-13.8],[0,-19.4],[0,-13.8],[6,-13.8],[6,-3.6],[15.2,-3.6],[15.2,-5.45]);
   await lift('G · Grand Hall');await page.reload();await ready();
   console.log('Archive access and exit, ladder, drawer, seal, three trays, reload and Arabic reduced motion passed.');

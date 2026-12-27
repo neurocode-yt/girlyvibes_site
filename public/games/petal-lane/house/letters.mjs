@@ -11,14 +11,14 @@ export const orders={season:[2,0,1],subject:[1,2,0],object:[0,1,2]};
 export const archiveSpot=[-1,6,-16.29];
 export function restoreArchive(raw){
   const filed=Number.isInteger(raw?.filed)&&raw.filed>=0&&raw.filed<=3?raw.filed:0;
-  return {filed,opened:filed<3&&raw?.opened===true,mark:raw?.mark===true};
+  return {filed,by:Object.hasOwn(orders,raw?.by)?raw.by:'season',opened:filed<3&&raw?.opened===true,mark:raw?.mark===true};
 }
 
 // Keep each physical part at a hard stop before releasing the next.
 // The drawer, flap and letter return to safe positions on Escape.
 export function archiveView(data){
   return {stage:data.filed===3?'filed':'ladder',at:Math.min(data.filed,2),
-    rail:0,slide:0,draw:0,lift:0,flap:data.opened?1:0,file:0,by:'season',hint:false};
+    rail:0,slide:0,draw:0,lift:0,flap:data.opened?1:0,file:0,by:data.by,hint:false};
 }
 export function archiveStep(v,data,dt,reduced){
   const move=(key,value,rate)=>{

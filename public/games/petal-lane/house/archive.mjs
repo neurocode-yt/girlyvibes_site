@@ -66,7 +66,7 @@ export function lostLetters(kit,floor){
       for(let i=0;i<4;i++)bloom(.968*sign,.55+i*.31,.374,.05,blush);
     }
     box(0,1.28,-.195,1.873,.524,.052,dark);
-    box(0,.64,-.195,1.873,.514,.052,dark);
+    box(0,.66,-.19,1.873,.567,.052,dark);
     for(const s of [-1,1]){
       box(s*.306,.654,.08,.024,.517,.53,brass);
       box(s*.784,1.289,.07,.056,.505,.564,oak);
@@ -137,7 +137,7 @@ export function lostLetters(kit,floor){
   const wax=part(flap,0,-.152,.024);
   const paper=Art.texture(720,420,()=>{});
   const face=new T.Mesh(new T.PlaneGeometry(.451,.269),new T.MeshBasicMaterial({map:paper}));
-  face.position.set(0,0,.015);
+  face.position.set(0,0,.022);
   letter.add(face);
   inGroup(letter,()=>{
     box(0,0,0,.473,.31,.021,cream);
@@ -168,13 +168,14 @@ export function lostLetters(kit,floor){
         changed=true;
       }
     }
-    const slide=v?.stage==='filed'&&!v.slide?-1:v?.slide||(data.filed===3&&!v?-1:0);
+    const slide=v?.slide||(data.filed===3?-1:0);
     rail.position.x=1.41*Math.sign(slide)*ease(Math.abs(slide));
     for(const wheel of wheels)wheel.rotation.x=rail.position.x/.112;
     drawer.position.z=.341+.568*ease(v?.draw||0);
-    const order=orders[v?.by||'season'];
+    const order=orders[data.by];
+    const trayX=i=>(order.indexOf(i)-1)*.61;
     for(const [i,f] of folders.entries()){
-      f.tray.position.x=(order.indexOf(i)-1)*.61;
+      f.tray.position.x=trayX(i);
       f.filed.visible=i<data.filed&&(!v||v.stage==='filed'||i!==v.at);
     }
     letter.visible=!!v&&v.stage!=='filed';
@@ -199,8 +200,8 @@ export function lostLetters(kit,floor){
       frameCamera(camera,card,[x,y+h,z+d],[x,y+at,z+atZ],width,height);
     }
     if(['ladder','rolling','ready'].includes(v.stage))aim(2.18,5.87,1.948,.51,4.91,4.46);
-    else if(['opening','drawer'].includes(v.stage))aim(2.79,2.41,1.19,.612,1.99,1.36);
-    else if(['seal','breaking','read','folding'].includes(v.stage))aim(1.858,2.37,1.592,1.267,.628,.573);
+    else if(['opening','drawer'].includes(v.stage))aim(3.41,1.15,1.193,.676,1.88,1.19);
+    else if(['seal','breaking','read','folding'].includes(v.stage))aim(1.88,2.38,1.62,1.267,.643,.613);
     else if(v.stage==='filed')aim(1.164,2.81,.576,.253,2.3,1.13);
     else aim(2.03,3.41,1.136,.832,2.37,1.94);
   }

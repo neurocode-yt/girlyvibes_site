@@ -25,15 +25,18 @@ export function archivePanel({v,data,tr,h,primary,line,grid,button,explain,save,
     line(...letter.note);
     const tabs=grid();tabs.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';
     for(const [key,en,ar] of [['season','Season','الفصل'],['subject','Topic','الموضوع'],['object','Object','الغرض']]){
-      const b=button(tr(en,ar),()=>{v.by=key;v.hint=false;draw()},tabs,v.by===key?'chosen':'');
+      const b=button(tr(en,ar),()=>{v.by=data.by=key;v.hint=false;save();draw()},tabs,v.by===key?'chosen':'');
       b.setAttribute('aria-pressed',String(v.by===key));
     }
     if(v.hint)explain('Look for a clue in the letter. Try another tray.','ابحثي عن دليل في الرسالة وجرّبي صينية أخرى.');
     else line('Which tray fits this letter?','أي صينية تناسب الرسالة؟');
     const trays=grid();trays.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';
+    // Keep each control directly underneath its matching tray in both languages.
+    trays.dir='ltr';
     orders[v.by].forEach((id,i)=>{
       const match=letters[id];
       const b=button(tr(...match[v.by]),()=>{if(fileLetter(v,data,i))save();draw()},trays);
+      b.dir=tr('ltr','rtl');
       b.style.borderBottom='5px solid #'+match.tint.toString(16);
     });
   }else if(v.stage==='filed'){
