@@ -1,3 +1,4 @@
+import {storyLibrary} from './library.mjs';
 import {schoolTools} from './school-tools.mjs';
 import {pavilion} from './pavilion.mjs';
 import {teaService} from './tea-service.mjs';
@@ -162,6 +163,8 @@ export function furnish(kit,tex,floor,plan,floors) {
         if(i===5)break;
         for(let j=0;j<19;j++){
           const h=.31+random()*.21,xx=(j-9)*.196;
+          // Preserve the seeded heights of the rest of the room.
+          if(y===0&&x===spots.library[1]&&i===2&&j>=4&&j<=14)continue;
           box(xx,yy+.054+h/2,.064,.176,h,.42,[velvet,roof,berry,blush,mint,brass,lilac][(i*5+j*3)%7]);
           for(const offset of [.121,h-.016])box(xx,yy+offset,.28,.151,.025,.021,gold);
         }
@@ -271,7 +274,7 @@ export function furnish(kit,tex,floor,plan,floors) {
     }
   });
   const bedding=canopy(kit,floor,floors[3]);
-  return {study:schoolTools(kit,floors,bulbs),pavilion:pavilion(kit,floors[4]),service:teaService(kit,floors),charm,bulbs,bedding,water(on,dt){
+  return {library:storyLibrary(kit,floors[1]),study:schoolTools(kit,floors,bulbs),pavilion:pavilion(kit,floors[4]),service:teaService(kit,floors),charm,bulbs,bedding,water(on,dt){
     jets.visible=drops.visible=on;
     valve.rotation.z=THREE.MathUtils.damp(valve.rotation.z,on?0:2.7,7,dt);
   },update(p,t,day){

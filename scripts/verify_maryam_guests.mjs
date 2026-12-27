@@ -6,7 +6,7 @@ import {restoreItems} from '../public/games/petal-lane/house/placement.mjs';
 const items=restoreItems();
 Object.assign(items.tray,{room:'tea',turn:2,x:-.4});
 Object.assign(items.flower,{room:'kitchen',turn:3});
-const legacy={charm:'roof',bow:true,bedding:3,lang:'ar',items,water:false,lamp:false,
+const legacy={bookmarks:{beans:2},charm:'roof',bow:true,bedding:3,lang:'ar',items,water:false,lamp:false,
   study:{unzipped:true,lamp:false,task:1,sticker:'suite'},awning:false,
   roof:{links:7,open:true,beds:[{color:0,turn:1}]}};
 const values=new Map([[key,JSON.stringify(legacy)],['petal-lane.street.v1','safe'],['petal-lane.companion.v1','safe']]);
@@ -29,6 +29,7 @@ assert(book.choose('rose'));assert.deepEqual(book.data,rose);
 assert(book.save());
 for(const id of rooms){
   const test=memories(store),expected=structuredClone(rose);
+  if(id==='library')expected.bookmarks={};
   if(id==='hall')expected.lamp=true;
   if(id==='court')expected.water=true;
   if(id==='pavilion')expected.awning=true;
@@ -56,4 +57,4 @@ book.choose('moon');assert.equal(book.data.bedding,0);
 const denied=memories({getItem(){throw Error('blocked')},setItem(){throw Error('blocked')}});
 denied.data.lamp=false;denied.choose('butterfly');denied.choose('rose');
 assert(!denied.data.lamp);assert(!denied.save());
-console.log('House migration, three guest slots, six room resets, blocked storage and stale tabs passed.');
+console.log('House migration, three guest slots, seven room resets, blocked storage and stale tabs passed.');

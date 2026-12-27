@@ -70,6 +70,7 @@ function flash(i){
 const ui=journal(p,book,car,{
   stop:release,get friend(){return friend},get adopted(){return adopted},pet(){petUntil=time+4},
   push:home.rooms.pavilion.push,get reduced(){return reduced.matches},
+  read:(e,r)=>home.rooms.library.touch(camera,e,r,book.data),
   flash,positionTray:(draft,e)=>positionTray(camera,scene.position,draft,e),
 },plan,root);
 function toggle(){
@@ -176,6 +177,9 @@ function resize(){
 let viewWidth=0,viewHeight=0,pixelRatio=0;
 let frameBounds;
 function view(dt) {
+  if(ui.step==='library'){
+    home.rooms.library.focus(camera,$('card'));return true;
+  }
   if(ui.step==='pantry'){
     pantryCamera(camera,$('card'),ui.editor.detail);return true;
   }
@@ -245,6 +249,7 @@ function draw(now,frameTime) {
   home.roofWalk.update(p,state,dt,day,reduced.matches,ui.step==='lawn');
   lamp.intensity=state.lamp?3.4:0;
   home.rooms.bulbs[0].material.color.set(state.lamp?0xffde89:0xb97a6e);
+  if(home.rooms.library.update(dt,ui.step==='library'?ui.editor.reader:null,state,reduced.matches))ui.map();
   home.rooms.pantry.update(dt,ui.step==='pantry'?ui.editor:null,state.pantry,reduced.matches);
   const studying=ui.step==='tools';
   home.rooms.study.update(state.study,dt,studying&&ui.editor.drawer,studying,reduced.matches);
@@ -272,7 +277,7 @@ function draw(now,frameTime) {
   const seated=ui.step==='sit',pose=seated?{...avatar}:avatar;
   home.rooms.pavilion.update(dt,state.awning,ui.editor.turn,seated,reduced.matches,pose);
   animate(pose);
-  if(['pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
+  if(['library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
   // The outdoor character casts a long directional decal at valley height.
   // Leave the small contact shadow on the actual landing.
   for(const o of actor.children)if(o.isMesh&&o.position.y===.06)o.visible=false;
