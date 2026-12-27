@@ -396,7 +396,7 @@ svg {
   position: relative;
   flex: 1;
   min-width: 0;
-  background: center / 100% 100% no-repeat;
+  background: var(--room-salon, url(salon.png)) center / 100% 100% no-repeat;
   isolation: isolate;
   overflow: hidden;
 }

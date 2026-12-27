@@ -24,7 +24,7 @@
   z-index: -1;
 }
 #welcome::before {
-  background: url(salon.png) center / cover;
+  background: var(--room-salon, url(salon.png)) center / cover;
   filter: blur(3px);
   opacity: 0.64;
 }

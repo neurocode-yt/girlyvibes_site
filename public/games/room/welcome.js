@@ -47,9 +47,9 @@ async function openRoom() {
       await salon.decode();
     } catch {
       salon.src = "./room/salon.png";
+      document.documentElement.style.setProperty("--room-salon", 'url("' + salon.src + '")');
       await salon.decode();
     }
-    document.querySelector("#stage").style.backgroundImage = 'url("' + salon.src + '")';
   }
   const [game, index] = await Promise.all([
     ready(import("./game.js?v=detail1"), 10),

@@ -429,7 +429,8 @@ function resize() {
   const height = stage.clientHeight;
   // Resolve fine embroidery on high-DPI phones without allocating a
   // tablet-sized 3x canvas. Keep the original ceiling for large displays.
-  const budget = Math.sqrt(1650000 / Math.max(1, width * height));
+  const constrained = navigator.connection?.saveData || navigator.deviceMemory <= 2;
+  const budget = constrained ? 2 : Math.sqrt(1650000 / Math.max(1, width * height));
   const density = Math.min(Math.max(2, Math.min(3, budget)), Math.max(devicePixelRatio || 1, 1.5));
   // Reserve the dock before the first frame. The scale stays identical
   // through every pose, even on a narrow phone with the wardrobe open.
@@ -456,9 +457,8 @@ function resize() {
   // Keep the eyes between the controls. Magnify the native head texture,
   // never the already rasterized full-length view.
   const close =
-    (closeTab(tab) || detailActive) &&
+    ((closeTab(tab) && !$("aside").hidden) || detailActive) &&
     !document.querySelector("main").inert &&
-    !$("aside").hidden &&
     !stage.dataset.emote;
   let target = [artHeight, foot, W / 2];
   let sole;
@@ -517,6 +517,7 @@ function resize() {
 function focusRoom() {
   const panel = $("aside");
   panel.hidden = !panel.hidden;
+  if (panel.hidden && detailActive) setDetail(false);
   label($("#focus"), panel.hidden ? tr("Show wardrobe", "عرض الخزانة") : labels.focus);
   $("#focus").setAttribute("aria-pressed", String(panel.hidden));
   resize();

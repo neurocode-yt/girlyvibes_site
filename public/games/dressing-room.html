@@ -18,6 +18,7 @@
       salonHint.as = "image";
       salonHint.href = roomArt["../room/salon.png"] || "./room/salon.png";
       document.head.append(salonHint);
+      document.documentElement.style.setProperty("--room-salon", 'url("' + salonHint.href + '")');
 
       // Returning players can be wearing a different tone and a saved dress.
       // Reserve early bandwidth for the outfit they will actually see.
@@ -51,7 +52,7 @@
     />
     <link rel="modulepreload" href="./room/game.js?v=detail1" />
     <link rel="stylesheet" href="./room/room.css?v=detail1" />
-    <link rel="stylesheet" href="./room/welcome.css?v=arrival1" />
+    <link rel="stylesheet" href="./room/welcome.css?v=detail1" />
     <link rel="stylesheet" href="./dress-up/feedback.css?v=1" />
     <link rel="stylesheet" href="./dress-up/vanity.css?v=1" />
     <link rel="stylesheet" href="./pookies/closet.css" />
