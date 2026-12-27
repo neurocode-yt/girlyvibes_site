@@ -66,7 +66,7 @@ Pack a schoolbag, make a film with Maryam or climb to the observatory. Open the 
 
 **First playable preview · 27 December 2026** · [Start in the hall](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/) · [Start by the fountain](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court) · [ابدئي بالعربية](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?lang=ar) · [Source](https://github.com/neurocode-yt/girlyvibes_site/tree/codex/maryam-house/public/games/petal-lane/house/) · [Acceptance walk](#roomplan-23)
 
-**60 of 138 checklist items verified** through [the Confidence Salon](https://github.com/neurocode-yt/girlyvibes_site/commit/16a6a561eec71eb2b463405d69ddac23fc441395). This counts checks of different sizes. Several of the 30 destinations are still open shells. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
+**63 of 138 checklist items verified** through [the hidden bookcase stair](https://github.com/neurocode-yt/girlyvibes_site/commit/0cd22a54d6f72b83880270c77ef9acbe57d83a1c). This counts checks of different sizes. Several of the 30 destinations are still open shells. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
 
 ### Walk in from Petal Lane
 
@@ -178,16 +178,26 @@ Choose **House guide → G · Rose fountain**. Open the valve and steer with the
 
 Go to **B · Garden vaults** by the lift or stairs. The arrow for **B · Lost Letters** leads to the bookcase just east of the rear garden exit. Roll the ladder, slide the drawer and lift the envelope. Look at its wax seal before opening it. Match each clue to a season, topic or object. A wrong tray gives another try. The current guest keeps the opened letter, filed cards and star discovery. A room reset restocks the envelopes.
 
-These are original letters for the local activity. The two-way secret shelf and episode cards are still pending. Run `node scripts/verify_maryam_archive.mjs` for the drawer and ladder sequence, guest saves, all three filing modes and the route from the lift.
+These are original letters for the local activity. Filing a letter now unlocks the secret shelf. Episode cards are still pending. Run `node scripts/verify_maryam_archive.mjs` for the drawer and ladder sequence, guest saves, all three filing modes and the route from the lift.
+
+### Follow the three stars
+
+Choose **1 · Bridge music box** and walk round the back of the rose window. Tap the illustrated album to turn its pages. Each page can start a walking trail. Wind the gold key three times to point the last step toward the archive. The brass lights work even with sound or music disabled. Another way to release the latch is to file a letter downstairs.
+
+Visit **G · Library shelf**, opposite the reading desk, or **B · Archive shelf** in the west wing. Pull the handles and step between the open bookcases. The runner connects both landings. Follow it with the kitten and tray, turn around halfway, or leave by the original tower, lift or garden path. Guests keep their own album page, key turns and discovery. Occupied stairs stay open during guest changes.
+
+**الدرج السرّي** · أديري مفتاح صندوق الموسيقى ثلاث مرات على جسر الورد، أو رتّبي رسالة في الأرشيف. ابحثي عن النجمات الثلاث قبالة مكتب القراءة أو في الجناح الغربي للأرشيف. اسحبي المقبضين واتبعي الدرج بين الطابقين.
+
+Run `node scripts/verify_maryam_passage.mjs` and `node scripts/check_maryam_chromium.mjs --passage`. The browser walk checks both unlocks, both directions, the gallery model, an interrupted climb and a guest change while the stair is in use.
 
 ### Where to pick up
 
-**Next shared milestone** — Check the latest activity log. G02, Dream Atelier and Calm Room have an active claim. R05b, R14b and G05 are reserved for the secret stair and bridge model. A11 and E01 are open for separate work. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. The house origin in Petal Lane is `(−84, 0.98, −298)`.
+**Next shared milestone** — Check the latest activity log. G02, Dream Atelier and Calm Room have an active claim. R08b is reserved for the paper directory on the hall desk. A11 and E01 are open for separate work. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. The house origin in Petal Lane is `(−84, 0.98, −298)`.
 
 | Work to claim | Starting files | Acceptance check |
 | --- | --- | --- |
 | A11 · Room boundaries | House `layout.mjs`, `estate.mjs`, `rooms.mjs` | Map all 30 room footprints to the directory. Walk through each signed doorway in both directions and check the walls and camera. |
-| R05b · Secret shelf | `archive.mjs`, `letters.mjs`, `layout.mjs` and room construction | Keep the letter sorting and second star. Find the shelf and walk through both ways without losing progress. |
+| R08b · Directory (claimed) | Hall desk and separate directory modules | Stamp a route and inspect the eight petal symbols. |
 | E01 · Catalog | New data file outside the rendering modules | Use the twelve IDs below. Leave all episode cards unpublished pending review. |
 
 **Module guide** — `main.mjs` owns input, camera and rendering. `visit.mjs` connects the house to the valley. `layout.mjs` owns geometry for movement. `terrace.mjs` provides the slope used by the walker and `lower-garden.mjs`. `directions.mjs` routes around obstacles. `journey.mjs` connects guest saves, the round and lift. `kitten.mjs` follows the actual steps. `journal.mjs` and `house.css` handle both languages. `atelier.mjs`, `glass.mjs`, `estate.mjs`, `rooms.mjs` and `canopy.mjs` build the 3D scene. `petals.mjs` shares the symbols and progress rules with `petal-panel.mjs` and the stained glass. The roof uses `roof-plan.mjs`, `rooftop.mjs`, `roof-state.mjs`, `roof-view.mjs` and `roof-panel.mjs`.
@@ -223,7 +233,7 @@ These are original letters for the local activity. The two-way secret shelf and 
 
 ### Copy into the next chat
 
-> Continue Maryam’s House in neurocode-yt/girlyvibes_site. Fetch the latest codex/maryam-house branch, check main, and read this checklist and the activity log. Respect open claims and preserve other contributors’ edits. R15a and R15b are complete. Check the active claim for R05b, R14b and G05 before editing the secret stair and bridge model. Consider R08b if available. Keep the public valley unchanged and test walking in both directions, Arabic, touch, guest switching, reload and reduced motion. Run the Node checks and the relevant Chromium walks. Push the tested work to the preview branch, sync only maryam-house.md to main and keep production gameplay unchanged. Leave a new handoff with the commit, checks and next available IDs.
+> Continue Maryam’s House in neurocode-yt/girlyvibes_site. Fetch the latest codex/maryam-house branch, check main, and read this checklist and the activity log. Respect open claims and preserve other contributors’ edits. The Salon, bridge model and secret stair are integrated. Check R08b for an active claim before working on the directory. Consider A11 or E01 if available. Keep the public valley unchanged and test walking in both directions, Arabic, touch, guest switching, reload and reduced motion. Run the Node checks and the relevant Chromium walks. Push the tested work to the preview branch, sync only maryam-house.md to main and keep production gameplay unchanged. Leave a new handoff with the commit, checks and next available IDs.
 
 ### Activity log
 
@@ -264,9 +274,10 @@ These are original letters for the local activity. The two-way secret shelf and 
 | 27 Dec 2026 | `codex/maryam-house` · [Clock Room](https://github.com/neurocode-yt/girlyvibes_site/commit/11892ebbb217707031b9f543b8305cd7fbf7851c) | R28a and R28b passed. Turned the gears, tapped the clock face, opened the model and changed the real hall lighting from the preview. Checked the passage behind the glass, sun, moon, drawer clearance, guest reload, keyboard, Arabic touch and reduced motion. | Pick up R16a and R16b if available. G02, R17 and R18 remain with the earlier contributor. |
 | 27 Dec 2026 | `codex/maryam-house` · [Friend Post Office](https://github.com/neurocode-yt/girlyvibes_site/commit/8895a74b91b83378da9552651fe3a5c5648b09f1) | R16a and R16b passed. Checked the two arches, desk, envelope, stamp taps, optional wax rose, hand carry, slot, flag and door. Read illustrated replies after reload, switched guests and verified the Friendship petal in English and Arabic. | Continue with R15a and R15b. The other contributor’s claim on G02, R17 and R18 remains open. |
 | 27 Dec 2026 | `house/R15-salon-8895a74` · Scope | R15a and R15b. Confidence Salon in the first-floor gallery beyond the post office. Mirror, player outfit, message slips, guest saves, route and Courage petal. | Check room clearance, both languages, avatar changes, keyboard and touch, repeat visits and connected entry. |
-| 27 Dec 2026 | `house/R05-stair-f6fa8686` · Active claim | R05b, R14b and G05. Two-way stair behind the library and archive shelves, bridge album and winding model. Changes to house layout, rooms, interaction, guide and guest saves. | Verify both ends on foot, safe reversals, kitten, guest changes and the original routes. |
+| 27 Dec 2026 | `house/R05-stair-f6fa8686` · Scope | R05b, R14b and G05. Two-way stair behind the library and archive shelves, bridge album and winding model. Changes to house layout, rooms, interaction, guide and guest saves. | Verify both ends on foot, safe reversals, kitten, guest changes and the original routes. |
 | 27 Dec 2026 | `codex/maryam-house` · [Confidence Salon](https://github.com/neurocode-yt/girlyvibes_site/commit/16a6a561eec71eb2b463405d69ddac23fc441395) | R15a and R15b passed. Walked through both arches, tested the live mirror, lamps, frame, all nine replies, guest drafts, board, keepsake, Courage and the garden return. | Continue R05b, R14b and G05. The separate G02, R17 and R18 claim remains open. |
 | 27 Dec 2026 | `house/R05-stair-f6fa8686` · Active claim | R08b. Hall writing desk only. Paper floor directory, destination stamp and eight petal symbols in a separate module with journal and guest hooks. | Check the stamp and reload, keyboard and touch, both languages and all eight earned states in an isolated test. Leave the other contributor’s welcome choices alone. |
+| 27 Dec 2026 | `codex/maryam-house` · [Secret stair](https://github.com/neurocode-yt/girlyvibes_site/commit/0cd22a54d6f72b83880270c77ef9acbe57d83a1c) | R05b, R14b and G05 passed. [21 Node checks and Chromium](https://github.com/neurocode-yt/girlyvibes_site/actions/runs/52151523705) covered winding, illustrated pages, archive filing, books opening from either side, tray, kitten, stair reversal, Arabic, touch, keyboard, reduced motion, reload and switching guests on the stair. | Next R08b. G02, R17 and R18 remain reserved separately. |
 
 ### A · Prove the walk
 
@@ -325,7 +336,7 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 - [ ] R04a. **Moonlit Grotto** — Create a dry, railed walk behind the waterfall with two mirrors.
 - [ ] R04b. Route colored light to the paw tile, retrieve the glass star and carry it upstairs.
 - [x] R05a. **Lost Letters Archive** — Slide the ladder, open a real drawer, break a seal and file a letter.
-- [ ] R05b. Sort by subject, object or season. Discover the second star mark and a two-way shelf route.
+- [x] R05b. Sort by subject, object or season. Discover the second star mark and a two-way shelf route.
 - [ ] R06a. **Lantern Theatre** — Tear a ticket, fold down a seat, draw curtains and turn the focus dial.
 - [ ] R06b. Read a reviewed synopsis, choose whether to watch and resume in the same seat.
 - [x] R07a. **Story Library** — Take a book from a shelf, turn pages and mark a page with a flower.
@@ -343,7 +354,7 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 - [x] R13a. **School Studio** — Build the violet schoolbag, illustrated timetable and complete the packing activity.
 - [x] R13b. Unzip a pencil case, use the desk lamp and drawer and leave a first task for tomorrow.
 - [x] R14a. **Rose Bridge** — Connect the stairs and provide protected views over the same hall and rose light.
-- [ ] R14b. Turn an album, wind the music box and point the model stairs toward the hidden archive.
+- [x] R14b. Turn an album, wind the music box and point the model stairs toward the hidden archive.
 - [x] R15a. **Confidence Salon** — Show the chosen avatar in the mirror and turn its frame for three kind replies.
 - [x] R15b. Select a fictional friend’s reply, pin a message and find it on return.
 - [x] R16a. **Friend Post Office** — Fold paper, choose a stamp and post a card to an in-game character.
@@ -384,7 +395,7 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 - [ ] G02. Offer the three optional questions about first activity, window and guide. Support edit, skip and reset. Store selections directly and infer nothing about the player.
 - [x] G03. Show School, Courage, Friendship, Making, Calm, Style, Curiosity and Care in the rose window and map using both symbols and color.
 - [ ] G04. Save one reward per theme and test repeats, guided completion and leaving early. No deadlines or streak penalties.
-- [ ] G05. Connect the music box and library to the two-way secret stair. Keep normal doors open.
+- [x] G05. Connect the music box and library to the two-way secret stair. Keep normal doors open.
 - [ ] G06. Join the fountain, archive and telescope marks to unlock a constellation lamp. Let the missing star change the suite ceiling.
 - [ ] G07. Hide a stamp on every level and link the dollhouse chair to the ballroom chair.
 - [ ] G08. Add curated letters, seasonal decor and replayable festivities. Keep the house single-player and free of public chat.
