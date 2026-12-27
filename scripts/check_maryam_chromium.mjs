@@ -75,6 +75,37 @@ try{
   const original=await shared();
   assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),1);
   await page.evaluate(()=>{walkTest.book.data.charm='roof';walkTest.book.save()});
+  const archiveWalk=async()=>{
+    await walk([0,-3.6],[15.2,-3.6],[15.2,-5.45]);await lift('B · Garden vaults');
+    await walk([15.2,-3.6],[6,-3.6],[6,-13.8]);await use();
+  };
+  await archiveWalk();await shot('archive');
+  await click('Slide left');await tick(7);await shot('rolling');await tick(14);
+  await click('Pull the drawer');await tick(16);await shot('mail');
+  await click('Take the envelope');await tick(29);await shot('seal');
+  await click('Break the wax seal');await tick(8);await shot('wax');await tick(11);await shot('paper');
+  await click('Winter');assert.equal((await saved()).archive.filed,0);
+  await page.getByText(/Try another tray/).waitFor();
+  await click('Spring');await tick(18);await shot('file');await tick(16);await shot('trays');
+  assert.deepEqual((await saved()).archive,{filed:1,opened:false,mark:true,by:'season'});
+  await click('Another letter');await click('Pull the drawer');await tick(16);
+  await click('Take the envelope');await tick(28);await click('Break the wax seal');await tick(19);
+  assert((await saved()).archive.opened);await close();await page.reload();await ready();
+  await archiveWalk();await size(390,780);await page.locator('#translate').tap();
+  await click('إلى اليمين',true);await tick(19);await shot('ladderAR');
+  await click('اسحبي الدرج',true);await tick(15);await click('خذي الظرف',true);await tick(27);
+  await click('الموضوع',true);await shot('paperAR');await click('الصداقة',true);await tick(32);
+  assert.equal((await saved()).archive.filed,2);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await click('رسالة أخرى',true);await click('اسحبي الدرج',true);await click('خذي الظرف',true);
+  await click('افتحي الختم الشمعي',true);await click('الغرض',true);await size(820,380);
+  await shot('mailAR');await click('قارب',true);await shot('traysAR');assert.equal((await saved()).archive.filed,3);
+  await page.locator('#translate').tap();await close();await page.emulateMedia({reducedMotion:'no-preference'});
+  await size(900,540);await page.reload();await ready();await archiveWalk();
+  await page.getByText(/All three are safe/).waitFor();assert.equal((await saved()).archive.by,'object');await close();
+  await walk([0,-13.8],[0,-19.4],[0,-13.8],[6,-13.8],[6,-3.6],[15.2,-3.6],[15.2,-5.45]);
+  await lift('G · Grand Hall');await page.reload();await ready();
+  console.log('Archive access and exit, ladder, drawer, seal, three trays, reload and Arabic reduced motion passed.');
   const courtWalk=()=>walk([0,15],[0,26],[3.08,26]);
   const boat=()=>page.evaluate(()=>{
     const {course,streams,stamp}=walkTest.home.rooms.court;
