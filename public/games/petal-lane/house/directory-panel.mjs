@@ -38,13 +38,15 @@ export function directoryPanel({v,data,title,h,tr,line,grid,primary,button,eleme
       }else{
         primary('Stamp destination','اختمي الوجهة',command('press',()=>pressStamp(v,data)));
       }
-      const list=grid();
+      const list=grid();list.classList.add('map-choices');
       rows.forEach((id,i)=>{
-        const b=button((i+1)+' · '+title(id),command('stop'+i,()=>chooseStop(v,v.floor,id,found)),list,v.selected===id?'chosen':'');
+        const label=(i+1)+' · '+title(id);
+        const b=button(String(i+1),command('stop'+i,()=>chooseStop(v,v.floor,id,found)),list,v.selected===id?'chosen':'');
+        element('span',' · '+title(id),b);b.setAttribute('aria-label',label);b.title=label;
         b.setAttribute('aria-pressed',String(v.selected===id));
       });
       button(tr('Inspect petals','تأمّلي البتلات')+' · '+litIndices(mask).length+'/8',v.actions.petal0);
     }
   }
-  button(tr('Leave the map','اتركي الخريطة'),leave);
+  if(v.stage==='roll'||v.stage==='press')button(tr('Leave the map','اتركي الخريطة'),leave);
 }

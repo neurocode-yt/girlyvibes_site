@@ -30,10 +30,19 @@ jobs:
           server=$!
           trap 'kill "$server"' EXIT
           node scripts/check_maryam_chromium.mjs --directory
+          node scripts/check_maryam_chromium.mjs --passage
+          node scripts/check_maryam_chromium.mjs --salon
+          node scripts/check_maryam_chromium.mjs --post
+          node scripts/check_maryam_chromium.mjs --roof
+          node scripts/check_maryam_chromium.mjs --sundial
+          node scripts/check_maryam_chromium.mjs --clock
+          node scripts/check_maryam_chromium.mjs --lights
+          node scripts/check_maryam_chromium.mjs 
+          node scripts/check_maryam_connected.mjs
       - name: Preview frames from the empty test profile
         if: always()
         run: |
-          for name in deskMap roll groundMap firstMap pressing waxMap markedMap mapAR unlitAR lens allPetals roofMapAR wideMap vaultMap suiteMap; do
+          for name in groundMap markedMap wideMap mapAR allPetals pointAR up down pinDrawer linkedMirror linkedPin backOutside; do
             path="test-results/maryam/$name.jpg"
             if test -s "$path"; then
               echo "Frame $name"

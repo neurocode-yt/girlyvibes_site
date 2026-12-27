@@ -90,7 +90,7 @@ export function hallDirectory(kit,parent,letter){
   }
   function focus(camera,card,v){
     if(v.petal<0){
-      frameCamera(camera,card,[x+.11,y+2.154,z+.723],[x+.11,y,z],2.756,1.53);
+      frameCamera(camera,card,[x+.194,y+2.154,z+.623],[x+.194,y,z],2.83,1.53);
     }else{
       const [a,b]=local(petalXY(v.petal));
       frameCamera(camera,card,[x+a,y+.623,z+b+.153],[x+a,y,z+b],.488,.427);

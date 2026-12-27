@@ -69,6 +69,27 @@ export function floorPaper(){
       for(let i=0;i<8;i++)rect(u+4,157+i*12,32,5,cream);
     }
     for(const u of [334,674])for(const y of [129,439])circle(u,y,16,'#e9aa9f');
+    // Gold walkways, the eight-window rosette and the little garden path.
+    for(const u of [402,650])rect(u,123,3,346,'#d6ac72');
+    for(const [u,v] of [[249,112],[805,112],[249,478],[805,478]]){
+      circle(u,v,19,'#e7b2b1');circle(u,v,17,gold,3);circle(u,v,6,cream);
+    }
+    if(f===0||f===1){
+      const y=322;
+      circle(527,y,64,cream);circle(527,y,62,gold,3);
+      for(let j=0;j<8;j++){
+        g.save();g.translate(527,y);g.rotate(j*Math.PI/4);
+        g.fillStyle=tint(j);g.strokeStyle=gold;g.lineWidth=2;
+        g.beginPath();g.ellipse(0,-34,12,21,0,0,Math.PI*2);g.fill();g.stroke();g.restore();
+      }
+      circle(527,y,12,berry);
+    }
+    if(f===0){
+      rect(513,484,28,124,'#f4cfad');
+      for(const u of [421,465,631])for(const v of [511,548]){
+        circle(u,v,16,'#7faa80');circle(u-5,v-4,9,'#b2d59a');
+      }
+    }
     rect(846,104,4,508,gold);
     directoryRows(f,discovered).forEach((id,i)=>{
       const [x,y]=pinXY(id),active=selected===id,marked=id===stamp;
