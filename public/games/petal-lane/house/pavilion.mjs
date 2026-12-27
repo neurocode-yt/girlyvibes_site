@@ -32,7 +32,14 @@ export function pavilion(kit,roof){
       for(let i=0;i<=36;i++){
         const a=i/36,dx=.44+a*6.12,h=y+3.36-.25*Math.abs(Math.sin(2*pi*a));
         ball(dx,h,v,.153,.11,.134,i%2?leaf:moss);
-        if(i%2===0)bloom(dx,h-.036,v+.086*side,.128,[berry,pink,white][i%3]);
+        if(i%2===0){
+          const tint=[berry,pink,white][i%3];
+          bloom(dx,h-.056,v+.12,.137,tint);
+          if(side===1)bloom(dx,h-.056,v-.12,.137,tint);
+        }else{
+          ball(dx,h-.094,v+.063,.064,.155,.052,leaf,.3,0,.86);
+          ball(dx+.066,h-.046,v+.127,.063,.133,.048,moss,.15,0,-.84);
+        }
         if(i%6===0){
           post(dx,h-.24,v,.015,.4,brass);
           pearl(dx,h-.44,v,.095,0xffdf9c,'light');
@@ -99,8 +106,8 @@ export function frameCamera(camera,card,at,target,width,height){
 }
 export function swingCamera(camera,card,step,editor){
   if(step==='postcard'||step==='print'){
-    const span=[10.5,7.5,5.2][editor.zoom];
-    return frameCamera(camera,card,[6.6+editor.angle*2.15,13.42,21.07],[6.6,.64,26],span,span*.78);
+    const span=[10.5,8.25,5.65][editor.zoom];
+    return frameCamera(camera,card,[6.6+editor.angle*2.15,13.42,21.07],[6.6,.64,25.65],span,span*.78);
   }
   return frameCamera(camera,card,[3.26,y+1.86,15.48],[2.26,y+1.58,12],3.94,4.12);
 }
