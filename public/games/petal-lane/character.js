@@ -732,6 +732,12 @@ function createCharacter(scene) {
       arm.rotation.x = 0.13 + armSweep * (0.63 + 0.24 * dash);
       arm.rotation.z = side * (0.29 + 0.036 * Math.sin(t * 2) + air * 0.96);
       elbow.rotation.x = -0.18 - 0.28 * gait - 0.59 * dash;
+      // The house supplies palm targets in character space. Use the same
+      // two-link reach as the handlebars while leaving the walking gait intact.
+      if (s.carryGrip) {
+        const { x, y, z } = s.carryGrip;
+        reachFor(arm, elbow, side, new THREE.Vector3(x * side, y, z));
+      }
       // Stance speed matches forward travel. Solve ankle position for both links.
       const forward = walk * reach + side * (0.031 * (1 - gait) + air * 0.173);
       const height = body.position.y - 0.104 - lift * walk - air * (side < 0 ? 0.265 : 0.088);

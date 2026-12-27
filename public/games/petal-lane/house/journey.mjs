@@ -1,3 +1,4 @@
+import {restoreItems} from './placement.mjs';
 import {roofActivity} from './roof-plan.mjs';
 import {restoreRoof} from './roof-state.mjs';
 import {rise,clamp,lift,spots} from './layout.mjs';
@@ -10,6 +11,7 @@ export function readSave(name,store) {
 export function memories(store) {
   const saved=readSave(key,store);
   const data={
+    items:restoreItems(saved.items),
     roof:restoreRoof(saved.roof),
     charm:['suite','held','roof'].includes(saved.charm)?saved.charm:null,
     bedding:[0,1,2,3].includes(saved.bedding)?saved.bedding:0,

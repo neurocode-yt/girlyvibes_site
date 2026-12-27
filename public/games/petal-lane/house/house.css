@@ -114,3 +114,5 @@ dialog.rooftop button:disabled{opacity:.53;cursor:default}
  dialog.rooftop h1{font-size:21px}
  .eyepiece{height:112px}
 }
+.arrange{direction:ltr;display:flex;justify-content:center;gap:6px}
+.arrange button{font-size:21px;line-height:1;padding:0;min-width:44px}

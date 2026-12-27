@@ -1,3 +1,5 @@
+import {tables} from './placement.mjs';
+import {tableCamera,positionTray} from './serving-panel.mjs';
 import {tileAt} from './roof-plan.mjs';
 import {roofPages} from './roof-panel.mjs';
 import {roofCamera} from './roof-view.mjs';
@@ -63,7 +65,7 @@ function flash(i){
 }
 const ui=journal(p,book,car,{
   stop:release,get friend(){return friend},get adopted(){return adopted},pet(){petUntil=time+4},
-  flash,
+  flash,positionTray:(draft,e)=>positionTray(camera,scene.position,draft,e),
 },plan,root);
 function toggle(){
   if(car.active)return;
@@ -168,6 +170,9 @@ function resize(){
 // between frames clears it, particularly during a phone rotation.
 let viewWidth=0,viewHeight=0,pixelRatio=0;
 function view(dt) {
+  if(Object.hasOwn(tables,ui.step)){
+    tableCamera(camera,ui.step,$('card'));return true;
+  }
   if(roofPages.includes(ui.step)){
     roofCamera(camera,ui.step,$('card'));return true;
   }
@@ -238,6 +243,7 @@ function draw(now,frameTime) {
   const firstPerson=view(dt);
   $('hud').classList.toggle('reading',!!ui.step);
   Object.assign(avatar,{x:p.x,y:p.y,z:p.z,ground:p.y,time,firstPerson});
+  home.rooms.service.update(state.items,p,avatar,camera,ui.step,ui.draft);
   animate(avatar);
   // The outdoor character casts a long directional decal at valley height.
   // Leave the small contact shadow on the actual landing.
