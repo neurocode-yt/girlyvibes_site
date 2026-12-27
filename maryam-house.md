@@ -66,7 +66,7 @@ Pack a schoolbag, make a film with Maryam or climb to the observatory. Open the 
 
 **First playable preview · 27 December 2026** · [Start in the hall](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/) · [Start by the fountain](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court) · [ابدئي بالعربية](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?lang=ar) · [Source](https://github.com/neurocode-yt/girlyvibes_site/tree/codex/maryam-house/public/games/petal-lane/house/) · [Acceptance walk](#roomplan-23)
 
-**39 of 138 checklist items verified** through [Guest saves](https://github.com/neurocode-yt/girlyvibes_site/commit/aa7572415346d462386ee9bc95b68ece563c697e). This counts checks of different sizes. Several of the 30 destinations are still open shells. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
+**40 of 138 checklist items verified** through [Breakfast board](https://github.com/neurocode-yt/girlyvibes_site/commit/02dd16b7d276940e21e589b966d057ea1a6a76f8). This counts checks of different sizes. Several of the 30 destinations are still open shells. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
 
 ### Walk in from Petal Lane
 
@@ -107,9 +107,13 @@ Open **House guide → Guest saves**. Rose starts with the original house. Moon 
 
 Run `node scripts/verify_maryam_guests.mjs` for migration, room isolation, missing storage and stale browser tabs.
 
+### Make a fresh breakfast
+
+At **G · Kitchen island**, set the tray down and free your hands. Step back from the handle and select **Pull out breakfast board**. Add berries or apricots, then oats. Stir three times, set the little timer and choose **Serve on the tray**. The bowl replaces the pancakes and travels with the tea. Leaving before you serve keeps the previous breakfast. Each guest keeps their own dish. Run `node scripts/verify_maryam_breakfast.mjs` for the sequence and stops.
+
 ### Where to pick up
 
-**Next shared milestone** — R10a is reserved for the kitchen island. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. The house origin in Petal Lane is `(−84, 0.98, −298)`.
+**Next shared milestone** — M05 is reserved for the east kitchen window and cupboards. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. The house origin in Petal Lane is `(−84, 0.98, −298)`.
 
 | Work to claim | Starting files | Acceptance check |
 | --- | --- | --- |
@@ -165,7 +169,9 @@ Run `node scripts/verify_maryam_guests.mjs` for migration, room isolation, missi
 | 27 Dec 2026 | `codex/maryam-house` · [Study desk](https://github.com/neurocode-yt/girlyvibes_site/commit/89fca236de451eee5308dd87f068f55f898fc81d) | R13b passed. Opened the pencil case and real drawer, switched the lamp, left a bottle reminder, carried the sticker by the west tower stairs and placed it on the suite journal. Checked the reminder, sticker and lamp after reload, then reversed the switches in portrait Arabic. Nine Node scripts passed. Cupboards and window stops still belong to M05. | M08 and Q04 are reserved for guest slots, room resets and the sticker return. |
 | 27 Dec 2026 | `codex/maryam-house` · Scope | M08 and Q04. House save and journal hooks, new profile module and browser checks on the review branch. Verify migration, cancel and confirm, room isolation and shared avatar and kitten saves. | M08 and Q04 are reserved for guest slots, room resets and the sticker return. |
 | 27 Dec 2026 | `codex/maryam-house` · [Guest saves](https://github.com/neurocode-yt/girlyvibes_site/commit/aa7572415346d462386ee9bc95b68ece563c697e) | M08, Q04 passed. Verified single-save migration, all six room resets, stale tabs and blocked storage. Carried the flower sticker to the suite by the west tower, chose Mint, reloaded, checked the adopted kitten and avatar, switched guests, cancelled a reset and then reset just the suite. Inspected English desktop and Arabic touch layouts. Ten Node scripts and the accelerated Chromium route passed. | R10a is reserved for the kitchen island. |
-| 27 Dec 2026 | `codex/maryam-house` · Active claim · House team | R10a. Kitchen board and mixing tools, breakfast state, serving and camera hooks, new kitchen tests. Check board clearance, a timed breakfast and carrying the result. | R10a is reserved for the kitchen island. |
+| 27 Dec 2026 | `codex/maryam-house` · Scope | R10a. Kitchen board and mixing tools, breakfast state, serving and camera hooks, new kitchen tests. Check board clearance, a timed breakfast and carrying the result. | R10a is reserved for the kitchen island. |
+| 27 Dec 2026 | `codex/maryam-house` · [Breakfast board](https://github.com/neurocode-yt/girlyvibes_site/commit/02dd16b7d276940e21e589b966d057ea1a6a76f8) | R10a passed. Mixed berries and oats, set the dial, served a yogurt bowl and took it upstairs. Checked the near-side clearance, queued turns, Arabic touch layout with reduced motion and the apricot dish after reload. Eleven Node scripts and the Chromium route passed. R10b remains open for the service arch and cooking game. | M05 is reserved for the east kitchen window and cupboards. |
+| 27 Dec 2026 | `codex/maryam-house` · Active claim · House team | M05. East wall aperture, kitchen cupboard, drawer and glass pivots. Use the existing room, guide, save, camera and collision hooks. Check interior and exterior clearance, physical stops, reload, both languages and nearby routes. | M05 is reserved for the east kitchen window and cupboards. |
 
 ### A · Prove the walk
 
@@ -233,7 +239,7 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 - [ ] R08b. Unroll a directory, stamp a destination and inspect eight earned petal symbols.
 - [ ] R09a. **Girly Talks Salon** — Settle by the fire, adjust a cushion and tune a topic on the radio.
 - [ ] R09b. Remember the choice and show a listening guide. The microphone prop never records.
-- [ ] R10a. **Maryam’s Kitchen** — Pull out a board, stir a bowl, set a timer and prepare a breakfast tray.
+- [x] R10a. **Maryam’s Kitchen** — Pull out a board, stir a bowl, set a timer and prepare a breakfast tray.
 - [ ] R10b. Carry it through the service arch and connect the cooking game with a working return.
 - [ ] R11a. **Pookie Boba Café** — Match a cup, pour, add pearls, seal and serve at the correct terrace table.
 - [ ] R11b. Save one illustrated recipe on the player’s desk and serve a new order on return.
