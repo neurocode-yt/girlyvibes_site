@@ -125,7 +125,7 @@ export function storyLibrary(kit,floor){
       ball(.003,-.053,0,.023,.009,.003,leaf,0,0,.48);
       bloom(0,0,.003,.035,pink);
     });
-    return {story,home:binding.position.clone(),binding,hinge,mark,cover};
+    return {story,home:binding.position.clone(),binding,hinge,mark,cover,ribbon};
   });
   const spread=child(root,0,0,0);
   const left=sheet(w-.014,h-.014),right=sheet(w-.014,h-.014);
@@ -142,11 +142,12 @@ export function storyLibrary(kit,floor){
     bloom(.04,.093,.002,.043,berry);pearl(.041,.095,.018,.013,gold);
   });
   const rest=new T.Vector3(0,0,.092).applyQuaternion(stand.quaternion).add(stand.position);
-  let active=null,travel=0,page=0,ring=0,zoom=0,lang,filters;
+  let active=null,travel=0,page=0,ring=0,zoom=0,lang,filters,marks;
   function update(dt,r,state,reduced){
     const ar=state.lang==='ar',next=r?.book;
     const filter=r?[r.topic,r.minutes,r.mood].join('/'):'';
-    if(!active&&!r&&lang===state.lang&&filters===''&&!ring)return false;
+    if(!active&&!r&&lang===state.lang&&filters===''&&!ring&&marks===state.bookmarks)return false;
+    marks=state.bookmarks;
     if(lang!==state.lang||filters!==filter){
       const matches=catalogue(r||{});
       for(const b of books){
@@ -165,6 +166,8 @@ export function storyLibrary(kit,floor){
     zoom=smooth((travel-.23)/.77);
     for(const b of books){
       b.binding.position.copy(b.home);b.binding.rotation.x=0;b.hinge.rotation.y=0;
+      b.ribbon.position.y=b===active&&r?.ribbon?-.072:0;
+      b.ribbon.position.z=b===active?.008:0;
       b.mark.visible=state.bookmarks[b.story.id]!=null&&active!==b;
     }
     spread.visible=!!active&&open>0;
@@ -202,5 +205,28 @@ export function storyLibrary(kit,floor){
     const target=[x,move(1.511,rest.y,zoom),z+move(.56,rest.z,zoom)];
     frameCamera(camera,card,at,target,move(2.86,.998,zoom),move(1.98,.691,zoom));
   }
-  return {update,focus,books,spread,flower,bell,front};
+  // Use the real offset camera, including the connected valley translation.
+  function touch(camera,e,r,state){
+    const ray=new T.Raycaster();
+    camera.updateMatrixWorld();root.updateWorldMatrix(true,true);
+    ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-2*e.clientY/innerHeight},camera);
+    if(!r.book){
+      if(ray.intersectObject(bell,true).length){r.ringing=true;return true}
+      const visible=catalogue(r);
+      for(const b of books){
+        if(!visible.includes(b.story)||!ray.intersectObject(b.cover.m,false).length)continue;
+        r.book=b.story;r.page=state.bookmarks[b.story.id]??0;r.ribbon=false;
+        return true;
+      }
+    }else if(travel===1){
+      const hit=ray.intersectObjects([left.m,right.m],false)[0];
+      if(hit){
+        const next=(hit.object===right.m)!==(state.lang==='ar');
+        r.page=T.MathUtils.clamp(r.page+(next?1:-1),0,r.book.pages.length-1);
+        return true;
+      }
+    }
+    return false;
+  }
+  return {update,focus,books,spread,flower,bell,front,touch};
 }

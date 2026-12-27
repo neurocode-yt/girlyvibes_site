@@ -111,7 +111,7 @@ export function paintBook(g,story,spread,side,ar){
   if(pictureSide){
     label(cover?'GIRLY VIBES':story.title[+ar],210,80,cover?'bold 32px Georgia':'bold 36px Georgia',cover?cream:base);
     g.save();g.translate(210,266);picture(g,story.id,spread);g.restore();
-    label(cover?story.title[+ar]:String(spread+1)+' / '+story.pages.length,210,486,'bold 35px Georgia',cover?cream:ink);
+    label(cover?story.title[+ar]:String(spread+1)+(ar?' من ':' / ')+story.pages.length,210,486,'bold 35px Georgia',cover?cream:ink);
   }else{
     for(const x of [104,316])stroke(gold,3,[x-49,83],[x+49,83]);flower(210,82,16);
     const words=story.pages[spread][+ar].split(' ');let lines=[],size=35;

@@ -11,7 +11,7 @@ export function libraryPanel({reader:r,flowers,tr,h,line,button,grid,primary,sav
       const b=button(tr(...options[i][1]),()=>{
         r[key]=options[(i+1)%options.length][0];draw();
       },filters,i?'chosen':'');
-      b.setAttribute('aria-label',tr(...label)+' · '+b.textContent);
+      if(i)b.setAttribute('aria-label',tr(...label)+' · '+b.textContent);
     }
     for(const [key,label] of [['topic',['Topic','الموضوع']],['mood',['Mood','المزاج']]]){
       cycle(key,label,[[null,label],...stories.map(b=>[b[key][0],b[key]])]);
@@ -34,7 +34,7 @@ export function libraryPanel({reader:r,flowers,tr,h,line,button,grid,primary,sav
     return;
   }
   h(...s.title);
-  const count=(r.page+1)+' / '+s.pages.length;
+  const count=(r.page+1)+tr(' / ',' من ')+s.pages.length;
   const passage=line(...s.pages[r.page]);
   passage.setAttribute('aria-live','polite');
   const nav=grid();

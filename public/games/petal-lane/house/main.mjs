@@ -70,6 +70,7 @@ function flash(i){
 const ui=journal(p,book,car,{
   stop:release,get friend(){return friend},get adopted(){return adopted},pet(){petUntil=time+4},
   push:home.rooms.pavilion.push,get reduced(){return reduced.matches},
+  read:(e,r)=>home.rooms.library.touch(camera,e,r,book.data),
   flash,positionTray:(draft,e)=>positionTray(camera,scene.position,draft,e),
 },plan,root);
 function toggle(){

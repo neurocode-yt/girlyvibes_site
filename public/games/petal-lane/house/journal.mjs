@@ -265,7 +265,8 @@ export function journal(p,book,car,controls,plan,root=document) {
   card.onclick=e=>{if(e.target===card){
     const r=card.getBoundingClientRect();
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){
-      if(editor.draft?.id==='tray'){controls.positionTray(editor.draft,e);draw()}
+      if(step==='library'&&controls.read(e,editor.reader))draw();
+      else if(editor.draft?.id==='tray'){controls.positionTray(editor.draft,e);draw()}
       else leave();
     }
   }};
