@@ -33,7 +33,7 @@ jobs:
       - name: Preview frames from the empty test profile
         if: always()
         run: |
-          for name in reunion guestAR resetAR guestEN quilt resetEN tidied; do
+          for name in clearance kitchen stir clock serving fruit reloaded kitchenAR readyAR apricotAR; do
             path="test-results/maryam/$name.jpg"
             if test -s "$path"; then
               echo "Frame $name"

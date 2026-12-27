@@ -1,3 +1,4 @@
+import {breakfastCamera} from './kitchen.mjs';
 import {studyCamera} from './school-tools.mjs';
 import {pavilionPages,swingCamera} from './pavilion.mjs';
 import {tables} from './placement.mjs';
@@ -174,6 +175,9 @@ function resize(){
 let viewWidth=0,viewHeight=0,pixelRatio=0;
 let frameBounds;
 function view(dt) {
+  if(ui.step==='breakfast'){
+    breakfastCamera(camera,$('card'),ui.editor.batch);return true;
+  }
   if(ui.step==='tools'){
     studyCamera(camera,$('card'),ui.editor.detail);return true;
   }
@@ -255,10 +259,11 @@ function draw(now,frameTime) {
     cat.root.position.set(at.x,at.y+.04,at.z);cat.root.rotation.y=yaw;
     cat.pose(time,phase,pace,time<petUntil?'pet':'',1-pace,{hello:time<petUntil?1:0},dt);
   }
+  const batch=ui.breakfast(document.hidden?0:dt,reduced.matches);
   const firstPerson=view(dt);
   $('hud').classList.toggle('reading',!!ui.step);
   Object.assign(avatar,{x:p.x,y:p.y,z:p.z,ground:p.y,time,firstPerson});
-  home.rooms.service.update(state.items,p,avatar,camera,ui.step,ui.draft);
+  home.rooms.service.update(state.items,p,avatar,camera,ui.step,ui.draft,state.dish,batch);
   const seated=ui.step==='sit',pose=seated?{...avatar}:avatar;
   home.rooms.pavilion.update(dt,state.awning,ui.editor.turn,seated,reduced.matches,pose);
   animate(pose);

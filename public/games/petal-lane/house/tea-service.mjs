@@ -1,3 +1,4 @@
+import {kitchen} from './kitchen.mjs';
 import {ink} from './atelier.mjs';
 import {rise} from './layout.mjs';
 import {tables,top,vase,pieces,heldItem} from './placement.mjs';
@@ -55,6 +56,7 @@ export function teaService(kit,floors){
     inGroup(ring,()=>hoop(0,0,0,.119,gold,true));
     marks[id]={tray:mark,flower:ring};
   }
+  let pancakes;
   inGroup(models.tray,()=>{
     box(0,.018,0,.576,.036,.4,oak);
     box(0,.04,0,.57,.014,.392,cream);
@@ -76,6 +78,8 @@ export function teaService(kit,floors){
     for(let i=0;i<3;i++)hoop(.21+i*.001,.136,-.018,.039+.003*i,brass);
     porcelain(-.118,.062,0,.147,.025,white);
     hoop(-.118,.077,0,.132,brass,true);
+    pancakes=group();
+    inGroup(pancakes,()=>{
     for(let i=0;i<3;i++){
       porcelain(-.118,.091+i*.029,.002,.103,.028,0xf0b563);
       porcelain(-.118,.102+i*.029,.002,.099,.012,0xbb693a);
@@ -86,6 +90,7 @@ export function teaService(kit,floors){
     }
     for(let i=0;i<7;i++)pearl(-.118+.048*Math.cos(i*2),.175+.004*i,.05*Math.sin(i*2),.024,i%2?berry:0x664676);
     ball(-.108,.204,0,.019,.009,.037,leaf,0,0,.45);
+    });
   });
   inGroup(models.flower,()=>{
     for(let i=0;i<7;i++){
@@ -102,8 +107,9 @@ export function teaService(kit,floors){
     }
     post(0,.22,0,.034,.056,berry);bow(0,.22,.03,.104,pink);
   });
+  const island=kitchen(kit,floors[1],models.tray,pancakes);
   const offset=new THREE.Vector3();
-  function update(items,p,avatar,camera,step,draft){
+  function update(items,p,avatar,camera,step,draft,dish,batch){
     const held=heldItem(items);
     avatar.carryGrip=grips[held];
     for(const [room,mark] of Object.entries(marks)){
@@ -135,6 +141,7 @@ export function teaService(kit,floors){
         model.rotation.set(0,a,0);
       }
     }
+    island.update(batch,dish);
   }
   return {update,models};
 }

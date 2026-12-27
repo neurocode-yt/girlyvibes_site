@@ -77,6 +77,9 @@ export function servingPanel({step,editor,items,page,title,tr,button,element,gri
         editor.piece=id;editor.orbit=0;show('inspect');
       },g);
     }
+    if(step==='kitchen'&&here.includes('tray')){
+      button(tr('Pull out breakfast board','اسحبي لوح الفطور'),()=>show('breakfast'));
+    }
     button(tr('Find or return an item','البحث عن غرض أو إعادته'),()=>show('belongings'));
     button(tr('Done','تم'),leave);
   }
