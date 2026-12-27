@@ -66,6 +66,13 @@ export function directions(plan){
   let key='',seek;
   return (p,id)=>{
     const [f,x,z]=spots[id];
+    if(p.z< -22.37){
+      // The path rises to the west, with both exits facing the castle.
+      const x=f===-1?22:-22;
+      if(Math.abs(p.x-x)<1.15)return [x,-20];
+      if(p.z> -24&&Math.abs(p.x)>20.35)return [p.x,-26];
+      return [x,-26];
+    }
     if(p.flight){
       const s=p.flight,up=f>s.level;
       return [s.center(clamp((s.start-p.z)/9,0,1)),up?s.end-.78:s.start+.78];

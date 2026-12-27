@@ -265,7 +265,7 @@ if(link){
       $('eyes').setAttribute('aria-pressed',eye);
       ui.msg(parked?ui.tr('Bicycle parked by the gate · Walk straight to the hall',
         'الدراجة بجانب البوابة · اتجهي للأمام إلى البهو'):ui.tr('Grand Hall ahead · Ramp on the left',
-        'البهو أمامك · المنحدر على اليسار'));
+        'البهو أمامك · المنحدر على اليسار'),4200,true);
     },
     exit(s){
       drag=null;cat.root.visible=false;

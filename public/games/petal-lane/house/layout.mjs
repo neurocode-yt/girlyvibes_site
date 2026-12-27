@@ -1,3 +1,4 @@
+import {terraceWalls,walkTerrace} from './terrace.mjs';
 import {guardRoof,onRoof,scopeZ} from './roof-plan.mjs';
 // Metres. Positive z faces the front court. Every storey shares one frame.
 export const rise = 4.8;
@@ -66,7 +67,6 @@ export function makePlan(connected=false) {
   block(0,21.4,18,.22,2*rise,1.2);
   for (const side of [-1,1]) block(side*9,19.2,.22,4.4,2*rise,1.2);
   for (const f of [-1,0]) {
-    block(0,-23,48,.25,f*rise,1.2);
     for (const side of [-1,1]) block(side*24,-20,.25,6,f*rise,1.2);
   }
   for (const side of [-1,1]) {
@@ -75,6 +75,7 @@ export function makePlan(connected=false) {
     block(side*4.8,34,.6,.6,-1,4);
   }
   guardRoof(block,3*rise);
+  terraceWalls(block,rise);
   if(connected){
     for(const side of [-1,1])block(side*13.725,37,20.55,.3,-1,1.3);
   }else block(0,37,48,.3,-1,1.3);
@@ -93,6 +94,7 @@ export function createWalker(plan) {
     const p = body;
     let x=p.x+dx, z=p.z+dz;
     const f=p.floor;
+    if(walkTerrace(p,x,z,rise))return;
     // Enter a flight only from an end. Slide along the rail if approaching sideways.
     if (!p.flight) {
       for (const stair of flights) {
@@ -145,7 +147,7 @@ export function createWalker(plan) {
     }
     if(f===3&&!onRoof(x,z))return;
     p.x=clamp(x,-23.43,23.43);
-    p.z=clamp(z,f===0||f===-1?-22.5:-16.42,f===0?(plan.connected?37.6:36.45):f===2?20.92:f===3?28.3:16.42);
+    p.z=clamp(z,f===0||f===-1?-23:-16.42,f===0?(plan.connected?37.6:36.45):f===2?20.92:f===3?28.3:16.42);
     p.y=f===0&&p.z>17?ground(p.x,p.z):f*rise;
   }
   // A swept camera arm cannot pass through the wall behind the player.

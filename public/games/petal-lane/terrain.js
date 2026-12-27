@@ -112,7 +112,7 @@ function buildTerrain(scene, surfaces, wind) {
   const plot = Valley.house;
   // Cut only the basement footprint. Keep real lawn under the open court.
   const basement = plot ? `if(abs(world.x-${(originX+plot.x).toFixed(2)})<23.99 &&
-        abs(world.y-${(originZ+plot.z-3).toFixed(2)})<19.99) discard;` : '';
+        abs(world.y-${(originZ+plot.z-7.5).toFixed(2)})<24.49) discard;` : '';
   const material = new THREE.MeshLambertMaterial({ map: surfaces });
   material.onBeforeCompile = (shader) => {
     shader.uniforms.paths = { value: paths };

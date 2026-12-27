@@ -9,7 +9,7 @@ export function journal(p,book,car,controls,plan,root=document) {
   const {data}=book,editor={pot:0};
   const card=$('card'),page=$('page');
   let step='',round,notes='',trail='',tour=false,saveIssue=false;
-  let promptUntil=0,tip='';
+  let promptUntil=0,tip='',courtOnly=false;
   const en=()=>data.lang==='en';
   const tr=(e,a)=>en()?e:a;
   const title=id=>({
@@ -19,8 +19,8 @@ export function journal(p,book,car,controls,plan,root=document) {
     lift:tr('East lift','المصعد الشرقي'),fountain:tr('Rose fountain','نافورة الورد'),
   })[id]||'';
   const floor=f=>levels[f+1][en()?1:2];
-  function msg(s,duration=4200){
-    tip=s;promptUntil=performance.now()+duration;
+  function msg(s,duration=4200,onlyInCourt=false){
+    courtOnly=onlyInCourt;tip=s;promptUntil=performance.now()+duration;
   }
   function save(){saveIssue=!book.save()}
   function locale(){
@@ -214,6 +214,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     label('level',levels[p.floor+1][0]);
     let room=floor(p.floor);
     if(p.floor===1&&p.x< -10&&p.z> -2)room=tr('School Studio','مرسم المدرسة');
+    if(p.z< -17)room=tr('Garden walk','ممشى الحديقة');
     if(p.floor===0&&p.z>17)room=tr('Rose Court','فناء الورد');
     if(p.floor===2&&p.z>17)room=tr('Balcony','الشرفة');
     if(p.floor===3){
@@ -231,6 +232,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       $('arrow').hidden=byLift;
       label('target',(byLift?tr('Ride to ','اختاري الطابق '):'')+levels[spots[trail][0]+1][0]+' · '+title(trail));
     }
+    if(courtOnly&&(p.floor!==0||p.z<=17))promptUntil=0;
     label('tip',performance.now()<promptUntil?tip:'');
   }
   locale();

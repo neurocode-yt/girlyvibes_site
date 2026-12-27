@@ -1,3 +1,4 @@
+import {lowerGarden} from './lower-garden.mjs';
 import {canopy} from './canopy.mjs';
 import {ink} from './atelier.mjs';
 import {rise,spots} from './layout.mjs';
@@ -18,18 +19,14 @@ export function furnish(kit,tex,floor,plan,floors) {
   }
   for(let i=0;i<105;i++) {
     const a=i*2.4,d=36+random()*16,x=Math.sin(a)*d,z=Math.cos(a)*d,h=2+random()*5;
-    if(z>20&&Math.abs(x)<25)continue;
+    if((z>20||z< -26)&&Math.abs(x)<27)continue;
     post(x,-2.7,z,.26,4.8,oak);
     ball(x,h*.33-1.1,z,2.4,h*.64,2.4,[0xef9bb8,0xffc0c6,leaf,moss][i%4]);
   }
   }
   floor(0,27,-.96,48,20);
   box(0,-3.1,27,48,3.9,20,shell);
-  for(const y of [-rise,0]){
-    floor(0,-20,y,48,6);
-    rail(-24,-23,24,-23,y);
-    for(const side of [-1,1]) rail(side*24,-17,side*24,-23,y);
-  }
+  const terrace=lowerGarden(kit,floor);
   floor(0,19.2,2*rise,18,4.4);
   rail(-9,21.4,9,21.4,2*rise);
   for(const side of [-1,1]) {
@@ -276,6 +273,7 @@ export function furnish(kit,tex,floor,plan,floors) {
     jets.visible=drops.visible=on;
     valve.rotation.z=THREE.MathUtils.damp(valve.rotation.z,on?0:2.7,7,dt);
   },update(p,t,day){
+    terrace.visible=p.z< -7||p.y>rise*2;
     spray.visible=jets.visible&&p.z>12&&p.y<10;
     if(spray.visible)for(let i=0;i<spray.count;i++){
       const u=(t*.86+i/48)%1,a=i*pi/6,d=.17+u*1.8;

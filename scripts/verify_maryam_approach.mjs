@@ -72,3 +72,31 @@ for (const ride of [false,true]) {
   }
 }
 console.log('Both approaches, dismount, hall, exit, rails and unchanged pickup IDs passed.');
+
+import {companion} from '../public/games/petal-lane/house/kitten.mjs';
+import {rise} from '../public/games/petal-lane/house/layout.mjs';
+const {body:p,travel}=createWalker(makePlan(true));
+Object.assign(p,{x:0,z:-14,floor:-1,y:-rise});
+const pet=companion(p,true);
+function to(x,z,blocked=false){
+  const dx=x-p.x,dz=z-p.z,n=Math.ceil(Math.hypot(dx,dz)/.042);
+  for(let i=0;i<n;i++){
+    const y=p.y;
+    travel(dx/n,dz/n);
+    assert(Math.abs(y-p.y)<.01);
+    const {at}=pet.tick(1/60,false);
+    assert(Math.hypot(at.x-p.x,at.y-p.y,at.z-p.z)<1.36);
+  }
+  if(!blocked)assert(Math.hypot(x-p.x,z-p.z)<.01,JSON.stringify(p));
+}
+for(const end of [1,-1]){
+  to(0,-20);to(0,-25,true);assert(p.z> -23);
+  to(0,-20);to(end*22,-20);to(end*22,-26);
+  to(0,-26);assert(Math.abs(p.y+rise/2)<.01);
+  to(0,-20,true);assert(p.z< -23);
+  to(0,-32,true);assert(p.z> -29);to(0,-26);
+  to(5*end,-26);to(-22*end,-26);
+  to(-22*end,-20);to(0,-20);to(0,-14);
+  assert.equal(p.floor,end===1?0:-1);
+}
+console.log('Archive to Grand Hall, reverse, mid-ramp turn, terrace guards and pet passed.');
