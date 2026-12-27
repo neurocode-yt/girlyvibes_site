@@ -177,6 +177,9 @@ function resize(){
 let viewWidth=0,viewHeight=0,pixelRatio=0;
 let frameBounds;
 function view(dt) {
+  if(ui.step==='fountain'){
+    home.rooms.court.focus(camera,$('card'),ui.editor.court.detail);return true;
+  }
   if(ui.step==='library'){
     home.rooms.library.focus(camera,$('card'));return true;
   }
@@ -254,7 +257,8 @@ function draw(now,frameTime) {
   const studying=ui.step==='tools';
   home.rooms.study.update(state.study,dt,studying&&ui.editor.drawer,studying,reduced.matches);
   home.rooms.bedding(state.bedding);
-  home.rooms.water(state.water,dt);
+  const fountain=ui.step==='fountain'?ui.editor.court:null;
+  if(home.rooms.court.update(state,dt,fountain,reduced.matches,p,time))ui.refresh();
   home.update(p,reduced.matches?0:time,open,!!state.charm,day);
   const charm=home.rooms.charm;
   charm.visible=!!state.charm;
@@ -277,7 +281,7 @@ function draw(now,frameTime) {
   const seated=ui.step==='sit',pose=seated?{...avatar}:avatar;
   home.rooms.pavilion.update(dt,state.awning,ui.editor.turn,seated,reduced.matches,pose);
   animate(pose);
-  if(['library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
+  if(['fountain','library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
   // The outdoor character casts a long directional decal at valley height.
   // Leave the small contact shadow on the actual landing.
   for(const o of actor.children)if(o.isMesh&&o.position.y===.06)o.visible=false;
@@ -312,7 +316,7 @@ if(link){
       Object.assign(s,{firstPerson:eye,facing:avatar.facing,stride:avatar.stride,time});
     },
     outside(t,day){
-      home.rooms.water(book.data.water,0);
+      home.rooms.court.update(book.data,0,null,reduced.matches,null,t);
       home.update({x:0,y:-.96,z:38,floor:0},reduced.matches?0:t,0,!!book.data.charm,day);
     },
   };

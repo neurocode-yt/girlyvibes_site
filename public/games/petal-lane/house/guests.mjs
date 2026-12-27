@@ -1,3 +1,4 @@
+import {restoreCourt} from './boat-plan.mjs';
 import {restoreFlowers} from './stories.mjs';
 import {restorePantry} from './pantry-plan.mjs';
 import {restoreDish} from './breakfast.mjs';
@@ -10,6 +11,7 @@ export const rooms=['hall','kitchen','school','suite','court','pavilion','librar
 
 function profile(saved={}){
   return {
+    court:restoreCourt(saved.court),
     bookmarks:restoreFlowers(saved.bookmarks),
     pantry:restorePantry(saved.pantry),
     dish:restoreDish(saved.dish),
@@ -38,7 +40,10 @@ function tidy(data,id){
   }
   if(id==='library')data.bookmarks={};
   if(id==='hall')data.lamp=true;
-  if(id==='court')data.water=true;
+  if(id==='court'){
+    data.water=true;
+    data.court={...restoreCourt(),mark:data.court.mark};
+  }
   if(id==='pavilion')data.awning=true;
   if(id==='school')data.study={...restoreStudy(),sticker:data.study.sticker};
   if(id==='suite'){
