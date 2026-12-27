@@ -66,13 +66,19 @@ Pack a schoolbag, make a film with Maryam or climb to the observatory. Open the 
 
 **First playable preview · 27 December 2026** · [Start in the hall](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/) · [Start by the fountain](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court) · [ابدئي بالعربية](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?lang=ar) · [Source](https://github.com/neurocode-yt/girlyvibes_site/tree/codex/maryam-house/public/games/petal-lane/house/) · [Acceptance walk](#roomplan-23)
 
-**28 of 138 checklist items verified** including the garden connection below. The first playable route was checked at [dcf97765](https://github.com/neurocode-yt/girlyvibes_site/commit/dcf97765caa0725e1aa452dd8729f62fdd2a6441). The count tracks individual checks. The 30 destinations vary greatly in size. The public Petal Lane route remains unchanged. Several wings remain open shells. The connected preview uses the real valley. The standalone hall keeps its lighter landscape. The illustrations below are the design references.
+**32 of 138 checklist items verified** through [the lower garden walk](https://github.com/neurocode-yt/girlyvibes_site/commit/559c6dfaa319552ecbb8ccf8385042110bd0eb36). This counts checks of different sizes. Several of the 30 destinations are still open shells. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
 
 ### Walk in from Petal Lane
 
 [Start on Rose Walk](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/?house=1&start=path) · [Start in the Grand Rose Garden](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/?house=1&start=garden) · [ابدئي من طريق الورد](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/?house=1&start=path&lang=ar)
 
 Use `/games/petal-lane/?house=1&start=path` for the connected preview. Walk forward or ride the last stretch. The bicycle parks on the right before the rose arch. Keep walking through the doors. To leave, select **Walk back to the valley** on the house guide and walk out through the same arch. Press B or tap Ride outside to pick up the bike. To follow the longer path, enter the Grand Rose Garden, turn toward the western fork and follow the berry signs. The map also has a Maryam pin. No map selection is required for entry.
+
+### Return through the lower garden
+
+From the rooftop, cross the Skybridge to the east tower. Walk down four flights to B. Walk through the center of the archive and out the rear arch. Turn right on the terrace and walk through the arch at the east end. Follow the lamp posts up the rose-colored ramp, turn back through the west arch, then cross the terrace to the middle door. The Grand Hall leads back to the fountain and Petal Lane. The ramp and arches also work in reverse.
+
+The connected preview at [the normal valley start](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/?house=1) is the route for Q02. The short Rose Walk link above saves the trip across town.
 
 ### Play the first route
 
@@ -83,16 +89,16 @@ Use `/games/petal-lane/?house=1&start=path` for the connected preview. Walk forw
 
 ### Where to pick up
 
-**Next shared milestone** — A09. Join both rear terraces with a continuous outdoor path. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. Keep an explicit transform between house-local and valley coordinates.
+**Next shared milestone** — Claim M04 if it is still free. Let a player carry a tray and a flower from a room to the roof and back, place them, reload and reset them. Keep the existing charm and saves intact. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. The house origin in Petal Lane is `(−84, 0.98, −298)`.
 
 | Work to claim | Starting files | Acceptance check |
 | --- | --- | --- |
-| A09 and A11 · Lower garden and room boundaries | House `layout.mjs`, `estate.mjs`, `rooms.mjs` | The rear terraces exist. Add a traversable ramp between them and test every new wall from both sides. |
+| A11 · Room boundaries | House `layout.mjs`, `estate.mjs`, `rooms.mjs` | Map all 30 room footprints to the directory. Walk through each signed doorway in both directions and check the walls and camera. |
 | M04 · Object placement | Start a separate module next to `journey.mjs` | The charm has three fixed locations. Generalize only after a tray, a flower and a reset survive reload. |
 | G02 · Optional welcome choices | New dialogue module and a coordinated hook in `journal.mjs` | Skip, edit and reset the three answers in both languages. Keep the invitation skippable. |
 | E01 · Catalog | New data file outside the rendering modules | Use the twelve IDs below. Leave all episode cards unpublished pending review. |
 
-**Module guide** — `main.mjs` owns input, camera and rendering. `layout.mjs` owns geometry for movement. `directions.mjs` routes around obstacles. `journey.mjs` owns saves, the round and lift. `kitten.mjs` follows the actual steps. `journal.mjs` and `house.css` handle both languages. `atelier.mjs`, `glass.mjs`, `estate.mjs`, `rooms.mjs` and `canopy.mjs` build the 3D scene.
+**Module guide** — `main.mjs` owns input, camera and rendering. `visit.mjs` connects the house to the valley. `layout.mjs` owns geometry for movement. `terrace.mjs` provides the slope used by the walker and `lower-garden.mjs`. `directions.mjs` routes around obstacles. `journey.mjs` owns saves, the round and lift. `kitten.mjs` follows the actual steps. `journal.mjs` and `house.css` handle both languages. `atelier.mjs`, `glass.mjs`, `estate.mjs`, `rooms.mjs` and `canopy.mjs` build the 3D scene.
 
 ### A03 · Northwest garden survey
 
@@ -106,7 +112,9 @@ Use `/games/petal-lane/?house=1&start=path` for the connected preview. Walk forw
 - Run [the automated walk](https://github.com/neurocode-yt/girlyvibes_site/blob/codex/maryam-house/scripts/verify_maryam_house.mjs) with `node scripts/verify_maryam_house.mjs`. It checks all ten flights both ways, reversals, both tower circuits, 20 lift trips, the court, guide directions, pet movement, repeated rewards and unavailable storage. It uses the movement model. Repeat the route in the rendered scene after moving furniture.
 - Chromium with WebGL rendered the branch assets alongside the existing Petal Lane scripts. Checked desktop, 1024 × 768 tablet, 390 × 780 and 390 × 810 portrait, and 820 × 380 landscape layouts. Tried simultaneous touch movement and look, keyboard movement, the lamp, valve, kitten, Arabic mid-round, both finishes, the balcony, quilt colors, roof charm, bow and reload. The tested keyboard pace was 3.082 metres per second.
 - The opening hall fell from about 1.66 million to 799 thousand triangles in the same 900 × 540 software-rendered view. Measured triangle counts do not establish device frame rates. P07 and Q05 remain open for physical phones, longer sessions, focus and every exit.
-- M02 still needs a sweep of every railing and camera angle. R23a still needs the real valley outside the balcony. R27a still needs a working dome and manual telescope aiming. The room layout, guest profiles, flexible object placement, weather, sound and the other seven themes remain open. No channel videos have been approved or embedded.
+- Run `node scripts/verify_maryam_approach.mjs` for the valley approach, parking, entrance, return, terrace guards, ramp reversals and kitten. The garden ramp runs between X +20 and −20 at Z −26 and rises 4.8 metres. The flat landings are at X ±22.
+- Connected Chromium WebGL check, 752 × 468. Used scripted movement from the normal valley start, through the garden and up the curved stairs. Took the lift to the suite, walked out to the balcony overlooking the real rotunda and trees, checked the keepsake desk and continued to R. Returned via the Skybridge, east stairs, archive, garden ramp and front court to the original starting point. Used accelerated movement frames with rendering at checkpoints. No travel commands or player position resets. Third person used rain at 13:45 and first person used clear skies at 21:45. Each trip preserved the same clock object, held time, weather, sound off, sensitivity 83 and camera mode on return. The standalone Arabic guide also opened at 390 × 780. Physical phone performance remains unverified.
+- M02 still needs a sweep of every railing and camera angle. The five rooftop checks have a separate active claim in the log. The room layout, guest profiles, flexible object placement, indoor weather effects, sound and the other seven themes remain open. No channel videos have been approved or embedded.
 
 ### How to continue from another account
 
@@ -129,7 +137,7 @@ Use `/games/petal-lane/?house=1&start=path` for the connected preview. Walk forw
 | 27 Dec 2026 | `codex/maryam-house` · Garden approach | A03 and A04. Survey the Grand Rose Garden, add a signed walk, bike stand, map pin and reversible entrance on the preview branch. Work in Petal Lane valley files, new approach modules and house entry hooks. | Verify the walk both ways, bike, map and the original valley startup. Keep roof work separate. |
 | 27 Dec 2026 | `codex/maryam-house` · Garden survey | A03 passed on the valley at `f2f73504`. See the measured site and repeatable checks above. | A04 followed. |
 | 27 Dec 2026 | `codex/maryam-house` · [Connected preview](https://github.com/neurocode-yt/girlyvibes_site/commit/9e6cdfb9f9a74d787183ff0a91cd4e19e9c5fdca) | A04 passed. Chromium WebGL, 752 × 468. Selected map pin, rode, auto-parked, entered, read the letter and walked back out to the garden. Held portrait touch stick across the gate in first person at 390 × 780. Fixed perimeter hedge and sign glyph. House and valley Node checks passed. | Keep the public game unchanged. Test the roof round trip, weather and room views next. |
-| 27 Dec 2026 | `codex/maryam-house` · Active claim · Garden extension | A09, M11, R23a and Q02 in house layout, outdoor walk, controller and route tests. | Check the lower garden, balcony, shared clock and both camera routes. |
+| 27 Dec 2026 | `codex/maryam-house` · [Lower garden](https://github.com/neurocode-yt/girlyvibes_site/commit/559c6dfaa319552ecbb8ccf8385042110bd0eb36) | A09, M11, R23a and Q02 passed. Walked the connected valley to the roof and back in both views. Checked the balcony, held sky, settings and both ramp directions. All six Node verification scripts passed. | M04 is next if free. Recheck the separate rooftop claim before editing shared files. |
 
 ### A · Prove the walk
 
@@ -142,7 +150,7 @@ Use `/games/petal-lane/?house=1&start=path` for the connected preview. Walk forw
 - [x] A06. Connect both ceremonial stairs to the gallery. Turn and reverse on either flight without falling or jumping.
 - [x] A07. Connect the two side stairs from the gallery to the suite and roof. Include a return route to the lower level.
 - [x] A08. Make all five floors reachable in the east lift. Call it from another floor, board, ride and exit safely.
-- [ ] A09. Provide a second ground exit and a lower garden ramp. Walk back from the archive without using the lift.
+- [x] A09. Provide a second ground exit and a lower garden ramp. Walk back from the archive without using the lift.
 - [ ] A10. Create a protected roof path between towers. Prevent shortcuts through the pitched roof, parapets, rails and glass.
 - [ ] A11. Give each of the 30 rooms a physical footprint, a usable doorway and clear directional signs. Check room connections against the directory.
 - [ ] A12. Check wall, stair, lift and balcony collisions with the actual player and kitten. Keep every required path passable with a carried object.
@@ -172,7 +180,7 @@ Use `/games/petal-lane/?house=1&start=path` for the connected preview. Walk forw
 - [ ] M08. Add multiple guest slots with picture icons, save migrations, one-room resets, deletion confirmation and a shared-device explanation.
 - [x] M09. Keep all prompts and activities in Arabic and English. Switch languages mid-task with correct reading order and no reset.
 - [ ] M10. Fit phone portrait, phone landscape, tablet and desktop. Verify legible labels, focus, large targets, safe areas and keyboard-only play.
-- [ ] M11. Preserve the existing valley time and weather across the threshold, including held time, mute and sensitivity settings.
+- [x] M11. Preserve the existing valley time and weather across the threshold, including held time, mute and sensitivity settings.
 - [ ] M12. Recover safely from backgrounding, interrupted loading, lost graphics context and reloading on a moving lift.
 
 ### R · Room-by-room work
@@ -223,7 +231,7 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 - [ ] R21b. Hang items back and show a favorite coordinated look on the mannequin.
 - [ ] R22a. **Style & Braids Studio** — Braid three strands or drape a scarf and add a clasp.
 - [ ] R22b. Keep a style sketch and reopen it. Do not score appearance.
-- [ ] R23a. **My Suite** — Create a bed, desk, keepsake display and walk-out balcony with a real valley view.
+- [x] R23a. **My Suite** — Create a bed, desk, keepsake display and walk-out balcony with a real valley view.
 - [ ] R23b. Rearrange furniture, change colors, run the vanity tap and restore a personalized layout.
 - [x] R23c. Choose rose, lilac, mint or apricot on the canopy bed. Match the quilt, cushions, valance and shades. Restore the choice after changing languages and reloading.
 - [ ] R24a. **Coco’s Nursery** — Choose a quilt, tuck in Coco, spin the mobile and open the pet flap.
@@ -287,7 +295,7 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 ### Q · Release checks
 
 - [ ] Q01. Test both stair directions, every landing, all lift stops, wall corners, upper rails and returning from the roof. Document any trapped positions.
-- [ ] Q02. Walk from Petal Lane to the rooftop and back by a different route in both camera modes without teleporting or opening a separate game.
+- [x] Q02. Walk from Petal Lane to the rooftop and back by a different route in both camera modes without teleporting or opening a separate game.
 - [ ] Q03. Repeat in rain and at night, with a tray, a delayed pet and the camera against a wall. Verify safe reunion.
 - [ ] Q04. Carry a sticker to the suite, reload, restore the avatar and pet and reset only that room.
 - [ ] Q05. Test bilingual text, keyboard, phone touch, portrait, landscape, tablet, desktop and a reduced-motion setting. Test all modal exits.
