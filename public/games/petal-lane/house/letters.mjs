@@ -11,7 +11,7 @@ export const orders={season:[2,0,1],subject:[1,2,0],object:[0,1,2]};
 export const archiveSpot=[-1,6,-16.29];
 export function restoreArchive(raw){
   const filed=Number.isInteger(raw?.filed)&&raw.filed>=0&&raw.filed<=3?raw.filed:0;
-  return {filed,by:Object.hasOwn(orders,raw?.by)?raw.by:'season',opened:filed<3&&raw?.opened===true,mark:raw?.mark===true};
+  return {filed,by:typeof raw?.by==='string'&&Object.hasOwn(orders,raw.by)?raw.by:'season',opened:filed<3&&raw?.opened===true,mark:raw?.mark===true};
 }
 
 // Keep each physical part at a hard stop before releasing the next.

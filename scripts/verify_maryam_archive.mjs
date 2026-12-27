@@ -4,7 +4,7 @@ import {memories,near} from '../public/games/petal-lane/house/journey.mjs';
 import {makePlan,createWalker,lift} from '../public/games/petal-lane/house/layout.mjs';
 import {directions} from '../public/games/petal-lane/house/directions.mjs';
 
-assert.deepEqual(restoreArchive({filed:3.1,opened:2,mark:[]}),restoreArchive());
+assert.deepEqual(restoreArchive({filed:3.1,opened:2,mark:[],by:{toString:null}}),restoreArchive());
 assert(!restoreArchive({filed:3,opened:true}).opened);
 for(const category of Object.keys(orders))for(const side of [-1,1])for(const reduced of [true,false]){
   const data=restoreArchive();
@@ -34,10 +34,10 @@ for(const category of Object.keys(orders))for(const side of [-1,1])for(const red
 let raw=null;
 const store={getItem:()=>raw,setItem:(_,s)=>{raw=s}};
 let book=memories(store);
-Object.assign(book.data.archive,{opened:true,filed:1,mark:true});assert(book.save());
+Object.assign(book.data.archive,{opened:true,filed:1,mark:true,by:'subject'});assert(book.save());
 book=memories(store);book.choose('butterfly');assert.deepEqual(book.data.archive,restoreArchive());
-book.choose('rose');assert(book.data.archive.opened);assert.equal(book.data.archive.filed,1);
-book.reset('archive');assert.deepEqual(book.data.archive,{filed:0,opened:false,mark:true});
+book.choose('rose');assert(book.data.archive.opened);assert.equal(book.data.archive.filed,1);assert.equal(book.data.archive.by,'subject');
+book.reset('archive');assert.deepEqual(book.data.archive,{filed:0,opened:false,mark:true,by:'season'});
 const plan=makePlan(),walker=createWalker(plan),arrow=directions(plan),p=walker.body;
 Object.assign(p,{x:lift.x,z:lift.stop,y:-4.8,floor:-1});
 for(let i=0;i<1000&&near(p)!=='archive';i++){
