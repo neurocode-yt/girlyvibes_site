@@ -66,7 +66,7 @@ Pack a schoolbag, make a film with Maryam or climb to the observatory. Open the 
 
 **First playable preview · 27 December 2026** · [Start in the hall](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/) · [Start by the fountain](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court) · [ابدئي بالعربية](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?lang=ar) · [Source](https://github.com/neurocode-yt/girlyvibes_site/tree/codex/maryam-house/public/games/petal-lane/house/) · [Acceptance walk](#roomplan-23)
 
-**40 of 138 checklist items verified** through [Breakfast board](https://github.com/neurocode-yt/girlyvibes_site/commit/02dd16b7d276940e21e589b966d057ea1a6a76f8). This counts checks of different sizes. Several of the 30 destinations are still open shells. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
+**41 of 138 checklist items verified** through [East kitchen](https://github.com/neurocode-yt/girlyvibes_site/commit/48529a00d890eed2276a7d668312097f9e8a7daf). This counts checks of different sizes. Several of the 30 destinations are still open shells. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
 
 ### Walk in from Petal Lane
 
@@ -111,9 +111,15 @@ Run `node scripts/verify_maryam_guests.mjs` for migration, room isolation, missi
 
 At **G · Kitchen island**, set the tray down and free your hands. Step back from the handle and select **Pull out breakfast board**. Add berries or apricots, then oats. Stir three times, set the little timer and choose **Serve on the tray**. The bowl replaces the pancakes and travels with the tea. Leaving before you serve keeps the previous breakfast. Each guest keeps their own dish. Run `node scripts/verify_maryam_breakfast.mjs` for the sequence and stops.
 
+### Open the china cupboard
+
+Select **House guide → G · China cupboard** and follow the arrow to the east kitchen window. Step back a little to give the doors and linen drawer room to move. Choose a napkin while the tray is on the island, then examine the tray to see it beneath the cup. The casements stay where you left them. The lower fronts close when you walk away. Resetting the kitchen leaves a tray away from the island alone.
+
+Run `node scripts/verify_maryam_pantry.mjs` with Three.js installed to check the sweep, stops, clearances, directions and saves.
+
 ### Where to pick up
 
-**Next shared milestone** — M05 is reserved for the east kitchen window and cupboards. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. The house origin in Petal Lane is `(−84, 0.98, −298)`.
+**Next shared milestone** — R07a and R07b are reserved for the Story Library. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. The house origin in Petal Lane is `(−84, 0.98, −298)`.
 
 | Work to claim | Starting files | Acceptance check |
 | --- | --- | --- |
@@ -171,7 +177,9 @@ At **G · Kitchen island**, set the tray down and free your hands. Step back fro
 | 27 Dec 2026 | `codex/maryam-house` · [Guest saves](https://github.com/neurocode-yt/girlyvibes_site/commit/aa7572415346d462386ee9bc95b68ece563c697e) | M08, Q04 passed. Verified single-save migration, all six room resets, stale tabs and blocked storage. Carried the flower sticker to the suite by the west tower, chose Mint, reloaded, checked the adopted kitten and avatar, switched guests, cancelled a reset and then reset just the suite. Inspected English desktop and Arabic touch layouts. Ten Node scripts and the accelerated Chromium route passed. | R10a is reserved for the kitchen island. |
 | 27 Dec 2026 | `codex/maryam-house` · Scope | R10a. Kitchen board and mixing tools, breakfast state, serving and camera hooks, new kitchen tests. Check board clearance, a timed breakfast and carrying the result. | R10a is reserved for the kitchen island. |
 | 27 Dec 2026 | `codex/maryam-house` · [Breakfast board](https://github.com/neurocode-yt/girlyvibes_site/commit/02dd16b7d276940e21e589b966d057ea1a6a76f8) | R10a passed. Mixed berries and oats, set the dial, served a yogurt bowl and took it upstairs. Checked the near-side clearance, queued turns, Arabic touch layout with reduced motion and the apricot dish after reload. Eleven Node scripts and the Chromium route passed. R10b remains open for the service arch and cooking game. | M05 is reserved for the east kitchen window and cupboards. |
-| 27 Dec 2026 | `codex/maryam-house` · Active claim · House team | M05. East wall aperture, kitchen cupboard, drawer and glass pivots. Use the existing room, guide, save, camera and collision hooks. Check interior and exterior clearance, physical stops, reload, both languages and nearby routes. | M05 is reserved for the east kitchen window and cupboards. |
+| 27 Dec 2026 | `codex/maryam-house` · Scope | M05. East wall aperture, kitchen cupboard, drawer and glass pivots. Use the existing room, guide, save, camera and collision hooks. Check interior and exterior clearance, physical stops, reload, both languages and nearby routes. | M05 is reserved for the east kitchen window and cupboards. |
+| 27 Dec 2026 | `codex/maryam-house` · [East kitchen](https://github.com/neurocode-yt/girlyvibes_site/commit/48529a00d890eed2276a7d668312097f9e8a7daf) | M05 passed. Swung both cupboard doors, opened the east window and changed the tray linen. Measured the actual meshes through 181 poses, including a reversal. Chromium covered blocked opens, stops, reload and Arabic touch in both orientations. Twelve Node scripts passed, including a kitchen reset with the tray on the roof. | R07a and R07b are reserved for the Story Library. |
+| 27 Dec 2026 | `codex/maryam-house` · Active claim · House team | R07a and R07b. West bookcase, page turns, guest bookmarks, reading filters and map bell. House room, guide, camera, save and test hooks. Check the walk from the hall, reload and both languages. | R07a and R07b are reserved for the Story Library. |
 
 ### A · Prove the walk
 
@@ -208,7 +216,7 @@ At **G · Kitchen island**, set the tray down and free your hands. Step back fro
 - [ ] M02. Keep the camera inside walls. Add first and third person, recenter, reduced motion, collision shortening and a reliable return from close-ups.
 - [x] M03. Pair the action key with tap targets, proximity hints and safe cancellation. Suspend movement while reading or packing.
 - [x] M04. Define movable object records with stable IDs, room, transform, held state and reset behavior. Round-trip a tray and flower on the roof.
-- [ ] M05. Open and shut drawers, cupboards and windows at physical stops. Check clearance against the avatar and neighboring furniture.
+- [x] M05. Open and shut drawers, cupboards and windows at physical stops. Check clearance against the avatar and neighboring furniture.
 - [x] M06. Support sit, stand, swivel, examine, rotate, carry, put down and return. Mark valid surfaces and provide an alternative to dragging.
 - [x] M07. Persist a first local house save safely. Verify invalid or unavailable storage stays playable and other games’ keys remain unchanged.
 - [x] M08. Add multiple guest slots with picture icons, save migrations, one-room resets, deletion confirmation and a shared-device explanation.
