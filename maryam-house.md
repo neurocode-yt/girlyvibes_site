@@ -10,6 +10,8 @@ Walk from the garden to the roof in one continuous 3D world. Every room has usab
 
 Pack a schoolbag, make a film with Maryam or climb to the observatory. Open the drawers. Carry things upstairs. Come back and find them where you left them.
 
+[Open the shared build checklist and handoff](#build-checklist)
+
 ## House directory
 
 - [The first five minutes](#roomplan-2)
@@ -59,6 +61,193 @@ Pack a schoolbag, make a film with Maryam or climb to the observatory. Open the 
 - [Build the inside first](#roomplan-25)
 
 - [What we should choose together](#roomplan-26)
+
+## Build checklist
+
+**Shared handoff · 27 December 2026** · [Working branch](https://github.com/neurocode-yt/girlyvibes_site/tree/codex/maryam-house) · [Original brief](#roomplan-2) · [Acceptance walk](#roomplan-23)
+
+**Current milestone** — Walkable shell and the first keepsake. **In progress** — House geometry, movement and the hall-to-school route. **Next independent tasks** — M04, G02 or E01. The design and three reference images below remain the visual brief. A checked task applies to the tested branch and does not imply public release.
+
+### How to continue from another account
+
+1. Read this file on `main` and on `codex/maryam-house`. Use the most recent handoff. Check the current commit and the activity log before editing. The working branch holds the playable build.
+2. Claim a free ID in the log with the date, your branch, files and intended check. For simultaneous work, start a branch such as `house/R13-desk` from the latest working branch. Keep one person responsible for integrating shared files at a time.
+3. Work under `public/games/petal-lane/house/` where possible. Keep existing game saves, Petal Lane controls, adopted kitten, shops, road, water and the Dressing Room intact. Store house data under a separate versioned key.
+4. Check off only what you verified. Record the commit, what you tried, the outcome, any known gap and the next ID. Split an oversized item if only part is done. Leave the remaining work unchecked.
+5. Fetch current changes again before pushing. Merge other contributors’ checked items and notes. Never overwrite a branch that has moved. Keep this checklist in sync with the working branch at each handoff. A new chat needs GitHub access and the branch name to continue.
+6. Keep prototypes in preview until the public route passes the release checks. The existing design below defines the finished experience. No unreviewed episode cards or unfinished doors in the public game.
+
+### Activity log
+
+| Date | Branch and scope | Work and checks | Next |
+| --- | --- | --- | --- |
+| 27 Dec 2026 | `main` · Planning | Read the design, all three visual references and the existing Petal Lane entry points at `4b1849d8`. Preserved the original room directory. | Begin A01–A12 on the working branch. |
+
+### A · Prove the walk
+
+- [x] A00. Read the original brief, identify the 30 destinations, verify castle, hall and study reference images and locate the current garden, camera and movement code.
+- [ ] A01. Create an isolated playable prototype and document a repeatable launch route.
+- [ ] A02. Lay out five levels with stable names, elevations, a common scale and a central opening above the hall.
+- [ ] A03. Verify the actual terrain, nearby paths, objects, coins, trees and water along the route from the Grand Rose Garden. Record the coordinates.
+- [ ] A04. Add the signed garden path, bicycle stand, dismount, map pin and a walk back to the valley.
+- [ ] A05. Provide a front court, stairs, accessible ramp, opening double doors and a real sight line back to the fountain.
+- [ ] A06. Connect both ceremonial stairs to the gallery. Turn and reverse on either flight without falling or jumping.
+- [ ] A07. Connect the two side stairs from the gallery to the suite and roof. Include a return route to the lower level.
+- [ ] A08. Make all five floors reachable in the east lift. Call it from another floor, board, ride and exit safely.
+- [ ] A09. Provide a second ground exit and a lower garden ramp. Walk back from the archive without using the lift.
+- [ ] A10. Create a protected roof path between towers. Prevent shortcuts through the pitched roof, parapets, rails and glass.
+- [ ] A11. Give each of the 30 rooms a physical footprint, a usable doorway and clear directional signs. Check room connections against the directory.
+- [ ] A12. Check wall, stair, lift and balcony collisions with the actual player and kitten. Keep every required path passable with a carried object.
+
+### B · Finish the first journey
+
+- [ ] B01. Use the original ivory, blush, berry, brass, lilac and mint palette. Build modeled trim, changing materials and warm light around the entry.
+- [ ] B02. Give the hall a heart-centered rose window, eight-petal floor projection, chandelier, tall arches and planted urns.
+- [ ] B03. Make the desk invitation and lamp respond. Offer a tour, a suggested room and free exploration with a way to skip.
+- [ ] B04. Let a player walk across the bridge, find the violet bag and enter an interactive packing scene.
+- [ ] B05. Give a correct timetable clue, gentle alternatives and a skip. Let the player pack a sketchbook, pencil and eraser, optionally a ruler, and leave the unrelated book behind.
+- [ ] B06. Add undo, hints, a guided finish, a quiet exit and repeat play. Never require watching a video.
+- [ ] B07. Award one School petal and one keepsake on either finish. Show the change in the hall and on the suite desk. Confirm it survives reload.
+- [ ] B08. Carry the charm to the roof or put it back. Preserve its exact location and avoid duplicate rewards.
+- [ ] B09. Open the balcony, reach the observatory and complete a three-star bow without a time or weather gate.
+- [ ] B10. Walk both ways with a kitten. If the player has no pet, offer a free temporary guide without touching adoption data.
+
+### M · Movement, interaction and memory
+
+- [ ] M01. Support keyboard movement, pointer look, a touch stick and independent touch look. Match the Petal Lane walking pace.
+- [ ] M02. Keep the camera inside walls. Add first and third person, recenter, reduced motion, collision shortening and a reliable return from close-ups.
+- [ ] M03. Pair the action key with tap targets, proximity hints and safe cancellation. Suspend movement while reading or packing.
+- [ ] M04. Define movable object records with stable IDs, room, transform, held state and reset behavior. Round-trip a tray and flower on the roof.
+- [ ] M05. Open and shut drawers, cupboards and windows at physical stops. Check clearance against the avatar and neighboring furniture.
+- [ ] M06. Support sit, stand, swivel, examine, rotate, carry, put down and return. Mark valid surfaces and provide an alternative to dragging.
+- [ ] M07. Persist a first local house save safely. Verify invalid or unavailable storage stays playable and other games’ keys remain unchanged.
+- [ ] M08. Add multiple guest slots with picture icons, save migrations, one-room resets, deletion confirmation and a shared-device explanation.
+- [ ] M09. Keep all prompts and activities in Arabic and English. Switch languages mid-task with correct reading order and no reset.
+- [ ] M10. Fit phone portrait, phone landscape, tablet and desktop. Verify legible labels, focus, large targets, safe areas and keyboard-only play.
+- [ ] M11. Preserve the existing valley time and weather across the threshold, including held time, mute and sensitivity settings.
+- [ ] M12. Recover safely from backgrounding, interrupted loading, lost graphics context and reloading on a moving lift.
+
+### R · Room-by-room work
+
+Each room has two checkpoints. The first covers the visible setting and primary action. The second covers a deeper interaction or return visit. Check the shared room acceptance criteria separately.
+
+- [ ] R01a. **Rose Walk** — Make the latch, bike stand, heart keyhole, bronze bow and swinging bell usable.
+- [ ] R01b. Tie a ribbon from the saddle pouch to a lantern and see the upstairs curtain move.
+- [ ] R02a. **Fountain Court** — Build moving jets, a carved basin and eight inlaid petals. Turn the valve.
+- [ ] R02b. Steer a leaf boat, align the jets and find the first three-star mark.
+- [ ] R03a. **Winter Garden** — Build the glass roof, opening vent, water barrel and seed tray.
+- [ ] R03b. Move a pot into sunlight, redirect rain and find the plant on the suite sill later.
+- [ ] R04a. **Moonlit Grotto** — Create a dry, railed walk behind the waterfall with two mirrors.
+- [ ] R04b. Route colored light to the paw tile, retrieve the glass star and carry it upstairs.
+- [ ] R05a. **Lost Letters Archive** — Slide the ladder, open a real drawer, break a seal and file a letter.
+- [ ] R05b. Sort by subject, object or season. Discover the second star mark and a two-way shelf route.
+- [ ] R06a. **Lantern Theatre** — Tear a ticket, fold down a seat, draw curtains and turn the focus dial.
+- [ ] R06b. Read a reviewed synopsis, choose whether to watch and resume in the same seat.
+- [ ] R07a. **Story Library** — Take a book from a shelf, turn pages and mark a page with a flower.
+- [ ] R07b. Restore the bookmark, filter stories by topic or duration and call the map with the bell.
+- [ ] R08a. **Grand Hall** — Open an invitation, toggle the lamp and see the room respond.
+- [ ] R08b. Unroll a directory, stamp a destination and inspect eight earned petal symbols.
+- [ ] R09a. **Girly Talks Salon** — Settle by the fire, adjust a cushion and tune a topic on the radio.
+- [ ] R09b. Remember the choice and show a listening guide. The microphone prop never records.
+- [ ] R10a. **Maryam’s Kitchen** — Pull out a board, stir a bowl, set a timer and prepare a breakfast tray.
+- [ ] R10b. Carry it through the service arch and connect the cooking game with a working return.
+- [ ] R11a. **Pookie Boba Café** — Match a cup, pour, add pearls, seal and serve at the correct terrace table.
+- [ ] R11b. Save one illustrated recipe on the player’s desk and serve a new order on return.
+- [ ] R12a. **Ballroom** — Slide the doors, set flowers and follow a three-step dance on lit tiles.
+- [ ] R12b. Offer a seated rhythm activity with equal rewards and a quiet route during parties.
+- [ ] R13a. **School Studio** — Build the violet schoolbag, illustrated timetable and complete the packing activity.
+- [ ] R13b. Unzip a pencil case, use the desk lamp and drawer and leave a first task for tomorrow.
+- [ ] R14a. **Rose Bridge** — Connect the stairs and provide protected views over the same hall and rose light.
+- [ ] R14b. Turn an album, wind the music box and point the model stairs toward the hidden archive.
+- [ ] R15a. **Confidence Salon** — Show the chosen avatar in the mirror and turn its frame for three kind replies.
+- [ ] R15b. Select a fictional friend’s reply, pin a message and find it on return.
+- [ ] R16a. **Friend Post Office** — Fold paper, choose a stamp and post a card to an in-game character.
+- [ ] R16b. Raise the flag, deliver a character-specific reply and keep the card in the mailbox.
+- [ ] R17a. **Dream Atelier** — Pull out a mat, cut paper shapes, layer and frame a garden or vision board.
+- [ ] R17b. Resume an unfinished project in the same order and hang a finished print upstairs.
+- [ ] R18a. **Calm Room** — Open blinds, turn the sand timer, feed fish and match the lamp to one fish.
+- [ ] R18b. Adjust rain volume, follow an optional leaf and leave with no penalty.
+- [ ] R19a. **Maryam’s Studio** — Move a tripod, choose a backdrop, place three props and tilt a softbox.
+- [ ] R19b. Frame the virtual set, ring the slate and compare the miniature without camera access.
+- [ ] R20a. **Editing Loft** — Arrange three clips, scrub the sequence, undo a swap and play it silently.
+- [ ] R20b. Place a still on the theatre poster frame and allow replacement or removal.
+- [ ] R21a. **Wardrobe** — Open rails, turn hangers and try layered colors and headscarves on the runway.
+- [ ] R21b. Hang items back and show a favorite coordinated look on the mannequin.
+- [ ] R22a. **Style & Braids Studio** — Braid three strands or drape a scarf and add a clasp.
+- [ ] R22b. Keep a style sketch and reopen it. Do not score appearance.
+- [ ] R23a. **My Suite** — Create a bed, desk, keepsake display and walk-out balcony with a real valley view.
+- [ ] R23b. Rearrange furniture, change colors, run the vanity tap and restore a personalized layout.
+- [ ] R24a. **Coco’s Nursery** — Choose a quilt, tuck in Coco, spin the mobile and open the pet flap.
+- [ ] R24b. Route the kitten to bed without changing her name, bow or care history.
+- [ ] R25a. **Sunset Pavilion** — Open the awning, sit on the swing and place a tray under the rose canopy.
+- [ ] R25b. Frame a postcard against the actual fountain view and keep the scene free of personal data.
+- [ ] R26a. **Skybridge** — Walk between towers behind stone and brass rails with a glass viewing strip.
+- [ ] R26b. Touch tiles to send light down the rail and echo earned petal colors.
+- [ ] R27a. **Observatory** — Open the dome, aim the telescope and link three stars into a bow.
+- [ ] R27b. Fit the grotto star, find the third mark and use an indoor sky in bad weather.
+- [ ] R28a. **Clock Room** — Turn gears safely behind glass and move the miniature sun.
+- [ ] R28b. Preview hall lighting independently of valley time and open the miniature house.
+- [ ] R29a. **Lantern Garden** — Plant a light for each theme, turn shades and arrange a pattern.
+- [ ] R29b. Replay the eight-petal celebration and see the glow from the lawn.
+- [ ] R30a. **Sundial Court** — Slide a marker to a shadow and reveal a sealed drawer.
+- [ ] R30b. Use the model during rain, collect the seal and return through either tower.
+
+### G · Guides, rewards and discoveries
+
+- [ ] G01. Give fictional Maryam brown hair, a pink ribbon, a white collar, a sweater, a daily route and short skippable dialogue. Keep a note or bell available when she leaves.
+- [ ] G02. Offer the three optional questions about first activity, window and guide. Support edit, skip and reset. Store selections directly and infer nothing about the player.
+- [ ] G03. Show School, Courage, Friendship, Making, Calm, Style, Curiosity and Care in the rose window and map using both symbols and color.
+- [ ] G04. Save one reward per theme and test repeats, guided completion and leaving early. No deadlines or streak penalties.
+- [ ] G05. Connect the music box and library to the two-way secret stair. Keep normal doors open.
+- [ ] G06. Join the fountain, archive and telescope marks to unlock a constellation lamp. Let the missing star change the suite ceiling.
+- [ ] G07. Hide a stamp on every level and link the dollhouse chair to the ballroom chair.
+- [ ] G08. Add curated letters, seasonal decor and replayable festivities. Keep the house single-player and free of public chat.
+
+### E · Episodes and editorial review
+
+- [ ] E01. Define a catalog keyed by video ID, including original title, duration, room, object, source, review state, language fields, tags and unavailable status.
+- [ ] E02. Reconcile the full channel and recent uploads without exposing a private review queue. Check missing, hidden, duplicate and removed entries.
+- [ ] E03. Verify audience fit, source, captions, Arabic and English copy, takeaways and optional question with a bilingual reviewer before publication. Record withheld decisions too.
+- [ ] E04. Offer three featured items per room, searchable library entries, bookmarks, offline text and a trail from a summary to its real object.
+- [ ] E05. Test optional YouTube links, returning to the same view and progress without watching. Preserve activities if a source disappears.
+
+- [ ] V01. [School essentials, part one](https://www.youtube.com/watch?v=jUpGneP8Cso) · 11:09 — Verify the full episode and record an editorial decision.
+- [ ] V02. [Getting organized, part two](https://www.youtube.com/watch?v=1Z5a1BSdsHY) · 08:10 — Verify the full episode and record an editorial decision.
+- [ ] V03. [Different ways to study](https://www.youtube.com/watch?v=vxtvEgJVhGs) · 12:58 — Verify the full episode and record an editorial decision.
+- [ ] V04. [A more organized school day](https://www.youtube.com/watch?v=nT5abavMktU) · 13:21 — Verify the full episode and record an editorial decision.
+- [ ] V05. [A realistic weekend](https://www.youtube.com/watch?v=tz60lloVNV4) · 08:44 — Verify the full episode and record an editorial decision.
+- [ ] V06. [Morning motivation](https://www.youtube.com/watch?v=pq8gHGtND9Q) · 22:54 — Verify the full episode and record an editorial decision.
+- [ ] V07. [15 screen-free holiday ideas](https://www.youtube.com/watch?v=GOss_2lU-0U) · 13:50 — Verify the full episode and record an editorial decision.
+- [ ] V08. [A practical confidence plan](https://www.youtube.com/watch?v=fd_-tLUinn0) · 14:16 — Verify the full episode and record an editorial decision.
+- [ ] V09. [Questions about the creator](https://www.youtube.com/watch?v=dE0xP_VtMLM) · 39:22 — Verify the full episode and record an editorial decision.
+- [ ] V10. [My evening routine](https://www.youtube.com/watch?v=XoOUb34-bAQ) · 01:01 — Verify the full episode and record an editorial decision.
+- [ ] V11. [I’m proud of you](https://www.youtube.com/watch?v=podDtAt3a2s) · 00:34 — Verify the full episode and record an editorial decision.
+- [ ] V12. [Finding a clothing style](https://www.youtube.com/watch?v=6qO_iJsQ7Ms) · 00:16 — Verify the full episode and record an editorial decision.
+
+### P · Art, sound and performance
+
+- [ ] P01. Match the castle reference with a slate roof, dormers, stone courses, glazed conservatory, turret silhouettes, flower boxes and a working entry crest.
+- [ ] P02. Give brass, glass, oak, limestone, silk and velvet distinct surfaces. Add contact shading, reflected color, warm sconces and restrained highlights.
+- [ ] P03. Animate sunlight through the rose glass, evening lamps, morning shutters and nighttime roof lighting with the valley clock.
+- [ ] P04. Respond to rain, cloud and snow with window beads, covered paths, exposed ledges and paw prints. Keep every activity available.
+- [ ] P05. Separate ambience, hints and motion settings. Change footsteps by material and muffle sound through closed windows and doors.
+- [ ] P06. Batch repeated ornament and hide occluded interiors. Stream adjoining rooms before doors open. Verify no geometry pop through windows.
+- [ ] P07. Measure first load, frame time, draw calls, texture memory and long-session stability on actual Android and iOS hardware. Record device, settings and results.
+- [ ] P08. Test the low-detail setting. Cut expensive reflections and particles first, retaining every meaningful interaction.
+
+### Q · Release checks
+
+- [ ] Q01. Test both stair directions, every landing, all lift stops, wall corners, upper rails and returning from the roof. Document any trapped positions.
+- [ ] Q02. Walk from Petal Lane to the rooftop and back by a different route in both camera modes without teleporting or opening a separate game.
+- [ ] Q03. Repeat in rain and at night, with a tray, a delayed pet and the camera against a wall. Verify safe reunion.
+- [ ] Q04. Carry a sticker to the suite, reload, restore the avatar and pet and reset only that room.
+- [ ] Q05. Test bilingual text, keyboard, phone touch, portrait, landscape, tablet, desktop and a reduced-motion setting. Test all modal exits.
+- [ ] Q06. Give a new player three unprompted tasks. Find the kitten, take something upstairs and reach the telescope. Record where navigation fails.
+- [ ] Q07. Audit each room for two working exits where planned, working reachable controls, a discovery, an activity, a place to linger and a persistent change.
+- [ ] Q08. Check the old valley, bike, river, diving, pet care, shops, road, clock and saved progress after integration. Confirm no extra scene work on an ordinary startup.
+- [ ] Q09. Verify a production build and preview on the latest shared commit. Publish the complete tested route, verify the live URL and log the release commit.
+
+---
 
 <a name="roomplan-2"></a>
 
