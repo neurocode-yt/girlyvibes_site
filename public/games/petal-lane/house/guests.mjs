@@ -1,3 +1,4 @@
+import {restoreStamp} from './directory-plan.mjs';
 import {restorePassage} from './secret-plan.mjs';
 import {restoreSalon} from './salon-plan.mjs';
 import {restorePost,tidyPost} from './friend-mail.mjs';
@@ -15,8 +16,9 @@ export const rooms=['hall','kitchen','school','suite','court','pavilion','librar
 
 function profile(saved={}){
   const archive=restoreArchive(saved.archive);
+  const passage=restorePassage(saved.passage,archive.filed);
   return {
-    passage:restorePassage(saved.passage,archive.filed),
+    stamp:restoreStamp(saved.stamp,passage.found),passage,
     salon:restoreSalon(saved.salon),
     post:restorePost(saved.post,saved.roof?.dial?.seal===true),
     archive,
@@ -51,7 +53,7 @@ function tidy(data,id){
   if(id==='post')tidyPost(data.post);
   if(id==='archive')data.archive={...restoreArchive(),mark:data.archive.mark};
   if(id==='library')data.bookmarks={};
-  if(id==='hall')data.lamp=true;
+  if(id==='hall'){data.lamp=true;data.stamp=null}
   if(id==='court'){
     data.water=true;
     data.court={...restoreCourt(),mark:data.court.mark};

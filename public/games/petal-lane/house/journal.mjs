@@ -1,3 +1,5 @@
+import {directoryPanel} from './directory-panel.mjs';
+import {directoryView} from './directory-plan.mjs';
 import {passagePanel} from './passage-panel.mjs';
 import {secretSpots,passageView} from './secret-plan.mjs';
 import {salonPanel} from './salon-panel.mjs';
@@ -75,11 +77,12 @@ export function journal(p,book,car,controls,plan,root=document) {
     if(step)draw();else msg(tr('English','العربية'),1400);
   }
   function leave(){
-    editor.passage=null;editor.salon=null;editor.mail=null;editor.batch=null;editor.shutter=false;editor.photo=null;editor.frame.replaceChildren();
+    editor.directory=null;editor.passage=null;editor.salon=null;editor.mail=null;editor.batch=null;editor.shutter=false;editor.photo=null;editor.frame.replaceChildren();
     step='';editor.draft=null;notes='';card.close();$('view').focus({preventScroll:true});
   }
   function show(id){
     controls.stop();
+    editor.directory=id==='directory'?directoryView(data):null;
     editor.passage=Object.hasOwn(secretSpots,id)?passageView():null;
     editor.salon=id==='salon'||id==='pins'?salonView():null;
     editor.mail=id==='post'||id==='mailbox'?mailView():null;
@@ -125,7 +128,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       img.src=editor.photo;img.alt=tr('Fountain postcard','بطاقة النافورة');
     }else{editor.shutter=step==='postcard'&&editor.shutter;editor.photo=null}
 
-    card.classList.toggle('rooftop',!!editor.passage||!!editor.salon||!!editor.mail||step==='rose'||step==='archive'||step==='fountain'||step==='library'||step==='pantry'||step==='breakfast'||step==='tools'||step==='inspect'||pavilion||table||roofPages.includes(step));
+    card.classList.toggle('rooftop',!!editor.directory||!!editor.passage||!!editor.salon||!!editor.mail||step==='rose'||step==='archive'||step==='fountain'||step==='library'||step==='pantry'||step==='breakfast'||step==='tools'||step==='inspect'||pavilion||table||roofPages.includes(step));
     card.classList.toggle('study',step==='rose'||roofPages.includes(step)||['school','pack','won','bed'].includes(step));
     $('chapter').textContent=step==='pack'||step==='school'?tr('School Studio','مرسم المدرسة'):tr('Maryam House','بيت مريم');
     const h=(e,a)=>{element('h1',tr(e,a)).id='heading'};
@@ -138,7 +141,9 @@ export function journal(p,book,car,controls,plan,root=document) {
       if(!round.zip(guided)){notes='needs';draw();return}
       save();show('won');
     };
-    if(editor.passage){
+    if(editor.directory){
+      directoryPanel({v:editor.directory,data,title,h,tr,line,grid,primary,button,element,page,draw,select,leave});
+    }else if(editor.passage){
       passagePanel({id:step,v:editor.passage,s:data.passage,ring:controls.ring,tr,h,line,button,primary,grid,explain,save,draw,leave,select});
     }else if(editor.salon){
       salonPanel({p,v:editor.salon,s:data.salon,atBoard:step==='pins',h,line,grid,tr,button,primary,explain,save,draw,leave,select});
@@ -188,6 +193,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       h('A letter from Maryam','رسالة من مريم');
       line('Welcome! I left a violet bag on the desk upstairs. Can you help me get ready for drawing class?','أهلاً بيكي! سبت شنطة بنفسجية على المكتب فوق. تساعديني أجهّز حاجتي لحصة الرسم؟');
       primary('Show me around','ورّيني البيت',()=>select('school',true));
+      button(tr('Unroll the directory','افتحي خريطة الطوابق'),()=>show('directory'));
       button(tr('Pick a room for me','اختاري لي غرفة'),()=>select(data.charm?'telescope':'school'));
       button(tr('I’ll explore','هستكشف بنفسي'),()=>select(''));
       button(data.lamp?tr('Switch off the lamp','أطفئي المصباح'):tr('Light the lamp','أضيئي المصباح'),()=>{
@@ -302,7 +308,8 @@ export function journal(p,book,car,controls,plan,root=document) {
   card.onclick=e=>{if(e.target===card){
     const r=card.getBoundingClientRect();
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){
-      if(editor.passage)controls.touchPassage(e,step,editor.passage);
+      if(editor.directory)controls.touchMap(e,editor.directory);
+      else if(editor.passage)controls.touchPassage(e,step,editor.passage);
       else if(editor.salon)controls.touchSalon(e,editor.salon);
       else if(editor.mail)controls.touchMail(e,editor.mail);
       else if(step==='clock'){
@@ -364,7 +371,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     }
     return b;
   }
-  return {editor,capture,breakfast,refresh:draw,map:()=>show('guide'),get draft(){return editor.draft},get step(){return step},interact,update,msg,tr,help(){
+  return {editor,save,title,capture,breakfast,refresh:draw,map:()=>show('guide'),get draft(){return editor.draft},get step(){return step},interact,update,msg,tr,help(){
     msg(tr('Walk with WASD or the stick · Drag to look · Find the letter on your left',
       'تحرّكي بالعصا واسحبي لتغيير اتجاه النظر · الرسالة على يسارك'),7800);
   }};

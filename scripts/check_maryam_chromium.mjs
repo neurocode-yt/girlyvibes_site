@@ -1,5 +1,6 @@
 // Start python3 -m http.server 4173 --bind 127.0.0.1 --directory public.
 // With Playwright and Chromium installed, run node scripts/check_maryam_chromium.mjs.
+// Pass --directory for the Grand Hall map, hand stamp and petal lens.
 // Pass --passage for the music box and the two-way hidden stair.
 // Pass --salon for the gold mirror, illustrated replies and courage board.
 // Pass --post for the east gallery, correspondence, Friendship petal and mailbox.
@@ -23,6 +24,16 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',e=>{if(e.type()==='error'){console.error(e.text().slice(0,180));if(/WebGLProgram|Shader Error|GL_INVALID/.test(e.text()))errors.push(e.text().slice(0,180))}});
   page.setDefaultTimeout(20000);
+  if(process.argv.includes('--directory')){
+    // A temporary display fixture can light all eight symbols, including
+    // future ones. Do not add a reward or change any saved guest.
+    await page.route('**/house/petals.mjs',async route=>{
+      const src=await (await route.fetch()).text();
+      const body=src.replace('export function petalMask(data){',
+        'export function petalMask(data){if(window.testAllPetals)return 255;');
+      await route.fulfill({contentType:'text/javascript',body});
+    });
+  }
   await page.route('**/house/main.mjs',async route=>{
     const src=await (await route.fetch()).text();
     const body=src.replace('}else renderer.render(scene,camera);',
@@ -82,7 +93,11 @@ try{
   const shared=()=>page.evaluate(()=>['petal-lane.street.v1','petal-lane.companion.v1'].map(k=>localStorage.getItem(k)));
   const original=await shared();
   assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),1);
-  if(process.argv.includes('--passage')){
+  if(process.argv.includes('--directory')){
+    const {checkDirectory}=await import('./check_maryam_directory.mjs');
+    await checkDirectory({page,tick,shot,walk,use,click,close,lift,size,ready,saved});
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--passage')){
     const {checkPassage}=await import('./check_maryam_passage.mjs');
     await checkPassage({page,tick,shot,walk,use,click,close,lift,size,ready,saved});
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);

@@ -67,7 +67,7 @@ export function guestPanel({book,step,editor,tr,h,grid,button,primary,line,expla
       post:['Clear your unfinished card. Posted mail and replies stay in the mailbox.','امسحي البطاقة غير المكتملة. ستبقى الرسائل المرسلة والردود في صندوق البريد.'],
       archive:['Return the three letters and their seals. Keep the star discovery.','أعيدي الرسائل الثلاث وأختامها. ستبقى النجمات التي اكتشفتِها.'],
       library:['Take the pressed flowers out of these three books.','أزيلي الزهور المجفّفة من القصص الثلاث.'],
-      hall:['Light the lamp and tidy the flower table.','أضيئي المصباح ورتّبي طاولة الورد.'],
+      hall:['Light the lamp, clear the map stamp and tidy the flower table.','أضيئي المصباح وامسحي ختم الخريطة ورتّبي طاولة الورد.'],
       kitchen:['Close the window and tidy the island. If the tray is here, restore its pancakes and lilac napkin.','أغلقي النافذة ورتّبي الطاولة. إذا كانت الصينية هنا، سيعود البان كيك والمنديل الليلكي.'],
       school:['Light the lamp, zip the case and remove the reminder.','أضيئي المصباح وأغلقي المقلمة وامسحي التذكير.'],
       suite:['Restore the blush quilt and tidy the table. Any sticker on the journal goes into your pocket.','أعيدي اللحاف الوردي ورتّبي الطاولة. يعود ملصق الدفتر إلى جيبك.'],
