@@ -1,7 +1,9 @@
+import {directions} from "./directions.mjs";
 import {levels,spots} from './layout.mjs';
-import {schoolRound,supplies,near,guideTo} from './journey.mjs';
+import {schoolRound,supplies,near} from './journey.mjs';
 const $=id=>document.getElementById(id);
-export function journal(p,book,car,controls) {
+export function journal(p,book,car,controls,plan) {
+  const guideTo=directions(plan);
   const {data}=book;
   const card=$('card'),page=$('page');
   let step='',round,notes='',stars=new Set(),trail='',tour=false,saveIssue=false;
@@ -80,6 +82,9 @@ export function journal(p,book,car,controls) {
         trail?('الوجهة هي '+title(trail)):'الحقيبة في الأعلى على اليسار. المصعد النحاسي خلف السلم الأيمن.');
       const g=grid();
       for(const id of ['desk','school','guest','suite','telescope','fountain']){
+        if(id==='guest'&&controls.friend.following){
+          button(title(id),()=>show('guest'),g);continue;
+        }
         const label=levels[spots[id][0]+1][0];
         button(label+' · '+title(id),()=>select(id),g,trail===id?'chosen':'');
       }
@@ -166,14 +171,21 @@ export function journal(p,book,car,controls) {
       if(held||roof)button(held?tr('Hang charm here','علّقيها هنا'):tr('Take charm back','خذي التعليقة'),()=>{
         data.charm=held?'roof':'held';save();draw();
       });
-      primary('Look up','انظري للأعلى',()=>{p.yaw=0;p.pitch=.44;select('')});
+      primary('Look up','انظري للأعلى',()=>{p.yaw=0;p.pitch=.44;controls.sky();select('')});
     } else if(step==='guest'){
       h('A little purr','خرخرة صغيرة');
-      line('Maryam’s kitten likes a scratch behind the ears.','قطة مريم تحب أن تداعبيها خلف أذنها.');
+      if(controls.adopted)line('Your kitten is visiting the house with you.','قطتك تزور البيت معك.');
+      else line('Maryam’s kitten likes a scratch behind the ears.','قطة مريم تحب أن تداعبيها خلف أذنها.');
       primary('Pet the kitten','دلّلي القطة',()=>{controls.pet();leave();msg(tr('Prrrr…  ♡','خررر…  ♡'))});
+      if(!p.flight)button(controls.friend.following?tr('Wait here','استني هنا'):tr('Come with me','تعالي معايا'),()=>{
+        controls.friend.toggle();if(trail==='guest')trail='';leave();
+      });
     } else if(step==='fountain'){
       h('A rose in the water','وردة في الماء');
       line('A little heart glints beneath the spray. There’s another in the hall behind the double doors.','قلب صغير يلمع تحت رذاذ الماء. هناك قلب آخر في البهو خلف الباب الكبير.');
+      button(data.water?tr('Close the valve','أغلقي الصمام'):tr('Open the valve','افتحي الصمام'),()=>{
+        data.water=!data.water;save();draw();
+      });
       primary('Find the letter','ابحثي عن الرسالة',()=>select('desk'));
     }
     if(saveIssue)explain('Saving is unavailable. You can still play this session.','الحفظ غير متاح. تقدري تكمّلي اللعب في الجلسة دي.');
@@ -212,7 +224,9 @@ export function journal(p,book,car,controls) {
     if(!$('route').hidden){
       const [x,z]=guideTo(p,trail);
       $('arrow').style.transform='rotate('+(Math.atan2(x-p.x,p.z-z)+p.yaw)+'rad)';
-      label('target',levels[spots[trail][0]+1][0]+' · '+title(trail));
+      const byLift=n==='lift'&&p.floor!==spots[trail][0];
+      $('arrow').hidden=byLift;
+      label('target',(byLift?tr('Ride to ','اختاري الطابق '):'')+levels[spots[trail][0]+1][0]+' · '+title(trail));
     }
     label('tip',performance.now()<promptUntil?tip:'');
   }

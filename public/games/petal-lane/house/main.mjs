@@ -1,6 +1,7 @@
 import {makePlan,createWalker,clamp,spots,rise} from './layout.mjs';
 import {estate} from './estate.mjs';
 import {memories,readSave,near,elevator} from './journey.mjs';
+import {companion} from './kitten.mjs';
 import {journal} from './journal.mjs';
 
 const $=id=>document.getElementById(id);
@@ -21,6 +22,10 @@ const animate=createCharacter(actor),cat=createKitten();
 scene.add(cat.root);
 cat.root.position.set(spots.guest[1],rise+.04,spots.guest[2]);
 cat.root.scale.setScalar(1.24);
+const petSave=readSave('petal-lane.companion.v1');
+const adopted=typeof petSave.name==='string'&&!!petSave.name;
+if(adopted)cat.dress(petSave.worn);
+const friend=companion(p,adopted);
 const avatar={style:Wardrobe.restore(saved.style,0,0),gait:0,dash:0,landing:0,turn:0,
   speed:0,stride:0,facing:pi,bike:{},riding:false};
 const lamp=new T.PointLight(0xffb166,3.1,4.3,1.6);
@@ -43,7 +48,10 @@ const pressed=new Set();
 function release(){
   pressed.clear();horizontal=forward=0;drag=pad=null;stick.firstElementChild.style.transform='';
 }
-const ui=journal(p,book,car,{stop:release,pet(){petUntil=time+4}});
+const ui=journal(p,book,car,{
+  stop:release,friend,adopted,pet(){petUntil=time+4},
+  sky(){eye=true;$('eyes').setAttribute('aria-pressed','true')},
+},plan);
 function toggle(){
   if(car.active)return;
   eye=!eye;
@@ -162,6 +170,7 @@ function draw(now) {
   const state=book.data;
   lamp.intensity=state.lamp?3.4:0;
   home.rooms.bulbs[0].material.color.set(state.lamp?0xffde89:0xb97a6e);
+  home.rooms.water(state.water,dt);
   home.update(p,reduced.matches?0:time,open,!!state.charm,day);
   const charm=home.rooms.charm;
   charm.visible=!!state.charm;
@@ -169,10 +178,12 @@ function draw(now) {
   else if(state.charm==='roof')charm.position.set(.3,3*rise+1.15,-7.47);
   else charm.position.set(-6,2*rise+1.4,9.3);
   ribbon.visible=state.bow;
-  cat.root.visible=Math.abs(p.y-rise)<5&&Math.hypot(p.x+3.4,p.z+4.5)<21;
+  p.withKitten=friend.following;
+  const {at,pace,phase,yaw}=friend.tick(ui.step?0:dt,car.active);
+  cat.root.visible=Math.abs(p.y-at.y)<5&&Math.hypot(p.x-at.x,p.z-at.z)<21;
   if(cat.root.visible){
-    cat.root.rotation.y=Math.atan2(p.x+3.4,p.z+4.5);
-    cat.pose(time,0,0,time<petUntil?'pet':'',1,{hello:time<petUntil?1:0},dt);
+    cat.root.position.set(at.x,at.y+.04,at.z);cat.root.rotation.y=yaw;
+    cat.pose(time,phase,pace,time<petUntil?'pet':'',1-pace,{hello:time<petUntil?1:0},dt);
   }
   const firstPerson=view(dt);
   $('hud').classList.toggle('reading',!!ui.step);

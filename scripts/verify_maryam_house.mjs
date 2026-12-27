@@ -101,3 +101,46 @@ assert.equal(values.get('petal-lane.street.v1'),'untouched');
 save=memories({getItem(){throw Error('denied')},setItem(){throw Error('denied')}});
 assert(schoolRound(save.data).zip(true));assert.equal(save.data.charm,'suite');assert(!save.save());
 console.log('Manual, guided and repeat packing, charm locations and blocked or malformed storage passed.');
+
+import {directions} from '../public/games/petal-lane/house/directions.mjs';
+import {companion} from '../public/games/petal-lane/house/kitten.mjs';
+const direction=directions(plan);
+function follow(id,expected=id){
+  for(let n=0;n<2000;n++){
+    if(near(p)===expected)return;
+    const [x,z]=direction(p,id);
+    const len=Math.hypot(x-p.x,z-p.z);
+    assert(len>.001,'Arrow stopped short of '+id);
+    travel(.04*(x-p.x)/len,.04*(z-p.z)/len);
+  }
+  assert.fail('Could not reach '+id+' from guided walk');
+}
+place(0,0,11.64);follow('desk');follow('school');follow('suite','lift');
+place(lift.x,2,lift.stop);follow('suite');follow('telescope','lift');
+place(lift.x,3,lift.stop);follow('telescope');
+place(0,0,11.64);follow('fountain');follow('desk');
+console.log('Guidance to the letter, school, lift, suite, telescope and courtyard passed.');
+
+place(-3.4,1,-4.5);
+const friend=companion(p);assert(!friend.following);friend.toggle();
+function withKitten(x,z){
+  const dx=x-p.x,dz=z-p.z,n=Math.ceil(Math.hypot(dx,dz)/.05);
+  for(let i=0;i<n;i++){
+    travel(dx/n,dz/n);
+    const {at}=friend.tick(.016,false);
+    assert(Math.hypot(p.x-at.x,p.z-at.z)<1.28);
+    if(at.z<6.92&&at.z> -1.9&&Math.abs(at.x)<9){
+      approx(at.y,(7-at.z)*rise/9,.04);
+    }
+  }
+}
+withKitten(-6.25,-4.5);withKitten(-6.25,9);assert.equal(p.floor,0);
+withKitten(-6.25,-4.5);assert.equal(p.floor,1);
+withKitten(lift.x,-4.5);assert(car.go(3));
+while(car.active){
+  car.tick(.016);const {at}=friend.tick(.016,true);
+  if(Math.abs(p.y/rise-Math.round(p.y/rise))>.01)approx(at.y,p.y);
+}
+withKitten(0,-5.4);assert.equal(near(p),'telescope');
+assert.equal(companion(p,true).following,true);
+console.log('Kitten down and up the gallery, along the bridge and in the moving lift passed.');

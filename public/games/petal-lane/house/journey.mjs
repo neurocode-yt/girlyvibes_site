@@ -9,7 +9,7 @@ export function memories(store) {
   const saved=readSave(key,store);
   const data={
     charm:['suite','held','roof'].includes(saved.charm)?saved.charm:null,
-    bow:saved.bow===true, lamp:saved.lamp!==false,
+    bow:saved.bow===true, lamp:saved.lamp!==false,water:saved.water!==false,
     lang:saved.lang==='ar'?'ar':'en',
   };
   function save(){
@@ -41,6 +41,7 @@ export function near(p) {
   if(Math.abs(p.x-lift.x)<2 && p.z>=-6.3 && p.z<=-3.06)return 'lift';
   let best='',distance=Infinity;
   for(const [id,[f,x,z]] of Object.entries(spots)){
+    if(id==='guest'&&p.withKitten)continue;
     const d=Math.hypot(p.x-x,p.z-z);
     if(f===p.floor&&d<distance&&d<(id==='fountain'?4.42:id==='guest'?2.32:3.04)){
       best=id;distance=d;
@@ -87,21 +88,3 @@ export function elevator(p,home) {
   return {go,tick,get active(){return !!ride}};
 }
 
-// A direction points at the next actual opening, never teleports the player.
-export function guideTo(p,id){
-  const [f,x,z]=spots[id];
-  const s=p.x>0?1:-1;
-  if(p.floor===0&&p.z>17&&id!=='fountain'){
-    if(p.z>21.59)return [0,22];
-    return [0,15.2];
-  }
-  if(id==='fountain'&&p.floor===0&&p.z<20)return [0,21.7];
-  if(p.floor===0&&f===1){
-    if(p.flight?.central)return [p.x,-3.1];
-    if(p.z>6.94&&Math.abs(p.x-6.25*s)<1.34)return [6.25*s,-3.1];
-    return [6.25*s,8.3];
-  }
-  if(p.floor!==f)return [lift.x,lift.stop];
-  if(f===1&&id==='school'&&p.x> -11)return [-12.2,-4.18];
-  return [x,z];
-}

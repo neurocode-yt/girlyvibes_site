@@ -69,23 +69,41 @@ export function furnish(kit,tex,floor,plan,floors) {
       bloom(x,y,17.64,.19,i%2?blush:pink);
     }
   }
-  const drops=group(6.6,-.96,26);
+  const drops=group(6.6,-.96,26),jets=group(),valve=group(6.6,-.41,28.74);
+  inGroup(valve,()=>{
+    hoop(0,0,0,.27,brass);
+    for(let i=0;i<6;i++)beam(0,0,0,.26*Math.sin(i*pi/3),.26*Math.cos(i*pi/3),0,.022,gold);
+    ball(0,0,0,.092,.092,.079,velvet);pearl(0,.266,.045,.055,berry);
+  });
   local(6.6,-.96,26,0,()=>{
     shade(0,0,0,7,7);
     for(const [y,r,h,c] of [[.16,2.63,.3,shell],[.36,2.52,.25,cream],[.52,2.65,.13,brass],
       [.61,2.66,.11,white],[.68,2.43,.046,sky],[1.14,.3,1.07,cream],[1.61,.96,.21,cream],
       [1.76,1.1,.094,brass],[1.81,1.01,.04,sky],[2.02,.14,.46,shell]])post(0,y,0,r,h,c);
     ball(0,2.32,0,.25,.25,.25,brass);
-    for(let i=0;i<12;i++){
+    for(let i=0;i<8;i++){
+      const a=i*pi/4,x=Math.sin(a),z=Math.cos(a);
+      local(x*1.26,.704,z*1.26,a,()=>{
+        ball(0,0,0,.294,.023,.64,brass);
+        ball(0,.021,0,.241,.019,.575,i%2?lilac:pink);
+        pearl(0,.054,.19,.093,cream);
+        ball(0,-.29,1.327,.29,.198,.094,cream);heart(0,-.28,1.422,.24,berry);
+      });
+      bloom(x*2.49,.754,z*2.49,.114,i%2?pink:white);
+    }
+    inGroup(jets,()=>{for(let i=0;i<12;i++){
       const x=Math.sin(i*pi/6),z=Math.cos(i*pi/6);
       path(Array.from({length:15},(_,n)=>{
         const t=n/14;
         return [x*(.17+1.8*t),2.38+1.63*t-3.34*t*t,z*(.17+1.8*t)];
       }),.022,0xbde9f2,'light');
       hoop(x*1.97,.711,z*1.97,.22,white,true);
-      bloom(x*2.49,.754,z*2.49,.114,i%2?pink:white);
-    }
+    }});
   });
+  const spray=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.042),
+    new THREE.MeshBasicMaterial({color:0xfffaff}),48);
+  const drop=new THREE.Object3D();drop.scale.y=1.72;
+  spray.frustumCulled=false;jets.add(spray);
   inGroup(drops,()=>{
     for(let i=0;i<85;i++){
       const a=tau*random(),r=1.97+.15*random();
@@ -124,7 +142,7 @@ export function furnish(kit,tex,floor,plan,floors) {
     box(x,y,z,.53,.066,.68,color);
     box(x+.014,y,z+.002,.512,.048,.652,cream);
     for(let j=0;j<7;j++)box(x-.227,y+.04,z-.28+j*.091,.074,.026,.014,brass);
-    heart(x,y+.038,z,.14,brass);
+    ball(x,y+.04,z,.092,.017,.094,brass);
   }
   function shelves(x,y,z,rotation) {
     local(x,y,z,rotation,()=>{
@@ -201,6 +219,25 @@ export function furnish(kit,tex,floor,plan,floors) {
       heart(0,1.39,.448,.174,cream);bow(0,1.904,.287,.439,velvet);
       path(Array.from({length:25},(_,i)=>[.46*Math.cos(i*pi/24),1.584+.511*Math.sin(i*pi/24),.143]),.013,brass);
       journal(.997,1.101,-.176,mint);
+      // Pocket timetable, with a little drawing lesson pinned to the page.
+      const diary=Art.texture(256,244,(g,w,h)=>{
+        g.fillStyle='#fff8e8';g.fillRect(0,0,w,h);
+        g.fillStyle='#c94a71';g.fillRect(0,0,w,46);
+        for(let j=0;j<6;j++){
+          g.fillStyle='#8c4e36';g.fillRect(13+44*j,2,9,24);
+          g.fillStyle='#fff3c7';g.fillRect(13+44*j,3,3,22);
+        }
+        g.translate(107,142);
+        for(let n=0;n<8;n++){
+          g.rotate(pi/4);g.beginPath();g.ellipse(0,38,17,34,0,0,tau);
+          g.fillStyle=n%2?'#b88acf':'#f0aacb';g.fill();
+        }
+        g.fillStyle='#e4ad42';g.beginPath();g.arc(0,0,21,0,tau);g.fill();
+        g.translate(93,-6);g.rotate(.36);g.fillStyle='#de704e';g.fillRect(-11,-67,22,135);
+        g.fillStyle='#523349';g.beginPath();g.moveTo(-11,68);g.lineTo(11,68);g.lineTo(0,93);g.fill();
+      });
+      box(1,1.53,-.485,.723,.695,.066,brass,-.12);
+      mesh(new THREE.PlaneGeometry(.68,.652),new THREE.MeshBasicMaterial({map:diary}),1,1.53,-.442,-.12);
       box(.95,1.145,.443,.747,.167,.28,blush);
       box(.95,1.236,.441,.72,.019,.025,grape);
       for(let j=0;j<3;j++)box(-.81+.073*j,1.085,.134,.05,.05,.67,[gold,pink,mint][j],0,-.17);
@@ -238,7 +275,17 @@ export function furnish(kit,tex,floor,plan,floors) {
       for(const z of [-5,5,14])bouquet(side*8,rise*3,z,1.19);
     }
   });
-  return {charm,bulbs,update(p,t,day){
+  return {charm,bulbs,water(on,dt){
+    jets.visible=drops.visible=on;
+    valve.rotation.z=THREE.MathUtils.damp(valve.rotation.z,on?0:2.7,7,dt);
+  },update(p,t,day){
+    spray.visible=jets.visible&&p.z>12&&p.y<10;
+    if(spray.visible)for(let i=0;i<spray.count;i++){
+      const u=(t*.86+i/48)%1,a=i*pi/6,d=.17+u*1.8;
+      drop.position.set(6.6+d*Math.sin(a),1.42+1.63*u-3.34*u*u,26+d*Math.cos(a));
+      drop.updateMatrix();spray.setMatrixAt(i,drop.matrix);
+    }
+    if(spray.visible)spray.instanceMatrix.needsUpdate=true;
     drops.rotation.y=t*.47;
     zip.position.y=rise+1.5+.038*Math.sin(t*2);
     charm.rotation.y=Math.sin(.95*t)*.37;
