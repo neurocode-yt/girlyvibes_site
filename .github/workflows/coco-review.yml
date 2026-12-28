@@ -12,18 +12,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: surfaces
-            modes: day weather
-          - name: objects
-            modes: style ballroom bows
-          - name: inside
-            modes: suite directory salon
+          - name: original
+            modes: valley
+          - name: linked
+            modes: connected rain
     name: ${{ matrix.name }}
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: f98dfa09eb1d865b731eca79f8d7e5bd0a33c63e
+          ref: ce55f452f3b05b3cf839b0d08dceb70ed67b9646
           persist-credentials: false
           sparse-checkout: |
             public/games/petal-lane
@@ -59,7 +57,7 @@ jobs:
       - name: Inspect selected gameplay frames
         if: always()
         run: |
-          for frame in day/lamplight day/stone day/morning day/hall-night weather/window weather/snow; do
+          for frame in valley/shops valley/companion valley/dive valley/road; do
             path="test-results/$frame.jpg"
             if test -s "$path"; then
               echo "Frame $frame"
