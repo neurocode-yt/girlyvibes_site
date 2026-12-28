@@ -12,14 +12,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: original
+          - name: letters
+            modes: seasons access
+          - name: guests
+            modes: host directory suite
+          - name: town
             modes: valley
     name: ${{ matrix.name }}
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 85cedf88e29f193f4c16c7d442364333800889c1
+          ref: b7fb186521307fc39b03e9d893e1f1c5f904be9f
           persist-credentials: false
           sparse-checkout: |
             public/games/petal-lane
@@ -55,7 +59,7 @@ jobs:
       - name: Inspect selected gameplay frames
         if: always()
         run: |
-          for frame in valley/shops valley/companion valley/dive valley/road; do
+          for frame in seasons/spring seasons/winter-ar seasons/autumn valley/shops valley/road; do
             path="test-results/$frame.jpg"
             if test -s "$path"; then
               echo "Frame $frame"
