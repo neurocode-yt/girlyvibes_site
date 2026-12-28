@@ -30,7 +30,7 @@ const T=THREE, pi=Math.PI, tau=2*pi;
 export function estate(scene,plan) {
   const kit=atelier(scene), tex=glass(), floor=surfaces(kit,tex);
   const weatherKit=houseWeather(kit,plan.connected),storm=new T.Color(0xa2b8d5);
-  kit.glaze(weatherKit.wet);
+  kit.finishes.rain=weatherKit.wet;
   const {group,inGroup,local,box,post,ball,beam,mesh,heart,cone,hoop,pearl,bloom,bouquet,
     shade,path,spindle,rail,light,column,arch,bow,use,glow,random}=kit;
   const {cream,white,shell,sand,brass,gold,dark,oak,berry,pink,blush,leaf,moss,velvet,lilac,mint,roof,slate}=ink;
@@ -63,7 +63,7 @@ export function estate(scene,plan) {
   function windowBay(w=3.3,h=3.86,c=0xffe1ba,clear=false){
     // The upper sash has a fan of radial glazing bars and recessed stone trim.
     const r=w/2,top=h-r;
-    if(!clear)box(0,top/2,.04,w,top,.04,c,0,0,0,'light');
+    if(!clear)box(0,top/2,.04,w,top,.04,c,0,0,0,'glass');
     if(w>=3&&top>0)use('film',0,top/2,.074,w,top,1,0xffffff,0,0,0,'rain');
     if(!clear)mesh(new T.CircleGeometry(r,32,0,pi),pane,0,top,.055);
     arch(0,0,.12,w,h,cream,.24);
@@ -73,7 +73,7 @@ export function estate(scene,plan) {
     for(let i=1;i<8;i++)beam(0,top,.08,r*Math.cos(i*pi/8),top+r*Math.sin(i*pi/8),.08,.025,oak);
     box(0,-.07,.21,w+.57,.17,.46,cream);
   }
-  const pane=new T.MeshBasicMaterial({color:0xffefd3,side:T.DoubleSide});
+  const pane=kit.finishes.glass;
   function curtains(w,h,c=0xcb5677){
     for(const side of [-1,1]){
       for(let j=0;j<5;j++){
@@ -181,15 +181,31 @@ export function estate(scene,plan) {
   for(const s of flights)flightArt(s);
   flightArt(secretFlight);
   function sideArcade(y,side) {
-    for(const z of [-14.7,-8.2,-2,4.3,10.6,16.6])column(10.3*side,y,z,rise,.38);
+    for(const z of [-14.7,-8.2,-2,4.3,10.6,16.6]){
+      column(10.3*side,y,z,rise,.38);
+      use('film',10.3*side,y+.018,z,2.39,2.11,1,white,-pi/2,0,0,'contact');
+      if(y===0)local(side*10.3,0,z,-side*pi/2,()=>{
+        // Petal sconces share the lamp pools with the day cycle.
+        ball(0,2.48,.396,.184,.332,.059,brass);
+        beam(0,2.33,.4,0,2.44,.745,.047,brass);
+        post(0,2.44,.746,.155,.054,brass);
+        ball(0,2.67,.746,.166,.24,.166,0xffe3a2,0,0,0,'light');
+        for(let i=0;i<6;i++){
+          const a=i*pi/3;
+          ball(.118*Math.sin(a),2.53,.746+.118*Math.cos(a),.087,.121,.052,gold,-.38,a);
+        }
+        use('film',0,1.11,.397,.79,2.02,1,white,0,0,0,'rose');
+        use('film',0,.021,.987,1.48,2.63,1,white,-pi/2,0,0,'rose');
+      });
+    }
     for(const z of [-11.45,-5.1,1.15,7.45,13.6]) {
       local(10.3*side,y,z,-side*pi/2,()=>{
         arch(0,0,0,5.86,4.68,cream,.34);
         arch(0,0,.18,5.51,4.51,brass,.073);
         box(0,4.64,0,6.4,.32,.64,shell);
         for(const j of [-1,1]){
-          light(j*2.89,2.32,.46,.75);
-          if(j<0)glow(j*2.89,2.68,.39,1.46);
+          if(y!==0)light(j*2.89,2.32,.46,.75);
+          if(j<0&&y!==0)glow(j*2.89,2.68,.39,1.46);
         }
       });
     }
@@ -459,6 +475,8 @@ export function estate(scene,plan) {
       });
     }
     rooms.cycle.update(p,previewHour??minute,weather,mask,light,previewHour!==null);
+    pane.emissiveIntensity=.93-.53*day;
+    kit.finishes.rose.opacity=(light?.09:.17)+.14*day;
     sunset?.material.color.setRGB(.18+.82*day,.19+.81*day,.42+.58*day);
     if(sunset&&weather!=='clear')sunset.material.color.lerp(storm,.45*day);
     rooms.update(p,time,day);

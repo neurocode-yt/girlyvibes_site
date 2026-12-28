@@ -99,7 +99,8 @@ export function surfaces(kit,tex){
   const {mesh,box}=kit;
   const floorMats={};
   for(const id of ['tile','oak','carpet']){
-    floorMats[id]=new T.MeshPhongMaterial({map:tex[id],specular:id==='carpet'?0x090502:0x573232,shininess:19});
+    floorMats[id]=new T.MeshPhongMaterial({map:tex[id],specular:{carpet:0x090502,tile:0x53433f,oak:0x482a22}[id],
+      shininess:{carpet:5,tile:34,oak:17}[id]});
   }
   function floor(x,z,y,w,d,id='tile'){
     const geo=new T.PlaneGeometry(w,d),uv=geo.attributes.uv;

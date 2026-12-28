@@ -22,7 +22,7 @@ export function makePantry(kit,floor,beads){
   const bay=child(floor,eastWall,0,0);
   bay.rotation.y=-pi/2;
   const glaze=new THREE.MeshPhongMaterial({color:0x98dbee,transparent:true,opacity:.18,
-    shininess:90,depthWrite:false,side:THREE.DoubleSide});
+    map:kit.finishes.glass.map,specular:0x7690a3,shininess:72,depthWrite:false,side:THREE.DoubleSide});
   const pane=new THREE.PlaneGeometry(1.448,2.40);
   const doors=[],windows=[],cloths={};
   inGroup(bay,()=>{

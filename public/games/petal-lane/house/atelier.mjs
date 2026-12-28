@@ -1,5 +1,6 @@
 // Static ornament is instanced by primitive and finish, including each little
 // glass pendant, carved capital, flower and spindle. Measurements are in metres.
+import {surfaceLibrary,surfaceOf} from './finishes.mjs';
 const T = THREE, pi = Math.PI, tau = 2*pi;
 export const ink = {
   cream:0xfff1da, white:0xfff9fb, shell:0xf4d6bd, peach:0xf1c5ae, sand:0xe0b896,
@@ -18,12 +19,7 @@ export function atelier(scene) {
     pin:new T.CylinderGeometry(1,1,1,8),
     pearl:new T.SphereGeometry(1,6,4),
   };
-  const finishes = {
-    matte:new T.MeshLambertMaterial(),
-    silk:new T.MeshPhongMaterial({shininess:24,specular:0x493331}),
-    gold:new T.MeshPhongMaterial({shininess:43,specular:0xffe7b7}),
-    light:new T.MeshBasicMaterial(),
-  };
+  const finishes=surfaceLibrary(T,Art);
   const o=new T.Object3D(), transform=new T.Matrix4(), batches=new Map(), up=new T.Vector3(0,1,0);
   let parent=scene;
   function group(x=0,y=0,z=0) {
@@ -38,7 +34,7 @@ export function atelier(scene) {
     fn();transform.copy(old);
   }
   function use(type,x,y,z,w,h,d,c,rx=0,ry=0,rz=0,finish) {
-    const material=finish||(c===brass||c===gold?'gold':'matte');
+    const material=surfaceOf(ink,type,c,Math.max(w,h,d),finish);
     const key=parent.id+'/'+type+'/'+material;
     let batch=batches.get(key);
     if(!batch)batches.set(key,batch={parent,type,material,instances:[]});
@@ -84,6 +80,8 @@ export function atelier(scene) {
     blending:add?T.AdditiveBlending:T.NormalBlending,
   });
   const ao=radial('81,26,49',.43), lit=radial('255,178,91',.56,true);
+  finishes.contact=ao;
+  finishes.rose=radial('255,130,99',.25,true);
   function shade(x,y,z,w,d) {return mesh(new T.PlaneGeometry(w,d),ao,x,y+.013,z,-pi/2)}
   function glow(x,y,z,r) {return mesh(new T.PlaneGeometry(r,r),lit,x,y,z)}
   function bloom(x,y,z,r,c=pink) {
@@ -148,5 +146,5 @@ export function atelier(scene) {
     use('drop',x,y-.45*s,z,.09*s,.15*s,.09*s,gold);
   }
   return {random,group,inGroup,local,use,box,ball,post,cone,hoop,heart,pearl,beam,path,mesh,
-    glaze(mat){finishes.rain=mat},finish,shade,glow,bloom,bouquet,spindle,rail,column,arch,bow,light};
+    finishes,finish,shade,glow,bloom,bouquet,spindle,rail,column,arch,bow,light};
 }
