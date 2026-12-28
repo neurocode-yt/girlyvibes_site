@@ -32,11 +32,22 @@ jobs:
           if ! test -d node_modules/playwright; then ln -s "$RUNNER_TEMP/check/node_modules/playwright" node_modules/playwright; fi
           mkdir -p node_modules/.bin
           if ! test -e node_modules/.bin/playwright; then ln -s "$RUNNER_TEMP/check/node_modules/.bin/playwright" node_modules/.bin/playwright; fi
+          npm run build >"$RUNNER_TEMP/build.log" 2>&1 || { tail -30 "$RUNNER_TEMP/build.log"; exit 1; }
+          find dist -name index.html | head -30
+          test -s dist/client/games/index.html
+          cp dist/client/games/index.html dist/client/recipes.html
+          cat > "$RUNNER_TEMP/site.py" <<'PY'
+          import http.server as h
+          class Site(h.SimpleHTTPRequestHandler):
+              def translate_path(self,path):
+                  return super().translate_path('/recipes.html' if path.split('?')[0]=='/games' else path)
+          h.test(HandlerClass=Site,ServerClass=h.ThreadingHTTPServer,port=4173,bind="127.0.0.1")
+          PY
           node_modules/.bin/playwright install chromium --only-shell
           for f in scripts/verify_maryam_*.mjs scripts/verify_petal_*.mjs; do node "$f"; done
       - name: Walk the house with WebGL
         run: |
-          node_modules/.bin/vite --host 127.0.0.1 --port 4173 --strictPort >"$RUNNER_TEMP/http.log" 2>&1 &
+          (cd dist/client && python3 "$RUNNER_TEMP/site.py") >"$RUNNER_TEMP/http.log" 2>&1 &
           server=$!
           trap 'kill "$server"' EXIT
           for i in {1..80}; do curl -sf http://127.0.0.1:4173/games/petal-lane/house/ >/dev/null && break; sleep 1; done
@@ -56,7 +67,7 @@ jobs:
       - name: Inspect selected gameplay frames
         if: always()
         run: |
-          for frame in serve/recipes-ar serve/hatch linkedServe/backOutside; do
+          for frame in serve/recipes-ar serve/hatch; do
             path="test-results/$frame.jpg"
             if test -s "$path"; then
               echo "Frame $frame"
