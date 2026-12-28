@@ -1,3 +1,4 @@
+import {starPicture} from './swallow-art.mjs';
 // The book jackets and paper are painted locally. One changing texture per
 // visible leaf keeps the camera, lamp, wood, covers and moving pages in 3D.
 const gold='#e2a553',cream='#fff4d6',ink='#582743',berry='#bc3458',leaf='#267969',night='#524484';
@@ -110,7 +111,10 @@ export function paintBook(g,story,spread,side,ar){
   for(const x of [26,394])for(const y of [27,513])flower(x,y,10);
   if(pictureSide){
     label(cover?'GIRLY VIBES':story.title[+ar],210,80,cover?'bold 32px Georgia':'bold 36px Georgia',cover?cream:base);
-    g.save();g.translate(210,266);picture(g,story.id,spread);g.restore();
+    g.save();g.translate(210,266);
+    if(story.order)starPicture(g,brushes(g),story.order,spread,cover);
+    else picture(g,story.id,spread);
+    g.restore();
     label(cover?story.title[+ar]:String(spread+1)+(ar?' من ':' / ')+story.pages.length,210,486,'bold 35px Georgia',cover?cream:ink);
   }else{
     for(const x of [104,316])stroke(gold,3,[x-49,83],[x+49,83]);flower(210,82,16);

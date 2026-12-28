@@ -1,12 +1,13 @@
+import {bindBook} from './swallow-book.mjs';
 import {stops,limit,addStop,perform,advanceFlight,direct} from './flight-plan.mjs';
 
 export function directorPanel(ctx,back,bill){
-  const {v,data,button,grid,h,tr,draw,primary,line,element,page,save,controls}=ctx;
+  const {v,data,button,grid,h,tr,draw,primary,line,element,page,save,controls,select}=ctx;
   const s=v.program,flight=data.theatre.flight;
   const name=i=>tr(...stops[i].name);
   h('Direct a flight','أخرجي رحلة');
-  const edit=()=>{direct(s,flight);draw()};
-  const play=()=>{if(perform(s))draw()};
+  const edit=()=>{s.replacing=false;direct(s,flight);draw()};
+  const play=()=>{s.replacing=false;if(perform(s))draw()};
   if(s.page==='direct'){
     line('Tap 2 to 6 pins in flight order.','المسي من دبوسين إلى ستة بترتيب الرحلة.');
     const label=tr('Flight path','مسار الرحلة')+' · '+flight.length+' / '+limit;
@@ -28,7 +29,20 @@ export function directorPanel(ctx,back,bill){
     const i=s.leg,from=name(flight[i]),to=name(flight[i+1]),end=s.page==='finale';
     if(end){
       line('Last stop · '+to,'المحطة الأخيرة · '+to).setAttribute('role','status');
-      primary('Replay flight','أعيدي الرحلة',play);
+      const bind=()=>{if(bindBook(data))save();s.replacing=false;draw()};
+      if(data.flightBook?.join('')===flight.join('')){
+        line('One lost star is on your shelf. Each stop is a page.','كتاب «نجمة تائهة» على رفّكِ. لكلّ محطة صفحة.');
+        primary('Walk to my book','اذهبي إلى كتابي',()=>select('library'));
+      }else if(s.replacing){
+        line('Replace One lost star and remove its pressed flower?','هل تريدين استبدال كتاب «نجمة تائهة» وإزالة زهرته؟');
+        button(tr('Keep the old book','احتفظي بالكتاب السابق'),()=>{s.replacing=false;draw()});
+        button(tr('Replace book','استبدلي الكتاب'),bind);
+        back();return;
+      }else{
+        line('Turn this flight into a story for the library. The last stop decides how it ends.','حوّلي الرحلة إلى قصّة للمكتبة. المحطّة الأخيرة تحدّد نهايتها.');
+        primary('Bind my story','اجمعي قصّتي في كتاب',()=>{if(data.flightBook){s.replacing=true;draw()}else bind()});
+      }
+      button(tr('Replay flight','أعيدي الرحلة'),play);
     }else{
       const still=controls.reduced;s.still=still;
       const count=(i+2)+' / '+flight.length;

@@ -1,3 +1,4 @@
+import {boundStory,jacket} from './swallow-book.mjs';
 import {bookCart} from './book-cart.mjs';
 import {cardDrawer} from './card-drawer.mjs';
 import {ink} from './atelier.mjs';
@@ -21,7 +22,7 @@ function sheet(width,height,back=false){
   }
   let last='';
   function paint(s,n,side,ar){
-    const key=s.id+n+side+ar;
+    const key=s.id+(s.edition||'')+'-'+n+side+ar;
     if(key===last)return;
     paintBook(map.image.getContext('2d'),s,n,side,ar);
     map.needsUpdate=true;last=key;
@@ -69,7 +70,7 @@ export function storyLibrary(kit,floor){
     box(0,.933,.96,2.202,.01,.807,0x274e53);
     for(const a of [-1,1])box(0,.942,.96+a*.367,2.174,.009,.016,brass);
     for(let j=-3;j<=3;j++)pearl(j*.292,.81,1.415,.019,gold);
-    // Two reading lamps flank the three front-facing books.
+    // The lamps leave room for one extra book from the theatre.
     for(const a of [-1,1]){
       const u=a*1.066;
       beam(u,1.74,.327,u,1.74,.622,.024,brass);
@@ -105,7 +106,7 @@ export function storyLibrary(kit,floor){
     post(0,.017,0,.146,.043,gold);post(0,.162,0,.019,.07,dark);
     ball(0,.204,0,.051,.029,.051,brass);
   });
-  const books=stories.map((story,i)=>{
+  const books=[...stories,jacket].map((story,i)=>{
     const binding=child(root,(i-1)*.553-w/2,1.929,.256);
     const hinge=child(binding,0,0,0),cover=sheet(w,h);
     inGroup(binding,()=>{
@@ -128,6 +129,7 @@ export function storyLibrary(kit,floor){
       ball(.003,-.053,0,.023,.009,.003,leaf,0,0,.48);
       bloom(0,0,.003,.035,pink);
     });
+    binding.visible=story!==jacket;
     return {story,home:binding.position.clone(),binding,hinge,mark,cover,ribbon};
   });
   const spread=child(root,0,0,0);
@@ -145,17 +147,24 @@ export function storyLibrary(kit,floor){
     bloom(.04,.093,.002,.043,berry);pearl(.041,.095,.018,.013,gold);
   });
   const rest=new T.Vector3(0,0,.092).applyQuaternion(stand.quaternion).add(stand.position);
-  let active=null,travel=0,page=0,ring=0,zoom=0,lang,filters,marks;
+  let active=null,travel=0,page=0,ring=0,zoom=0,lang,filters,marks,edition;
   function update(dt,r,state,reduced){
     cart.update(dt,r?.lesson,state.paper,reduced||!r);
     file.update(dt,r?.drawer,state,reduced||!r);
     const ar=state.lang==='ar',next=r?.book;
     const filter=r?[r.topic,r.minutes,r.mood].join('/'):'';
-    if(!active&&!r&&lang===state.lang&&filters===''&&!ring&&marks===state.bookmarks)return false;
+    const changed=edition!==state.flightBook;
+    if(!changed&&!active&&!r&&lang===state.lang&&filters===''&&!ring&&marks===state.bookmarks)return false;
     marks=state.bookmarks;
-    if(lang!==state.lang||filters!==filter){
-      const matches=catalogue(r||{});
-      for(const b of books){
+    if(changed||lang!==state.lang||filters!==filter){
+      edition=state.flightBook;
+      const copy=books.at(-1);
+      copy.binding.visible=!!edition;
+      copy.story=boundStory(edition)||jacket;
+      const matches=catalogue(r||{},edition);
+      for(const [i,b] of books.entries()){
+        if(!b.binding.visible)continue;
+        b.home.x=(edition?(i-1.5)*.42:(i-1)*.553)-w/2;
         b.cover.paint(b.story,0,'cover',ar);
         b.home.z=matches.includes(b.story)?.256:.074;
       }
@@ -231,7 +240,7 @@ export function storyLibrary(kit,floor){
     if(r.drawer)return false;
     if(!r.book){
       if(ray.intersectObject(bell,true).length){r.ringing=true;return true}
-      const visible=catalogue(r);
+      const visible=catalogue(r,state.flightBook);
       for(const b of books){
         if(!visible.includes(b.story)||!ray.intersectObject(b.cover.m,false).length)continue;
         r.book=b.story;r.page=state.bookmarks[b.story.id]??0;r.ribbon=false;

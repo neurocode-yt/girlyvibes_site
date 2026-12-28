@@ -75,7 +75,7 @@ export function guestPanel({book,step,editor,tr,h,grid,button,primary,line,expla
     const changes={
       gate:['Return the ribbon to the pouch and close the latch.','أعيدي الشريط إلى الحقيبة وأغلقي المزلاج.'],
       nursery:['Fold the quilt and shut the flap. Your quilt square stays.','اطوي اللحاف وأغلقي باب القطة. تبقى قطعة اللحاف لديكِ.'],
-      theatre:['Return the ticket, fold the seat, reset the lights and screen and clear your flight. Your poster stays.','أعيدي التذكرة واطوي المقعد وأعيدي ضبط الإضاءة والشاشة وامسحي مسار الرحلة. سيبقى الملصق.'],
+      theatre:['Return the ticket, fold the seat, reset the lights and screen and clear your flight. Your poster and bound book stay.','أعيدي التذكرة واطوي المقعد وأعيدي ضبط الإضاءة والشاشة وامسحي مسار الرحلة. سيبقى الملصق والكتاب.'],
       wardrobe:['Hang everything back up. The mannequin keeps your favorite.','أعيدي الملابس إلى الخزانة. تبقى إطلالتكِ المفضّلة على الدمية.'],
       braids:['Put the strands away. Your sketch stays.','أعيدي الخيوط إلى مكانها. تبقى رسمتكِ محفوظة.'],
       ballroom:['Clear the party and flowers and close the doors. Stamps, chair and ribbon stay.','أزيلي الزينة والزهور وأغلقي البابين. تبقى الأختام والكرسي والفيونكة.'],
@@ -88,7 +88,7 @@ export function guestPanel({book,step,editor,tr,h,grid,button,primary,line,expla
       salon:['Light the lamps and clear the loose note. Pinned messages and Courage stay.','أضيئي المصابيح وامسحي الرسالة غير المثبّتة. تبقى الرسائل المثبّتة وبتلة الشجاعة.'],
       post:['Clear your unfinished card. Posted mail and replies stay in the mailbox.','امسحي البطاقة غير المكتملة. ستبقى الرسائل المرسلة والردود في صندوق البريد.'],
       archive:['Return the three letters and their seals. Keep the star discovery.','أعيدي الرسائل الثلاث وأختامها. ستبقى النجمات التي اكتشفتِها.'],
-      library:['Clear pressed flowers, card bookmarks and paper models.','أزيلي الزهور المجفّفة وعلامات البطاقات والمجسّمات الورقية.'],
+      library:['Clear flowers, bookmarks, paper models and your copy of One lost star. Your flight stays in the theatre.','أزيلي الزهور والعلامات والمجسّمات وكتاب نجمة تائهة. ستبقى رحلتكِ في المسرح.'],
       hall:['Light the lamp, clear the stamp and tidy the flower table.','أضيئي المصباح وامسحي الختم ورتّبي طاولة الورد.'],
       kitchen:['Close the window and tidy the island. If the tray is here, restore its pancakes and lilac napkin.','أغلقي النافذة ورتّبي الطاولة. إذا كانت الصينية هنا، سيعود البان كيك والمنديل الليلكي.'],
       school:['Light the lamp, zip the case and remove the reminder.','أضيئي المصباح وأغلقي المقلمة وامسحي التذكير.'],

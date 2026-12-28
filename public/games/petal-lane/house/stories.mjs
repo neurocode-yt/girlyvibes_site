@@ -1,3 +1,4 @@
+import {boundStory} from './swallow-book.mjs';
 // Original, short offline reads. These books are independent of the review
 // queue for channel episodes. A flower is a zero-based spread in one book.
 export const stories=[
@@ -22,14 +23,17 @@ export const stories=[
       ['At break, Noor found a tiny paper boat on her chair. “Tomorrow, let’s make two.”','في الفسحة وجدت نور قاربًا ورقيًا على كرسيّها. «غدًا نصنع قاربين معًا».'],
     ]},
 ];
-export function restoreFlowers(raw){
+export function onShelf(order){
+  return order?[...stories,boundStory(order)]:stories;
+}
+export function restoreFlowers(raw,order){
   const kept={};
-  for(const {id,pages} of stories){
+  for(const {id,pages} of onShelf(order)){
     const n=raw?.[id];
     if(Number.isInteger(n)&&n>=0&&n<pages.length)kept[id]=n;
   }
   return kept;
 }
-export function catalogue({topic,mood,minutes}){
-  return stories.filter(s=>(!topic||topic===s.topic[0])&&(!mood||mood===s.mood[0])&&(!minutes||s.minutes===minutes));
+export function catalogue({topic,mood,minutes},order){
+  return onShelf(order).filter(s=>(!topic||topic===s.topic[0])&&(!mood||mood===s.mood[0])&&(!minutes||s.minutes===minutes));
 }

@@ -1,14 +1,15 @@
 import {subjectPanel} from './subject-panel.mjs';
 import {newDrawer} from './reading-plan.mjs';
 import {drawerPanel} from './reading-panel.mjs';
-import {stories,catalogue} from './stories.mjs';
+import {onShelf,catalogue} from './stories.mjs';
 
 export function libraryPanel(ctx){
-  const {reader:r,flowers,passage,tr,h,line,button,grid,primary,save,draw,select}=ctx;
+  const {data,reader:r,flowers,passage,tr,h,line,button,grid,primary,save,draw,select}=ctx;
   if(r.lesson)return subjectPanel(ctx);
   if(r.drawer)return drawerPanel(ctx,r);
   const s=r.book;
   if(!s){
+    const stories=onShelf(data.flightBook);
     h('Story Library','مكتبة القصص');
     button(tr('Open card drawer','افتحي درج البطاقات'),()=>{r.drawer=newDrawer();draw()});
     button(tr('Bring the subject wheel','أحضري عجلة المواد'),()=>{r.lesson={};draw()});
@@ -25,7 +26,7 @@ export function libraryPanel(ctx){
       cycle(key,label,[[null,label],...stories.map(b=>[b[key][0],b[key]])]);
     }
     cycle('minutes',['Length','المدّة'],[[null,['Length','المدّة']],[1,['1 min','دقيقة']],[2,['2 min','دقيقتان']]]);
-    const list=catalogue(r);
+    const list=catalogue(r,data.flightBook);
     for(const story of list){
       const mark=flowers[story.id];
       const suffix=mark==null?tr(story.minutes+' min',story.minutes===1?'دقيقة':'دقيقتان'):tr('✿ p. ','✿ ص ')+(mark+1);
@@ -65,7 +66,9 @@ export function libraryPanel(ctx){
     .setAttribute('aria-expanded',String(r.ribbon));
   if(r.ribbon){
     line(s.topic[0]+' · '+s.mood[0],s.topic[1]+' · '+s.mood[1]);
-    button(tr('Walk to ','إلى ')+tr(...s.link),()=>select(s.room));
+    if(s.id==='star'&&!data.theatre.torn){
+      button(tr('Walk to the ticket booth','إلى شبّاك التذاكر'),()=>select('tickets'));
+    }else button(tr('Walk to ','إلى ')+tr(...s.link),()=>select(s.room));
   }
   primary('Back to shelf · '+count,'إلى الرف · '+count,()=>{r.book=null;draw()});
 }

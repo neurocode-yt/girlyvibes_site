@@ -1,3 +1,4 @@
+// Pass --storybook for the trip from a directed flight to a guest’s own book.
 // Start python3 -m http.server 4173 --bind 127.0.0.1 --directory public.
 // With Playwright and Chromium installed, run node scripts/check_maryam_chromium.mjs.
 // Pass --subjects for the book cart, subject wheel and three paper models.
@@ -153,9 +154,9 @@ try{
     const {rehearseTrial}=await import('./check_maryam_trial.mjs');
     await rehearseTrial(ctx);
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
-  }else if(links||process.argv.includes('--play')||process.argv.includes('--direct')){
+  }else if(links||process.argv.includes('--play')||process.argv.includes('--direct')||process.argv.includes('--storybook')){
     const {checkScreening}=await import('./check_maryam_screening.mjs');
-    await checkScreening(ctx,links,process.argv.includes('--direct'));
+    await checkScreening(ctx,links,process.argv.includes('--direct'),process.argv.includes('--storybook'));
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
   }else if(process.argv.includes('--reading')){
     const {checkReading}=await import('./check_maryam_reading.mjs');

@@ -1,3 +1,4 @@
+import {restoreBook} from './swallow-book.mjs';
 import {restorePaper} from './subject-plan.mjs';
 import {bookmarks} from './reading-plan.mjs';
 import {comfortSave} from './soundscape.mjs';
@@ -28,7 +29,7 @@ export const guests=['rose','moon','butterfly'];
 export const rooms=['hall','kitchen','school','suite','court','pavilion','library','archive','post','salon','grotto','winter','talks','studio','loft','theatre','cafe','ballroom','wardrobe','braids','nursery','gate'];
 
 function profile(saved={}){
-  const archive=restoreArchive(saved.archive);
+  const archive=restoreArchive(saved.archive),flightBook=restoreBook(saved.flightBook);
   const passage=restorePassage(saved.passage,archive.filed);
   return {
     lightEffects:saved.lightEffects===true,comfort:comfortSave(saved.comfort),
@@ -45,7 +46,7 @@ function profile(saved={}){
     archive,
     grotto:restoreGrotto(saved.grotto),
     court:restoreCourt(saved.court),
-    paper:restorePaper(saved.paper),bookmarks:restoreFlowers(saved.bookmarks),reading:bookmarks(saved.reading),
+    paper:restorePaper(saved.paper),flightBook,bookmarks:restoreFlowers(saved.bookmarks,flightBook),reading:bookmarks(saved.reading),
     pantry:restorePantry(saved.pantry),
     dish:restoreDish(saved.dish),
     study:restoreStudy(saved.study),
@@ -75,7 +76,7 @@ function tidy(data,id){
   if(id==='salon')data.salon=restoreSalon({pins:data.salon.pins,courage:data.salon.courage});
   if(id==='post')tidyPost(data.post);
   if(id==='archive')data.archive={...restoreArchive(),mark:data.archive.mark};
-  if(id==='library'){data.bookmarks={};data.reading=[];data.paper=restorePaper()}
+  if(id==='library'){data.bookmarks={};data.reading=[];data.paper=restorePaper();data.flightBook=null}
   if(id==='gate')data.gate=gateSave();
   if(id==='nursery')data.nursery=nurserySave({square:data.nursery.square});
   if(id==='theatre')data.theatre=theatreSave();
