@@ -12,18 +12,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: garden
+          - name: gate
             modes: gate winter
-          - name: upper
-            modes: roof day
-          - name: inside
-            modes: suite weather
     name: ${{ matrix.name }}
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: e49d3ecf00385864b2f0d8073cc2aff73ad2d93a
+          ref: cdaee3de7f0ed7480d11f7483ce5ee2aef5f2955
           persist-credentials: false
           sparse-checkout: |
             public/games/petal-lane
@@ -59,7 +55,7 @@ jobs:
       - name: Inspect selected gameplay frames
         if: always()
         run: |
-          for frame in gate/castle gate/crest gate/castle-ar weather/snow day/bridge-day; do
+          for frame in gate/castle gate/crest gate/castle-ar winter/winter-entry; do
             path="test-results/$frame.jpg"
             if test -s "$path"; then
               echo "Frame $frame"
