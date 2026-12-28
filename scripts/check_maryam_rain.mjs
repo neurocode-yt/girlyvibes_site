@@ -25,6 +25,7 @@ export async function checkRain({page,tick,shot,walk,host,first,serve}){
     'Take the ribbon','Choose a lantern','Mint lantern'])await touch(name);
   assert.equal(await page.evaluate(()=>hallTest.book.data.gate.ribbon),'east');
   await shot('wave');await press('Escape');
+  assert(await page.evaluate(()=>!hallTest.audio.enabled&&!hallTest.audio.context));
   await walk([0,12],[0,-3.6],[15.2,-3.6],[15.2,3],[18,3],[18,8.8],[15.6,8.8]);
   await press('e');await touch('Carry the tray');await shot('tray');
   assert(await page.evaluate(()=>hallTest.book.data.items.tray.held));

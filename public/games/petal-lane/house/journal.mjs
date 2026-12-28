@@ -33,6 +33,7 @@ import {newBatch,cook,canPull} from './breakfast.mjs';
 import {breakfastPanel} from './breakfast-panel.mjs';
 import {guestPages,guestPanel} from './guest-panel.mjs';
 import {studyPanel} from './study-panel.mjs';
+import {comfortPanel} from './soundscape.mjs';
 import {seasonalView,seasonalPanel} from './season-letters.mjs';
 import {forecasts} from './weather-plan.mjs';
 import {pavilionPages} from './pavilion.mjs';
@@ -114,8 +115,10 @@ export function journal(p,book,car,controls,plan,root=document) {
   }
   function leave(){
     if(step==='cookbook'){
+      controls.audio.start();
       stopVisit?.();stopVisit=null;page.replaceChildren();card.classList.remove('cookbook');
     }
+    controls.audio.hush();
     stopReading(editor.roomView);
     if(step==='loft')save();
     editor.season=null;editor.directory=null;editor.roomView=null;editor.passage=null;editor.salon=null;editor.mail=null;editor.batch=null;editor.shutter=false;editor.photo=null;editor.frame.replaceChildren();
@@ -123,6 +126,9 @@ export function journal(p,book,car,controls,plan,root=document) {
   }
   function show(id){
     controls.stop();
+    if(id==='cookbook')controls.audio.pause();
+    if(id==='comfort')editor.hint='';
+    else controls.audio.hush();
     editor.host=id==='maryam'?{id:controls.host.place.id,note:!controls.host.near}:null;
     editor.season=id==='seasons'?seasonalView(data.season):null;
     editor.directory=id==='directory'?directoryView(data):null;
@@ -157,6 +163,7 @@ export function journal(p,book,car,controls,plan,root=document) {
   function select(id,guided=false){
     const stepBefore=step;
     trail=id;tour=guided;leave();
+    if(id)controls.audio.speak(tr('Follow the arrow. The east lift serves every floor.','اتبعي السهم. المصعد الشرقي يصل إلى كل الطوابق.'));
     if(id&&plan.passage.passable&&((stepBefore==='vaultShelf'&&id==='library')||(stepBefore==='storyShelf'&&id==='archive'))){
       msg(tr('Through the stars and along the pink runner.','مرّي بين النجمات واتبعي السجادة الوردية.'));
     }else if(id)msg(tr('Follow the arrow. The east lift serves every floor.','اتبعي السهم. المصعد الشرقي لكل الطوابق.'));
@@ -270,6 +277,7 @@ export function journal(p,book,car,controls,plan,root=document) {
         data.lightEffects=!data.lightEffects;save();draw();
       });
       effects.setAttribute('aria-pressed',String(data.lightEffects));
+      button(tr('Sound and motion','الصوت والحركة'),()=>show('comfort'));
       const ix=forecasts.findIndex(([key])=>key===controls.forecast);
       button(tr('Weather','الطقس')+' · '+tr(...forecasts[ix].slice(1)),()=>{
         controls.forecast=forecasts[(ix+1)%forecasts.length][0];draw();
@@ -286,6 +294,8 @@ export function journal(p,book,car,controls,plan,root=document) {
       if(data.charm)line('✿ School petal · Charm '+(held?'in hand':roof?'on the roof':'in my suite'),
         '✿ بتلة المدرسة · التعليقة '+(held?'معي':roof?'على السطح':'في جناحي'));
       if(trail)button(tr('Stop guiding me','أوقفي الإرشاد'),()=>select(''));
+    } else if(step==='comfort'){
+      comfortPanel({audio:controls.audio,data,tr,h,button,explain,save,draw,show,editor,systemStill:controls.systemStill});
     } else if(step==='seasons'){
       seasonalPanel({data:data.season,v:editor.season,tr,button,grid,h,element,explain,primary,draw,show,save});
     } else if(step==='desk'){

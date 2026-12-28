@@ -1,3 +1,4 @@
+import {comfortSave} from './soundscape.mjs';
 import {seasonalSave} from './season-letters.mjs';
 import {suiteSave} from './suite-plan.mjs';
 import {gateSave} from './gate-plan.mjs';
@@ -28,7 +29,7 @@ function profile(saved={}){
   const archive=restoreArchive(saved.archive);
   const passage=restorePassage(saved.passage,archive.filed);
   return {
-    lightEffects:saved.lightEffects===true,
+    lightEffects:saved.lightEffects===true,comfort:comfortSave(saved.comfort),
     decor:suiteSave(saved.decor),season:seasonalSave(saved.season),
     gate:gateSave(saved.gate),nursery:nurserySave(saved.nursery),
     fitting:fittingSave(saved.fitting),

@@ -41,7 +41,7 @@ try{
   await patch('**/house/main.mjs',src=>src
     .replace('friend.tick(!ui.step','friend.tick(window.holdPet?0:!ui.step')
     .replace('home.rooms.salon.reflect({','if(window.paint)home.rooms.salon.reflect({')
-    .replace('spots.garden=[0,0,35.9];','window.hallTest={p,avatar,sky,ui,book,home,car,cat,camera,renderer,get friend(){return friend}};spots.garden=[0,0,35.9];'));
+    .replace('spots.garden=[0,0,35.9];','window.hallTest={p,avatar,sky,ui,book,home,car,cat,camera,renderer,audio,get friend(){return friend}};spots.garden=[0,0,35.9];'));
   await patch('**/house/visit.mjs',src=>src
     .replace('renderer.render(scene,camera);','if(window.paint)renderer.render(scene,camera);'));
   await page.addInitScript(rain=>{

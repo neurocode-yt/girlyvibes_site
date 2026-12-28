@@ -23,6 +23,7 @@ import {makePlan,createWalker,clamp,spots,rise} from './layout.mjs';
 import {estate} from './estate.mjs';
 import {memories,readSave,near,elevator} from './journey.mjs';
 import {companion} from './kitten.mjs';
+import {soundscape} from './soundscape.mjs';
 import {forecast} from './weather-plan.mjs';
 import {journal} from './journal.mjs';
 
@@ -44,7 +45,14 @@ if(options.get('start')!=='court')Object.assign(p,{z:11.64,y:0,pitch:.049});
 if(options.get('detail')==='low')book.data.lightEffects=true;
 if(['en','ar'].includes(options.get('lang')))book.data.lang=options.get('lang');
 let sensitivity=Number.isFinite(saved.sensitivity)?clamp(saved.sensitivity,35,150)/100:.75;
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const systemMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const reduced={get matches(){return systemMotion.matches||book.data.comfort.still}};
+const audio=soundscape(book.data,link?.state??saved);
+function enableSound(){
+  if((!link||link.state.inHouse)&&ui.step!=='cookbook')audio.start();
+}
+addEventListener('pointerdown',enableSound,true);
+addEventListener('keydown',enableSound,true);
 const home=estate(scene,plan),car=elevator(p,home);
 const actor=new T.Group();scene.add(actor);
 const animate=link?.animate??createCharacter(actor),cat=createKitten();
@@ -88,6 +96,7 @@ function flash(i){
 const lightHour=()=>sunHour(sky.minute,condition());
 const ring=musicPins(link?.state??saved);
 const ui=journal(p,book,car,{
+  audio,get systemStill(){return systemMotion.matches},
   touchArch:e=>home.rooms.arch.touch(camera,e,p),
   host:home.rooms.host,touchBell:e=>home.rooms.host.hits.touch(camera,e,{ring:true}),
   get hour(){return lightHour()},
@@ -152,7 +161,7 @@ addEventListener('blur',release);
 const life=houseLifecycle({
   canvas:renderer.domElement,root,active:()=>!link||link.state.inHouse,
   reset(){if(!link||link.state.inHouse)release();last=0},
-  pause(){if(!link)renderer.setAnimationLoop(null)},
+  pause(){audio.pause();if(!link)renderer.setAnimationLoop(null)},
   resume(){if(!link)renderer.setAnimationLoop(now=>draw(now))},
   redraw(){
     home.rooms.creative.loft.invalidate();home.rooms.salon.invalidate();
@@ -225,6 +234,7 @@ function move(dt) {
   avatar.gait=damp(avatar.gait,smoothstep(avatar.speed/.92,0,2.4),16,dt);
   avatar.dash=damp(avatar.dash,smoothstep(avatar.speed/.92,3.3,6.4),10,dt);
   avatar.stride+=distance*pi/(.79+.55*avatar.dash);
+  audio.step(p,distance,avatar.dash);
   if(distance>.08*dt){
     const turn=Math.atan2(p.x-x,p.z-z)-avatar.facing;
     avatar.facing+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-14*dt));
@@ -384,6 +394,7 @@ function draw(now,frameTime) {
   if(home.rooms.salon.update(dt,state,ui.step,ui.editor.salon,reduced.matches,p))ui.refresh();
   home.rooms.post.update(dt,state,ui.step,ui.editor.mail,reduced.matches);
   home.rooms.pantry.update(dt,ui.step==='pantry'?ui.editor:null,state.pantry,reduced.matches);
+  audio.update(p,open,home.rooms.pantry.windows[0].sash.rotation.y,condition());
   const studying=ui.step==='tools';
   home.rooms.study.update(state.study,dt,studying&&ui.editor.drawer,studying,reduced.matches);
   home.rooms.bedding(state.bedding,state.grotto.dim);
@@ -473,7 +484,7 @@ if(link){
         'البهو أمامك · المنحدر على اليسار'),4200,true);
     },
     exit(s){
-      skyChoice='auto';home.rooms.weather.paws.trail.clear();
+      audio.pause();skyChoice='auto';home.rooms.weather.paws.trail.clear();
       drag=null;cat.root.visible=false;
       Object.assign(s,{firstPerson:eye,facing:avatar.facing,stride:avatar.stride,time});
     },
