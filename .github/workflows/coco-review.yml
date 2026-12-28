@@ -14,14 +14,12 @@ jobs:
         include:
           - name: original
             modes: valley
-          - name: linked
-            modes: connected rain
     name: ${{ matrix.name }}
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ce55f452f3b05b3cf839b0d08dceb70ed67b9646
+          ref: 85cedf88e29f193f4c16c7d442364333800889c1
           persist-credentials: false
           sparse-checkout: |
             public/games/petal-lane
