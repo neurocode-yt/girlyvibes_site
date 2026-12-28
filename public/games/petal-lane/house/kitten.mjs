@@ -11,9 +11,33 @@ export function companion(p,adopted=false){
     Object.assign(at,{x,y,z});queue=[];trail=0;
   }
   if(adopted)reset(p.x+.68,p.y,p.z+.51);
+  // Only the original bridge perch has a clear metre on every side.
+  // Keep the interaction anchored there while the kitten steps out of
+  // the walking line. A parked pet elsewhere stays exactly where left.
+  let greeting=!adopted&&f===1&&x===-3.4&&z===-4.5,side=null;
+  function greet(dt,still){
+    const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz);
+    if(p.floor!==f||d>1.94)side=null;
+    else if(!side&&d<1.66){
+      const sign=dz<0||!dz&&dx<0?-1:1;
+      side=d>.01?[-sign*dz/d*.95,sign*dx/d*.95]:[0,.95];
+    }
+    let tx=x+(side?.[0]||0),tz=z+(side?.[1]||0);
+    // If the visitor turns back toward her, step around the same perch.
+    if(side&&Math.hypot(p.x-tx,p.z-tz)<.82){
+      const length=Math.max(.001,d);
+      side=side[0]*dz-side[1]*dx<0?[-dz/length*.95,dx/length*.95]:[dz/length*.95,-dx/length*.95];
+      tx=x+side[0];tz=z+side[1];
+    }
+    const ax=tx-at.x,az=tz-at.z,far=Math.hypot(ax,az);
+    if(far<.001)return 0;
+    const n=still?far:Math.min(far,dt*4.2);
+    at.x+=ax*n/far;at.z+=az*n/far;
+    return still?0:n;
+  }
   function toggle(){
     if(p.flight)return;
-    following=!following;
+    greeting=false;following=!following;
     if(!following){
       reset(at.x,at.y,at.z);
       spots.guest[0]=Math.round(at.y/rise);
@@ -22,7 +46,7 @@ export function companion(p,adopted=false){
   }
   let visit=null,idle=0;
   function tick(dt,riding,bed=false,still=false){
-    let step=0;
+    let step=greeting&&dt>0?greet(dt,still):0;
     if(following){
       if(riding&&Math.abs(p.z-lift.z)<.2){
         // The kitten rides on the same physical platform for the vertical leg.

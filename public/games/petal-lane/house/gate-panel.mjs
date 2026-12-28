@@ -12,6 +12,16 @@ export function gatePanel({s,v,tr,h,line,primary,grid,button,explain,draw,save,c
     };
   }
   const back=()=>button(tr('Back to the gate','العودة إلى البوابة'),go('gate'));
+  if(v.view==='castle'||v.view==='entrance'){
+    const far=v.view==='castle';
+    h('The castle crest','شعار القصر');
+    line('Turn the bronze bow at the gate or tap the bow above the doors.','أديري الفيونكة البرونزية عند البوابة أو المسِي الفيونكة فوق البابين.');
+    const turn=act('bow');actions.entry=turn;
+    primary(...(s.bow?['Turn the bow back','أعيدي الفيونكة']:['Light the crest','أضيئي الشعار']),turn);
+    button(far?tr('Closer to the doors','اقتربي من البابين'):tr('See the castle','شاهدي القصر'),go(far?'entrance':'castle'));
+    if(s.bow)explain('The heart is lit.','أضاء القلب.');
+    back();return;
+  }
   if(v.view==='window'||v.view==='peek'){
     if(v.view==='window'){
       h('A wave from upstairs','تحية من النافذة');
@@ -62,6 +72,7 @@ export function gatePanel({s,v,tr,h,line,primary,grid,button,explain,draw,save,c
   else if(v.ring)explain('Someone upstairs heard the bell.','سمع أحدهم الجرس في الأعلى.');
   else if(s.bow)explain('The bow points to the bike stand.','تشير الفيونكة إلى حامل الدراجة.');
   primary('Visit the bike stand','اذهبي إلى حامل الدراجة',go('bike'));
+  button(tr('See the castle','شاهدي القصر'),go('castle'));
   button(tr('Choose a lantern','اختاري فانوسًا'),go('lanterns'));
   button(tr('Keep walking','تابعي السير'),leave);
 }

@@ -29,15 +29,16 @@ import {journal} from './journal.mjs';
 
 // Both the direct hall URL and the garden use this controller. In the valley
 // the caller owns the renderer, clock, input state, avatar and animation loop.
-export function startHouse(link=null){
+export function startHouse(link=null,measure=null,trial=null,store=null){
 const root=link?.root??document;
 const $=id=>root.getElementById(id);
 const canvas=$('view'),stick=$('stick');
 const T=THREE,pi=Math.PI;
 const renderer=link?.renderer??new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+const sample=measure?.(renderer,()=>release(),!!store);
 const scene=link?.stage??new T.Scene(),camera=new T.PerspectiveCamera(55,1,.045,190);
 const plan=makePlan(!!link),walker=createWalker(plan),p=walker.body;
-const saved=readSave('petal-lane.street.v1'),sky=link?.state.sky??ValleyClock.restore(saved.sky),book=memories();
+const saved=readSave('petal-lane.street.v1',store),sky=link?.state.sky??ValleyClock.restore(saved.sky),book=memories(store);
 const options=new URLSearchParams(location.search);
 let skyChoice=forecast(options.get('weather'));
 const condition=()=>skyChoice==='auto'?ValleyClock.condition(sky):skyChoice;
@@ -59,7 +60,7 @@ const animate=link?.animate??createCharacter(actor),cat=createKitten();
 scene.add(cat.root);
 cat.root.position.set(spots.guest[1],rise+.04,spots.guest[2]);
 cat.root.scale.setScalar(1.24);
-const petSave=readSave('petal-lane.companion.v1');
+const petSave=readSave('petal-lane.companion.v1',store);
 let petName=petSave.name;
 let adopted=typeof petSave.name==='string'&&!!petSave.name;
 if(adopted)cat.dress(petSave.worn);
@@ -146,7 +147,7 @@ $('eyes').setAttribute('aria-keyshortcuts','C');
 const keys=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',
   'KeyQ','KeyR','KeyE','KeyC','KeyF','KeyH','KeyM','ShiftLeft','ShiftRight','PageUp','PageDown'];
 addEventListener('keydown',e=>{
-  if(life.blocked()||link&&!link.state.inHouse)return;
+  if(life.blocked()||sample?.open||trial?.paused||link&&!link.state.inHouse)return;
   if(e.altKey||e.ctrlKey||e.metaKey||ui.step||car.active||!keys.includes(e.code))return;
   e.preventDefault();
   if(!e.repeat&&e.code==='KeyE')ui.interact();
@@ -357,7 +358,8 @@ function view(dt) {
 }
 function draw(now,frameTime) {
   if(life.blocked())return;
-  if(ui.step==='cookbook'){
+  if(ui.step==='cookbook'||sample?.open||trial?.paused){
+    sample?.pause();
     // Keep the valley and WebGL scene still behind the full-screen book.
     last=0;return;
   }
@@ -462,7 +464,9 @@ function draw(now,frameTime) {
     camera.position.add(scene.position);
     link.render(camera,viewer,ui.step,dt,previewHour,state.lightEffects,home.rooms.weather.covered,skyChoice);
   }else renderer.render(scene,camera);
+  sample?.frame(state.lightEffects,reduced.matches,condition(),eye);
   if(ui.step==='postcard'||ui.step==='print')ui.capture(renderer.domElement,frameBounds);
+  trial?.frame();
 }
 if(link){
   spots.garden=[0,0,35.9];
@@ -500,6 +504,8 @@ if(link){
     },
   };
 }
+trial?.attach({p,car,book,ui,release});
 draw(performance.now());$('loading').hidden=true;$('hud').hidden=false;
-ui.help();if(!life.blocked())renderer.setAnimationLoop(now=>draw(now));
+if(!trial)ui.help();
+if(!life.blocked())renderer.setAnimationLoop(now=>draw(now));
 }

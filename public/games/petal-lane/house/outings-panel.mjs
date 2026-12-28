@@ -1,4 +1,5 @@
 import {openProgram,playbill} from './playbill.mjs';
+import {visitors,guestAt,tableGreeting} from './cafe-friends.mjs';
 import {keepRecipe} from './festive-plan.mjs';
 import {theatreAction,mix,orders,delivery,mismatch,labels} from './outings-plan.mjs';
 import {heldItem} from './placement.mjs';
@@ -82,7 +83,7 @@ export function outingsPanel(ctx){
   const stop=tr(...labels[target]);
   const guide=()=>primary('Walk to '+labels[target][0],'اذهبي إلى '+labels[target][1],()=>go(target));
   const change=(id,i,after)=>action(id+(i??''),()=>{if(mix(s,id,i))after?.()});
-  const card=()=>element('p',[stop,cups[o.cup],teas[o.tea],pearls[o.pearls]].join(' · '),page,'order-slip');
+  const card=()=>element('p',[tr(...visitors[s.order].name),stop,cups[o.cup],teas[o.tea],pearls[o.pearls]].join(' · '),page,'order-slip');
   function recipe(){
     if(data.recipe===s.order){
       primary('Find my desk','إلى مكتبي',()=>go('suite'));
@@ -92,9 +93,11 @@ export function outingsPanel(ctx){
     }
   }
   if(step!=='cafe'){
+    const i=guestAt(Number(step.at(-1))),guest=visitors[i];
+    const name=tr(...guest.name);
     if(s.served&&step===target){
       recipe();
-      explain('Served! Your sealed cup is on the saucer.','تم التقديم! كوبكِ المختوم على الصحن.');
+      explain(...tableGreeting(i));
     }else if(s.carry){
       card();
       if(step===target)primary('Serve on the saucer','قدّمي الكوب على الصحن',v.actions.serve=()=>{mix(s,'serve',o.table);save();draw()});
@@ -103,6 +106,9 @@ export function outingsPanel(ctx){
         guide();
       }
     }else line('The striped awning marks the boba counter.','اتّجهي إلى المظلّة المخطّطة لتحضير مشروب البوبا.');
+    const wave=v.actions.wave=()=>{v.wave=1;v.greeted=true;draw()};
+    button(tr('Wave to '+name,'لوّحي ل'+name),wave);
+    if(v.greeted)line(...guest.hello).setAttribute('role','status');
     button(tr('Find the café','أرشديني إلى المقهى'),()=>go('cafe'));
     button(tr('Done','تم'),leave);return;
   }

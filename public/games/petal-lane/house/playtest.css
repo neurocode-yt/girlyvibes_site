@@ -1,0 +1,23 @@
+/* Loaded only on the standalone test links. */
+.test-tab{position:absolute;top:40%;left:var(--edge);padding:8px;font-size:14px;
+  border:2px solid #ffe2a3;background:#542f50;color:#fff7df;min-width:52px;line-height:1.15}
+.test-sheet{max-width:calc(100vw - 2 * var(--edge));text-align:start;scroll-padding-block:70px 12px}
+.test-sheet header{position:sticky;top:-1px;padding:5px 0;z-index:1;background:#fffaef}
+.test-sheet h1{margin:0}
+.test-body,.test-tasks,.test-tasks li{display:grid;gap:10px}
+.test-body{overflow-wrap:anywhere}
+.test-tasks,.test-readings{margin:0;padding:0}
+.test-tasks li{gap:6px;padding:11px 13px;border-inline-start:4px solid #c27762;background:#fff2da;border-radius:10px}
+.test-tasks li:nth-child(2){border-color:#714398}
+.test-tasks li:nth-child(3){border-color:#277b66}
+.test-tasks button{padding:7px 10px;min-height:44px}
+.test-tasks button[aria-pressed=true]{background:#69334c;color:white}
+.test-done{color:#215c49}
+.test-readings{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:.92rem;gap:1px}
+.test-readings dt,.test-readings dd{margin:0;background:#fff1db;padding:6px}
+.test-readings dd{text-align:end;font-variant-numeric:tabular-nums;color:#832448}
+.test-body textarea{width:100%;padding:8px;background:#fffdf4;color:#4b2841;user-select:text;-webkit-user-select:text;font:16px monospace}
+.test-body .note[hidden]{display:none}
+@media(max-height:430px){
+  .test-tab{top:calc(50% - 20px)}
+}

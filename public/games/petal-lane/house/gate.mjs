@@ -9,6 +9,20 @@ export function roseGate(k,connected){
   const part=(p,...args)=>{let g;inGroup(p,()=>g=group(...args));return g};
   const gate=group(0,-.96,37),hits=hotSpots();
   const panel=part(gate,-4.72,0,.52),crest=part(panel,0,2.58,.22);
+  // The bronze control at the gate and the full-size crest turn together.
+  const entry=group(0,4.83,17.98),gem=group(0,4.83,18.37);
+  inGroup(entry,()=>{
+    bow(0,0,0,1.84,velvet);
+    for(const s of [-1,1]){
+      beam(.21*s,.06,.18,.88*s,.296,.18,.034,gold);
+      pearl(.9*s,.304,.18,.084,brass);
+    }
+    hits.add(entry,'entry',0,0,.26,1.04);
+  });
+  inGroup(gem,()=>{
+    hoop(0,0,0,.28,brass);
+    k.use('heart',0,.04,.093,.31,.31,.31,0xffefa6,0,0,0,'light');
+  });
   const handle=part(panel,-.35,1.07,.22),bell=part(panel,.92,2.08,.24);
   const shutter=part(panel,0,1.78,.132),arrow=part(panel,.23,2.17,.193);
   // This small panel sits outside the walkable opening of the arch.
@@ -124,6 +138,7 @@ export function roseGate(k,connected){
     lever=approach(lever,s.stand);flip=approach(flip,s.pouch);
     handle.rotation.z=.68*ease(pull);shutter.position.x=.434*ease(pull);
     shutter.scale.setScalar(1-.7*ease(pull));
+    entry.rotation.z=-.37*ease(turn);gem.visible=s.bow;
     crest.rotation.z=-.64*ease(turn);arrow.visible=turn>.62;
     bell.rotation.z=still?0:Math.sin(clock*13.52)*.69*Math.exp(-clock*1.65);
     arm.rotation.z=1.52*(1-ease(lever));lid.rotation.x=-1.87*ease(flip);
@@ -134,6 +149,8 @@ export function roseGate(k,connected){
   }
   function focus(camera,card,v){
     const frames={
+      castle:[[0,15.19,43.6],[0,10.09,18.42],49,27],
+      entrance:[[0,4.02,27.8],[0,4.57,17.68],11.25,10.96],
       gate:[[-4.31,1.04,40.95],[-4.56,.67,37.68],2.57,3.08],
       bike:[[5.61,1.01,43.5],[5.1,-.12,40.48],3.27,2.04],
       peek:[[4.79,1.15,42.17],[4.53,.19,40.74],1.39,1.17],
@@ -142,5 +159,5 @@ export function roseGate(k,connected){
     };
     frameCamera(camera,card,...frames[v.view]);
   }
-  return {update,focus,hits,bell,curtains,arm,lid,ties};
+  return {update,focus,hits,bell,entry,gem,curtains,arm,lid,ties};
 }

@@ -72,6 +72,7 @@ export function elevator(p,home) {
   let ride=null;
   function go(to){
     if(ride||near(p)!=='lift'||to===p.floor||!Number.isInteger(to)||to< -1||to>3)return false;
+    home.stream?.preload(to);
     ride={from:p.floor,to,t:0,x:p.x,z:p.z,car:home.cab.position.y};
     return true;
   }

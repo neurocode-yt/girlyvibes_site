@@ -17,6 +17,8 @@ import {confidenceSalon} from './salon.mjs';
 import {postOffice} from './post-office.mjs';
 import {themes} from './petals.mjs';
 import {seasonalGarland} from './season-garland.mjs';
+import {roomStream} from './room-stream.mjs';
+import {castle} from './castle.mjs';
 import {houseWeather} from './house-weather.mjs';
 import {makePantry} from './pantry.mjs';
 import {atelier,ink} from './atelier.mjs';
@@ -292,12 +294,12 @@ export function estate(scene,plan) {
   }
   for (const side of [-1,1]) {
     for(const x of pots) {
-      shade(side*x,0,7.8,2.32,2.12);
+      kit.contact(side*x,0,7.8,2.32,2.12);
       bouquet(side*x,0,7.8,x===3.88?1:1.21);
     }
     bouquet(side*9,rise,-3.35,1.03);
     for(const z of [-11,1,13]) {
-      bouquet(side*9.45,0,z,.92);shade(side*9.45,0,z,1.85,1.75);
+      bouquet(side*9.45,0,z,.92);kit.contact(side*9.45,0,z,1.85,1.75);
     }
     // Four spires outside the protected rooftop path.
     for(const z of spires) {
@@ -310,7 +312,7 @@ export function estate(scene,plan) {
   inGroup(exterior,()=>{
     for(const side of [-1,1]){
       const x=side*17.85;
-      post(x,6.87,18,2.46,15.52,shell);
+      post(x,6.87,18,2.44,15.52,shell);
       for(const h of [-.42,4.49,9.28,14.08,14.53]){
         post(x,h,18,2.59,.29,cream);
         post(x,h+.174,18,2.63,.075,brass);
@@ -318,24 +320,11 @@ export function estate(scene,plan) {
       for(const y of [.74,5.54,10.34]){
         for(const a of [-1.13,0,1.13])local(x+Math.sin(a)*2.42,y,18+Math.cos(a)*2.42,a,()=>windowBay(1.67,3.03));
       }
-      cone(x,17.87,18,2.94,6.54,roof);
-      for(let i=0;i<8;i++){
-        const a=i*pi/4;
-        beam(x+2.87*Math.sin(a),14.64,18+2.87*Math.cos(a),x,21.13,18,.042,slate);
-      }
       post(x,21.39,18,.048,1.1,brass);pearl(x,21.91,18,.19,gold);
       for(const pos of [3.28,9.49,14.84]){
         for(const y of [0,rise,rise*2])column(side*pos,y,17.31,4.8,.27);
       }
-      // Slate mansard behind the balcony.
-      box(side*9.48,15.16,17.79,1.85,.24,2.73,roof,.83);
       box(side*15.1,15.16,17.79,1.2,.24,2.73,roof,.83);
-      for(const base of [9.34]){
-        const xx=side*base;
-        box(xx,15.15,18.04,1.58,1.48,1.12,shell);
-        local(xx,14.55,18.61,0,()=>windowBay(1.04,1.21));
-        cone(xx,16.28,18.06,1.25,1.09,roof);
-      }
       for(const y of [4.76,9.57,14.35]){
         box(side*12.4,y,17.22,17.76,.14,.44,cream);
         box(side*12.4,y-.14,17.22,17.76,.062,.46,gold);
@@ -431,7 +420,9 @@ export function estate(scene,plan) {
   rooms.winter=winterGarden(kit,floors,rise);
   rooms.creative=creativeRooms(kit,interiors,rise);
   rooms.passage=buildPassage(kit,interiors,rise,plan);
-  rooms.salon=confidenceSalon(kit,interiors[2],rise);
+  // Keep the mirror trim and ballroom columns with the shell. A few
+  // samples on those edges are visible at oblique court angles.
+  rooms.salon=confidenceSalon(kit,floors[2],rise);
   rooms.post=postOffice(kit,interiors[2],rise);
   rooms.weather=weatherKit;
   rooms.pantry=makePantry(kit,interiors[1],weatherKit.wet);
@@ -440,16 +431,19 @@ export function estate(scene,plan) {
   rooms.projector=starProjector(kit,floors,rise,roofWalk.scope);
   rooms.gate=roseGate(kit,plan.connected);
   rooms.nursery=nursery(kit,interiors[3],rise);
-  rooms.festive=festiveRooms(kit,interiors,rise,plan);
+  const festiveLevels=interiors.slice();festiveLevels[1]=floors[1];
+  rooms.festive=festiveRooms(kit,festiveLevels,rise,plan);
   rooms.outings=outingsRooms(kit,interiors[0],rise);
   rooms.decor=suiteFurniture(kit,interiors[3],rise);
   rooms.signs=signRooms(kit,floors,rise);
+  rooms.castle=castle(kit,exterior,windowBay);
   rooms.season=seasonalGarland(kit,interiors[1]);
   rooms.host=makeHost(kit,interiors[1]);
   rooms.arch=serviceArch(kit,interiors[1]);
   rooms.cycle=houseLight(kit,rise,medallion,sun,ambient,chandelierLight);
-  kit.finish();
-  return {cab, doors, gates, petals, rooms, roofWalk, update(p,time,open,mask,day,selected=-1,previewHour=null,minute=980,weather='clear',light=false){
+  const stream=roomStream(interiors);
+  kit.finish(stream.stage);
+  return {stream,cab, doors, gates, petals, rooms, roofWalk, update(p,time,open,mask,day,selected=-1,previewHour=null,minute=980,weather='clear',light=false){
     setting.visible=selected>=0;
     if(setting.visible){
       const angle=selected*pi/4,rad=2.09*244/512;
@@ -462,9 +456,9 @@ export function estate(scene,plan) {
       const f=i-1;
       floors[i].visible=(f===-1&&p.y<=0&&p.x< -11&&plan.passage.angle>0)||(setting.visible&&f===1)||!inside||f>=low&&f<=high||
         (p.y<=rise&&f===0)||(p.y>=0&&p.y<=rise&&f===1);
-      interiors[i].visible=floors[i].visible&&(f===3||p.z<22||p.y>0);
       slabs[i].visible=floors[i].visible||f===high+1||f===2&&p.y<=rise;
     }
+    stream.update(p,floors,open);
     for(const {g,s} of stairGroups)g.visible=s.central?p.y<=rise:
       s.level>=low-1&&s.level<=high;
     for(const {pivot,side,level} of doors)pivot.rotation.y=level===p.floor?side*open*doorAngle:0;

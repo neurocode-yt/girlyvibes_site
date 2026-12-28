@@ -1,13 +1,16 @@
 // Start python3 -m http.server 4173 --bind 127.0.0.1 --directory public.
 // With Playwright and Chromium installed, run node scripts/check_maryam_chromium.mjs.
+// Pass --trial to rehearse the temporary three-task walk.
 // Pass --play for the swallow or --links for isolated screening fixtures.
 // Pass --reading for the library card drawer, search, bookmarks and object trails.
+// Pass --first-visit for a fresh save, the kitten, the tray upstairs and the telescope.
 // Pass --access to exercise the shared dialog shell and all exit controls.
 // Use --serve with a full-site server to check the existing cooking game.
 // Pass --day for the full light cycle, shutters and roof lamps.
 // Pass --host to meet Maryam at each stop and test the desk bell.
 // Pass --suite for the working tap, shelf and saved furniture.
 // Pass --doors for thirty round trips with the tray and companion.
+// Pass --alternate to walk from the signs to each activity and other exit.
 // Pass --rewards to earn all eight petals with a new guest.
 // Pass --recovery for reloads, graphics recovery and lighter effects.
 // Pass --directory or --nursery for the paper map or both kitten visits.
@@ -87,7 +90,7 @@ try{
       .replace("  animate(pose);","  animate(pose);window.checkRoute?.();")
       .replace('draw(performance.now());',`
         window.walkTest={
-          p,ui,book,car,avatar,home,friend,cat,sky,camera,plan,walker,audio,reduced,
+          p,ui,book,car,avatar,home,friend,cat,sky,camera,plan,walker,audio,reduced,scene,renderer,
           tick(n=1){for(let i=0;i<n;i++)draw(100,.05)},
           to(x,z){
             const d=Math.hypot(x-p.x,z-p.z),n=Math.ceil(d/.22);
@@ -127,7 +130,8 @@ try{
   const size=async(width,height)=>{await page.setViewportSize({width,height});await tick(2)};
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('petal-lane.maryam-house.v1')));
   // Simulate a returning visitor once. Never reseed saves on reload.
-  await page.addInitScript(()=>{
+  const firstVisit=process.argv.includes('--first-visit');
+  if(!firstVisit)await page.addInitScript(()=>{
     if(window.top!==window||sessionStorage.getItem('seeded'))return;
     sessionStorage.setItem('seeded','yes');
     localStorage.setItem('petal-lane.street.v1',JSON.stringify({style:{look:'mint',hat:'ears'}}));
@@ -137,9 +141,13 @@ try{
   await page.goto('http://127.0.0.1:4173/games/petal-lane/house/');await ready();
   const shared=()=>page.evaluate(()=>['petal-lane.street.v1','petal-lane.companion.v1'].map(k=>localStorage.getItem(k)));
   const original=await shared();
-  assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),1);
+  if(!firstVisit)assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),1);
   const ctx={page,tick,shot,walk,use,click,close,lift,size,ready,saved};
-  if(links||process.argv.includes('--play')){
+  if(process.argv.includes('--trial')){
+    const {rehearseTrial}=await import('./check_maryam_trial.mjs');
+    await rehearseTrial(ctx);
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(links||process.argv.includes('--play')){
     const {checkScreening}=await import('./check_maryam_screening.mjs');
     await checkScreening(ctx,links);
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
@@ -147,9 +155,18 @@ try{
     const {checkReading}=await import('./check_maryam_reading.mjs');
     await checkReading(ctx);
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(firstVisit){
+    const {checkFirstVisit}=await import('./check_maryam_first_visit.mjs');
+    assert.deepEqual(original,[null,null]);
+    await checkFirstVisit(ctx);
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
   }else if(process.argv.includes('--access')){
     const {checkAccess}=await import('./check_maryam_access.mjs');
     await checkAccess(ctx);
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--stream')){
+    const {checkStream}=await import('./check_maryam_stream.mjs');
+    await checkStream(ctx);
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
   }else if(process.argv.includes('--comfort')){
     const {checkComfort}=await import('./check_maryam_comfort.mjs');
@@ -179,9 +196,9 @@ try{
     const {checkSuite}=await import('./check_maryam_suite.mjs');
     await checkSuite(ctx);
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
-  }else if(process.argv.includes('--doors')){
+  }else if(process.argv.includes('--doors')||process.argv.includes('--alternate')){
     const {checkDoors}=await import('./check_maryam_doors.mjs');
-    await checkDoors(ctx);
+    await checkDoors(ctx,process.argv.includes('--alternate'));
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
   }else if(process.argv.includes('--rewards')){
     const {checkRewards}=await import('./check_maryam_rewards.mjs');

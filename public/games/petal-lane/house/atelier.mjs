@@ -61,12 +61,15 @@ export function atelier(scene) {
     m.position.set(x,y,z);m.rotation.set(rx,ry,rz,'YXZ');m.updateMatrix();
     m.applyMatrix4(transform);parent.add(m);return m;
   }
-  function finish() {
+  function finish(stage) {
     const temp=new T.Color();
     for(const {instances,type,material,parent} of batches.values()) {
-      const m=new T.InstancedMesh(geo[type],finishes[material],instances.length);
-      instances.forEach(([matrix,c],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,temp.set(c))});
-      m.computeBoundingSphere();parent.add(m);
+      const build=()=>{
+        const m=new T.InstancedMesh(geo[type],finishes[material],instances.length);
+        instances.forEach(([matrix,c],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,temp.set(c))});
+        m.computeBoundingSphere();parent.add(m);
+      };
+      if(stage)stage(parent,build);else build();
     }
     batches.clear();
   }
@@ -82,6 +85,7 @@ export function atelier(scene) {
   const ao=radial('81,26,49',.43), lit=radial('255,178,91',.56,true);
   finishes.contact=ao;
   finishes.rose=radial('255,130,99',.25,true);
+  function contact(x,y,z,w,d){use('film',x,y+.013,z,w,d,1,0xffffff,-pi/2,0,0,'contact')}
   function shade(x,y,z,w,d) {return mesh(new T.PlaneGeometry(w,d),ao,x,y+.013,z,-pi/2)}
   function glow(x,y,z,r) {return mesh(new T.PlaneGeometry(r,r),lit,x,y,z)}
   function bloom(x,y,z,r,c=pink) {
@@ -146,5 +150,5 @@ export function atelier(scene) {
     use('drop',x,y-.45*s,z,.09*s,.15*s,.09*s,gold);
   }
   return {random,group,inGroup,local,use,box,ball,post,cone,hoop,heart,pearl,beam,path,mesh,
-    finishes,finish,shade,glow,bloom,bouquet,spindle,rail,column,arch,bow,light};
+    finishes,finish,contact,shade,glow,bloom,bouquet,spindle,rail,column,arch,bow,light};
 }

@@ -53,7 +53,21 @@
       loading.append(retry);
     }
     const slow=setTimeout(()=>offerRetry('Still loading… · لا يزال التحميل جاريًا…'),18000);
-    import('./main.mjs').then(module=>module.startHouse()).catch(error=>{
+    const options=new URLSearchParams(location.search),mode=options.get('check');
+    const isolated=mode==='walk'||mode==='phone';
+    const stats=mode==='phone'||!isolated&&options.get('measure')==='1';
+    if(isolated||stats){
+      const style=document.createElement('link');
+      style.rel='stylesheet';style.href='./playtest.css';document.head.append(style);
+    }
+    Promise.all([
+      import('./main.mjs'),
+      stats?import('./device-check.mjs'):null,
+      isolated?import('./playtest-plan.mjs'):null,
+      mode==='walk'?import('./playtest.mjs'):null,
+    ]).then(([game,device,plan,walk])=>{
+      game.startHouse(null,device?.measure,walk?.firstVisit(),plan?.temporaryStore());
+    }).catch(error=>{
       console.error(error);
       offerRetry(navigator.onLine?'Could not start 3D · تعذّر تشغيل اللعبة':'Reconnect and try again · تحقّقي من الاتصال ثم حاولي مجددًا');
     }).finally(()=>clearTimeout(slow));
