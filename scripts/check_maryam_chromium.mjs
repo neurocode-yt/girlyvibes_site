@@ -1,5 +1,6 @@
 // Start python3 -m http.server 4173 --bind 127.0.0.1 --directory public.
 // With Playwright and Chromium installed, run node scripts/check_maryam_chromium.mjs.
+// Pass --subjects for the book cart, subject wheel and three paper models.
 // Pass --trial to rehearse the temporary three-task walk.
 // Pass --play for the swallow or --links for isolated screening fixtures.
 // Pass --reading for the library card drawer, search, bookmarks and object trails.
@@ -143,7 +144,11 @@ try{
   const original=await shared();
   if(!firstVisit)assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),1);
   const ctx={page,tick,shot,walk,use,click,close,lift,size,ready,saved};
-  if(process.argv.includes('--trial')){
+  if(process.argv.includes('--subjects')){
+    const {checkSubjects}=await import('./check_maryam_subjects.mjs');
+    await checkSubjects(ctx);
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--trial')){
     const {rehearseTrial}=await import('./check_maryam_trial.mjs');
     await rehearseTrial(ctx);
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);

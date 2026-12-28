@@ -1,6 +1,6 @@
 import {destinations,byRoom} from './floorplan.mjs';
 import {themes,tint} from './petals.mjs';
-import {collection,featured,videoLink,runtime,cardsOnStand} from './reading-plan.mjs';
+import {collection,featured,lengths,videoLink,runtime,cardsOnStand} from './reading-plan.mjs';
 
 const rooms=destinations.filter(d=>collection.some(c=>c.room===d.id));
 const number=d=>String(d.number).padStart(2,'0');
@@ -91,7 +91,7 @@ export function drawerPanel(ctx,r){
   choice('theme',tr('All themes','كلّ المواضيع'),themes.map(([en,ar],i)=>[i,tr(en,ar)]));
   choice('length',tr('Any length','كلّ المدد'),[
     ['quick',tr('Up to 2 min','حتى دقيقتين')],['short',tr('Over 2 to 10 min','أكثر من دقيقتين حتى ١٠ دقائق')],['long',tr('Over 10 min','أكثر من ١٠ دقائق')],
-  ]);
+  ].filter(([key])=>lengths.has(key)));
   const switches=grid();
   const saved=button(tr('Bookmarks','العلامات')+' · '+data.reading.length,()=>{
     v.saved=!v.saved;v.offset=0;show();

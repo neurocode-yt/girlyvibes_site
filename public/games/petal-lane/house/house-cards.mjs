@@ -147,4 +147,12 @@ room('sundial',[
   ['drawer',6,2,'The sealed drawer','الدرج المختوم','Line up the marker and look for a drawer under the dial.','اضبطي المؤشّر وابحثي عن درج تحت المزولة.'],
   ['model',0,2,'Sunlight in the rain','شمس تحت المطر','Try the little model when clouds hide the sun.','جرّبي النموذج الصغير حين تحجب الغيوم الشمس.'],
 ]);
+// Additional drawer entries leave the three featured story cards in place.
+for(const [subject,id,en,ar,focus,hint] of [
+  [0,'quarters','Three pink quarters','ثلاثة أرباع وردية','Choose Fractions on the subject wheel. Turn three equal parts of a circle pink.','اختاري الكسور على عجلة المواد ولوّني ثلاثة أجزاء متساوية من دائرة بالوردي.'],
+  [1,'pollen','A bee on a mission','نحلة في مهمة','Choose Plants on the subject wheel. Carry pollen from one paper flower to another.','اختاري النباتات على عجلة المواد وانقلي حبوب اللقاح من زهرة ورقية إلى أخرى.'],
+  [2,'spring','From spring to sea','من النبع إلى البحر','Choose Geography on the subject wheel. Trace the little boat’s journey downstream.','اختاري الجغرافيا على عجلة المواد وتتبّعي رحلة القارب الصغير مع مجرى النهر.'],
+]){
+  cards.push({id:'house-'+id,room:'library',target:'subjects',subject,theme:0,seconds:120,title:[en,ar],focus:[focus,hint]});
+}
 export const activities=cards;

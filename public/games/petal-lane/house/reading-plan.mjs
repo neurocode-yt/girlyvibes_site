@@ -32,12 +32,14 @@ const index=new Map(collection.map(c=>{
   const room=byRoom[c.room];
   return [c,fold([...c.title,...c.focus,c.original||'',room.en,room.ar,...themes[c.theme].slice(0,2)].join(' '))];
 }));
+export const timeGroup=c=>c.seconds<=120?'quick':c.seconds<=600?'short':'long';
+export const lengths=new Set(collection.map(timeGroup));
 export function matches(drawer,kept){
   const query=fold(drawer.query),words=query.split(' ');
   const found=collection.filter(c=>(!drawer.room||drawer.room===c.room)&&
     (drawer.theme===''||Number(drawer.theme)===c.theme)&&
     (!drawer.saved||kept.includes(c.id))&&
-    (!drawer.length||(drawer.length==='quick'?c.seconds<=120:drawer.length==='short'?c.seconds>120&&c.seconds<=600:c.seconds>600))&&
+    (!drawer.length||drawer.length===timeGroup(c))&&
     words.every(w=>index.get(c).includes(w)));
   if(!query)return found;
   // A full title should lead the list even if scattered matches in other

@@ -1,3 +1,4 @@
+import {bookCart} from './book-cart.mjs';
 import {cardDrawer} from './card-drawer.mjs';
 import {ink} from './atelier.mjs';
 import {spots} from './layout.mjs';
@@ -48,7 +49,7 @@ export function storyLibrary(kit,floor){
     let result;inGroup(parent,()=>{result=group(...coords)});return result;
   }
   const root=child(floor,x,0,z);
-  const file=cardDrawer(kit,root);
+  const file=cardDrawer(kit,root),cart=bookCart(kit,root);
   const stand=child(root,0,1.119,1.046);stand.rotation.x=-.78;
   const bell=child(root,.87,1.026,1.115);
   inGroup(root,()=>{
@@ -146,6 +147,7 @@ export function storyLibrary(kit,floor){
   const rest=new T.Vector3(0,0,.092).applyQuaternion(stand.quaternion).add(stand.position);
   let active=null,travel=0,page=0,ring=0,zoom=0,lang,filters,marks;
   function update(dt,r,state,reduced){
+    cart.update(dt,r?.lesson,state.paper,reduced||!r);
     file.update(dt,r?.drawer,state,reduced||!r);
     const ar=state.lang==='ar',next=r?.book;
     const filter=r?[r.topic,r.minutes,r.mood].join('/'):'';
@@ -209,10 +211,19 @@ export function storyLibrary(kit,floor){
     const t=file.zoom;
     at[1]=move(at[1],1.56,t);at[2]=move(at[2],z+3.63,t);
     target[1]=move(target[1],.997,t);target[2]=move(target[2],z+1.81,t);
-    frameCamera(camera,card,at,target,move(move(2.86,.998,zoom),1.615,t),move(move(1.98,.691,zoom),1.14,t));
+    const trip=cart.arrival,lift=cart.open;
+    const center=x+cart.base.position.x+lift*.303;
+    at[0]=target[0]=move(x,center,trip);
+    at[1]=move(at[1],move(1.89,1.834,lift),trip);
+    at[2]=move(at[2],z+move(3.25,2.51,lift),trip);
+    target[1]=move(target[1],move(1.118,1.383,lift),trip);
+    target[2]=move(target[2],z+move(1.071,1.227,lift),trip);
+    const width=move(move(2.86,.998,zoom),1.615,t),height=move(move(1.98,.691,zoom),1.14,t);
+    frameCamera(camera,card,at,target,move(width,move(1.654,.892,lift),trip),move(height,move(1.507,.863,lift),trip));
   }
   // Use the real offset camera, including the connected valley translation.
   function touch(camera,e,r,state){
+    if(r.lesson){cart.touch(camera,e,r.lesson,state.paper);return true}
     const ray=new T.Raycaster();
     camera.updateMatrixWorld();root.updateWorldMatrix(true,true);
     ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-2*e.clientY/innerHeight},camera);
@@ -236,5 +247,5 @@ export function storyLibrary(kit,floor){
     }
     return false;
   }
-  return {update,focus,file,books,spread,flower,bell,front,touch};
+  return {update,focus,cart,file,books,spread,flower,bell,front,touch};
 }

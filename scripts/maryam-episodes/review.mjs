@@ -43,7 +43,7 @@ export function reviewCards(review,inventory){
       counts.changed++;continue;
     }
     check(inventory.mode==='full','A full inventory is needed to publish');
-    cards.push({id:'video-'+row.id,room:action.room,target:action.target,theme:action.theme,
+    cards.push({id:'video-'+row.id,room:action.room,target:action.target,theme:action.theme,subject:action.subject??null,
       original:row.originalTitle,seconds:row.seconds,title:views.map(v=>v.label),focus:views.map(v=>v.focus),
       takeaways:views.map(v=>v.takeaways),question:views.map(v=>v.question),watch:true});
   }

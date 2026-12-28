@@ -1,3 +1,4 @@
+import {restorePaper} from './subject-plan.mjs';
 import {bookmarks} from './reading-plan.mjs';
 import {comfortSave} from './soundscape.mjs';
 import {seasonalSave} from './season-letters.mjs';
@@ -44,7 +45,7 @@ function profile(saved={}){
     archive,
     grotto:restoreGrotto(saved.grotto),
     court:restoreCourt(saved.court),
-    bookmarks:restoreFlowers(saved.bookmarks),reading:bookmarks(saved.reading),
+    paper:restorePaper(saved.paper),bookmarks:restoreFlowers(saved.bookmarks),reading:bookmarks(saved.reading),
     pantry:restorePantry(saved.pantry),
     dish:restoreDish(saved.dish),
     study:restoreStudy(saved.study),
@@ -74,7 +75,7 @@ function tidy(data,id){
   if(id==='salon')data.salon=restoreSalon({pins:data.salon.pins,courage:data.salon.courage});
   if(id==='post')tidyPost(data.post);
   if(id==='archive')data.archive={...restoreArchive(),mark:data.archive.mark};
-  if(id==='library'){data.bookmarks={};data.reading=[]}
+  if(id==='library'){data.bookmarks={};data.reading=[];data.paper=restorePaper()}
   if(id==='gate')data.gate=gateSave();
   if(id==='nursery')data.nursery=nurserySave({square:data.nursery.square});
   if(id==='theatre')data.theatre=theatreSave();

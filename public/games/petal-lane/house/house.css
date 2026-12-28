@@ -259,3 +259,4 @@ dialog.cookbook #page p{grid-area:2/1;padding:12px 22px;background:var(--paper);
 #page :is(.file-card,.file-source,.file-tip,.file-notes){overflow-wrap:anywhere;min-width:0}
 #page .file-source{font-size:.94rem;color:#704554}
 #page .file-search{user-select:text;-webkit-user-select:text}
+#page .paper-tasks button:last-child{grid-column:1/-1}

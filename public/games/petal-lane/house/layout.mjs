@@ -1,3 +1,4 @@
+import {cart,librarySpot,cartSpot} from './subject-plan.mjs';
 import {cameraReach} from './clearance.mjs';
 import {vanity,alcove,guardSuite} from './suite-plan.mjs';
 import {guardDestinations,gallerySpots,guardFurnishings} from './floorplan.mjs';
@@ -33,7 +34,7 @@ export const lift = { x: 15.2, z: -8.5, stop: -5.45 };
 export const spots = {
   ...gallerySpots,
   vanity,alcove,service:[0,19,11.9],
-  gate:gateSpot,nursery:crib,...festiveSpots,...outings,...creativeSpots,...winterSpots,grotto:grottoSpot,swing,pantry,...secretSpots,...salonSpots,...stations,...tables,archive:archiveSpot,library:[0,-15.9,-15.96],
+  gate:gateSpot,nursery:crib,...festiveSpots,...outings,...creativeSpots,...winterSpots,grotto:grottoSpot,swing,pantry,...secretSpots,...salonSpots,...stations,...tables,archive:archiveSpot,library:librarySpot,subjects:cartSpot,
   clock:clockSpot,sundial:dialSpot,
   bridge:[3,0,23.9], lanterns:[3,-11.7,26.54],
   fountain: [0, 6.6, 26], desk: [0, -3.69, 10.7], school: [1, -14.6, 2],
@@ -87,6 +88,8 @@ export function makePlan(connected=false) {
   }
   block(archiveSpot[1],archiveSpot[2]+.52,4.19,2.04,-rise,3.94);
   block(spots.library[1],spots.library[2]+.94,2.45,1.04,0,1.48);
+  // The brass tracks enclose the full sweep, including both wheel stops.
+  block(cartSpot[1],cartSpot[2],cart.width+cart.rest-cart.dock,cart.length,0,1.775);
   block(eastWall-.51,0,1.02,3.76,0,1.19);
   for(const [f,x,z] of Object.values(tables))block(x,z,2.46,1.26,f*rise,1.05,false);
   block(spots.bed[1],spots.bed[2],4.21,4.57,2*rise,4.15);

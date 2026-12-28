@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {activities} from '../public/games/petal-lane/house/house-cards.mjs';
-import {featured,bookmarks,collection,newDrawer,videoLink,matches,cardsOnStand,runtime} from '../public/games/petal-lane/house/reading-plan.mjs';
+import {timeGroup,lengths,featured,bookmarks,collection,newDrawer,videoLink,matches,cardsOnStand,runtime} from '../public/games/petal-lane/house/reading-plan.mjs';
 import {makePlan,createWalker,lift,rise,spots} from '../public/games/petal-lane/house/layout.mjs';
 import {byRoom} from '../public/games/petal-lane/house/floorplan.mjs';
 import {directions} from '../public/games/petal-lane/house/directions.mjs';
@@ -23,8 +23,14 @@ for(const rate of [15,30,60,120])for(const route of ['garden','tower']){
   assert.equal(v.page,'end');
 }
 assert.equal(runtime({original:'fixture',seconds:3909}),'1:05:09');
+assert.deepEqual([1,120,121,600,601].map(seconds=>timeGroup({seconds})),['quick','quick','short','short','long']);
+for(const length of lengths){
+  const rows=matches({...newDrawer(),length},[]);
+  assert(rows.length&&rows.every(c=>timeGroup(c)===length));
+}
 const all=collection.map(c=>c.id);
-assert.equal(activities.length,84);
+assert.equal(activities.length,87);
+assert.deepEqual(activities.filter(c=>c.target==='subjects').map(c=>c.subject),[0,1,2]);
 assert.deepEqual(bookmarks([...all,...all,'not-a-card',3,null,'toString']),all);
 assert.deepEqual(bookmarks({}),[]);
 assert.equal(new Set(all).size,all.length);
@@ -33,7 +39,7 @@ assert.equal(rooms.size,28);
 for(const room of rooms){
   const v={...newDrawer(),room};
   const list=matches(v,[]);
-  assert.equal(list.filter(c=>!c.original).length,3);
+  assert.equal(list.filter(c=>!c.original).length,room==='library'?6:3);
   assert.deepEqual(featured(room),list.slice(0,3));
   assert.equal(cardsOnStand(v,[]),list.length);
   assert.equal(v.shown.length,3);

@@ -1,3 +1,4 @@
+import {turnSubject} from './subject-plan.mjs';
 import {featured} from './reading-plan.mjs';
 import {ideasPanel} from './reading-panel.mjs';
 import {suitePanel} from './suite-panel.mjs';
@@ -75,7 +76,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     clock:tr('Clock Room','غرفة الساعة'),
     sundial:tr('Sundial Court','فناء المزولة'),
     archive:tr('Lost Letters','الرسائل المفقودة'),
-    library:tr('Story Library','مكتبة القصص'),
+    library:tr('Story Library','مكتبة القصص'),subjects:tr('Subject wheel','عجلة المواد'),
     pantry:tr('China cupboard','خزانة الأواني'),
     swing:tr('Rose swing','أرجوحة الورد'),garden:tr('Garden exit','مخرج الحديقة'),bridge:tr('Skybridge','جسر السماء'),lanterns:tr('Lantern garden','حديقة الفوانيس'),
     bed:tr('Canopy bed','السرير الملكي'),desk:tr('Invitation','الدعوة'),guest:tr('Pet the kitten','لاعبي القطة'),suite:tr('My desk','مكتبي'),
@@ -130,6 +131,8 @@ export function journal(p,book,car,controls,plan,root=document) {
     step=rendered='';editor.draft=null;notes='';card.close();restoreFocus();
   }
   function show(id){
+    const atWheel=id==='subjects';
+    if(atWheel)id='library';
     controls.stop();
     if(id==='cookbook')controls.audio.pause();
     if(id==='comfort')editor.hint='';
@@ -148,7 +151,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     editor.dial=id==='sundial'?{open:false,model:false}:null;
     editor.archive=id==='archive'?archiveView(data.archive):null;
     editor.court=id==='fountain'?{detail:'court',ready:false}:null;
-    editor.reader=id==='library'?{}:null;
+    editor.reader=id==='library'?(atWheel?{lesson:{}}:{}):null;
     editor.ideas=id==='ideas'?{room:roomAt(p)?.id||'desk'}:null;
     editor.batch=id==='breakfast'?newBatch():null;
     editor.drawer=editor.door=editor.blocked=false;
@@ -298,7 +301,7 @@ export function journal(p,book,car,controls,plan,root=document) {
         controls.forecast=forecasts[(ix+1)%forecasts.length][0];draw();
       });
       const g=grid();
-      for(const id of ['desk','school','dream','calm','post','mailbox','salon','pins','guest','nursery','gate','suite','alcove','vanity','telescope','fountain','bridge','lanterns','sundial','clock','swing','pantry','service','library','archive','grotto','bed','musicBox','ballroom','wardrobe','braids',...(nextBow(data.ball.bows)<0?[]:['seal'+nextBow(data.ball.bows)]),...Object.keys(outings),...Object.keys(winterSpots),...Object.keys(creativeSpots),...(data.passage.found?['storyShelf','vaultShelf']:[]),...Object.keys(tables)]){
+      for(const id of ['desk','school','dream','calm','post','mailbox','salon','pins','guest','nursery','gate','suite','alcove','vanity','telescope','fountain','bridge','lanterns','sundial','clock','swing','pantry','service','library','subjects','archive','grotto','bed','musicBox','ballroom','wardrobe','braids',...(nextBow(data.ball.bows)<0?[]:['seal'+nextBow(data.ball.bows)]),...Object.keys(outings),...Object.keys(winterSpots),...Object.keys(creativeSpots),...(data.passage.found?['storyShelf','vaultShelf']:[]),...Object.keys(tables)]){
         if(id==='guest'&&controls.friend.following){
           button(title(id),()=>show('guest'),g);continue;
         }
@@ -431,7 +434,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     if(saveIssue)explain('Saving is unavailable. You can still play this session.','الحفظ غير متاح. تقدري تكمّلي اللعب في الجلسة دي.');
     if(step==='cookbook')return; // The embedded game owns its return control.
     const panel=editor.reader?.drawer||editor.roomView?.program||editor.ideas;
-    const section=panel&&(panel.confirm?'watch':panel.selected?.id||panel.page||'list');
+    const section=editor.reader?.lesson?(data.paper.open?'model':'subjects'):panel&&(panel.confirm?'watch':panel.selected?.id||panel.page||'list');
     if(editor.section!==section){
       editor.section=section;
       if(!entering){
@@ -462,6 +465,13 @@ export function journal(p,book,car,controls,plan,root=document) {
     const id=near(p);if(!id)return;
     if(id==='school')round=schoolRound(data);
     if(id==='lanterns')editor.pot=nearestPot(p.x);
+    if(id==='subjects'){
+      if(trail===id)trail='';
+      if(suggestion?.target===id){
+        if(data.paper.subject!==suggestion.subject&&turnSubject(data.paper,suggestion.subject))save();
+        suggestion=null;
+      }
+    }
     show(id);
     if(id===suggestion?.target){
       trail='';
@@ -519,7 +529,8 @@ export function journal(p,book,car,controls,plan,root=document) {
         if(controls.touchClock(e)){save();draw()}
       }else if(step==='sundial'){
         if(controls.touchDial(e,editor.dial)){save();draw()}
-      }else if(step==='library'&&controls.read(e,editor.reader))draw();
+      }else if(editor.reader?.lesson)controls.read(e,editor.reader);
+      else if(step==='library'&&controls.read(e,editor.reader))draw();
       else if(editor.draft?.id==='tray'){controls.positionTray(editor.draft,e);draw()}
       else leave();
     }

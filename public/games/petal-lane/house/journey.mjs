@@ -1,3 +1,4 @@
+import {atCart} from './subject-plan.mjs';
 import {gallerySpots} from './floorplan.mjs';
 import {atGate} from './gate-plan.mjs';
 import {nearCrib} from './nursery-plan.mjs';
@@ -40,6 +41,7 @@ export function schoolRound(data) {
 }
 export function near(p) {
   if(p.flight)return '';
+  if(atCart(p))return 'subjects';
   if(atGate(p))return 'gate';
   if(nearCrib(p))return 'nursery';
   if(atMirrors(p))return 'grotto';
@@ -47,7 +49,7 @@ export function near(p) {
   if(p.floor===3&&roofActivity(p.x,p.z))return roofActivity(p.x,p.z);
   let best='',distance=Infinity;
   for(const [id,[f,x,z]] of Object.entries(spots)){
-    if(Object.hasOwn(gallerySpots,id))continue;
+    if(id==='subjects'||Object.hasOwn(gallerySpots,id))continue;
     if(id==='service'&&(Math.abs(p.x-x)>1.24||Math.abs(p.z-z)>1.92))continue;
     if(id==='vanity'&&(p.z<.1||Math.abs(p.x-x)>1.89))continue;
     if(id==='alcove'&&p.z>16.6)continue;
