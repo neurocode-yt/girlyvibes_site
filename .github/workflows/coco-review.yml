@@ -8,6 +8,19 @@ permissions:
 jobs:
   preview:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: walkthrough
+            modes: default
+          - name: studio
+            modes: style ballroom bows cafe theatre creative
+          - name: garden
+            modes: winter passage grotto constellation post
+          - name: roof
+            modes: sundial clock lights roof
+    name: ${{ matrix.name }}
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -33,7 +46,7 @@ jobs:
           server=$!
           trap 'kill "$server"' EXIT
           status=0
-          for mode in rain rainFP connected landings; do
+          for mode in ${{ matrix.modes }}; do
             echo "Starting $mode"
             export HOUSE_PICTURES=test-results/$mode
             file=chromium
@@ -43,21 +56,10 @@ jobs:
             node "scripts/check_maryam_$file.mjs" "--$mode" || status=1
           done
           exit "$status"
-      - name: Inspect selected gameplay frames
-        if: always()
-        run: |
-          for frame in rain/bridge rain/wall rain/home rain/backOutside rainFP/tray rainFP/bridge rainFP/backOutside; do
-            path="test-results/$frame.jpg"
-            if test -s "$path"; then
-              echo "Frame $frame"
-              base64 -w 3000 "$path"
-              echo "End frame"
-            fi
-          done
       - name: Keep the gameplay frames
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: maryam-house
+          name: maryam-house-${{ matrix.name }}
           path: test-results
           retention-days: 14
