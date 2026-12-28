@@ -70,6 +70,8 @@ export function outingsPanel(ctx){
       button(tr('Turn focus dial','أديري قرص التركيز'),change('dial'),g,'primary');
       line('Focus · '+(s.focus+1)+' of 5','التركيز · '+(s.focus+1)+' من 5');
     }
+    const setting=tr(['Bright','Warm','Night'],['ساطعة','دافئة','ليلية'])[s.lights];
+    button(tr('House lights · ','إضاءة المسرح · ')+setting,change('lights'));
     if(v.sitting){
       button(tr('See my seat','شاهدي مقعدي'),()=>{v.view='seat';draw()});
       button(tr('Stand up','قفي'),leave);

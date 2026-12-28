@@ -2,6 +2,7 @@
 // With Playwright and Chromium installed, run node scripts/check_maryam_chromium.mjs.
 // Pass --subjects for the book cart, subject wheel and three paper models.
 // Pass --trial to rehearse the temporary three-task walk.
+// Pass --direct to operate the house lights and direct a flight.
 // Pass --play for the swallow or --links for isolated screening fixtures.
 // Pass --reading for the library card drawer, search, bookmarks and object trails.
 // Pass --first-visit for a fresh save, the kitten, the tray upstairs and the telescope.
@@ -152,9 +153,9 @@ try{
     const {rehearseTrial}=await import('./check_maryam_trial.mjs');
     await rehearseTrial(ctx);
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
-  }else if(links||process.argv.includes('--play')){
+  }else if(links||process.argv.includes('--play')||process.argv.includes('--direct')){
     const {checkScreening}=await import('./check_maryam_screening.mjs');
-    await checkScreening(ctx,links);
+    await checkScreening(ctx,links,process.argv.includes('--direct'));
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
   }else if(process.argv.includes('--reading')){
     const {checkReading}=await import('./check_maryam_reading.mjs');

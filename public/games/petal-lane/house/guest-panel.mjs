@@ -75,7 +75,7 @@ export function guestPanel({book,step,editor,tr,h,grid,button,primary,line,expla
     const changes={
       gate:['Return the ribbon to the pouch and close the latch.','أعيدي الشريط إلى الحقيبة وأغلقي المزلاج.'],
       nursery:['Fold the quilt and shut the flap. Your quilt square stays.','اطوي اللحاف وأغلقي باب القطة. تبقى قطعة اللحاف لديكِ.'],
-      theatre:['Return the ticket, fold the seat and reset the screen. Your poster stays.','أعيدي التذكرة واطوي المقعد وأعيدي ضبط الشاشة. سيبقى الملصق.'],
+      theatre:['Return the ticket, fold the seat, reset the lights and screen and clear your flight. Your poster stays.','أعيدي التذكرة واطوي المقعد وأعيدي ضبط الإضاءة والشاشة وامسحي مسار الرحلة. سيبقى الملصق.'],
       wardrobe:['Hang everything back up. The mannequin keeps your favorite.','أعيدي الملابس إلى الخزانة. تبقى إطلالتكِ المفضّلة على الدمية.'],
       braids:['Put the strands away. Your sketch stays.','أعيدي الخيوط إلى مكانها. تبقى رسمتكِ محفوظة.'],
       ballroom:['Clear the party and flowers and close the doors. Stamps, chair and ribbon stay.','أزيلي الزينة والزهور وأغلقي البابين. تبقى الأختام والكرسي والفيونكة.'],

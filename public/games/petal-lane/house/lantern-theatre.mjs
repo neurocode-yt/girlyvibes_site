@@ -1,3 +1,5 @@
+import {stageLights} from './stage-lights.mjs';
+import {advanceFlight} from './flight-plan.mjs';
 import {paperPlay} from './paper-play.mjs';
 import {advancePlay} from './playbill.mjs';
 import {ink} from './atelier.mjs';
@@ -68,7 +70,9 @@ export function lanternTheatre(k,parent,rise,hits){
   const {box,ball,post,group,mesh,pearl,hoop,bow,glow,shade,arch,inGroup,local}=k;
   const y=-rise,curtains=[],seats=[],maps=projection();
   let stall,stub,stage,glass,knob,light,lantern;
-  inGroup(parent,()=>{
+  let room;
+  inGroup(parent,()=>room=group());
+  inGroup(room,()=>{
     // Short north and east walls enclose the theatre without cutting off the
     // route past the poster or the approach to the hidden stair.
     for(const [x,z,w,d] of theatreWalls)local(x,y,z,d>w?pi/2:0,()=>{
@@ -219,8 +223,9 @@ export function lanternTheatre(k,parent,rise,hits){
     light=glow(0,.65,.993,6.71);light.rotation.x=-pi/2;
   });
   const play=paperPlay(k,stage,hits.theatre);
+  const lights=stageLights(k,room,stage,hits.theatre,[stall,play.scene,knob,lantern]);
   let torn=0,draw=0,down=0,dial=0,time=0;
-  function update(s,v,dt,reduced){
+  function update(s,v,dt,reduced,auditorium=true){
     const speed=reduced||!v?8:dt;
     torn=moveTo(torn,+s.torn,speed*1.48);draw=moveTo(draw,+s.open,speed*.873);
     down=moveTo(down,+s.down,speed*1.75);dial=moveTo(dial,s.focus,speed*5.44);
@@ -231,7 +236,9 @@ export function lanternTheatre(k,parent,rise,hits){
     seats.forEach((g,i)=>g.rotation.x=-1.33*(i===2?1-ease(down):.62));
     knob.rotation.z=(2-dial)*.556;
     glass.material.map=maps[Math.abs(s.focus-2)];
-    const changed=advancePlay(v?.program,dt,reduced);
+    const running=v?.program?.page==='run';
+    const changed=running?advanceFlight(v.program,dt,reduced)||v.program.still!==reduced:advancePlay(v?.program,dt,reduced);
+    lights.update(s.lights,!!v&&auditorium,dt,reduced);
     play.update(v?.program,dt,reduced);
     lantern.visible=s.focus===2&&draw>.53&&!play.scene.visible;
     if(!reduced)time+=dt;
@@ -243,9 +250,9 @@ export function lanternTheatre(k,parent,rise,hits){
     if(id==='tickets')frameCamera(camera,card,[-19.37,y+2.426,8.28],[-22.33,y+1.93,8.28],4.45,4.03);
     else if(v.view==='seat')frameCamera(camera,card,[-15.91,y+1.84,14.937],[-17.35,y+1.17,12.625],4.05,3.07);
     else if(v.program)frameCamera(camera,card,[-17.35,y+2.21,12.67],[-17.35,y+2.30,15.86],8.16,4.55);
-    else if(v.view==='screen')frameCamera(camera,card,[-17.35,y+1.957,12.67],[-17.93,y+2.15,16.07],10.55,5.92);
+    else if(v.view==='screen')frameCamera(camera,card,[-17.35,y+1.957,12.67],[-17.35,y+2.15,16.07],11.72,6.24);
     else frameCamera(camera,card,[-17.35,y+2.41,10.82],[-17.35,y+1.963,15.87],11.66,5.85);
     return !v.sitting||v.view==='screen';
   }
-  return {update,focus,play,curtains,stub,seats,knob,glass,lantern};
+  return {update,focus,play,lights,curtains,stub,seats,knob,glass,lantern};
 }

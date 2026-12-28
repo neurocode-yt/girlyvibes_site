@@ -23,7 +23,7 @@ export async function mockLinks(page){
   return requests;
 }
 
-export async function checkScreening({page,tick,shot,walk,use,click,close,lift,size,saved,ready},requests){
+export async function checkScreening({page,tick,shot,walk,use,click,close,lift,size,saved,ready},requests,direct){
   const stage=()=>page.evaluate(()=>{
     const {ui,home,p,camera}=walkTest;
     const v=ui.editor.roomView,s=v?.program,play=home.rooms.outings.theatre.play;
@@ -55,6 +55,10 @@ export async function checkScreening({page,tick,shot,walk,use,click,close,lift,s
   await click('Open curtains');await tick(26);await click('Turn focus dial');await click('Turn focus dial');await tick(12);
   const seat=await stage(),prior=await saved();
   await tap('program');assert.equal((await stage()).page,'bill');await fit();
+  if(direct){
+    const {flights}=await import('./check_maryam_flights.mjs');
+    return flights({page,tick,shot,walk,use,click,close,lift,size,saved,ready,tap,stage,fit,lang});
+  }
   if(requests){
     const before=await stage();
     await click('A paper flower · 1:33');

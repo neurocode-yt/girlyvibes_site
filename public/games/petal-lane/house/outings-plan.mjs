@@ -1,3 +1,5 @@
+import {restoreFlight} from './flight-plan.mjs';
+
 // All positions share the house's local metre grid. The box office and
 // terrace stay separate from the existing poster interaction and ramp.
 export const tables=[[-19,31.4],[-12.1,31.4],[-15.55,34.49]];
@@ -43,16 +45,17 @@ export function protectOutings(block,rise){
 const choice=(x,n=3)=>Number.isInteger(x)&&x>=0&&x<n?x:null;
 export function theatreSave(raw){
   const torn=raw?.torn===true;
-  return {torn,down:torn&&raw.down===true,open:torn&&raw.open===true,focus:torn?choice(raw.focus,5)??0:0};
+  return {lights:choice(raw?.lights)??0,flight:restoreFlight(raw?.flight),torn,down:torn&&raw.down===true,open:torn&&raw.open===true,focus:torn?choice(raw.focus,5)??0:0};
 }
 export function theatreAction(s,id){
   if(id==='tear'&&!s.torn)s.torn=true;
   else if(!s.torn)return false;
+  else if(id==='lights')s.lights=(s.lights+1)%3;
   else if(id==='seat')s.down=!s.down;
   else if(id==='drape')s.open=!s.open;
   else if(id==='dial')s.focus=(s.focus+1)%5;
   else if(id==='back')s.focus=(s.focus+4)%5;
-  else if(id==='return')Object.assign(s,theatreSave());
+  else if(id==='return')Object.assign(s,theatreSave({flight:s.flight,lights:s.lights}));
   else return false;
   return true;
 }

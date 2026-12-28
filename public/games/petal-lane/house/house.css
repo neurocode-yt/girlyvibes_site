@@ -260,3 +260,4 @@ dialog.cookbook #page p{grid-area:2/1;padding:12px 22px;background:var(--paper);
 #page .file-source{font-size:.94rem;color:#704554}
 #page .file-search{user-select:text;-webkit-user-select:text}
 #page .paper-tasks button:last-child{grid-column:1/-1}
+#page .flight-stops button:last-child{grid-column:1/-1}

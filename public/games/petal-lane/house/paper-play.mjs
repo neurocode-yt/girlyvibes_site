@@ -1,3 +1,5 @@
+import {flightPose} from './flight-plan.mjs';
+import {flightPins} from './flight-pins.mjs';
 import {ease,moveTo} from './room-tools.mjs';
 import {ink} from './atelier.mjs';
 
@@ -78,9 +80,11 @@ export function paperPlay(k,stage,hits){
       ball(.217,.008,0,.057,.05,.135,berry);
     });
   });
+  const pins=flightPins(k,scene,hits);
   let lift=0;
   scene.visible=false;
   function update(v,dt,still){
+    pins.update(v);
     const active=!!v&&v.page!=='bill';
     if(!active&&!lift)return;
     lift=moveTo(lift,+active,still||!v?1:dt*2.4);
@@ -89,6 +93,27 @@ export function paperPlay(k,stage,hits){
     scene.scale.y=Math.max(.001,ease(lift));
     scene.position.y=.548*(1-scene.scale.y);
     if(!active)return;
+    bird.visible=v.page!=='direct';
+    bird.rotation.y=0;
+    if(v.page==='direct'){
+      halo.visible=false;beacon.scale.setScalar(.415);
+      for(const bulb of flowers)bulb.scale.setScalar(.58);
+      return;
+    }
+    if(v.page==='run'||v.page==='finale'){
+      const {x,y,facing,bank,beat,rest}=flightPose(v);
+      bird.position.set(x,y,.55);
+      bird.rotation.order='YXZ';bird.rotation.y=facing<0?pi:0;
+      bird.rotation.z=bank;
+      wings.forEach((wing,i)=>{
+        wing.rotation.x=(i?1:-1)*(.96+.78*(still?0:beat))*(1-rest);
+        wing.rotation.z=rest*1.369;
+      });
+      halo.visible=rest>0;halo.scale.setScalar(rest);
+      beacon.scale.setScalar(.42+.76*ease(1-Math.abs(x-1.58)));
+      flowers.forEach((bulb,i)=>bulb.scale.setScalar(.21+.88*ease(1-Math.abs(x+1.76-i*.602))));
+      return;
+    }
     const intro=v.page==='flight',waiting=v.page==='choose';
     const u=ease(intro?v.t/4:1),t=intro||waiting?0:ease(v.t/5);
     const top=v.route==='tower',land=ease((t-.77)/.23);
@@ -110,5 +135,5 @@ export function paperPlay(k,stage,hits){
     halo.visible=t>.868;
     halo.scale.setScalar(land);
   }
-  return {update,scene,bird,wings,flowers,beacon};
+  return {update,scene,pins,bird,wings,flowers,beacon};
 }
