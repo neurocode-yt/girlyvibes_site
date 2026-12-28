@@ -1,3 +1,5 @@
+import {outings,labels,audience,delivery} from './outings-plan.mjs';
+import {outingsPanel} from './outings-panel.mjs';
 import {creativeTitles,creativeSpots,within} from './creative-plan.mjs';
 import {creativePanel} from './creative-panel.mjs';
 import {stopReading} from './talks-panel.mjs';
@@ -44,7 +46,7 @@ export function journal(p,book,car,controls,plan,root=document) {
   let promptUntil=0,tip='',courtOnly=false;
   const en=()=>data.lang==='en';
   const tr=(e,a)=>en()?e:a;
-  const title=id=>Object.hasOwn(creativeTitles,id)?tr(...creativeTitles[id]):({
+  const title=id=>Object.hasOwn(labels,id)?tr(...labels[id]):Object.hasOwn(creativeTitles,id)?tr(...creativeTitles[id]):({
     winter:tr('Winter Garden','الحديقة الشتوية'),sill:tr('Bedroom windowsill','نافذة غرفة النوم'),
     grotto:tr('Moonlit Grotto','مغارة القمر'),
     storyShelf:tr('Library shelf','رف المكتبة'),vaultShelf:tr('Archive shelf','رف الأرشيف'),musicBox:tr('Bridge music box','صندوق موسيقى الجسر'),
@@ -92,7 +94,8 @@ export function journal(p,book,car,controls,plan,root=document) {
   }
   function show(id){
     controls.stop();
-    editor.roomView=Object.hasOwn(winterSpots,id)?{view:'bench',rain:controls.rain}
+    editor.roomView=Object.hasOwn(outings,id)?{outing:true,view:'room'}
+      :Object.hasOwn(winterSpots,id)?{view:'bench',rain:controls.rain}
       :Object.hasOwn(creativeSpots,id)?{view:'room',creative:true}:null;
     editor.aimGlass=null;editor.pickStar=null;editor.wrongStar=false;
     editor.passage=Object.hasOwn(secretSpots,id)?passageView():null;
@@ -153,7 +156,9 @@ export function journal(p,book,car,controls,plan,root=document) {
       if(!round.zip(guided)){notes='needs';draw();return}
       save();show('won');
     };
-    if(editor.roomView?.creative){
+    if(editor.roomView?.outing){
+      outingsPanel({step,data,v:editor.roomView,tr,h,line,grid,button,primary,explain,save,draw,select,leave,page,element,controls});
+    }else if(editor.roomView?.creative){
       creativePanel({step,data,v:editor.roomView,tr,h,line,grid,button,primary,explain,save,draw,select,leave,page,element,controls});
     }else if(editor.roomView){
       winterPanel({step,data,v:editor.roomView,tr,h,line,grid,button,primary,explain,save,draw,select,leave});
@@ -191,10 +196,11 @@ export function journal(p,book,car,controls,plan,root=document) {
       explain(trail?('Heading to '+title(trail)):'The bag is upstairs on the left. Find the brass lift behind the right staircase.',
         trail?('الوجهة هي '+title(trail)):'الحقيبة في الأعلى على اليسار. المصعد النحاسي خلف السلم الأيمن.');
       const actions=grid();
+      if(data.cafe.carry)primary('Deliver to '+title(delivery(data.cafe)),'التوصيل إلى '+title(delivery(data.cafe)),()=>select(delivery(data.cafe)));
       button(tr('Tray & flowers','الصينية والورد'),()=>show('belongings'),actions);
       button(tr('Guest saves','ملفات الضيفات'),()=>show('guests'),actions);
       const g=grid();
-      for(const id of ['desk','school','post','mailbox','salon','pins','guest','suite','telescope','fountain','bridge','lanterns','sundial','clock','swing','pantry','library','archive','grotto','bed','musicBox',...Object.keys(winterSpots),...Object.keys(creativeSpots),...(data.passage.found?['storyShelf','vaultShelf']:[]),...Object.keys(tables)]){
+      for(const id of ['desk','school','post','mailbox','salon','pins','guest','suite','telescope','fountain','bridge','lanterns','sundial','clock','swing','pantry','library','archive','grotto','bed','musicBox',...Object.keys(outings),...Object.keys(winterSpots),...Object.keys(creativeSpots),...(data.passage.found?['storyShelf','vaultShelf']:[]),...Object.keys(tables)]){
         if(id==='guest'&&controls.friend.following){
           button(title(id),()=>show('guest'),g);continue;
         }
@@ -372,6 +378,8 @@ export function journal(p,book,car,controls,plan,root=document) {
     if(p.floor===2&&p.z>17)room=tr('Balcony','الشرفة');
     if(inWinter(p))room=title('winter');
     for(const id in creativeSpots)if(within(p,id))room=title(id);
+    if(audience(p)||n==='tickets')room=title('theatre');
+    if(p.floor===0&&p.x< -10&&p.z>22)room=title('cafe');
     if(p.floor===3){
       room=n==='clock'||n==='sundial'||n==='lanterns'?title(n):p.z>17?title('bridge'):p.z< -2?room:tr('Tower walk','ممشى الأبراج');
     }

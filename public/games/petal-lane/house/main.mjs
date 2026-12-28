@@ -1,3 +1,4 @@
+import {cinemaPose} from './lantern-theatre.mjs';
 import {slateClick} from './creative.mjs';
 import {talksPose} from './girly-talks.mjs';
 import {indoorWeather} from './grotto-plan.mjs';
@@ -82,7 +83,7 @@ const ui=journal(p,book,car,{
   get rain(){return ValleyClock.condition(sky)==='rain'},
   clap:slateClick(link?.state??saved),
   clipSpacing:()=>home.rooms.creative.loft.spacing(camera),
-  touchRoom:(e,a,id)=>(home.rooms.creative.hits[id]??home.rooms.winter.taps).touch(camera,e,a),
+  touchRoom:(e,a,id)=>(home.rooms.outings.hits[id]??home.rooms.creative.hits[id]??home.rooms.winter.taps).touch(camera,e,a),
   get cloudy(){return indoorWeather(ValleyClock.condition(sky))},
   touchGlass:e=>home.rooms.grotto.touch(camera,e),
   touchSky:e=>home.rooms.projector.touch(camera,e),
@@ -211,6 +212,9 @@ function indoorSky(){
     (ui.editor.indoor||indoorWeather(ValleyClock.condition(sky)));
 }
 function view(dt) {
+  if(ui.editor.roomView?.outing){
+    return home.rooms.outings.focus(camera,$('card'),ui.step,ui.editor.roomView);
+  }
   if(ui.editor.roomView?.creative){
     home.rooms.creative.focus(camera,$('card'),ui.step,ui.editor.roomView,book.data);
     return ui.step!=='talks'||!ui.editor.roomView.seated||!!ui.editor.roomView.detail;
@@ -335,8 +339,9 @@ function draw(now,frameTime) {
   home.rooms.projector.update(state,p,ui.step,indoorSky());
   home.rooms.constellation.update(state);
   const roomView=ui.editor.roomView;
+  home.rooms.outings.update(state,viewer,roomView?.outing?roomView:null,ui.step,dt,reduced.matches);
   if(home.rooms.creative.update(renderer,state,viewer,roomView,ui.step,dt,reduced.matches)){ui.save();ui.refresh()}
-  if(home.rooms.winter.update(state.winter,roomView?.creative?null:roomView,dt,reduced.matches,ValleyClock.condition(sky)==='rain',day,viewer))ui.refresh();
+  if(home.rooms.winter.update(state.winter,roomView?.creative||roomView?.outing?null:roomView,dt,reduced.matches,ValleyClock.condition(sky)==='rain',day,viewer))ui.refresh();
   if(home.rooms.archive.update(dt,ui.step==='archive'?ui.editor.archive:null,state,reduced.matches))ui.refresh();
   const fountain=ui.step==='fountain'?ui.editor.court:null;
   if(home.rooms.court.update(state,dt,fountain,reduced.matches,p,time))ui.refresh();
@@ -363,11 +368,13 @@ function draw(now,frameTime) {
   home.rooms.post.carry(p,avatar,camera,ui.step,state.post);
   home.rooms.projector.carry(state.grotto,p,avatar,camera,ui.step);
   const seated=ui.step==='sit',inChair=ui.step==='talks'&&roomView.seated&&!roomView.detail;
-  const pose=inChair?talksPose(avatar):seated?{...avatar}:avatar;
+  home.rooms.outings.carry(state,p,avatar,camera,ui.step);
+  const inTheatre=ui.step==='theatre'&&roomView.sitting&&roomView.view!=='screen';
+  const pose=inTheatre?cinemaPose(avatar):inChair?talksPose(avatar):seated?{...avatar}:avatar;
   home.rooms.pavilion.update(dt,state.awning,ui.editor.turn,seated,reduced.matches,pose);
   home.rooms.salon.reflect({renderer,scene,camera,animate,pose,p,step:ui.step,v:ui.editor.salon,dt,reduced:reduced.matches});
   animate(pose);
-  if(link&&(inChair||seated))avatar.seated=false;
+  if(link&&(inChair||inTheatre||seated))avatar.seated=false;
   if(ui.editor.roomView||ui.editor.passage||ui.editor.salon||clockPages.includes(ui.step)||['grotto','glassStar','kittenSky','socket','ceiling','sundial','rose','post','mailbox','archive','fountain','library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
   // The outdoor character casts a long directional decal at valley height.
   // Leave the small contact shadow on the actual landing.
@@ -405,6 +412,7 @@ if(link){
     },
     outside(t,day){
       home.rooms.projector.star.visible=false;
+      home.rooms.outings.update(book.data,{z:38,y:-.96},null,'',0,true);
       home.rooms.winter.update(book.data.winter,null,0,true,ValleyClock.condition(sky)==='rain',day,{z:38});
       home.rooms.court.update(book.data,0,null,reduced.matches,null,t);
       home.update({x:0,y:-.96,z:38,floor:0},reduced.matches?0:t,0,petalMask(book.data),day);

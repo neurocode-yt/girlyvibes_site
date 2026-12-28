@@ -1,3 +1,4 @@
+import {labels as places} from './outings-plan.mjs';
 import {creativeTitles} from './creative-plan.mjs';
 import {guests,rooms} from './guests.mjs';
 
@@ -26,6 +27,7 @@ function icon(parent,id){
 export function guestPanel({book,step,editor,tr,h,grid,button,primary,line,explain,show,changed}){
   const labels={
     rose:tr('Rose','ورد'),moon:tr('Moon','قمر'),butterfly:tr('Butterfly','فراشة'),
+    theatre:tr(...places.theatre),cafe:tr(...places.cafe),
     talks:tr(...creativeTitles.talks),studio:tr(...creativeTitles.studio),loft:tr(...creativeTitles.loft),
     winter:tr('Winter Garden','الحديقة الشتوية'),
     grotto:tr('Moonlit Grotto','مغارة القمر'),
@@ -67,6 +69,8 @@ export function guestPanel({book,step,editor,tr,h,grid,button,primary,line,expla
   if(room){
     h('Reset '+labels[id]+'?', 'إعادة ضبط '+labels[id]+'؟');
     const changes={
+      theatre:['Return the ticket, fold the seat and reset the screen. Your poster stays.','أعيدي التذكرة واطوي المقعد وأعيدي ضبط الشاشة. سيبقى الملصق.'],
+      cafe:['Clear the cup and restart the first terrace order.','أزيلي الكوب وابدئي من طلب الشرفة الأول.'],
       talks:['Reset the radio, fire and cushion.','أعيدي ضبط الراديو والمدفأة والوسادة.'],
       studio:['Clear the set. Keep the last take, clips and poster.','أفرغي الموقع مع الاحتفاظ بآخر مشهد واللقطات والملصق.'],
       loft:['Restore the clip order and playhead. Keep the poster.','أعيدي ترتيب اللقطات ومؤشر التشغيل إلى البداية مع الاحتفاظ بالملصق.'],

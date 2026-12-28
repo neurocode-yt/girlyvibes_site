@@ -21,7 +21,14 @@ export function furnish(kit,tex,floor,plan,floors) {
   box(0,-5.29,0,170,.4,170,0x91b96e);
   for(let i=0;i<43;i++){
     const a=i*2.4,d=51+random()*40;
-    ball(Math.sin(a)*d,-6,Math.cos(a)*d,17+random()*7,6+random()*15,19,
+    // Keep the hillside silhouettes outside the terrace, including its rail.
+    const rx=17+random()*7,ry=6+random()*15;
+    let x=Math.sin(a)*d,z=Math.cos(a)*d;
+    if(z>17&&z<57&&Math.abs(x)<25+rx){
+      if(25+rx-Math.abs(x)<57-z)x=Math.sign(x)*(25+rx);
+      else z=57;
+    }
+    ball(x,-6,z,rx,ry,19,
       d<65?0x94b572:i%2?0xc0a0bb:0x9c9cba);
   }
   for(let i=0;i<105;i++) {

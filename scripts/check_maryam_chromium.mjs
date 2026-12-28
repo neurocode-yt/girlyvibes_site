@@ -1,5 +1,6 @@
 // Start python3 -m http.server 4173 --bind 127.0.0.1 --directory public.
 // With Playwright and Chromium installed, run node scripts/check_maryam_chromium.mjs.
+// Pass --theatre or --cafe for the box office and screen or the terrace counter.
 // Pass --creative for the radio, set, miniature, editing desk and theatre.
 // Pass --winter for the Winter Garden, roof vents, rain and bedroom sill.
 // Pass --landings to cross all public staircases and stop at each lift landing.
@@ -87,7 +88,11 @@ try{
   const shared=()=>page.evaluate(()=>['petal-lane.street.v1','petal-lane.companion.v1'].map(k=>localStorage.getItem(k)));
   const original=await shared();
   assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),1);
-  if(process.argv.includes('--creative')){
+  if(process.argv.includes('--theatre')||process.argv.includes('--cafe')){
+    const {checkOutings}=await import('./check_maryam_outings.mjs');
+    await checkOutings({page,tick,shot,walk,use,click,close,lift,size,ready,saved},process.argv.includes('--theatre'));
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--creative')){
     const {checkCreative}=await import('./check_maryam_creative.mjs');
     await checkCreative({page,tick,shot,walk,use,click,close,lift,size,ready,saved});
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);

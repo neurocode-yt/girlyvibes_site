@@ -154,3 +154,5 @@ dialog.rooftop button:disabled{opacity:.53;cursor:default}
 .clips canvas{display:block;margin:0 auto 4px;width:92%;height:auto;border-radius:9px;pointer-events:none}
 .clips button.lifting{cursor:grabbing;z-index:1;outline:2px solid var(--gold)}
 dialog.rooftop::backdrop{touch-action:none}
+.order-slip{padding:10px 8px;border:1px dashed #b16776;border-radius:9px;background:#fff1d4;color:#71314d;font-weight:700}
+.boba-fill{width:100%;height:11px;accent-color:#854789}
