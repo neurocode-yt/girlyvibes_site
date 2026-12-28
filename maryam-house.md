@@ -337,12 +337,14 @@ Press **M** or tap the guide and cycle **Weather**. Watch the moving kitchen win
 
 ### Where to pick up
 
-**Next shared milestone** — Controls, weather and surfaces have passed. The current work is Q08 on the ordinary valley and G08 at the invitation desk. Leave G02, R17a–b and R18a–b with their contributor. Check the latest branch and log before taking an ID.
+**Next shared milestone** — The ordinary valley and seasonal letters are under test. P05 and P01 are the next tasks in this pass. Leave G02, R17a–b and R18a–b with their contributor. Check the latest branch and log before taking an ID.
 
 | Work to claim | Starting files | Acceptance check |
 | --- | --- | --- |
 | Q08 · Valley regression | Petal Lane entry, street, river, bike, pet and shops | Run the linked round trip and the older activities with existing saves. Check scene, loop and input ownership on exit. |
 | G08 · Seasonal letters | Grand Hall, invitation desk, guest data and journal | Read a local letter, decorate the hall and replay a seasonal celebration without a network or public inbox. |
+| P05 · Sound and motion | House guide, local sound and guest settings | Verify material changes, window and door muffling, hints, reduced motion and linked exit. |
+| P01 · Exterior | Façade, garden gate and glazed conservatory | Compare the court view with the reference and verify the entrance crest works. |
 | R06b · Theatre episode | House `lantern-theatre.mjs`, `outings-panel.mjs` and reviewed catalog | Wait for editorial approval. Offer a synopsis, optional playback and a return to the same seat. |
 
 **Latest modules** — `host-plan.mjs`, `host.mjs` and `host-panel.mjs` handle Maryam’s route, rig, bell and conversations. `day-plan.mjs` and `house-light.mjs` turn the shared clock into light and shutter positions. `service-arch.mjs` and `cooking-visit.mjs` open the existing cooking route inside the house. `floorplan.mjs` and `wayfinding.mjs` share thresholds with the directory and walking plan. `clearance.mjs` controls the camera and the held models. `suite-plan.mjs`, `suite.mjs` and `suite-panel.mjs` handle the saved furniture and the running tap. The shelf reads the existing eight theme flags. `nursery.mjs`, `nursery-plan.mjs`, `nursery-panel.mjs` and `kitten.mjs` share the cot, doorway and return path. The gate uses `gate.mjs`, `gate-plan.mjs` and `gate-panel.mjs` with the valley crossing in `approach.mjs`. The paper desk map lives in the four `directory` modules. `house-lifecycle.mjs` pauses and restores the current controller. The connected valley still owns its animation loop. `scripts/maryam-episodes/` holds twelve offline proposals and validation logic. The game loads none of these proposals.
@@ -476,6 +478,8 @@ Press **M** or tap the guide and cycle **Weather**. Watch the moving kitchen win
 | 28 Dec 2026 | `codex/maryam-house` · [P04 · Weather](https://github.com/neurocode-yt/girlyvibes_site/commit/3a7d57dd235bc98f5c524cad1fbc7757686e787f) | Shared shelter rules between the house and linked sky, added a striped canopy, beads on moving glass, snow caps, a brushable swing and up to 32 fading prints. Verified with `--weather`, `--rain`, `--rainFP`, day, access, host and suite. | P02 and Q08 |
 | 28 Dec 2026 | `codex/maryam-house` · [P02 · Materials](https://github.com/neurocode-yt/girlyvibes_site/commit/f98dfa09eb1d865b731eca79f8d7e5bd0a33c63e) | Added six shared swatches in `finishes.mjs`, oak grain, glass glints, brass petal lights, shaded column bases and reflected color. Compared the same hall view by day and by lamplight. All eight browser walks passed. | Q08 |
 | 28 Dec 2026 | `codex/maryam-house` · Active claim · G08 | Seasonal letters at the invitation desk, guest storage, decorations, event play, English and Arabic checks. Keep editorial cards private. | Verify switching, replay, guest isolation and reduced motion |
+| 28 Dec 2026 | `codex/maryam-house` · Active claim · P05 | Guide controls, ambient sound, spoken hints, step surfaces, guest settings and automated checks. | Check the muted valley and return from the house |
+| 28 Dec 2026 | `codex/maryam-house` · Active claim · P01 | Review the slate roof, dormers, masonry, glazing, turrets, flower boxes and interactive crest against the reference. | Verify the garden entrance in both languages |
 
 ### A · Prove the walk
 
