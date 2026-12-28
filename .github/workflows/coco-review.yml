@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 1772ca0fa810979670b9f23d2dddbd89e66ae0e2
+          ref: 40fdb7f074beb80a6127c818a54b64a108cbc1f2
           persist-credentials: false
           sparse-checkout: |
             public/games/petal-lane
@@ -33,7 +33,7 @@ jobs:
           server=$!
           trap 'kill "$server"' EXIT
           status=0
-          for mode in nursery directory landings creative; do
+          for mode in nursery directory gate connected; do
             echo "Starting $mode"
             export HOUSE_PICTURES=test-results/$mode
             file=chromium
@@ -46,7 +46,7 @@ jobs:
       - name: Inspect selected gameplay frames
         if: always()
         run: |
-          for frame in nursery/nursery nursery/two-kittens nursery/nurseryAR directory/groundMap directory/mapAR; do
+          for frame in nursery/two-kittens nursery/guest-cot directory/roofMapAR gate/lock gate/pouch gate/rose-ribbon gate/window gate/lanternsAR; do
             path="test-results/$frame.jpg"
             if test -s "$path"; then
               echo "Frame $frame"
