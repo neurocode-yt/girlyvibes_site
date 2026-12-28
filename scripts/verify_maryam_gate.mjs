@@ -34,5 +34,9 @@ for(const connected of [true,false]){
   s.z-=4.03;assert.equal(gateState(site,s),'enter');enterCourt(site,s,p);
   assert.equal(near(p),'gate');for(let i=0;i<6;i++)travel(0,.04);
   leaveCourt(site,p,s);assert.equal(gateState(site,s),'');
+  s.riding=true;assert.equal(gateState(site,s),'');
+  s.vz=1;assert.equal(gateState(site,s),'');
+  s.vz=-.02;assert.equal(gateState(site,s),'park');
+  s.z=site.gate;s.vz=0;assert.equal(gateState(site,s),'park');
 }
 console.log('Gate guide, bike stop, guest lanterns, latch, bow, bell, ribbon transfers and return passed.');

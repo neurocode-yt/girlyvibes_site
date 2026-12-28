@@ -1,9 +1,11 @@
 // Start the same localhost server as check_maryam_chromium.mjs.
+// --rain and --rainFP repeat the rooftop round trip at night in each view.
 // Use the actual valley input, linked renderer and character through the arch
 // and back. The only initial position is the public preview's ?start=path.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
+const first=process.argv.includes('--rainFP'),rain=first||process.argv.includes('--rain');
 const out=process.env.HOUSE_PICTURES||'test-results/maryam';
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
@@ -33,15 +35,19 @@ try{
       };
       function frame(now) {`)
     .replace('dive.render(s);','if(window.paint)dive.render(s);'));
+  if(rain)await patch('**/petal-lane/sky.js',src=>src.replace('particles.visible = cover',
+    'window.rainCount=particles.geometry.instanceCount;particles.visible = cover'));
   await patch('**/house/main.mjs',src=>src
+    .replace('friend.tick(!ui.step','friend.tick(window.holdPet?0:!ui.step')
     .replace('home.rooms.salon.reflect({','if(window.paint)home.rooms.salon.reflect({')
-    .replace('spots.garden=[0,0,35.9];','window.hallTest={p,avatar,sky,ui,book,home};spots.garden=[0,0,35.9];'));
+    .replace('spots.garden=[0,0,35.9];','window.hallTest={p,avatar,sky,ui,book,home,car,cat,camera,renderer,get friend(){return friend}};spots.garden=[0,0,35.9];'));
   await patch('**/house/visit.mjs',src=>src
     .replace('renderer.render(scene,camera);','if(window.paint)renderer.render(scene,camera);'));
-  await page.addInitScript(()=>{
-    localStorage.setItem('petal-lane.street.v1',JSON.stringify({coins:[1,3,5],style:{look:'lilac',hat:'flowers'}}));
+  await page.addInitScript(rain=>{
+    localStorage.setItem('petal-lane.street.v1',JSON.stringify({coins:[1,3,5],style:{look:'lilac',hat:'flowers'},
+      ...(rain?{sound:false,sensitivity:83,sky:{held:true,minute:1305,day:2,weather:'rain'}}:{})}));
     localStorage.setItem('petal-lane.companion.v1',JSON.stringify({name:'Coco',worn:2}));
-  });
+  },rain);
   const shot=async name=>{
     await page.evaluate(()=>valleyTest.render());
     await page.screenshot({type:'jpeg',quality:80,path:out+'/'+name+'.jpg'});
@@ -60,9 +66,15 @@ try{
     },points);
     await page.keyboard.up('Shift');await page.keyboard.up('w');await tick(2);
   }
-  await page.goto('http://127.0.0.1:4173/games/petal-lane/?house=1&start=path',{timeout:120000});
+  await page.goto('http://127.0.0.1:4173/games/petal-lane/?house=1&start=path'+(rain&&!first?'&detail=low':''),{timeout:120000});
   await page.waitForFunction(()=>window.valleyTest&&window.hallTest,null,{timeout:90000});
-  await tick();await shot('path');
+  await tick();
+  if(first)await page.keyboard.press('v');
+  if(rain){
+    await page.keyboard.press('b');await tick();
+    assert(await page.evaluate(()=>valleyTest.state.riding));
+  }
+  await shot('path');
   await page.keyboard.down('w');
   const entry=await page.evaluate(()=>{
     const {state:s,site}=valleyTest;
@@ -72,38 +84,43 @@ try{
   await page.keyboard.up('w');console.log('Gate',entry);
   assert(entry[0]&&Math.abs(entry[1])<.25&&entry[2]);assert.deepEqual(entry.slice(3),['lilac','flowers']);
   const host=page.locator('#house-controls');
-  await walk([0,29.55],[15.7,29.55],[15.7,27.6]);
-  await page.keyboard.press('e');await tick();
-  for(const name of ['Look up','Pull the rain chain','Open roof vents']){
-    await host.getByRole('button',{name,exact:true}).tap();await tick(24);
+  if(rain){
+    const {checkRain}=await import('./check_maryam_rain.mjs');
+    await checkRain({page,tick,shot,walk,host,first});
+  }else{
+    await walk([0,29.55],[15.7,29.55],[15.7,27.6]);
+    await page.keyboard.press('e');await tick();
+    for(const name of ['Look up','Pull the rain chain','Open roof vents']){
+      await host.getByRole('button',{name,exact:true}).tap();await tick(24);
+    }
+    await shot('linkedWinter');
+    assert(await page.evaluate(()=>hallTest.book.data.winter.vent&&hallTest.home.rooms.winter.roof.glass.uniforms.wet.value===1));
+    await page.keyboard.press('Escape');await tick();
+    await walk([15.7,29.55],[0,29.55],[-15.55,29.55],[-15.55,27.45]);
+    await page.keyboard.press('e');await tick();
+    for(const name of ['Heart','Taro','Pour tea','Black pearls','Press the seal','Pick up cup']){
+      await host.getByRole('button',{name,exact:true}).tap();await tick(28);
+    }
+    await walk([-15.55,29.55],[-12.1,29.55]);
+    await page.keyboard.press('e');await tick();await shot('linkedDelivery');
+    await host.getByRole('button',{name:'Serve on the saucer',exact:true}).tap();await tick(16);
+    assert(await page.evaluate(()=>hallTest.book.data.cafe.served&&!hallTest.book.data.cafe.carry));
+    await shot('linkedTea');
+    await page.keyboard.press('Escape');await tick();
+    await walk([0,29.55],[0,12],[6.25,12],[6.25,-4.36],[11.7,-4.36],[11.7,11.69],[14.41,11.69],[16.43,12.43]);
+    await page.keyboard.press('e');await tick(12);await shot('linkedMirror');
+    await host.getByRole('button',{name:'Turn the frame',exact:true}).tap();await tick(25);
+    await host.getByRole('button',{name:'It’s okay to pause and start again.',exact:true}).tap();await tick();
+    await host.getByRole('button',{name:'Walk to pinboard',exact:true}).tap();await tick();
+    await walk([21.24,12.43]);await page.keyboard.press('e');await tick();
+    await host.getByRole('button',{name:'Pin my message',exact:true}).tap();await tick(24);await shot('linkedPin');
+    assert(await page.evaluate(()=>hallTest.book.data.salon.courage));
+    await page.keyboard.press('Escape');await tick();
+    await walk([19.3,14.76],[11.7,14.76],[11.7,-4.36],[6.25,-4.36],[6.25,12],[0,12],[0,37.14]);
+    assert(await page.evaluate(()=>!valleyTest.state.inHouse&&document.getElementById('house-controls').hidden));
   }
-  await shot('linkedWinter');
-  assert(await page.evaluate(()=>hallTest.book.data.winter.vent&&hallTest.home.rooms.winter.roof.glass.uniforms.wet.value===1));
-  await page.keyboard.press('Escape');await tick();
-  await walk([15.7,29.55],[0,29.55],[-15.55,29.55],[-15.55,27.45]);
-  await page.keyboard.press('e');await tick();
-  for(const name of ['Heart','Taro','Pour tea','Black pearls','Press the seal','Pick up cup']){
-    await host.getByRole('button',{name,exact:true}).tap();await tick(28);
-  }
-  await walk([-15.55,29.55],[-12.1,29.55]);
-  await page.keyboard.press('e');await tick();await shot('linkedDelivery');
-  await host.getByRole('button',{name:'Serve on the saucer',exact:true}).tap();await tick(16);
-  assert(await page.evaluate(()=>hallTest.book.data.cafe.served&&!hallTest.book.data.cafe.carry));
-  await shot('linkedTea');
-  await page.keyboard.press('Escape');await tick();
-  await walk([0,29.55],[0,12],[6.25,12],[6.25,-4.36],[11.7,-4.36],[11.7,11.69],[14.41,11.69],[16.43,12.43]);
-  await page.keyboard.press('e');await tick(12);await shot('linkedMirror');
-  await host.getByRole('button',{name:'Turn the frame',exact:true}).tap();await tick(25);
-  await host.getByRole('button',{name:'It’s okay to pause and start again.',exact:true}).tap();await tick();
-  await host.getByRole('button',{name:'Walk to pinboard',exact:true}).tap();await tick();
-  await walk([21.24,12.43]);await page.keyboard.press('e');await tick();
-  await host.getByRole('button',{name:'Pin my message',exact:true}).tap();await tick(24);await shot('linkedPin');
-  assert(await page.evaluate(()=>hallTest.book.data.salon.courage));
-  await page.keyboard.press('Escape');await tick();
-  await walk([19.3,14.76],[11.7,14.76],[11.7,-4.36],[6.25,-4.36],[6.25,12],[0,12],[0,37.14]);
-  assert(await page.evaluate(()=>!valleyTest.state.inHouse&&document.getElementById('house-controls').hidden));
   const player=await page.evaluate(()=>JSON.parse(localStorage.getItem('petal-lane.street.v1')));
   assert.equal(player.style.hat,'flowers');assert([1,3,5].every(id=>player.coins.includes(id)));
   await shot('backOutside');assert.deepEqual(errors,[]);
-  console.log('Petal Lane gate, connected avatar and sky, Winter Garden, boba delivery, salon visit, garden return and existing coin IDs passed.');
+  if(!rain)console.log('Petal Lane gate, connected avatar and sky, Winter Garden, boba delivery, salon visit, garden return and existing coin IDs passed.');
 }finally{await browser.close()}

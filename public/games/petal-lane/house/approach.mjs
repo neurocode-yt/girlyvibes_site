@@ -3,7 +3,9 @@
 export function gateState(site,s) {
   const dx=Math.abs(s.x-site.x),dz=s.z-site.gate;
   if(dx>site.halfGate-.36 || dz>5 || dz< -1 || s.y>.04 || s.vy>0)return '';
-  if(s.riding)return 'park';
+  // Leave the stand available for the return ride. Only dismount a bike
+  // moving into the gate, or one already across the threshold.
+  if(s.riding)return dz>0&&s.vz>=0?'':'park';
   return dz<=0?'enter':'';
 }
 export function parkBike(s) {
