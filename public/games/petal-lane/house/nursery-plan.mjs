@@ -13,7 +13,22 @@ export const nearCrib=p=>p.floor===2&&p.x>3.55&&p.x<9.71&&p.z> -13.27&&p.z< -9.6
 export function nurserySave(s){
   const valid=i=>Number.isInteger(i)&&i>=0&&i<4;
   return {quilt:valid(s?.quilt)?s.quilt:0,flap:s?.flap===true,tucked:s?.tucked===true&&valid(s?.square),
-    square:valid(s?.square)?s.square:null};
+    square:valid(s?.square)?s.square:null,moon:s?.moon!==false,
+    skies:Number.isInteger(s?.skies)&&s.skies>=0&&s.skies<16?s.skies:0};
+}
+// Give every fabric a different melody. Keep the next note visible and
+// allow any number of extra taps. Only completed skies go into the save.
+export const bells=[['Moon','القمر'],['Heart','القلب'],['Star','النجمة']];
+export const lullabies=[[1,0,2],[0,2,1],[2,1,0],[0,1,2]];
+export function chime(s,v,i){
+  if(!Number.isInteger(i)||!bells[i])return;
+  const song=lullabies[s.quilt];
+  if(v.notes===song.length)v.notes=0;
+  v.note=i;v.strike=(v.strike||0)+1;
+  v.miss=i!==song[v.notes||0];
+  if(v.miss)return;
+  v.notes=(v.notes||0)+1;
+  if(v.notes===song.length)s.skies|=1<<s.quilt;
 }
 export const quilts=[
   ['Rose hearts','قلوب وردية',0xe56889,0xffc4c9],
