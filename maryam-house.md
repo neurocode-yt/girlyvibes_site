@@ -347,11 +347,13 @@ Press **M** and open **Sound and motion**. Set the ambience to soft, full or off
 
 ### Where to pick up
 
-**Next shared milestone** — P05 is verified. The current pass is finishing the architecture and interactive crest under P01. Leave G02, R17a–b and R18a–b with their contributor. Check the latest branch and log before taking an ID.
+**Next shared milestone** — The castle walk is under review. P06 and the Q07 room audit are in progress. Room work reserved by another contributor will remain untouched. Leave G02, R17a–b and R18a–b with their contributor. Check the latest branch and log before taking an ID.
 
 | Work to claim | Starting files | Acceptance check |
 | --- | --- | --- |
 | P01 · Exterior | Façade, garden gate and glazed conservatory | Compare the court view with the reference and verify the entrance crest works. |
+| P06 · Interior visibility | Estate instancing, thresholds and lift | Check adjacent furnishings before entry and compare through-window renders. |
+| Q07 · Room audit | Floor plan, room walks, saved states | Record the exit, touchpoint, discovery, pause and lasting change for each destination. |
 | R06b · Theatre episode | House `lantern-theatre.mjs`, `outings-panel.mjs` and reviewed catalog | Wait for editorial approval. Offer a synopsis, optional playback and a return to the same seat. |
 
 **Latest modules** — `host-plan.mjs`, `host.mjs` and `host-panel.mjs` handle Maryam’s route, rig, bell and conversations. `day-plan.mjs` and `house-light.mjs` turn the shared clock into light and shutter positions. `service-arch.mjs` and `cooking-visit.mjs` open the existing cooking route inside the house. `floorplan.mjs` and `wayfinding.mjs` share thresholds with the directory and walking plan. `clearance.mjs` controls the camera and the held models. `suite-plan.mjs`, `suite.mjs` and `suite-panel.mjs` handle the saved furniture and the running tap. The shelf reads the existing eight theme flags. `nursery.mjs`, `nursery-plan.mjs`, `nursery-panel.mjs` and `kitten.mjs` share the cot, doorway and return path. The gate uses `gate.mjs`, `gate-plan.mjs` and `gate-panel.mjs` with the valley crossing in `approach.mjs`. The paper desk map lives in the four `directory` modules. `house-lifecycle.mjs` pauses and restores the current controller. The connected valley still owns its animation loop. `scripts/maryam-episodes/` holds twelve offline proposals and validation logic. The game loads none of these proposals.
@@ -495,6 +497,8 @@ Press **M** and open **Sound and motion**. Set the ambience to soft, full or off
 | 28 Dec 2026 | `codex/maryam-house` · [Q08 · Original valley](https://github.com/neurocode-yt/girlyvibes_site/commit/5a1d9cb3bb69fd7fd12935e16ce4795f5ef53542) | Added `scripts/check_maryam_valley.mjs`. Verified cycling, ten shopfronts and paths, dressing, kitten care and outfit purchase, held sky, river, front flip and retry, driving, return and reload with old saves. Ordinary startup kept the house out of the scene. | G08 |
 | 28 Dec 2026 | `codex/maryam-house` · [G08 · Letters and celebrations](https://github.com/neurocode-yt/girlyvibes_site/commit/2358a0b21387b826dd9ad019559ac91d3ee7c79c) | Added `season-letters.mjs` and `season-garland.mjs`. Four bilingual letters rotate locally. Guests can keep a garland, replay a display or remove it. Tested 200 weekly boundaries, 400 replays and three guest slots. No public messages or data collection. | P05 and P01 |
 | 28 Dec 2026 | `codex/maryam-house` · [P05 · Sound and motion](https://github.com/neurocode-yt/girlyvibes_site/commit/032b864569fed3494916a72a26bc3737593c5f95) | Added `soundscape.mjs` and guest controls for outdoor sounds, optional local speech and reduced motion. Checked footsteps on carpet, oak, stone and paving, separate door and sash filters, mute, save and reload. 36 house and four valley scripts passed. | P01 |
+| 28 Dec 2026 | `codex/maryam-house` · Active claim · P06 | Stage interior ornament by level and keep sight lines through the glass. Check actual renderer submissions on both sides of thresholds. | Verify before publishing to preview |
+| 28 Dec 2026 | `codex/maryam-house` · Active claim · Q07 | Map all 30 room checks in this checklist and flag missing activities or returns. Do not implement the reserved bays. | Recheck room walks before sign-off |
 
 ### A · Prove the walk
 
