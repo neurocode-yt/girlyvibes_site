@@ -1,3 +1,4 @@
+import {festiveRooms} from './festive.mjs';
 import {outingsRooms} from './outings.mjs';
 import {moonlitGrotto} from './moonlit-grotto.mjs';
 import {starProjector} from './star-projector.mjs';
@@ -76,8 +77,8 @@ export function estate(scene,plan) {
     local(0,y,z,turn,()=>{
       if(hasGap) {
         for(const s of [-1,1]){
-          if(y===rise*2&&s===1&&z>0){
-            // Front facade is rotated by π. Cut through both faces at suite X = −6.5.
+          if(s===1&&((y===rise*2&&z>0)||(y===0&&z<0))){
+            // The suite faces forward at X = −6.5. The ballroom looks back over the garden at X = +6.5.
             panel(3.825,0,0,1.95,rise);panel(16.1,0,0,15.8,rise);
             box(6.5,.435,0,3.4,.87,.28,shell);box(6.5,4.545,0,3.4,.51,.28,shell);
             const surround=new T.Shape();
@@ -97,11 +98,11 @@ export function estate(scene,plan) {
         }
       } else panel(0,0,0,48,rise,special?0xf6c7b2:shell);
       for(const side of [-1,1])for(const xx of [6.5,13.3,19.8]) {
-        const clear=y===rise*2&&z>0&&xx*side===6.5;
+        const clear=((y===rise*2&&z>0)||(y===0&&z<0))&&xx*side===6.5;
         local(xx*side,.90,.16,0,()=>windowBay(3.4,3.37,undefined,clear));
         local(xx*side,.90,-.16,pi,()=>windowBay(3.4,3.37,undefined,clear));
         if(clear){
-          local(xx*side,.18,-.21,pi,()=>curtains(3.52,4.13));
+          if(z>0)local(xx*side,.18,-.21,pi,()=>curtains(3.52,4.13));
           // Consume the same seeded samples as the decorative window box.
           for(let i=0;i<11;i++)random();
           continue;
@@ -409,6 +410,7 @@ export function estate(scene,plan) {
   const roofWalk=rooftop(kit,floor);
   rooms.grotto=moonlitGrotto(kit,interiors[0],rise);
   rooms.projector=starProjector(kit,floors,rise,roofWalk.scope);
+  rooms.festive=festiveRooms(kit,interiors,rise,plan);
   rooms.outings=outingsRooms(kit,interiors[0],rise);
   kit.finish();
   return {cab, doors, gates, petals, rooms, roofWalk, update(p,time,open,mask,day,selected=-1,previewHour=null){

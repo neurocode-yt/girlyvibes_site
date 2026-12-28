@@ -1,3 +1,5 @@
+import {fittingSave} from './fitting-plan.mjs';
+import {ballSave,recipeId} from './festive-plan.mjs';
 import {theatreSave,cafeSave} from './outings-plan.mjs';
 import {talksSave,studioSave,loftSave} from './creative-plan.mjs';
 import {winterSave} from './winter-plan.mjs';
@@ -15,11 +17,13 @@ import {restoreItems} from './placement.mjs';
 import {restoreRoof} from './roof-state.mjs';
 
 export const guests=['rose','moon','butterfly'];
-export const rooms=['hall','kitchen','school','suite','court','pavilion','library','archive','post','salon','grotto','winter','talks','studio','loft','theatre','cafe'];
+export const rooms=['hall','kitchen','school','suite','court','pavilion','library','archive','post','salon','grotto','winter','talks','studio','loft','theatre','cafe','ballroom','wardrobe','braids'];
 
 function profile(saved={}){
   const archive=restoreArchive(saved.archive);
   return {
+    fitting:fittingSave(saved.fitting),
+    ball:ballSave(saved.ball),recipe:recipeId(saved.recipe),
     theatre:theatreSave(saved.theatre),cafe:cafeSave(saved.cafe),
     talks:talksSave(saved.talks),studio:studioSave(saved.studio),loft:loftSave(saved.loft),
     winter:winterSave(saved.winter),
@@ -61,6 +65,13 @@ function tidy(data,id){
   if(id==='archive')data.archive={...restoreArchive(),mark:data.archive.mark};
   if(id==='library')data.bookmarks={};
   if(id==='theatre')data.theatre=theatreSave();
+  if(id==='ballroom'){
+    const {bows,chair,ribbon}=data.ball;data.ball=ballSave({bows,chair,ribbon});
+  }
+  if(id==='wardrobe'){
+    const {favorite,work,sketch}=data.fitting;data.fitting=fittingSave({favorite,work,sketch});
+  }
+  if(id==='braids')data.fitting.work=fittingSave().work;
   if(id==='cafe')data.cafe=cafeSave();
   if(id==='talks')data.talks=talksSave();
   if(id==='studio')data.studio=studioSave({take:data.studio.take});

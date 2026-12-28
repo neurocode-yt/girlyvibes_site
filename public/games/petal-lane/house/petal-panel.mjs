@@ -32,7 +32,7 @@ export function rosePanel({data,tr,h,element,page,button,show,select,editor,draw
     ['Read a reply to a card you sent.','اقرئي ردًّا على بطاقة أرسلتِها.',data.post?.phase==='writing'?'post':'mailbox'],
     ['A framed sketch of your own.','رسمة من صنعك داخل إطار.'],
     ['Plant all eight lanterns to light this petal.','ضعي الفوانيس الثمانية لتضيئي هذه البتلة.','lanterns'],
-    ['A sketch of the outfit you choose.','رسم للإطلالة التي تختارينها.'],
+    ['Save a sketch after fastening a braid or scarf.','احفظي رسمة بعد تثبيت ضفيرة أو وشاح.','braids'],
     ['Find a star in the court or archive, or link three at the telescope.','اكتشفي نجمة في الفناء أو الأرشيف، أو اربطي ثلاث نجمات عند التلسكوب.','telescope'],
     ['A little quilt square for settling Coco.','قطعة لحاف صغيرة لتهدئة كوكو.'],
   ];

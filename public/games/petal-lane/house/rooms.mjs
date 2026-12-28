@@ -190,7 +190,7 @@ export function furnish(kit,tex,floor,plan,floors) {
       bouquet(1.23,1.04,-.1,.47);
     });
     for(const s of [-1,1]){
-      seat(s*6.54,0,-15.63);
+      if(s<0)seat(s*6.54,0,-15.63);
       floor(s*15.8,6.5,.013,7.2,9,'carpet');
       shelves(s*15.9,0,-15.96,0);
       seat(s*22.66,0,6.5,-s*pi/2);

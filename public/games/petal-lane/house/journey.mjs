@@ -1,3 +1,4 @@
+import {festiveSpots,byFestive} from './festive-plan.mjs';
 import {outings,reach} from './outings-plan.mjs';
 import {creativeSpots,within} from './creative-plan.mjs';
 import {atMirrors} from './grotto-plan.mjs';
@@ -41,6 +42,7 @@ export function near(p) {
   if(p.floor===3&&roofActivity(p.x,p.z))return roofActivity(p.x,p.z);
   let best='',distance=Infinity;
   for(const [id,[f,x,z]] of Object.entries(spots)){
+    if(Object.hasOwn(festiveSpots,id)){if(byFestive(p,id))return id;continue}
     if(Object.hasOwn(outings,id)){if(reach(p,id))return id;continue}
     if(id==='grotto'||id==='garden'||id==='bridge'||id==='lanterns'||id==='guest'&&p.withKitten)continue;
     if(Object.hasOwn(secretSpots,id)&&!nearSecret(p,id))continue;

@@ -1,6 +1,7 @@
+import {moveChair,nextBow} from './festive-plan.mjs';
 import {setClock} from './clock-plan.mjs';
 
-export function clockPanel({step,data,tr,h,line,page,grid,button,element,primary,save,draw,show,leave}){
+export function clockPanel({step,data,tr,h,line,page,grid,button,element,primary,save,draw,show,leave,select}){
   const model=data.roof.clock;
   if(step==='clock'){
     h('Clock Room','غرفة الساعة');
@@ -39,6 +40,13 @@ export function clockPanel({step,data,tr,h,line,page,grid,button,element,primary
   if(step==='model'){
     button(model.open?tr('Close the little house','اقفلي البيت الصغير'):tr('Open the little house','افتحي البيت الصغير'),
       ()=>{model.open=!model.open;save();draw()},page,'primary');
+    if(model.open){
+      const i=nextBow(data.ball.bows);
+      if(i<0){
+        button(tr('Turn the little chair','أديري الكرسي الصغير'),()=>{moveChair(data.ball,true);save();draw()});
+        button(tr('Visit the ballroom','إلى قاعة الورد'),()=>select('ballroom'));
+      }else button(tr('Find a bow stamp','ابحثي عن ختم'),()=>select('seal'+i));
+    }
   }else button(tr('See the dollhouse','شوفي بيت الدمى'),()=>show('model'),page,'primary');
   if(step!=='hallPreview')button(tr('Preview the hall','شوفي البهو'),()=>show('hallPreview'));
   if(step!=='clock')button(tr('Back to the gears','ارجعي للتروس'),()=>show('clock'));

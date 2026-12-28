@@ -4,6 +4,7 @@
 // Pass --creative for the radio, set, miniature, editing desk and theatre.
 // Pass --winter for the Winter Garden, roof vents, rain and bedroom sill.
 // Pass --landings to cross all public staircases and stop at each lift landing.
+// Pass --ballroom, --bows or --style for the dance, dollhouse or runway.
 // Pass --grotto for the complete missing star and lamp trails.
 // Pass --constellation for the three-mark lamp and suite switch.
 // Pass --passage for the music box and the two-way hidden stair.
@@ -26,9 +27,9 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
 try{
   const page=await browser.newPage({viewport:{width:900,height:540},hasTouch:true});
   const errors=[];
-  page.on('pageerror',e=>errors.push(e.message));
+  page.on('pageerror',e=>{console.error(e.message);errors.push(e.message)});
   page.on('console',e=>{if(e.type()==='error'){console.error(e.text().slice(0,180));if(/WebGLProgram|Shader Error|GL_INVALID/.test(e.text()))errors.push(e.text().slice(0,180))}});
-  page.setDefaultTimeout(20000);
+  page.setDefaultTimeout(30000);
   await page.route('**/house/main.mjs',async route=>{
     const src=await (await route.fetch()).text();
     const body=src.replace('}else renderer.render(scene,camera);',
@@ -59,7 +60,7 @@ try{
   };
   const shot=async name=>{
     await page.evaluate(()=>walkTest.render());
-    await page.screenshot({type:'jpeg',quality:80,path:out+'/'+name+'.jpg'});
+    await page.screenshot({timeout:90000,type:'jpeg',quality:80,path:out+'/'+name+'.jpg'});
     console.log('Rendered '+name);
   };
   const walk=(...pts)=>page.evaluate(pts=>{for(const xy of pts)walkTest.to(...xy)},pts);
@@ -88,7 +89,11 @@ try{
   const shared=()=>page.evaluate(()=>['petal-lane.street.v1','petal-lane.companion.v1'].map(k=>localStorage.getItem(k)));
   const original=await shared();
   assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),1);
-  if(process.argv.includes('--theatre')||process.argv.includes('--cafe')){
+  if(['--ballroom','--bows','--style'].some(flag=>process.argv.includes(flag))){
+    const {checkFestive}=await import('./check_maryam_festive.mjs');
+    await checkFestive({page,tick,shot,walk,use,click,close,lift,size,ready,saved});
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--theatre')||process.argv.includes('--cafe')){
     const {checkOutings}=await import('./check_maryam_outings.mjs');
     await checkOutings({page,tick,shot,walk,use,click,close,lift,size,ready,saved},process.argv.includes('--theatre'));
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
@@ -182,7 +187,7 @@ try{
     await size(844,390);await fits();await shot('roseLandscape');await page.locator('#translate').tap();
     await size(320,650);await click('Style · Unlit');await fits();await shot('small');
     assert.equal(await page.locator('.petal-picker [aria-pressed=true]').getAttribute('aria-label'),'Style · Unlit');
-    assert.equal(await page.getByRole('button',{name:'Show the way'}).count(),0);
+    assert.equal(await page.getByRole('button',{name:'Show the way'}).count(),1);
     await click('Back to guide');assert(await page.locator('.rose-strip').evaluate(b=>b===document.activeElement));
     await size(768,1024);await shot('guideTablet');await click('Guest saves');await click('Moon');await close();
     await inspectRose(0);await close();

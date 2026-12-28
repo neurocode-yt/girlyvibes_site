@@ -21,7 +21,7 @@ export function roofPanel({step,page,data,tr,button,element,h,line,grid,primary,
     });
   }
   if(clockPages.includes(step)){
-    clockPanel({step,data,tr,h,line,page,grid,button,element,primary,save,draw,show,leave});
+    clockPanel({step,data,select,tr,h,line,page,grid,button,element,primary,save,draw,show,leave});
   }else if(step==='sundial'){
     sundialPanel({data,editor,controls,h,tr,line,button,primary,element,page,grid,save,draw,leave});
   }else if(step==='bridge'){

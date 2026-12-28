@@ -1,4 +1,4 @@
-function createCharacter(scene) {
+function createCharacter(scene, tailor) {
   const pi = Math.PI;
   const skin = 0xffbb91,
     cream = 0xfff7e7,
@@ -531,6 +531,8 @@ function createCharacter(scene) {
     knee.rotation.x = lerp(k, knee.rotation.x, blend);
     foot.rotation.x = lerp(p, foot.rotation.x, blend);
   }
+  // Only the house fitting mirror requests attachments on its private model.
+  tailor?.({head, bow, curls, palette, ruby, petal, hair, chestnut, puff, heart, group});
   return function animate(s) {
     const inGear = !!s.swim || !!s.tower;
     styleOutfit(s.style, inGear);

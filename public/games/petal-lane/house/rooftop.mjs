@@ -240,7 +240,7 @@ export function rooftop(kit,floor){
     root.visible=p.y>rise*2||p.z>13||overlook;
     if(!root.visible)return;
     const r=state.roof;
-    clock.update(r.clock,dt,reduced);
+    clock.update(r.clock,dt,reduced,state.ball);
     progress=reduced?Number(r.open):T.MathUtils.damp(progress,Number(r.open),5,dt);
     for(const {door,side} of shutters)door.rotation.y=side*progress*.92;
     const [a,h]=angles(r.az,r.alt);

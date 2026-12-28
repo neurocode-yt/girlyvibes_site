@@ -1,3 +1,4 @@
+import {festiveSpots,festiveWalls} from './festive-plan.mjs';
 import {outings,protectOutings} from './outings-plan.mjs';
 import {creativeSpots,guardCreative} from './creative-plan.mjs';
 import {guardWinter,winterSpots} from './winter-plan.mjs';
@@ -25,7 +26,7 @@ export const levels = [
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export const lift = { x: 15.2, z: -8.5, stop: -5.45 };
 export const spots = {
-  ...outings,...creativeSpots,...winterSpots,grotto:grottoSpot,swing,pantry,...secretSpots,...salonSpots,...stations,...tables,archive:archiveSpot,library:[0,-15.9,-15.96],
+  ...festiveSpots,...outings,...creativeSpots,...winterSpots,grotto:grottoSpot,swing,pantry,...secretSpots,...salonSpots,...stations,...tables,archive:archiveSpot,library:[0,-15.9,-15.96],
   clock:clockSpot,sundial:dialSpot,
   bridge:[3,0,23.9], lanterns:[3,-11.7,26.54],
   fountain: [0, 6.6, 26], desk: [0, -3.69, 10.7], school: [1, -14.6, 2],
@@ -105,7 +106,7 @@ export function makePlan(connected=false) {
   if(connected){
     for(const side of [-1,1])block(side*13.725,37,20.55,.3,-1,1.3);
   }else block(0,37,48,.3,-1,1.3);
-  return {walls,block,connected,passage:guardPassage(block,rise)};
+  return {walls,block,connected,ball:festiveWalls(block,rise),passage:guardPassage(block,rise)};
 }
 export function ground(x,z) {
   if (z <= 19.2 && x>=-8.8 && x<=3.6) return 0;

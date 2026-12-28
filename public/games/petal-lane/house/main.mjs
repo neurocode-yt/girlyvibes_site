@@ -83,7 +83,7 @@ const ui=journal(p,book,car,{
   get rain(){return ValleyClock.condition(sky)==='rain'},
   clap:slateClick(link?.state??saved),
   clipSpacing:()=>home.rooms.creative.loft.spacing(camera),
-  touchRoom:(e,a,id)=>(home.rooms.outings.hits[id]??home.rooms.creative.hits[id]??home.rooms.winter.taps).touch(camera,e,a),
+  touchRoom:(e,a,id)=>(home.rooms.festive.hits[id]??home.rooms.outings.hits[id]??home.rooms.creative.hits[id]??home.rooms.winter.taps).touch(camera,e,a),
   get cloudy(){return indoorWeather(ValleyClock.condition(sky))},
   touchGlass:e=>home.rooms.grotto.touch(camera,e),
   touchSky:e=>home.rooms.projector.touch(camera,e),
@@ -91,6 +91,7 @@ const ui=journal(p,book,car,{
   touchPassage:(e,step,v)=>home.rooms.passage.touch(camera,e,step,v),
   touchSalon:(e,v)=>home.rooms.salon.touch(camera,e,v),
   touchMail:(e,v)=>home.rooms.post.touch(camera,e,v),
+  touchChair:e=>home.roofWalk.clock.touchChair(camera,e,book.data.roof.clock,book.data.ball),
   touchClock:e=>home.roofWalk.clock.touch(camera,e,book.data.roof.clock),
   touchDial(e,view){
     if(view.open||lightHour()===null&&!view.model)return false;
@@ -212,6 +213,7 @@ function indoorSky(){
     (ui.editor.indoor||indoorWeather(ValleyClock.condition(sky)));
 }
 function view(dt) {
+  if(ui.editor.roomView?.festive)return home.rooms.festive.focus(camera,$('card'),ui.step,ui.editor.roomView);
   if(ui.editor.roomView?.outing){
     return home.rooms.outings.focus(camera,$('card'),ui.step,ui.editor.roomView);
   }
@@ -341,7 +343,7 @@ function draw(now,frameTime) {
   const roomView=ui.editor.roomView;
   home.rooms.outings.update(state,viewer,roomView?.outing?roomView:null,ui.step,dt,reduced.matches);
   if(home.rooms.creative.update(renderer,state,viewer,roomView,ui.step,dt,reduced.matches)){ui.save();ui.refresh()}
-  if(home.rooms.winter.update(state.winter,roomView?.creative||roomView?.outing?null:roomView,dt,reduced.matches,ValleyClock.condition(sky)==='rain',day,viewer))ui.refresh();
+  if(home.rooms.winter.update(state.winter,roomView?.festive||roomView?.creative||roomView?.outing?null:roomView,dt,reduced.matches,ValleyClock.condition(sky)==='rain',day,viewer))ui.refresh();
   if(home.rooms.archive.update(dt,ui.step==='archive'?ui.editor.archive:null,state,reduced.matches))ui.refresh();
   const fountain=ui.step==='fountain'?ui.editor.court:null;
   if(home.rooms.court.update(state,dt,fountain,reduced.matches,p,time))ui.refresh();
@@ -361,6 +363,7 @@ function draw(now,frameTime) {
     cat.pose(time,phase,pace,time<petUntil?'pet':'',1-pace,{hello:time<petUntil?1:0},dt);
   }
   const batch=ui.breakfast(document.hidden?0:dt,reduced.matches);
+  home.rooms.festive.update(state,p,at,roomView?.festive?roomView:null,dt,reduced.matches,avatar);
   const firstPerson=view(dt);
   $('hud').classList.toggle('reading',!!ui.step);
   Object.assign(avatar,{x:p.x,y:p.y,z:p.z,ground:p.y,time,firstPerson});
@@ -370,11 +373,12 @@ function draw(now,frameTime) {
   const seated=ui.step==='sit',inChair=ui.step==='talks'&&roomView.seated&&!roomView.detail;
   home.rooms.outings.carry(state,p,avatar,camera,ui.step);
   const inTheatre=ui.step==='theatre'&&roomView.sitting&&roomView.view!=='screen';
-  const pose=inTheatre?cinemaPose(avatar):inChair?talksPose(avatar):seated?{...avatar}:avatar;
+  const dancer=ui.step==='waltz'&&home.rooms.festive.ball.pose(avatar,roomView);
+  const pose=dancer|| (inTheatre?cinemaPose(avatar):inChair?talksPose(avatar):seated?{...avatar}:avatar);
   home.rooms.pavilion.update(dt,state.awning,ui.editor.turn,seated,reduced.matches,pose);
   home.rooms.salon.reflect({renderer,scene,camera,animate,pose,p,step:ui.step,v:ui.editor.salon,dt,reduced:reduced.matches});
   animate(pose);
-  if(link&&(inChair||inTheatre||seated))avatar.seated=false;
+  if(link&&(dancer||inChair||inTheatre||seated))avatar.seated=false;
   if(ui.editor.roomView||ui.editor.passage||ui.editor.salon||clockPages.includes(ui.step)||['grotto','glassStar','kittenSky','socket','ceiling','sundial','rose','post','mailbox','archive','fountain','library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
   // The outdoor character casts a long directional decal at valley height.
   // Leave the small contact shadow on the actual landing.

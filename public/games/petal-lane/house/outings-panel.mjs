@@ -1,3 +1,4 @@
+import {keepRecipe} from './festive-plan.mjs';
 import {theatreAction,mix,orders,delivery,mismatch,labels} from './outings-plan.mjs';
 import {heldItem} from './placement.mjs';
 
@@ -76,8 +77,17 @@ export function outingsPanel(ctx){
   const guide=()=>primary('Walk to '+labels[target][0],'اذهبي إلى '+labels[target][1],()=>go(target));
   const change=(id,i,after)=>action(id+(i??''),()=>{if(mix(s,id,i))after?.()});
   const card=()=>element('p',[stop,cups[o.cup],teas[o.tea],pearls[o.pearls]].join(' · '),page,'order-slip');
+  function recipe(){
+    if(data.recipe===s.order){
+      primary('Find my desk','إلى مكتبي',()=>go('suite'));
+    }else{
+      const old=data.recipe!==null;
+      primary(old?'Replace desk recipe':'Save recipe to my desk',old?'استبدلي وصفة المكتب':'احفظي الوصفة على مكتبي',action('recipe',()=>keepRecipe(data)));
+    }
+  }
   if(step!=='cafe'){
     if(s.served&&step===target){
+      recipe();
       explain('Served! Your sealed cup is on the saucer.','تم التقديم! كوبكِ المختوم على الصحن.');
     }else if(s.carry){
       card();
@@ -92,6 +102,7 @@ export function outingsPanel(ctx){
   }
   if(s.served){
     explain('The drink reached table '+o.table+'. Your next guest is ready.','وصل المشروب إلى الطاولة '+o.table+'. الضيفة التالية بانتظاركِ.');
+    recipe();
     primary('Take another order','خذي طلبًا آخر',change('next',undefined,()=>v.fill=0));
     button(tr('Done','تم'),leave);return;
   }

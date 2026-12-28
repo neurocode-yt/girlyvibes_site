@@ -1,3 +1,6 @@
+import {chair} from './ballroom.mjs';
+import {chairAngle,moveChair} from './festive-plan.mjs';
+import {hotSpots} from './room-tools.mjs';
 import {clockSpot,clockMotion,postOffset,tappedHour} from './clock-plan.mjs';
 import {ink} from './atelier.mjs';
 
@@ -30,7 +33,7 @@ export function clockRoom(kit,y){
   const {group,mesh,inGroup,post,box,hoop,ball,beam,pearl,cone,column,arch,light,bow,heart,shade,bloom}=kit;
   const [,x,z]=clockSpot;
   const room=group(x,y,z),faceHeight=3.41;
-  let minuteHand,hourHand,sun,moon,glass,doors=[],gearTrain=[],lamplight;
+  let littleChair,minuteHand,hourHand,sun,moon,glass,doors=[],gearTrain=[],lamplight;
   const motion=clockMotion();
   // Pitch circles share the same tooth spacing. Opposite rotation and tooth
   // phases keep the teeth interleaved, including when winding backwards.
@@ -171,6 +174,8 @@ export function clockRoom(kit,y){
         const a=tau*i/8;
         ball(.095*Math.sin(a),.095,.052+.095*Math.cos(a),.029,.009,.057,i%2?pink:gold,0,a);
       }
+      littleChair=group(0,.109,.153);littleChair.scale.setScalar(.137);
+      inGroup(littleChair,()=>chair(kit));
       const glow=new T.MeshBasicMaterial({color:0xffce7a});
       lamplight=mesh(new T.SphereGeometry(.048,10,7),glow,0,.454,-.075);
       post(0,.517,-.075,.011,.106,brass);
@@ -196,7 +201,8 @@ export function clockRoom(kit,y){
       pearl(-.129,.15,.051,.023,gold);
     });
   });
-  function update(clock,dt,reduced){
+  function update(clock,dt,reduced,ball){
+    if(ball)littleChair.rotation.y=chairAngle(ball);
     const m=motion(clock,dt,reduced);
     for(const {rotor,start,ratio} of gearTrain)rotor.rotation.z=start+ratio*m.hour;
     hourHand.rotation.z=m.hour;minuteHand.rotation.z=m.hand;
@@ -206,6 +212,11 @@ export function clockRoom(kit,y){
     for(const {side,door} of doors)door.rotation.y=m.opening*side*1.855;
     lamplight.scale.setScalar(1.36-.71*m.day);
     lamplight.material.color.set(m.day>.4?0xffcc8c:0xfff9b5);
+  }
+  const chairTap=hotSpots();
+  chairTap.add(littleChair,'turn',0,.97,0,.188);
+  function touchChair(camera,e,clock,ball){
+    return chairTap.touch(camera,e,{turn:true})==='turn'&&moveChair(ball,clock.open);
   }
   const ray=new T.Raycaster(),pointer=new T.Vector2();
   function touch(camera,e,clock){
@@ -217,5 +228,5 @@ export function clockRoom(kit,y){
     clock.minute=tappedHour(p.x,p.y,clock.minute);
     return true;
   }
-  return {room,glass,sun,moon,gearTrain,doors,update,touch};
+  return {room,littleChair,glass,sun,moon,gearTrain,doors,update,touch,touchChair};
 }

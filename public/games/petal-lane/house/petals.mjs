@@ -16,6 +16,7 @@ export function petalMask(data){
   if(data.salon?.courage)mask|=1<<1;
   if(data.post?.replies?.some(Boolean))mask|=1<<2;
   if(data.roof?.pattern)mask|=1<<4;
+  if(data.fitting?.sketch)mask|=1<<5;
   if(data.bow||data.court?.mark||data.archive?.mark)mask|=1<<6;
   return mask;
 }
