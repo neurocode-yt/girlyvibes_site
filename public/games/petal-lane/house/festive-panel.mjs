@@ -1,3 +1,4 @@
+import {partyPanel} from './party-panel.mjs';
 import {stylePanel} from './style-panel.mjs';
 import {names,steps,beat,nextBow,collect} from './festive-plan.mjs';
 import {recipePanel} from './keepsakes.mjs';
@@ -41,7 +42,7 @@ export function festivePanel(ctx){
         (v.miss?'جرّبي ثانية. ':'')+'النغمة '+(v.count+1)+'/3 · المسِي البلاطة '+n+'.');
       const row=grid();row.classList.add('seeds');row.dir='ltr';
       for(let i=0;i<3;i++){
-        const b=button(['I','II','III'][i],act('tile'+i,()=>{if(beat(s,v,i))v.swing=1}),row,n===i+1?'chosen':'');
+        const b=button(['I','II','III'][i],act('tile'+i,()=>{if(beat(s,v,i)){v.swing=1;ctx.controls.ring(i+1)}}),row,n===i+1?'chosen':'');
         b.setAttribute('aria-label',tr('Tile ','البلاطة ')+(i+1));
       }
       line('Follow the gold diamond at your own pace.','اتبعي الماسة الذهبية على مهلكِ.');
@@ -51,6 +52,7 @@ export function festivePanel(ctx){
     }
     button(tr('Back to the ballroom','عودي إلى القاعة'),()=>view('room'));quiet();return;
   }
+  if(v.view==='teaParty')return partyPanel(ctx,act,view,quiet);
   h(...names.waltz);
   if(v.view==='flowers'){
     line('Choose a vase, then a bouquet. Tap either vase to change it.','اختاري مزهرية ثم باقة. المسِي أي مزهرية لتغييرها.');
@@ -74,5 +76,11 @@ export function festivePanel(ctx){
   button(s.curtain?tr('Draw curtains','أغلقي الستائر'):tr('Pull curtain cord','اسحبي الحبل'),act('curtain',()=>s.curtain=!s.curtain),decor);
   button(s.party?tr('End party','أنهي الحفلة'):tr('Start party','ابدئي الحفلة'),act('party',()=>s.party=!s.party),decor);
   button(tr('Find a bow stamp','ابحثي عن ختم'),()=>select(nextBow(s.bows)<0?'clock':'seal'+nextBow(s.bows)),decor);
+  const place=i=>{v.table=i;view('teaParty')};
+  for(let i=0;i<2;i++){
+    v.actions['cup'+i]=v.actions['plate'+i]=()=>place(i);
+    if(s.party)v.actions['welcome'+i]=()=>place(i);
+  }
+  button(tr('Set the tea tables','جهّزي طاولتَي الشاي'),()=>place(s.places[0].served?1:0));
   quiet();door();button(tr('Done','تم'),leave);
 }

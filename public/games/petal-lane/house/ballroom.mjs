@@ -1,3 +1,5 @@
+import {partyTables,tableView} from './party-tables.mjs';
+import {tableX,vaseX} from './party-plan.mjs';
 import {ink} from './atelier.mjs';
 import {frameCamera} from './pavilion.mjs';
 import {plaque,ease,moveTo} from './room-tools.mjs';
@@ -68,7 +70,7 @@ export function trim(k,rows,color,base=0){
 }
 export function ballroom(k,parent,gate,hits){
   const {group,inGroup,box,ball,bow,column,light,arch,glow,mesh,pearl,post,hoop,beam,shade,bloom}=k;
-  let room,seat,party,prize,cord;
+  let room,seat,party,prize,cord,tables,echo;
   const doors=[],curtains=[],flowers=[],tiles=[],orbs=[];
   inGroup(parent,()=>room=group());
   room.name='Rose Ballroom';
@@ -144,15 +146,16 @@ export function ballroom(k,parent,gate,hits){
         if(!(j%2))pearl(x,h+.083,z,.074,0xffdfad,'light');
       }
     }
-    for(const [i,x] of [4.29,9.11].entries()){
-      const z=-13.61;
+    tables=partyTables(k,hits.waltz,chair);
+    for(const i of [0,1]){
+      const z=-13.61,x=tableX(i),vx=vaseX(i);
       shade(x,.058,z,1.59,1.51);post(x,.482,z,.176,.84,brass);
       post(x,.124,z,.447,.105,plum);post(x,.942,z,.622,.08,gold);post(x,1.01,z,.606,.073,cream);
-      ball(x,1.23,z,.203,.233,.203,cove,0,0,0,'silk');
-      hoop(x,1.394,z,.167,brass,true);
+      ball(vx,1.23,z,.203,.233,.203,cove,0,0,0,'silk');
+      hoop(vx,1.394,z,.167,brass,true);
       const bunch=[];
       for(const [n,c] of [0xfc507a,0xffde82,0xba91eb].entries()){
-        const spray=group(x,1.37,z);bunch.push(spray);
+        const spray=group(vx,1.37,z);bunch.push(spray);
         inGroup(spray,()=>{
           for(let j=0;j<8;j++){
             const a=j*2.4+n,r=.29*Math.sqrt(j/7),y=.565-j*.043;
@@ -162,7 +165,7 @@ export function ballroom(k,parent,gate,hits){
           }
         });
       }
-      flowers.push(bunch);hits.waltz.add(room,'vase'+i,x,1.38,z,.67);
+      flowers.push(bunch);hits.waltz.add(room,'vase'+i,vx,1.404,z,.367);
     }
     seat=group(6.7,.058,-14);
     inGroup(seat,()=>chair(k));
@@ -176,6 +179,16 @@ export function ballroom(k,parent,gate,hits){
       const orb=mesh(new T.OctahedronGeometry(.087),new T.MeshBasicMaterial({color:gold}),x,1,z);
       orbs.push(orb);tiles.push(tile);
     }
+    // One expanding ring follows the last correct step for either dance.
+    // Keep the colour change as a static cue when motion is reduced.
+    echo=group(6.7,.153,-10.69);
+    inGroup(echo,()=>{
+      for(let j=0;j<12;j++){
+        const a=j*pi/6,x=.81*Math.sin(a),z=.81*Math.cos(a);
+        k.use('drop',x,.08,z,.041,.092,.041,j%2?0xffe9a0:0xfffcde,0,a,.2,'light');
+      }
+      hoop(0,0,0,.809,gold,true);
+    });
     prize=group(6.7,2.866,-14.68);
     inGroup(prize,()=>{
       bow(0,0,0,1.126,gold);k.heart(0,0,.226,.204,berry);
@@ -211,6 +224,15 @@ export function ballroom(k,parent,gate,hits){
     party.visible=s.party;prize.visible=s.ribbon;
     if(!still)phase+=dt;
     const active=v&&['dance','seated'].includes(v.view);
+    if(active)v.swing=still?0:Math.max(0,(v.swing||0)-dt*1.7);
+    tables.update(s,v,dt,still,phase);
+    echo.visible=!!active&&v.swing>0;
+    if(echo.visible){
+      echo.position.x=tileX(v.beat);
+      const r=.89+.33*(1-v.swing);
+      echo.scale.set(r,Math.sin(pi*v.swing)*1.8,r);
+      echo.rotation.y=(1-v.swing)*.42;
+    }
     for(let i=0;i<3;i++){
       const next=active&&steps[v.count]===i;
       const done=active&&steps.indexOf(i)<v.count;
@@ -222,12 +244,12 @@ export function ballroom(k,parent,gate,hits){
     if(!active)return;
     const goal=v.view==='dance'&&v.count?tileX(v.beat):6.7;
     v.x=moveTo(v.x??6.7,goal,still?4:dt*5.19);
-    v.swing=still?0:Math.max(0,(v.swing||0)-dt*1.95);
   }
   function focus(camera,card,id,v){
     if(id==='ballroom'){
       frameCamera(camera,card,[6.7,2.27,-1.76],[6.7,2.2,-6.3],5.7,5.04);return true;
     }
+    if(v.view==='teaParty'){tableView(camera,card,v.table);return true}
     const play=['dance','seated'].includes(v.view);
     if(play&&v.count===3){
       frameCamera(camera,card,[9.32,2.51,-8.698],[6.7,1.6,-13.179],6.09,4.36);return false;
@@ -247,5 +269,5 @@ export function ballroom(k,parent,gate,hits){
       speed:0,gait:sit?0:wave*.78,stride:pi*(1-v.swing),dash:0,firstPerson:false,seated:sit,
       carryGrip:sit?{x:.214-wave*.152,y:.564+wave*.317,z:.31}:null};
   }
-  return {room,doors,seat,tiles,flowers,prize,party,focus,pose,update};
+  return {room,doors,seat,tiles,flowers,prize,party,tables,echo,focus,pose,update};
 }

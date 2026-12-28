@@ -1,3 +1,4 @@
+import {placeSave,tableX} from './party-plan.mjs';
 // All coordinates in the walker's house frame. Each bow is attached to a
 // column, with its interaction point on the aisle side of that column.
 export const bows=[
@@ -43,7 +44,12 @@ export const salonWalls=[
 export function festiveWalls(block,rise){
   for(const row of ballWalls)block(...row,0,rise);
   block(6.7,-15.78,6.7,1.94,0,rise);
-  for(const x of [4.29,9.11])block(x,-13.61,1.23,1.21,0,1.93);
+  for(const i of [0,1]){
+    const x=tableX(i);
+    block(x,-13.61,1.23,1.21,0,1.93);
+    // Each chair occupies the narrow gap behind the existing table.
+    block(x,-14.56,1.09,.76,0,2.23);
+  }
   block(6.7,-14,1.34,1.15,0,1.83);
   for(const row of salonWalls)block(...row,2*rise,rise);
   block(-18.4,1.39,7.89,1.76,2*rise,3.9);
@@ -69,6 +75,7 @@ export function keepRecipe(data){
 }
 export const ballSave=s=>({
   open:s?.open===true,curtain:s?.curtain===true,party:s?.party===true,
+  places:[0,1].map(i=>placeSave(s?.places?.[i],i)),
   flowers:[0,1].map(i=>pick(s?.flowers?.[i],3,-1)),ribbon:s?.ribbon===true,
   bows:pick(s?.bows,32),chair:s?.bows===31?pick(s?.chair):0,
 });
