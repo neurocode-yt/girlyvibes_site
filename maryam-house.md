@@ -66,7 +66,7 @@ Pack a schoolbag, make a film with Maryam or climb to the observatory. Open the 
 
 **First playable preview · 27 December 2026** · [Start in the hall](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/) · [Start by the fountain](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court) · [ابدئي بالعربية](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?lang=ar) · [Source](https://github.com/neurocode-yt/girlyvibes_site/tree/codex/maryam-house/public/games/petal-lane/house/) · [Acceptance walk](#roomplan-23)
 
-**110 of 138 checklist items verified** through [Rose Ballroom tea service](https://github.com/neurocode-yt/girlyvibes_site/commit/f5471d670d298df7751d3ec07c8c7fc0637ed207). All 30 destinations have walkable entrances. Dream Atelier and Calm Room have signed bays, with their activities reserved for the current contributor. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
+**112 of 138 checklist items verified** through [The castle crest and interior loading](https://github.com/neurocode-yt/girlyvibes_site/commit/c2249ae7b1159a629c65c296de008e19d6dbf463). All 30 destinations have walkable entrances. Dream Atelier and Calm Room have signed bays, with their activities reserved for the current contributor. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
 
 ### Walk in from Petal Lane
 
@@ -348,18 +348,61 @@ Walk to **G · Invitation** left of the entrance. Choose **Seasonal letters**. P
 
 Press **M** and open **Sound and motion**. Set the ambience to soft, full or off. Turn on spoken hints to hear printed directions with a local device voice. Text stays available when a matching voice is missing. The valley mute takes priority. The house follows your device’s reduced motion setting and can also reduce motion just for this guest.
 
+### See the castle from Rose Walk
+
+[Start in Fountain Court](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court). At the garden gate open **Rose Walk**, choose **See the castle**, then **Closer to the doors**. Tap the bow to light the heart. Turn it back at the gate or above the doors. The gate and crest remember the same setting for this guest. Walking through the front doors never depends on the bow.
+
+**من طريق الورد** · عند بوابة الحديقة اختاري «شاهدي القصر» ثم اقتربي من الأبواب. المسِي الفيونكة ليضيء القلب. يمكنكِ إعادتها إلى مكانها من عند البوابة أو من فوق الأبواب. لا تحتاجين إلى تشغيلها للدخول.
+
+### Room audit · Q07
+
+The walk checks each signed entrance in both directions with the kitten. `scripts/verify_maryam_rooms.mjs` follows reversible steps from inside the doorway, uses the actual interaction selector and looks for a return across another boundary. The last four columns summarize the activity and guest state from the room code and its tests. The walker alone cannot verify the controls inside a panel. Coordinates are local X and Z in metres. An open edge can serve as a second route. It does not imply a second hinged door.
+
+| Destination | Additional crossing | Reachable activity | Find | Pause | Guest keeps |
+| --- | --- | --- | --- | --- | --- |
+| 01 Rose Walk | 1.4, 31.8 | Turn the bow, ring the bell | Ribbon in the pouch | Castle view | Bow and ribbon position |
+| 02 Fountain Court | −9.8, 31.9 | Turn the valve, steer a boat | First star mark | Basin rim | Wheel, leaf and mark |
+| 03 Winter Garden | 15.0, 33.5 | Open the vent, water the seed | Cutting for the suite | Under the glass | Seed and cutting |
+| 04 Moonlit Grotto | 10.6, 12.3 | Rotate two mirrors | Glass star | Railed waterfall walk | Mirror angles and star |
+| 05 Lost Letters Archive | 10.5, −10.7 | Move the ladder and file letters | Second mark | Reading drawer | Letters filed |
+| 06 Lantern Theatre | −12.0, 12.4 | Fold the seat, focus the projector | Curtains and ticket | Seat | Ticket and focus. Episode review pending |
+| 07 Story Library | −11.6, −11.0 | Turn pages and bookmark one | Moving shelf | Reading nook | Flower bookmark |
+| 08 Grand Hall | 10.4, 15.5 | Open the invitation, stamp the map | Earned petals | Lamp desk | Stamp and seasonal garland |
+| 09 Girly Talks Salon | −17.4, 13.3 | Tune the radio | Listening guide | Hearth cushions | Topic and cushion |
+| 10 Maryam’s Kitchen | 18.4, 12.0 | Prepare the breakfast tray | Service arch | Pantry window | Dish and linen |
+| 11 Pookie Boba Café | −10.3, 22.0 | Fill and deliver the order | Recipe for the suite | Terrace tables | Order and selected recipe |
+| 12 Rose Ballroom | 3.1, −8.7 | Dance or follow the seated rhythm | Visitors’ table service | Quiet gallery | Ribbon and table setting |
+| 13 School Studio | Signed return | Pack the bag, open the drawer | Sticker | Study lamp | Tomorrow’s task |
+| 14 Rose Bridge | −7.6, −10.2 | Wind the box, turn the album | Secret stair clue | Hall overlook | Page and clue |
+| 15 Confidence Salon | 12.8, 14.2 | Turn the mirror and choose a reply | Kindness cards | Mirror alcove | Pinned messages |
+| 16 Friend Post Office | 17.0, 0.2 | Fold, stamp and post a card | Character reply | Writing table | Correspondence |
+| 17 Dream Atelier | −10.5, −11.8 | Pending | Pending | Signed bay only | Pending |
+| 18 Calm Room | 10.5, −11.8 | Pending | Pending | Signed bay only | Pending |
+| 19 Maryam’s Studio | 12.2, 10.6 | Stage the set and use the slate | Miniature | Viewfinder | Saved take |
+| 20 Editing Loft | 19.7, 5.2 | Rearrange and preview clips | Theatre poster | Playback desk | Clip order and still |
+| 21 Wardrobe | −14.8, 8.7 | Move hangers and try outfits | Dressed mannequin | Runway | Favorite look |
+| 22 Style & Braids | −14.8, 8.4 | Braid or wrap and fasten | Illustrated sketch | Styling station | Saved sketch |
+| 23 My Suite | 7.1, −1.6 | Rearrange furniture and use the tap | Keepsake shelf | Balcony | Layout and bedding |
+| 24 Coco’s Nursery | 10.2, −11.0 | Tuck in Coco and ring the bells | Quilt pictures | Moonlight by the cot | Quilt and tuck-in |
+| 25 Sunset Pavilion | Signed return | Set the awning and swing | Fountain postcard | Canopy swing | Awning and placed tray |
+| 26 Skybridge | −10.6, 23.9 | Tap the tiles | Petal colors | Glass overlook | Last tile |
+| 27 Observatory | 4.5, −3.7 | Open the dome, link stars | Third mark | Indoor sky | Aiming and links |
+| 28 Clock Room | −13.5, −7.1 | Turn the clock | Miniature house | Light preview | Model time and lid |
+| 29 Lantern Garden | −8.6, 25.4 | Plant and turn lights | Eight-petal display | Lawn overlook | Planted pattern |
+| 30 Sundial Court | −1.3, 12.9 | Align the marker | Sealed drawer | Rain model | Seal |
+
+**Open checks** — All 30 signed routes work in both directions. The scan found 28 additional traversable boundaries. School Studio and Sunset Pavilion have a verified signed return only. Check their plans before counting another exit. Dream Atelier and Calm Room need activity, discovery, a place to pause and save checks after their contributor integrates them. Run the room scan and the Chromium `--doors` walk again then. Keep Q07 open.
+
 ### Where to pick up
 
-**Next shared milestone** — The castle walk is under review. P06 and the Q07 room audit are in progress. Room work reserved by another contributor will remain untouched. Leave G02, R17a–b and R18a–b with their contributor. Check the latest branch and log before taking an ID.
+**Next shared milestone** — P01 and P06 passed. The room audit is open for two reserved activities and the single-return checks. The café and desk follow-up is in progress. Keep G02, R17a–b and R18a–b with their contributor. Library and screening work is on `house/reading-259ebf45`. Check the branch and activity log before claiming work.
 
 | Work to claim | Starting files | Acceptance check |
 | --- | --- | --- |
-| P01 · Exterior | Façade, garden gate and glazed conservatory | Compare the court view with the reference and verify the entrance crest works. |
-| P06 · Interior visibility | Estate instancing, thresholds and lift | Check adjacent furnishings before entry and compare through-window renders. |
-| Q07 · Room audit | Floor plan, room walks, saved states | Record the exit, touchpoint, discovery, pause and lasting change for each destination. |
-| R06b · Theatre episode | House `lantern-theatre.mjs`, `outings-panel.mjs` and reviewed catalog | Wait for editorial approval. Offer a synopsis, optional playback and a return to the same seat. |
+| Q07 · Room audit | Floor plan, room walks and guest states | Recheck the two reserved gallery rooms, School Studio and Sunset Pavilion. |
+| R06b · Theatre episode | With the library contributor | Wait for the reviewed catalog. Confirm the return to the same seat. |
 
-**Latest modules** — `host-plan.mjs`, `host.mjs` and `host-panel.mjs` handle Maryam’s route, rig, bell and conversations. `day-plan.mjs` and `house-light.mjs` turn the shared clock into light and shutter positions. `service-arch.mjs` and `cooking-visit.mjs` open the existing cooking route inside the house. `floorplan.mjs` and `wayfinding.mjs` share thresholds with the directory and walking plan. `clearance.mjs` controls the camera and the held models. `suite-plan.mjs`, `suite.mjs` and `suite-panel.mjs` handle the saved furniture and the running tap. The shelf reads the existing eight theme flags. `nursery.mjs`, `nursery-plan.mjs`, `nursery-panel.mjs` and `kitten.mjs` share the cot, doorway and return path. The gate uses `gate.mjs`, `gate-plan.mjs` and `gate-panel.mjs` with the valley crossing in `approach.mjs`. The paper desk map lives in the four `directory` modules. `house-lifecycle.mjs` pauses and restores the current controller. The connected valley still owns its animation loop. `scripts/maryam-episodes/` holds twelve offline proposals and validation logic. The game loads none of these proposals.
+**Latest modules** — `castle.mjs` builds the exterior and `gate-panel.mjs` controls the crest. `room-stream.mjs` schedules batches from `atelier.mjs` and `estate.mjs`. `host-plan.mjs`, `host.mjs` and `host-panel.mjs` handle Maryam’s route, rig, bell and conversations. `day-plan.mjs` and `house-light.mjs` turn the shared clock into light and shutter positions. `service-arch.mjs` and `cooking-visit.mjs` open the existing cooking route inside the house. `floorplan.mjs` and `wayfinding.mjs` share thresholds with the directory and walking plan. `clearance.mjs` controls the camera and the held models. `suite-plan.mjs`, `suite.mjs` and `suite-panel.mjs` handle the saved furniture and the running tap. The shelf reads the existing eight theme flags. `nursery.mjs`, `nursery-plan.mjs`, `nursery-panel.mjs` and `kitten.mjs` share the cot, doorway and return path. The gate uses `gate.mjs`, `gate-plan.mjs` and `gate-panel.mjs` with the valley crossing in `approach.mjs`. The paper desk map lives in the four `directory` modules. `house-lifecycle.mjs` pauses and restores the current controller. The connected valley still owns its animation loop. `scripts/maryam-episodes/` holds twelve offline proposals and validation logic. The game loads none of these proposals.
 
 **Module guide** — `main.mjs` owns input, camera and rendering. `visit.mjs` connects the house to the valley. `layout.mjs` owns geometry for movement. `terrace.mjs` provides the slope used by the walker and `lower-garden.mjs`. `directions.mjs` routes around obstacles. `journey.mjs` connects guest saves, the round and lift. `kitten.mjs` follows the actual steps. `journal.mjs` and `house.css` handle both languages. `atelier.mjs`, `glass.mjs`, `estate.mjs`, `rooms.mjs` and `canopy.mjs` build the 3D scene. `petals.mjs` shares the symbols and progress rules with `petal-panel.mjs` and the stained glass. The roof uses `roof-plan.mjs`, `rooftop.mjs`, `roof-state.mjs`, `roof-view.mjs` and `roof-panel.mjs`.
 
@@ -375,6 +418,8 @@ Press **M** and open **Sound and motion**. Set the ambience to soft, full or off
 - Chromium survey of the original generated town on 27 Dec 2026. `Town.canStand` passed with 1 m radius every metre at X −86, −84, −82 and −80. At X −88 a trunk blocks Z −245 to −247. Three trees at (−93.55, −266.28), (−75.15, −266.02) and (−67.53, −272.46) occupy the court. Reserve it before planting and move the northern backdrop hills behind the rear terrace. Keep the rotunda (−60, −236) clear. Coins 394 and 395 flank the fork.
 
 ### Verified and still open
+
+- 28 Dec 2026 · [Castle, culling, ballroom, salon and device checks](https://github.com/neurocode-yt/girlyvibes_site/actions/runs/52361485456) used Chromium with software WebGL. All 42 house and four valley scripts passed. `--stream` used 900 × 540 frames. Zero pixels exceeded two RGB levels at the closed court, both window angles, low and high viewpoints, threshold, open door or pantry sash. At startup 434 of 1,047 staged batches were built. Both front levels were ready before crossing and the vault was ready during the lift ride. The desktop and Arabic phone views were reviewed. Draw counts measure renderer submissions. Phone speed still needs measurement on hardware.
 
 - 28 Dec 2026 · [Sound, motion, room and rain checks](https://github.com/neurocode-yt/girlyvibes_site/actions/runs/52302913242) passed on the P05 code. Checked a running Chromium audio context, gain levels, changing filter frequency at the moving sash and entrance, saved controls and muted valley return. Voice dispatch used a local English fixture and a deliberately absent Arabic voice. Real device voices and the listening balance still need phone testing. The access pass now covers 88 sheets and 528 exits.
 
@@ -527,6 +572,10 @@ With the local server running, use `node scripts/check_maryam_device.mjs` for a 
 | 28 Dec 2026 | `house/nursery-evening-c51fd23` · [Bridge greeting and measurement tools](https://github.com/neurocode-yt/girlyvibes_site/commit/dc540065967ac9fa092cf3ad8d8f8b1617800b5f) | Fixed the guest kitten overlapping the player. Verified 49,344 approach samples, a fresh-save rehearsal, 464 carried-tray frames, ten public flights, WebGL recovery and 39 house checks. Tested the local device readout with the native loop, portrait and landscape, both languages, context loss, restore and absence during normal play. Verified Vercel assets. | P07 and Q06 preparation closed. Actual Android, iOS and a first-time player remain outstanding. |
 | 28 Dec 2026 | `house/nursery-evening-c51fd23` · [Guests at the ballroom tables](https://github.com/neurocode-yt/girlyvibes_site/commit/f5471d670d298df7751d3ec07c8c7fc0637ed207) | R12 polish verified. Two seated visitors, separate drinks and sweets, flowers, pouring and sipping, guest saves, replay and both dance paths. Tested 288 settings, Arabic touch, keyboard, reduced motion, the library exit, the dollhouse, 30 round trips with the kitten and tray, all 40 house and four valley scripts and the Vercel preview. | 110/138. Bridge and party work closed. No new checklist boxes. |
 | 28 Dec 2026 | `house/nursery-evening-c51fd23` · Released · Café visitors and desk notes | R11b remains verified. The existing illustrated desk recipe and rotating café orders are playable. The optional seated café visitors and turnable thank-you note are available for a future contributor. No café changes shipped in this pass. | 110/138 through [Rose Ballroom tea service](https://github.com/neurocode-yt/girlyvibes_site/commit/f5471d670d298df7751d3ec07c8c7fc0637ed207). The branch preview returned matching hall, kitten and ballroom assets. P07 still needs physical Android and iOS devices and Q06 a first-time player. |
+| 28 Dec 2026 | `codex/maryam-house` · [P01 · Castle and bow](https://github.com/neurocode-yt/girlyvibes_site/commit/c2249ae7b1159a629c65c296de008e19d6dbf463) | Added tiled slate, dormers, stone courses, gables and rose vines around the existing glazed conservatory, towers and flower boxes. Framed the castle and its working crest in English and portrait Arabic. Turning the bow at either end lights the heart and updates the guest’s gate. | P06 |
+| 28 Dec 2026 | `codex/maryam-house` · [P06 · Interior loading](https://github.com/neurocode-yt/girlyvibes_site/commit/c2249ae7b1159a629c65c296de008e19d6dbf463) | Batched contact shadows. Prepared hall and gallery furnishings in groups of eight before entry and queued the lift floor on call. The first comparison found salon and ballroom edges. Kept both visible and repeated all eight views. Court draw calls fell from 1,954 to 1,485 at the same camera with no visible difference in the comparison. | Q07 audit |
+| 28 Dec 2026 | `codex/maryam-house` · [Q07 · Room walk](https://github.com/neurocode-yt/girlyvibes_site/commit/c2249ae7b1159a629c65c296de008e19d6dbf463) | Added the [30-room audit](#room-audit--q07) and `scripts/verify_maryam_rooms.mjs`. Verified 30 signed returns, 28 primary interactions and 28 other crossings. The device check now waits for the dialog close event to restore focus. | Keep Q07 open for R17, R18 and the two single-return checks. No claim on the reserved rooms. |
+| 28 Dec 2026 | `codex/maryam-house` · Scope · Café guests and desk notes | Pick up the released R11b follow-up. Add visitors to the existing chairs, a greeting and a turnable thank-you card on the suite desk. Use the saved order number. Keep the theatre, reviewed catalog, guest schema and reserved rooms unchanged. | Check three orders, wrong deliveries, saved recipe, guest changes, touch and keyboard in both languages. |
 
 ### A · Prove the walk
 
@@ -672,12 +721,12 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 
 ### P · Art, sound and performance
 
-- [ ] P01. Match the castle reference with a slate roof, dormers, stone courses, glazed conservatory, turret silhouettes, flower boxes and a working entry crest.
+- [x] P01. Match the castle reference with a slate roof, dormers, stone courses, glazed conservatory, turret silhouettes, flower boxes and a working entry crest.
 - [x] P02. Give brass, glass, oak, limestone, silk and velvet distinct surfaces. Add contact shading, reflected color, warm sconces and restrained highlights.
 - [x] P03. Animate sunlight through the rose glass, evening lamps, morning shutters and nighttime roof lighting with the valley clock.
 - [x] P04. Respond to rain, cloud and snow with window beads, covered paths, exposed ledges and paw prints. Keep every activity available.
 - [x] P05. Separate ambience, hints and motion settings. Change footsteps by material and muffle sound through closed windows and doors.
-- [ ] P06. Batch repeated ornament and hide occluded interiors. Stream adjoining rooms before doors open. Verify no geometry pop through windows.
+- [x] P06. Batch repeated ornament and hide occluded interiors. Stream adjoining rooms before doors open. Verify no geometry pop through windows.
 - [ ] P07. Measure first load, frame time, draw calls, texture memory and long-session stability on actual Android and iOS hardware. Record device, settings and results.
 - [x] P08. Test the low-detail setting. Cut expensive reflections and particles first, retaining every meaningful interaction.
 
