@@ -33,6 +33,7 @@ import {newBatch,cook,canPull} from './breakfast.mjs';
 import {breakfastPanel} from './breakfast-panel.mjs';
 import {guestPages,guestPanel} from './guest-panel.mjs';
 import {studyPanel} from './study-panel.mjs';
+import {seasonalView,seasonalPanel} from './season-letters.mjs';
 import {forecasts} from './weather-plan.mjs';
 import {pavilionPages} from './pavilion.mjs';
 import {pavilionPanel,postcard} from './pavilion-panel.mjs';
@@ -117,12 +118,13 @@ export function journal(p,book,car,controls,plan,root=document) {
     }
     stopReading(editor.roomView);
     if(step==='loft')save();
-    editor.directory=null;editor.roomView=null;editor.passage=null;editor.salon=null;editor.mail=null;editor.batch=null;editor.shutter=false;editor.photo=null;editor.frame.replaceChildren();
+    editor.season=null;editor.directory=null;editor.roomView=null;editor.passage=null;editor.salon=null;editor.mail=null;editor.batch=null;editor.shutter=false;editor.photo=null;editor.frame.replaceChildren();
     step=rendered='';editor.draft=null;notes='';card.close();restoreFocus();
   }
   function show(id){
     controls.stop();
     editor.host=id==='maryam'?{id:controls.host.place.id,note:!controls.host.near}:null;
+    editor.season=id==='seasons'?seasonalView(data.season):null;
     editor.directory=id==='directory'?directoryView(data):null;
     editor.roomView=id==='vanity'||id==='alcove'?{decor:true,view:id==='vanity'?'basin':'layout'}:id==='gate'?{gate:true,id,view:'gate'}:id==='nursery'?{nursery:true,id,view:'crib'}:Object.hasOwn(festiveSpots,id)||id==='recipe'?{festive:true,id,view:'room'}
       :Object.hasOwn(outings,id)?{outing:true,view:'room'}
@@ -182,7 +184,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     }else{editor.shutter=step==='postcard'&&editor.shutter;editor.photo=null}
 
     card.classList.toggle('cookbook',step==='cookbook');
-    card.classList.toggle('rooftop',step==='service'||step==='maryam'||!!editor.directory||!!editor.roomView||grottoPages.includes(step)||!!editor.passage||!!editor.salon||!!editor.mail||step==='rose'||step==='constellation'||step==='archive'||step==='fountain'||step==='library'||step==='pantry'||step==='breakfast'||step==='tools'||step==='inspect'||pavilion||table||roofPages.includes(step));
+    card.classList.toggle('rooftop',step==='seasons'||step==='service'||step==='maryam'||!!editor.directory||!!editor.roomView||grottoPages.includes(step)||!!editor.passage||!!editor.salon||!!editor.mail||step==='rose'||step==='constellation'||step==='archive'||step==='fountain'||step==='library'||step==='pantry'||step==='breakfast'||step==='tools'||step==='inspect'||pavilion||table||roofPages.includes(step));
     card.classList.toggle('study',step==='rose'||roofPages.includes(step)||['school','pack','won','bed'].includes(step));
     $('chapter').textContent=step==='pack'||step==='school'?tr('School Studio','مرسم المدرسة'):tr('Maryam House','بيت مريم');
     const h=(e,a)=>{element('h1',tr(e,a)).id='heading'};
@@ -284,12 +286,15 @@ export function journal(p,book,car,controls,plan,root=document) {
       if(data.charm)line('✿ School petal · Charm '+(held?'in hand':roof?'on the roof':'in my suite'),
         '✿ بتلة المدرسة · التعليقة '+(held?'معي':roof?'على السطح':'في جناحي'));
       if(trail)button(tr('Stop guiding me','أوقفي الإرشاد'),()=>select(''));
+    } else if(step==='seasons'){
+      seasonalPanel({data:data.season,v:editor.season,tr,button,grid,h,element,explain,primary,draw,show,save});
     } else if(step==='desk'){
       h('A letter from Maryam','رسالة من مريم');
       line('Welcome! I left a violet bag on the desk upstairs. Can you help me get ready for drawing class?','أهلاً بيكي! سبت شنطة بنفسجية على المكتب فوق. تساعديني أجهّز حاجتي لحصة الرسم؟');
       primary('Show me around','ورّيني البيت',()=>select('school',true));
       button(tr('Unroll the directory','افتحي خريطة الطوابق'),()=>show('directory'));
       button(controls.host.near?tr('Talk to Maryam','تحدّثي مع مريم'):tr('Read Maryam’s note','اقرئي ملاحظة مريم'),()=>show('maryam'));
+      button(tr('Seasonal letters','رسائل الفصول'),()=>show('seasons'));
       button(tr('Pick a room for me','اختاري لي غرفة'),()=>select(data.charm?'telescope':'school'));
       button(tr('I’ll explore','هستكشف بنفسي'),()=>select(''));
       button(data.lamp?tr('Switch off the lamp','أطفئي المصباح'):tr('Light the lamp','أضيئي المصباح'),()=>{

@@ -237,3 +237,7 @@ dialog.cookbook #page p{grid-area:2/1;padding:12px 22px;background:var(--paper);
  #hud:has(#use:not([hidden])) #tip{display:none}
  #card:not(.cookbook)>header small{font-size:10px}
 }
+
+#page .season-choice[aria-pressed=true]{background:#7b2851;color:white;border-color:#7b2851}
+#page .season-letter{padding:12px 14px;background:#fff7da;border-inline-start:4px double #b16d42;border-radius:8px;color:#642a3a;font-size:1rem;line-height:1.5}
+.season-letter strong{display:block;text-align:end;color:#88274b;margin-top:5px}

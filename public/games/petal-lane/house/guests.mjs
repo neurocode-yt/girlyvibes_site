@@ -1,3 +1,4 @@
+import {seasonalSave} from './season-letters.mjs';
 import {suiteSave} from './suite-plan.mjs';
 import {gateSave} from './gate-plan.mjs';
 import {restoreStamp} from './directory-plan.mjs';
@@ -28,7 +29,7 @@ function profile(saved={}){
   const passage=restorePassage(saved.passage,archive.filed);
   return {
     lightEffects:saved.lightEffects===true,
-    decor:suiteSave(saved.decor),
+    decor:suiteSave(saved.decor),season:seasonalSave(saved.season),
     gate:gateSave(saved.gate),nursery:nurserySave(saved.nursery),
     fitting:fittingSave(saved.fitting),
     ball:ballSave(saved.ball),recipe:recipeId(saved.recipe),
@@ -88,7 +89,7 @@ function tidy(data,id){
   if(id==='loft')data.loft=loftSave({poster:data.loft.poster,print:data.loft.print});
   if(id==='winter')data.winter=winterSave({cutting:data.winter.cutting,turn:data.winter.turn});
   if(id==='grotto')data.grotto.turns=restoreGrotto().turns;
-  if(id==='hall'){data.lamp=true;data.stamp=null}
+  if(id==='hall'){data.lamp=true;data.stamp=null;data.season=seasonalSave()}
   if(id==='court'){
     data.water=true;
     data.court={...restoreCourt(),mark:data.court.mark};

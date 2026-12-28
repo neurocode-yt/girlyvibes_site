@@ -12,7 +12,7 @@ export function installPanelChecks(page){
     ...Object.keys(winterSpots),...grottoPages,...Object.keys(secretSpots),'salon','pins',
     'post','mailbox','rose','archive','library','pantry','breakfast',...guestPages,
     ...pavilionPages,...Object.keys(tables),'inspect','belongings','returnItem','guide',
-    'desk','lift','tools','school','pack','won','bed','constellation','suite',...roofPages,'guest'
+    'desk','seasons','lift','tools','school','pack','won','bed','constellation','suite',...roofPages,'guest'
   ])];
   window.openSheet=(id,lights)=>{
     round=schoolRound(data);data.recipe=0;

@@ -16,6 +16,7 @@ import {secretFlight,stairX} from './secret-plan.mjs';
 import {confidenceSalon} from './salon.mjs';
 import {postOffice} from './post-office.mjs';
 import {themes} from './petals.mjs';
+import {seasonalGarland} from './season-garland.mjs';
 import {houseWeather} from './house-weather.mjs';
 import {makePantry} from './pantry.mjs';
 import {atelier,ink} from './atelier.mjs';
@@ -443,6 +444,7 @@ export function estate(scene,plan) {
   rooms.outings=outingsRooms(kit,interiors[0],rise);
   rooms.decor=suiteFurniture(kit,interiors[3],rise);
   rooms.signs=signRooms(kit,floors,rise);
+  rooms.season=seasonalGarland(kit,interiors[1]);
   rooms.host=makeHost(kit,interiors[1]);
   rooms.arch=serviceArch(kit,interiors[1]);
   rooms.cycle=houseLight(kit,rise,medallion,sun,ambient,chandelierLight);
