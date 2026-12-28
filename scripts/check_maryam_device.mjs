@@ -31,7 +31,10 @@ try{
     assert(await field.evaluate(el=>el.selectionEnd-el.selectionStart===el.value.length));
     await page.screenshot({path:out+'/'+name+'.jpg',quality:80});
     await page.locator('#device-resume').tap();
-    assert(await page.locator('#view').evaluate(el=>document.activeElement===el));
+    // HTMLDialogElement queues the close event. A completed tap can precede
+    // the focus handoff on a busy frame, especially under software WebGL.
+    await page.waitForFunction(()=>!document.querySelector('#device-results').open&&
+      document.activeElement===document.querySelector('#view'),null,{timeout:8000});
     console.log(name,JSON.stringify(result).slice(0,650));return result;
   }
   await enter('?measure=1&detail=low&lang=ar');

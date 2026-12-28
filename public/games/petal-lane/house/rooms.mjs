@@ -76,7 +76,6 @@ export function furnish(kit,tex,floor,plan,floors) {
   if(plan.connected){
     for(const side of [-1,1])rail(3.45*side,37,23.7*side,37,-.96);
   }else rail(-23.7,37,23.7,37,-.96);
-  bow(0,4.83,17.68,1.84,velvet);
   for(const side of [-1,1]){
     for(let i=0;i<11;i++){
       const x=side*(.48+i*.32),y=4.61-.45*Math.sin(i*pi/10);
@@ -86,7 +85,7 @@ export function furnish(kit,tex,floor,plan,floors) {
   }
   const court=fountainCourt(kit);
   local(6.6,-.96,26,0,()=>{
-    shade(0,0,0,7,7);
+    kit.contact(0,0,0,7,7);
     for(const [y,r,h,c] of [[.16,2.63,.3,shell],[.36,2.52,.25,cream],[.52,2.65,.13,brass],
       [.61,2.66,.11,white],[.68,2.43,.046,sky],[1.14,.3,1.07,cream],[1.61,.96,.21,cream],
       [1.76,1.1,.094,brass],[1.81,1.01,.04,sky],[2.02,.14,.46,shell]])post(0,y,0,r,h,c);
@@ -104,7 +103,7 @@ export function furnish(kit,tex,floor,plan,floors) {
   });
 
   function table(study=false) {
-    shade(0,0,0,4.9,2.8);
+    kit.contact(0,0,0,4.9,2.8);
     for(const side of [-1,1]) {
       for(const z of [-.49,.49]){
         const x=side*1.41;
@@ -139,7 +138,7 @@ export function furnish(kit,tex,floor,plan,floors) {
   }
   function shelves(x,y,z,rotation) {
     local(x,y,z,rotation,()=>{
-      shade(0,0,0,5.1,2);
+      kit.contact(0,0,0,5.1,2);
       box(0,1.89,-.28,4.13,3.72,.13,dark);
       for(const side of [-1,1])box(side*2,1.86,0,.16,3.72,.69,oak);
       for(let i=0;i<6;i++){
@@ -161,7 +160,7 @@ export function furnish(kit,tex,floor,plan,floors) {
   }
   function seat(x,y,z,rotation=0) {
     local(x,y,z,rotation,()=>{
-      shade(0,0,0,4.94,2.6);
+      kit.contact(0,0,0,4.94,2.6);
       box(0,.38,0,3.37,.58,1.26,cream);
       ball(0,.68,0,1.94,.222,.88,pink,0,0,0,'silk');
       for(const side of [-1,1]){

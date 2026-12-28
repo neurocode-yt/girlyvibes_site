@@ -12,7 +12,19 @@ export async function checkGate({page,tick,shot,walk,use,click,close,size,ready,
   };
   const fit=async()=>assert(await page.locator('#card').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   const gates=async()=>{await walk([0,34.4]);await use();await tick(3);await fit()};
-  await gates();await shot('lock');await click('Heart keyhole');
+  await gates();await shot('lock');await click('See the castle');await fit();await shot('castle');
+  const architecture=await page.evaluate(()=>{
+    const {castle:c,gate:g}=walkTest.home.rooms;
+    return [c.ridge.material.name,c.dormers.length,c.towers.length,Math.abs(g.entry.rotation.z),g.gem.visible];
+  });
+  assert.deepEqual(architecture,['slate',4,2,0,false]);
+  await click('Closer to the doors');await tap('entry');await shot('crest');
+  assert(await page.evaluate(()=>walkTest.home.rooms.gate.gem.visible&&walkTest.home.rooms.gate.entry.rotation.z<-.35));
+  assert((await saved()).gate.bow);
+  await click('Turn the bow back');await tick(12);assert(!(await saved()).gate.bow);
+  await size(390,810);await page.locator('#translate').tap();await click('شاهدي القصر',true);await fit();await shot('castle-ar');
+  await click('العودة إلى البوابة',true);await page.locator('#translate').tap();await size(900,540);
+  await click('Heart keyhole');
   await page.getByText('Pull the latch to open the peephole.').waitFor({timeout:2000});
   await tap('latch');assert((await saved()).gate.latch);await tap('bow');assert((await saved()).gate.bow);
   await click('Ring the bell');await tick(1);assert(await page.evaluate(()=>Math.abs(walkTest.home.rooms.gate.bell.rotation.z)>.2));

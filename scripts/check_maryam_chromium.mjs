@@ -85,7 +85,7 @@ try{
       .replace("  animate(pose);","  animate(pose);window.checkRoute?.();")
       .replace('draw(performance.now());',`
         window.walkTest={
-          p,ui,book,car,avatar,home,friend,cat,sky,camera,plan,walker,audio,reduced,
+          p,ui,book,car,avatar,home,friend,cat,sky,camera,plan,walker,audio,reduced,scene,renderer,
           tick(n=1){for(let i=0;i<n;i++)draw(100,.05)},
           to(x,z){
             const d=Math.hypot(x-p.x,z-p.z),n=Math.ceil(d/.22);
@@ -146,6 +146,10 @@ try{
   }else if(process.argv.includes('--access')){
     const {checkAccess}=await import('./check_maryam_access.mjs');
     await checkAccess(ctx);
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--stream')){
+    const {checkStream}=await import('./check_maryam_stream.mjs');
+    await checkStream(ctx);
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
   }else if(process.argv.includes('--comfort')){
     const {checkComfort}=await import('./check_maryam_comfort.mjs');
