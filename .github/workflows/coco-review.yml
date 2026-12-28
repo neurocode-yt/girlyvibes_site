@@ -12,20 +12,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: walkthrough
-            modes: default
-          - name: studio
-            modes: style ballroom bows cafe theatre creative
-          - name: garden
-            modes: winter passage grotto constellation post
-          - name: roof
-            modes: sundial clock lights roof
+          - name: controls
+            modes: access roof directory
+          - name: guest
+            modes: suite rewards nursery gate host
+          - name: routes
+            modes: doors recovery day rain
     name: ${{ matrix.name }}
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ea9dc67f4701958bb343211ba998e806f3bc0cce
+          ref: 6f3be0bebd0134836766b5396fbd886d00c7c5fc
           persist-credentials: false
           sparse-checkout: |
             public/games/petal-lane
@@ -39,7 +37,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/check" --ignore-scripts --no-audit --no-fund playwright@1.56.1 three@0.184.0
           ln -s "$RUNNER_TEMP/check/node_modules" node_modules
           node_modules/.bin/playwright install chromium --only-shell
-          for f in scripts/verify_maryam_*.mjs; do node "$f"; done
+          for f in scripts/verify_maryam_*.mjs scripts/verify_petal_*.mjs; do node "$f"; done
       - name: Walk the house with WebGL
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 --directory public >"$RUNNER_TEMP/http.log" 2>&1 &
@@ -52,10 +50,23 @@ jobs:
             file=chromium
             case "$mode" in
               connected|rain|rainFP) file=connected ;;
+              linkedServe) file=connected; mode="rain --serve" ;;
+              valley) file=valley ;;
             esac
-            node "scripts/check_maryam_$file.mjs" "--$mode" || status=1
+            node "scripts/check_maryam_$file.mjs" --$mode || status=1
           done
           exit "$status"
+      - name: Inspect selected gameplay frames
+        if: always()
+        run: |
+          for frame in access/guide-phone access/last-control access/keyboard access/guide-wide-ar access/guests-ar; do
+            path="test-results/$frame.jpg"
+            if test -s "$path"; then
+              echo "Frame $frame"
+              base64 -w 3000 "$path"
+              echo "End frame"
+            fi
+          done
       - name: Keep the gameplay frames
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
