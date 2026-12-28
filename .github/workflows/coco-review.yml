@@ -13,13 +13,19 @@ jobs:
       matrix:
         include:
           - name: compare
-            modes: stream
+            modes: stream gate
+          - name: party
+            modes: nursery festive first-visit
+          - name: access
+            modes: doors access comfort
+          - name: preview
+            modes: device
     name: ${{ matrix.name }}
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: cdf3727b8dfea58ce18b31877ac64175156c3a40
+          ref: bb9209f064703654c5a33e7a4e0721db5fbdc704
           persist-credentials: false
           sparse-checkout: |
             public/games/petal-lane
@@ -46,6 +52,7 @@ jobs:
             file=chromium
             case "$mode" in
               connected|rain|rainFP) file=connected ;;
+              device) file=device ;;
               linkedServe) file=connected; mode="rain --serve" ;;
               valley) file=valley ;;
             esac
@@ -55,7 +62,7 @@ jobs:
       - name: Inspect selected gameplay frames
         if: always()
         run: |
-          for frame in stream/front stream/door stream/pantry; do
+          for frame in stream/front gate/crest; do
             path="test-results/$frame.jpg"
             if test -s "$path"; then
               echo "Frame $frame"
