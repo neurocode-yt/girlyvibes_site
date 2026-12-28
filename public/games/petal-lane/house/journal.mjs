@@ -1,3 +1,6 @@
+import {directoryPanel} from './directory-panel.mjs';
+import {directoryView} from './directory-plan.mjs';
+import {nurseryPanel} from './nursery-panel.mjs';
 import {names,festiveSpots,nextBow} from './festive-plan.mjs';
 import {festivePanel} from './festive-panel.mjs';
 import {outings,labels,audience,delivery} from './outings-plan.mjs';
@@ -49,6 +52,7 @@ export function journal(p,book,car,controls,plan,root=document) {
   const en=()=>data.lang==='en';
   const tr=(e,a)=>en()?e:a;
   const title=id=>Object.hasOwn(names,id)?tr(...names[id]):Object.hasOwn(labels,id)?tr(...labels[id]):Object.hasOwn(creativeTitles,id)?tr(...creativeTitles[id]):({
+    nursery:tr('Coco’s Nursery','غرفة كوكو'),
     winter:tr('Winter Garden','الحديقة الشتوية'),sill:tr('Bedroom windowsill','نافذة غرفة النوم'),
     grotto:tr('Moonlit Grotto','مغارة القمر'),
     storyShelf:tr('Library shelf','رف المكتبة'),vaultShelf:tr('Archive shelf','رف الأرشيف'),musicBox:tr('Bridge music box','صندوق موسيقى الجسر'),
@@ -91,12 +95,13 @@ export function journal(p,book,car,controls,plan,root=document) {
   function leave(){
     stopReading(editor.roomView);
     if(step==='loft')save();
-    editor.roomView=null;editor.passage=null;editor.salon=null;editor.mail=null;editor.batch=null;editor.shutter=false;editor.photo=null;editor.frame.replaceChildren();
+    editor.directory=null;editor.roomView=null;editor.passage=null;editor.salon=null;editor.mail=null;editor.batch=null;editor.shutter=false;editor.photo=null;editor.frame.replaceChildren();
     step='';editor.draft=null;notes='';card.close();$('view').focus({preventScroll:true});
   }
   function show(id){
     controls.stop();
-    editor.roomView=Object.hasOwn(festiveSpots,id)||id==='recipe'?{festive:true,id,view:'room'}
+    editor.directory=id==='directory'?directoryView(data):null;
+    editor.roomView=id==='nursery'?{nursery:true,id,view:'crib'}:Object.hasOwn(festiveSpots,id)||id==='recipe'?{festive:true,id,view:'room'}
       :Object.hasOwn(outings,id)?{outing:true,view:'room'}
       :Object.hasOwn(winterSpots,id)?{view:'bench',rain:controls.rain}
       :Object.hasOwn(creativeSpots,id)?{view:'room',creative:true}:null;
@@ -146,7 +151,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       img.src=editor.photo;img.alt=tr('Fountain postcard','بطاقة النافورة');
     }else{editor.shutter=step==='postcard'&&editor.shutter;editor.photo=null}
 
-    card.classList.toggle('rooftop',!!editor.roomView||grottoPages.includes(step)||!!editor.passage||!!editor.salon||!!editor.mail||step==='rose'||step==='constellation'||step==='archive'||step==='fountain'||step==='library'||step==='pantry'||step==='breakfast'||step==='tools'||step==='inspect'||pavilion||table||roofPages.includes(step));
+    card.classList.toggle('rooftop',!!editor.directory||!!editor.roomView||grottoPages.includes(step)||!!editor.passage||!!editor.salon||!!editor.mail||step==='rose'||step==='constellation'||step==='archive'||step==='fountain'||step==='library'||step==='pantry'||step==='breakfast'||step==='tools'||step==='inspect'||pavilion||table||roofPages.includes(step));
     card.classList.toggle('study',step==='rose'||roofPages.includes(step)||['school','pack','won','bed'].includes(step));
     $('chapter').textContent=step==='pack'||step==='school'?tr('School Studio','مرسم المدرسة'):tr('Maryam House','بيت مريم');
     const h=(e,a)=>{element('h1',tr(e,a)).id='heading'};
@@ -159,7 +164,11 @@ export function journal(p,book,car,controls,plan,root=document) {
       if(!round.zip(guided)){notes='needs';draw();return}
       save();show('won');
     };
-    if(editor.roomView?.festive){
+    if(editor.directory){
+      directoryPanel({v:editor.directory,data,title,h,tr,line,grid,primary,button,element,page,draw,select,leave});
+    }else if(editor.roomView?.nursery){
+      nurseryPanel({v:editor.roomView,s:data.nursery,controls,h,tr,line,button,primary,grid,select,explain,save,draw});
+    }else if(editor.roomView?.festive){
       festivePanel({step,data,v:editor.roomView,tr,h,line,grid,button,primary,explain,save,draw,select,show,leave,page,element,controls});
     }else if(editor.roomView?.outing){
       outingsPanel({step,data,v:editor.roomView,tr,h,line,grid,button,primary,explain,save,draw,select,leave,page,element,controls});
@@ -205,7 +214,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       button(tr('Tray & flowers','الصينية والورد'),()=>show('belongings'),actions);
       button(tr('Guest saves','ملفات الضيفات'),()=>show('guests'),actions);
       const g=grid();
-      for(const id of ['desk','school','post','mailbox','salon','pins','guest','suite','telescope','fountain','bridge','lanterns','sundial','clock','swing','pantry','library','archive','grotto','bed','musicBox','ballroom','wardrobe','braids',...(nextBow(data.ball.bows)<0?[]:['seal'+nextBow(data.ball.bows)]),...Object.keys(outings),...Object.keys(winterSpots),...Object.keys(creativeSpots),...(data.passage.found?['storyShelf','vaultShelf']:[]),...Object.keys(tables)]){
+      for(const id of ['desk','school','post','mailbox','salon','pins','guest','nursery','suite','telescope','fountain','bridge','lanterns','sundial','clock','swing','pantry','library','archive','grotto','bed','musicBox','ballroom','wardrobe','braids',...(nextBow(data.ball.bows)<0?[]:['seal'+nextBow(data.ball.bows)]),...Object.keys(outings),...Object.keys(winterSpots),...Object.keys(creativeSpots),...(data.passage.found?['storyShelf','vaultShelf']:[]),...Object.keys(tables)]){
         if(id==='guest'&&controls.friend.following){
           button(title(id),()=>show('guest'),g);continue;
         }
@@ -220,6 +229,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       h('A letter from Maryam','رسالة من مريم');
       line('Welcome! I left a violet bag on the desk upstairs. Can you help me get ready for drawing class?','أهلاً بيكي! سبت شنطة بنفسجية على المكتب فوق. تساعديني أجهّز حاجتي لحصة الرسم؟');
       primary('Show me around','ورّيني البيت',()=>select('school',true));
+      button(tr('Unroll the directory','افتحي خريطة الطوابق'),()=>show('directory'));
       button(tr('Pick a room for me','اختاري لي غرفة'),()=>select(data.charm?'telescope':'school'));
       button(tr('I’ll explore','هستكشف بنفسي'),()=>select(''));
       button(data.lamp?tr('Switch off the lamp','أطفئي المصباح'):tr('Light the lamp','أضيئي المصباح'),()=>{
@@ -351,7 +361,8 @@ export function journal(p,book,car,controls,plan,root=document) {
     if(step==='loft'&&editor.roomView.drop){editor.roomView.drop=false;return}
     const r=card.getBoundingClientRect();
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){
-      if(editor.roomView){
+      if(editor.directory)controls.touchMap(e,editor.directory);
+      else if(editor.roomView){
         const a=editor.roomView.actions;
         a[controls.touchRoom(e,a,step)]?.();
       }else if(step==='grotto'||step==='glassStar')editor.aimGlass?.(controls.touchGlass(e));
@@ -392,7 +403,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     if(p.floor===3){
       room=n==='clock'||n==='sundial'||n==='lanterns'?title(n):p.z>17?title('bridge'):p.z< -2?room:tr('Tower walk','ممشى الأبراج');
     }
-    if(n==='archive'||n==='pantry'||n==='library'||Object.hasOwn(tables,n))room=title(n);
+    if(n==='nursery'||n==='archive'||n==='pantry'||n==='library'||Object.hasOwn(tables,n))room=title(n);
     if(p.flight?.secret)room=tr('Secret stair','الدرج السرّي');
     label('room',car.active?title('lift'):room);
     $('petal').classList.toggle('lit',!!petalMask(data));
@@ -428,7 +439,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     }
     return b;
   }
-  return {editor,capture,breakfast,save,refresh:draw,map:()=>show('guide'),get draft(){return editor.draft},get step(){return step},interact,update,msg,tr,help(){
+  return {editor,title,capture,breakfast,save,refresh:draw,map:()=>show('guide'),get draft(){return editor.draft},get step(){return step},interact,update,msg,tr,help(){
     msg(tr('Walk with WASD or the stick · Drag to look · Find the letter on your left',
       'تحرّكي بالعصا واسحبي لتغيير اتجاه النظر · الرسالة على يسارك'),7800);
   }};

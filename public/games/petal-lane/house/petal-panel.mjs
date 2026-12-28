@@ -30,11 +30,11 @@ export function rosePanel({data,tr,h,element,page,button,show,select,editor,draw
     ['Pack the violet bag to earn the heart charm.','جهّزي الحقيبة البنفسجية لتحصلي على تعليقة القلب.','school'],
     ['Choose a kind reply at the mirror and pin your message.','اختاري ردًّا لطيفًا عند المرآة وثبّتي رسالتك.',data.salon?.draft?'pins':'salon'],
     ['Read a reply to a card you sent.','اقرئي ردًّا على بطاقة أرسلتِها.',data.post?.phase==='writing'?'post':'mailbox'],
-    ['A framed sketch of your own.','رسمة من صنعك داخل إطار.'],
+    ['Print a frame in the Editing Loft.','اطبعي لقطة من فيلمكِ في غرفة المونتاج.',data.studio?.take?'loft':'studio'],
     ['Plant all eight lanterns to light this petal.','ضعي الفوانيس الثمانية لتضيئي هذه البتلة.','lanterns'],
     ['Save a sketch after fastening a braid or scarf.','احفظي رسمة بعد تثبيت ضفيرة أو وشاح.','braids'],
     ['Find a star in the court or archive, or link three at the telescope.','اكتشفي نجمة في الفناء أو الأرشيف، أو اربطي ثلاث نجمات عند التلسكوب.','telescope'],
-    ['A little quilt square for settling Coco.','قطعة لحاف صغيرة لتهدئة كوكو.'],
+    ['Tuck Coco in to keep a quilt square.','غطّي كوكو لتحصلي على قطعة لحاف.','nursery'],
   ];
   h('Rose window','نافذة الورد');
   const row=element('div','',page,'petal-picker');

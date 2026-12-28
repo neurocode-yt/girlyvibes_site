@@ -28,6 +28,7 @@ export function guestPanel({book,step,editor,tr,h,grid,button,primary,line,expla
   const labels={
     rose:tr('Rose','ورد'),moon:tr('Moon','قمر'),butterfly:tr('Butterfly','فراشة'),
     wardrobe:tr('Wardrobe','خزانة الملابس'),braids:tr('Style & Braids','الأناقة والضفائر'),
+    nursery:tr('Coco’s Nursery','غرفة كوكو'),
     ballroom:tr('Rose Ballroom','قاعة الورد'),
     theatre:tr(...places.theatre),cafe:tr(...places.cafe),
     talks:tr(...creativeTitles.talks),studio:tr(...creativeTitles.studio),loft:tr(...creativeTitles.loft),
@@ -71,6 +72,7 @@ export function guestPanel({book,step,editor,tr,h,grid,button,primary,line,expla
   if(room){
     h('Reset '+labels[id]+'?', 'إعادة ضبط '+labels[id]+'؟');
     const changes={
+      nursery:['Fold the quilt and shut the flap. Your quilt square stays.','اطوي اللحاف وأغلقي باب القطة. تبقى قطعة اللحاف لديكِ.'],
       theatre:['Return the ticket, fold the seat and reset the screen. Your poster stays.','أعيدي التذكرة واطوي المقعد وأعيدي ضبط الشاشة. سيبقى الملصق.'],
       wardrobe:['Hang everything back up. The mannequin keeps your favorite.','أعيدي الملابس إلى الخزانة. تبقى إطلالتكِ المفضّلة على الدمية.'],
       braids:['Put the strands away. Your sketch stays.','أعيدي الخيوط إلى مكانها. تبقى رسمتكِ محفوظة.'],
@@ -85,7 +87,7 @@ export function guestPanel({book,step,editor,tr,h,grid,button,primary,line,expla
       post:['Clear your unfinished card. Posted mail and replies stay in the mailbox.','امسحي البطاقة غير المكتملة. ستبقى الرسائل المرسلة والردود في صندوق البريد.'],
       archive:['Return the three letters and their seals. Keep the star discovery.','أعيدي الرسائل الثلاث وأختامها. ستبقى النجمات التي اكتشفتِها.'],
       library:['Take the pressed flowers out of these three books.','أزيلي الزهور المجفّفة من القصص الثلاث.'],
-      hall:['Light the lamp and tidy the flower table.','أضيئي المصباح ورتّبي طاولة الورد.'],
+      hall:['Light the lamp, clear the stamp and tidy the flower table.','أضيئي المصباح وامسحي الختم ورتّبي طاولة الورد.'],
       kitchen:['Close the window and tidy the island. If the tray is here, restore its pancakes and lilac napkin.','أغلقي النافذة ورتّبي الطاولة. إذا كانت الصينية هنا، سيعود البان كيك والمنديل الليلكي.'],
       school:['Light the lamp, zip the case and remove the reminder.','أضيئي المصباح وأغلقي المقلمة وامسحي التذكير.'],
       suite:['Restore the blush quilt, switch the lights back on and tidy the table. Any sticker on the journal goes into your pocket.','أعيدي اللحاف الوردي وأضيئي المصابيح ورتّبي الطاولة. يعود ملصق الدفتر إلى جيبك.'],

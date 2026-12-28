@@ -1,3 +1,4 @@
+import {nursery} from './nursery.mjs';
 import {festiveRooms} from './festive.mjs';
 import {outingsRooms} from './outings.mjs';
 import {moonlitGrotto} from './moonlit-grotto.mjs';
@@ -410,6 +411,7 @@ export function estate(scene,plan) {
   const roofWalk=rooftop(kit,floor);
   rooms.grotto=moonlitGrotto(kit,interiors[0],rise);
   rooms.projector=starProjector(kit,floors,rise,roofWalk.scope);
+  rooms.nursery=nursery(kit,interiors[3],rise);
   rooms.festive=festiveRooms(kit,interiors,rise,plan);
   rooms.outings=outingsRooms(kit,interiors[0],rise);
   kit.finish();

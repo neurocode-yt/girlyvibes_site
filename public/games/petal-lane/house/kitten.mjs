@@ -1,3 +1,4 @@
+import {visitCot} from './nursery-plan.mjs';
 import {lift,spots,rise} from './layout.mjs';
 
 // Follow points actually walked, including the height of each tread. A direct
@@ -19,7 +20,8 @@ export function companion(p,adopted=false){
       spots.guest[1]=at.x;spots.guest[2]=at.z;
     }
   }
-  function tick(dt,riding){
+  let visit=null;
+  function tick(dt,riding,bed=false,still=false){
     let step=0;
     if(following){
       if(riding&&Math.abs(p.z-lift.z)<.2){
@@ -31,8 +33,8 @@ export function companion(p,adopted=false){
         if(moved>.035){
           queue.push({x:p.x,y:p.y,z:p.z});trail+=moved;
         }
-        const gap=riding?.47:1.04;
-        let left=Math.min(dt*(riding?8:6.88),Math.max(0,trail-gap));
+        const gap=bed?0:riding?.47:1.04;
+        let left=visit?0:Math.min(bed&&still?Infinity:dt*(riding?8:6.88),Math.max(0,trail-gap));
         while(left>.00001&&queue.length){
           const next=queue[0],length=distance(at,next);
           if(length<.00001){queue.shift();continue}
@@ -43,10 +45,16 @@ export function companion(p,adopted=false){
         }
       }
     }
+    if(bed&&following&&!visit&&trail<.04)visit=visitCot(at);
+    if(visit){
+      const sample=visit(dt,!bed,still);
+      if(!sample.done)return sample;
+      visit=null;
+    }
     pace+=(Math.min(1,step/Math.max(dt*2.7,.001))-pace)*(1-Math.exp(-14*dt));
     phase+=step*(8.2-2.6*pace);
     const aim=pace>.1&&queue.length?queue[0]:p;
     return {at,pace,phase,yaw:Math.atan2(aim.x-at.x,aim.z-at.z)};
   }
-  return {tick,toggle,get following(){return following}};
+  return {tick,toggle,get visiting(){return !!visit},get following(){return following}};
 }

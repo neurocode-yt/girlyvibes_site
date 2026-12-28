@@ -1,3 +1,4 @@
+import {crib,guardNursery} from './nursery-plan.mjs';
 import {festiveSpots,festiveWalls} from './festive-plan.mjs';
 import {outings,protectOutings} from './outings-plan.mjs';
 import {creativeSpots,guardCreative} from './creative-plan.mjs';
@@ -26,7 +27,7 @@ export const levels = [
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export const lift = { x: 15.2, z: -8.5, stop: -5.45 };
 export const spots = {
-  ...festiveSpots,...outings,...creativeSpots,...winterSpots,grotto:grottoSpot,swing,pantry,...secretSpots,...salonSpots,...stations,...tables,archive:archiveSpot,library:[0,-15.9,-15.96],
+  nursery:crib,...festiveSpots,...outings,...creativeSpots,...winterSpots,grotto:grottoSpot,swing,pantry,...secretSpots,...salonSpots,...stations,...tables,archive:archiveSpot,library:[0,-15.9,-15.96],
   clock:clockSpot,sundial:dialSpot,
   bridge:[3,0,23.9], lanterns:[3,-11.7,26.54],
   fountain: [0, 6.6, 26], desk: [0, -3.69, 10.7], school: [1, -14.6, 2],
@@ -94,6 +95,7 @@ export function makePlan(connected=false) {
     block(side*17.85,18.02,4.68,4.82,-1,16);
     block(side*4.8,34,.6,.6,-1,4);
   }
+  guardNursery(block,rise);
   protectOutings(block,rise);
   guardWinter(block,rise);
   guardCreative(block,rise);

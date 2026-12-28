@@ -1,0 +1,272 @@
+{
+  "schemaVersion": 1,
+  "channelId": "UCH8YtfoeO4rZuvkH3B4X2hg",
+  "feed": "https://girly-vibes.com/api/youtube",
+  "snapshot": "2026-12-27",
+  "records": [
+    {
+      "id": "jUpGneP8Cso",
+      "originalTitle": "دليلك الكامل لتجهيزات المدرسة 🎀 الادوات ، حقيبة الطوارئ ، ميكب ونصائح للسنة الدراسية الجديدة 🥹💕p-1",
+      "source": "https://www.youtube.com/watch?v=jUpGneP8Cso",
+      "duration": "PT11M9S",
+      "room": {
+        "id": 13,
+        "name": "School Studio"
+      },
+      "object": "Violet backpack",
+      "labels": {
+        "ar": "مستلزمات المدرسة، الجزء الأول",
+        "en": "School essentials, part one"
+      },
+      "tags": [
+        "school",
+        "supplies",
+        "planning"
+      ],
+      "availability": "listed",
+      "reviewState": "unreviewed"
+    },
+    {
+      "id": "1Z5a1BSdsHY",
+      "originalTitle": "عادات ونصائح لازم تجربيهم قبل السنة الدراسية الجديدة 🤫🎀 دليلك الكامل لتجهيزات المدرسة p - 2",
+      "source": "https://www.youtube.com/watch?v=1Z5a1BSdsHY",
+      "duration": "PT8M10S",
+      "room": {
+        "id": 13,
+        "name": "School Studio"
+      },
+      "object": "Desk drawers",
+      "labels": {
+        "ar": "الاستعداد للدراسة، الجزء الثاني",
+        "en": "Getting organized, part two"
+      },
+      "tags": [
+        "school",
+        "organization",
+        "crafts"
+      ],
+      "availability": "listed",
+      "reviewState": "unreviewed"
+    },
+    {
+      "id": "vxtvEgJVhGs",
+      "originalTitle": "أسرار الأوائل والمتفوقين في الدراسة 👩🏻‍🎓💯 كيف تدرسي كل مادة بالطريقة الصحيحة بأقل وقت وجهد ! ✅",
+      "source": "https://www.youtube.com/watch?v=vxtvEgJVhGs",
+      "duration": "PT12M58S",
+      "room": {
+        "id": 7,
+        "name": "Story Library"
+      },
+      "object": "Subject wheel",
+      "labels": {
+        "ar": "طرق مختلفة للمذاكرة",
+        "en": "Different ways to study"
+      },
+      "tags": [
+        "school",
+        "study",
+        "methods"
+      ],
+      "availability": "listed",
+      "reviewState": "unreviewed"
+    },
+    {
+      "id": "nT5abavMktU",
+      "originalTitle": "كيف تكوني الطالبة المرتبة والمتفوقة 🤫💖 روتين ايجابي يخلصك من الضغط والاكتئاب 🎀",
+      "source": "https://www.youtube.com/watch?v=nT5abavMktU",
+      "duration": "PT13M21S",
+      "room": {
+        "id": 23,
+        "name": "My Suite"
+      },
+      "object": "Bedside planner",
+      "labels": {
+        "ar": "تنظيم اليوم الدراسي",
+        "en": "A more organized school day"
+      },
+      "tags": [
+        "school",
+        "routines",
+        "planning"
+      ],
+      "availability": "listed",
+      "reviewState": "unreviewed"
+    },
+    {
+      "id": "tz60lloVNV4",
+      "originalTitle": "روتين ال WEEKEND المثالي للبنات من عمر 10 ل 17 | روتين واقعى 🤫❤️",
+      "source": "https://www.youtube.com/watch?v=tz60lloVNV4",
+      "duration": "PT8M44S",
+      "room": {
+        "id": 11,
+        "name": "Pookie Boba Café"
+      },
+      "object": "Menu board",
+      "labels": {
+        "ar": "عطلة نهاية أسبوع واقعية",
+        "en": "A realistic weekend"
+      },
+      "tags": [
+        "weekend",
+        "routines",
+        "leisure"
+      ],
+      "availability": "listed",
+      "reviewState": "unreviewed"
+    },
+    {
+      "id": "pq8gHGtND9Q",
+      "originalTitle": "بودكاست تحفيز صباحي 🌷 استمعي إليه كل يوم لتبدئي يومك بايجابية | Girly talks PODCAST 🎀🎧",
+      "source": "https://www.youtube.com/watch?v=pq8gHGtND9Q",
+      "duration": "PT22M54S",
+      "room": {
+        "id": 9,
+        "name": "Girly Talks"
+      },
+      "object": "Sunrise radio",
+      "labels": {
+        "ar": "دفعة صباحية",
+        "en": "Morning motivation"
+      },
+      "tags": [
+        "morning",
+        "kindness",
+        "audio"
+      ],
+      "availability": "listed",
+      "reviewState": "unreviewed"
+    },
+    {
+      "id": "GOss_2lU-0U",
+      "originalTitle": "15 فكرة ممتعة تكسر ملل العطلة بعيداً عن الهاتف والسوشيال ميديا 🤭💖✨ لازم تجربيهم ! 🫢",
+      "source": "https://www.youtube.com/watch?v=GOss_2lU-0U",
+      "duration": "PT13M50S",
+      "room": {
+        "id": 17,
+        "name": "Dream Atelier"
+      },
+      "object": "Sketchbook",
+      "labels": {
+        "ar": "١٥ فكرة للإجازة بعيدًا عن الشاشات",
+        "en": "15 screen-free holiday ideas"
+      },
+      "tags": [
+        "holiday",
+        "creativity",
+        "activities"
+      ],
+      "availability": "listed",
+      "reviewState": "unreviewed"
+    },
+    {
+      "id": "fd_-tLUinn0",
+      "originalTitle": "خطة عملية هتخليكي واثقة في نفسك بجد👌🏻❤️",
+      "source": "https://www.youtube.com/watch?v=fd_-tLUinn0",
+      "duration": "PT14M16S",
+      "room": {
+        "id": 15,
+        "name": "Confidence Salon"
+      },
+      "object": "Hand mirror",
+      "labels": {
+        "ar": "خطوات عملية للثقة بالنفس",
+        "en": "A practical confidence plan"
+      },
+      "tags": [
+        "confidence",
+        "kindness",
+        "courage"
+      ],
+      "availability": "listed",
+      "reviewState": "unreviewed"
+    },
+    {
+      "id": "dE0xP_VtMLM",
+      "originalTitle": "وأخيرا فيديو الأسئلة Q&A 🤭🎀✨  أسئلة محرجة واجابات صريحة 😬💯 ",
+      "source": "https://www.youtube.com/watch?v=dE0xP_VtMLM",
+      "duration": "PT39M22S",
+      "room": {
+        "id": 19,
+        "name": "Maryam’s Studio"
+      },
+      "object": "Question box",
+      "labels": {
+        "ar": "أسئلة عن صاحبة القناة",
+        "en": "Questions about the creator"
+      },
+      "tags": [
+        "channel",
+        "questions",
+        "creator"
+      ],
+      "availability": "listed",
+      "reviewState": "unreviewed"
+    },
+    {
+      "id": "XoOUb34-bAQ",
+      "originalTitle": "روتيني المسائي 🎀✨ #روتين_يومي #روتين_بنات #girlyvibes #للبنات #عناية #skincare #نصائح_للبنات #روتيني",
+      "source": "https://www.youtube.com/watch?v=XoOUb34-bAQ",
+      "duration": "PT1M1S",
+      "room": {
+        "id": 18,
+        "name": "Calm Room"
+      },
+      "object": "Bedside lamp",
+      "labels": {
+        "ar": "روتيني المسائي",
+        "en": "My evening routine"
+      },
+      "tags": [
+        "evening",
+        "routines",
+        "calm"
+      ],
+      "availability": "listed",
+      "reviewState": "unreviewed"
+    },
+    {
+      "id": "podDtAt3a2s",
+      "originalTitle": "أنا فخورة بيكي 🫂💖✨ #نصائح_للبنات #نصائح #للبنات #عناية #girlyvibes #تطوير_الذات #الثقة_بالنفس",
+      "source": "https://www.youtube.com/watch?v=podDtAt3a2s",
+      "duration": "PT34S",
+      "room": {
+        "id": 16,
+        "name": "Friend Post"
+      },
+      "object": "Wax seal",
+      "labels": {
+        "ar": "أنا فخورة بكِ",
+        "en": "I’m proud of you"
+      },
+      "tags": [
+        "friendship",
+        "encouragement",
+        "kindness"
+      ],
+      "availability": "listed",
+      "reviewState": "unreviewed"
+    },
+    {
+      "id": "6qO_iJsQ7Ms",
+      "originalTitle": "اعرفي ستايل الملابس المناسب لك 🎀#نصائح_للبنات #للبنات #نصائح #ستايلات #تنسيقات #تنسيقات_ملابس #عناية",
+      "source": "https://www.youtube.com/watch?v=6qO_iJsQ7Ms",
+      "duration": "PT16S",
+      "room": {
+        "id": 21,
+        "name": "Wardrobe"
+      },
+      "object": "Hanger",
+      "labels": {
+        "ar": "اكتشاف أسلوبك في الملابس",
+        "en": "Finding a clothing style"
+      },
+      "tags": [
+        "style",
+        "wardrobe",
+        "creativity"
+      ],
+      "availability": "listed",
+      "reviewState": "unreviewed"
+    }
+  ]
+}

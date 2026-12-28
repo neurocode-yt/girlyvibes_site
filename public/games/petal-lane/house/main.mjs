@@ -83,8 +83,9 @@ const ui=journal(p,book,car,{
   get rain(){return ValleyClock.condition(sky)==='rain'},
   clap:slateClick(link?.state??saved),
   clipSpacing:()=>home.rooms.creative.loft.spacing(camera),
-  touchRoom:(e,a,id)=>(home.rooms.festive.hits[id]??home.rooms.outings.hits[id]??home.rooms.creative.hits[id]??home.rooms.winter.taps).touch(camera,e,a),
+  touchRoom:(e,a,id)=>(id==='nursery'?home.rooms.nursery.hits:home.rooms.festive.hits[id]??home.rooms.outings.hits[id]??home.rooms.creative.hits[id]??home.rooms.winter.taps).touch(camera,e,a),
   get cloudy(){return indoorWeather(ValleyClock.condition(sky))},
+  touchMap:(e,v)=>home.rooms.directory.touch(camera,e,v),
   touchGlass:e=>home.rooms.grotto.touch(camera,e),
   touchSky:e=>home.rooms.projector.touch(camera,e),
   ring:musicPins(link?.state??saved),
@@ -100,7 +101,7 @@ const ui=journal(p,book,car,{
     book.data.roof.dial.marker=hit;
     return true;
   },
-  stop:release,get friend(){return friend},get adopted(){return adopted},pet(){petUntil=time+4},
+  stop:release,get friend(){return friend},get adopted(){return adopted},get petName(){return petSave.name||'Coco'},pet(){petUntil=time+4},
   push:home.rooms.pavilion.push,get reduced(){return reduced.matches},
   read:(e,r)=>home.rooms.library.touch(camera,e,r,book.data),
   flash,positionTray:(draft,e)=>positionTray(camera,scene.position,draft,e),
@@ -213,6 +214,8 @@ function indoorSky(){
     (ui.editor.indoor||indoorWeather(ValleyClock.condition(sky)));
 }
 function view(dt) {
+  if(ui.editor.directory){home.rooms.directory.focus(camera,$('card'),ui.editor.directory);return true}
+  if(ui.editor.roomView?.nursery){home.rooms.nursery.focus(camera,$('card'),ui.editor.roomView);return true}
   if(ui.editor.roomView?.festive)return home.rooms.festive.focus(camera,$('card'),ui.step,ui.editor.roomView);
   if(ui.editor.roomView?.outing){
     return home.rooms.outings.focus(camera,$('card'),ui.step,ui.editor.roomView);
@@ -343,7 +346,7 @@ function draw(now,frameTime) {
   const roomView=ui.editor.roomView;
   home.rooms.outings.update(state,viewer,roomView?.outing?roomView:null,ui.step,dt,reduced.matches);
   if(home.rooms.creative.update(renderer,state,viewer,roomView,ui.step,dt,reduced.matches)){ui.save();ui.refresh()}
-  if(home.rooms.winter.update(state.winter,roomView?.festive||roomView?.creative||roomView?.outing?null:roomView,dt,reduced.matches,ValleyClock.condition(sky)==='rain',day,viewer))ui.refresh();
+  if(home.rooms.winter.update(state.winter,roomView?.nursery||roomView?.festive||roomView?.creative||roomView?.outing?null:roomView,dt,reduced.matches,ValleyClock.condition(sky)==='rain',day,viewer))ui.refresh();
   if(home.rooms.archive.update(dt,ui.step==='archive'?ui.editor.archive:null,state,reduced.matches))ui.refresh();
   const fountain=ui.step==='fountain'?ui.editor.court:null;
   if(home.rooms.court.update(state,dt,fountain,reduced.matches,p,time))ui.refresh();
@@ -355,12 +358,18 @@ function draw(now,frameTime) {
   else charm.position.set(-6,2*rise+1.4,9.3);
   ribbon.visible=state.bow&&ui.step!=='sight'&&!indoorSky()&&ui.step!=='kittenSky';
   p.withKitten=friend.following;
-  const {at,pace,phase,yaw}=friend.tick(ui.step?0:dt,car.active);
+  if(home.rooms.directory.update(dt,state,ui.editor.directory,reduced.matches,ui))ui.refresh();
+  const cot=home.rooms.nursery;
+  const bedside=roomView?.nursery?roomView:null;
+  cot.update(state.nursery,bedside,dt,reduced.matches,friend.visiting);
+  const toBed=!!bedside?.invite&&cot.open;
+  const {at,pace,phase,yaw,nap}=friend.tick(!ui.step||toBed||friend.visiting?dt:0,car.active,toBed,reduced.matches);
+  if(bedside&&!!nap!==!!bedside.arrived){bedside.arrived=!!nap;ui.refresh()}
   if(home.rooms.passage.update(dt,state,p,at,ui.editor.passage,reduced.matches))ui.refresh();
   cat.root.visible=Math.abs(p.y-at.y)<5&&Math.hypot(p.x-at.x,p.z-at.z)<21;
   if(cat.root.visible){
     cat.root.position.set(at.x,at.y+.04,at.z);cat.root.rotation.y=yaw;
-    cat.pose(time,phase,pace,time<petUntil?'pet':'',1-pace,{hello:time<petUntil?1:0},dt);
+    cat.pose(time,phase,pace,nap?'nap':time<petUntil?'pet':'',1-pace,{hello:time<petUntil?1:0},reduced.matches&&nap?undefined:dt);
   }
   const batch=ui.breakfast(document.hidden?0:dt,reduced.matches);
   home.rooms.festive.update(state,p,at,roomView?.festive?roomView:null,dt,reduced.matches,avatar);
@@ -379,7 +388,7 @@ function draw(now,frameTime) {
   home.rooms.salon.reflect({renderer,scene,camera,animate,pose,p,step:ui.step,v:ui.editor.salon,dt,reduced:reduced.matches});
   animate(pose);
   if(link&&(dancer||inChair||inTheatre||seated))avatar.seated=false;
-  if(ui.editor.roomView||ui.editor.passage||ui.editor.salon||clockPages.includes(ui.step)||['grotto','glassStar','kittenSky','socket','ceiling','sundial','rose','post','mailbox','archive','fountain','library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
+  if(ui.editor.directory||(ui.editor.roomView&&!bedside)||ui.editor.passage||ui.editor.salon||clockPages.includes(ui.step)||['grotto','glassStar','kittenSky','socket','ceiling','sundial','rose','post','mailbox','archive','fountain','library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
   // The outdoor character casts a long directional decal at valley height.
   // Leave the small contact shadow on the actual landing.
   for(const o of actor.children)if(o.isMesh&&o.position.y===.06)o.visible=false;

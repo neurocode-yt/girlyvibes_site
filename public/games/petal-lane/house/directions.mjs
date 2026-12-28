@@ -89,7 +89,7 @@ export function directions(plan){
       if(p.floor===0&&z>=-11.41&&z<=-9)return [stairX,-12.31];
       if(p.floor===-1&&z>=0&&z<=2.41)return [stairX,3.21];
     }
-    let goal=[x,z+({talks:1.75,studio:-1.64,loft:2.24,poster:2.41,winter:2.32,sill:-1.93,grotto:-2.26,bed:3.18,musicBox:-2.27,storyShelf:-1.34,vaultShelf:1.48,salon:2.38,pins:2.38,post:-2.2,mailbox:-2.2,archive:2.54,library:2.4,desk:1.54,school:2,suite:1.87,telescope:1.91,garden:0,bridge:0,lanterns:0,clock:2.29,sundial:2.64,guest:0,fountain:0,swing:2.1}[id]??1.65)];
+    let goal=[x,z+({nursery:3,talks:1.75,studio:-1.64,loft:2.24,poster:2.41,winter:2.32,sill:-1.93,grotto:-2.26,bed:3.18,musicBox:-2.27,storyShelf:-1.34,vaultShelf:1.48,salon:2.38,pins:2.38,post:-2.2,mailbox:-2.2,archive:2.54,library:2.4,desk:1.54,school:2,suite:1.87,telescope:1.91,garden:0,bridge:0,lanterns:0,clock:2.29,sundial:2.64,guest:0,fountain:0,swing:2.1}[id]??1.65)];
     if(Object.hasOwn(festiveSpots,id))goal=festiveGoal(id);
     if(Object.hasOwn(outings,id))goal=waypoint(id);
     if(id==='pantry')goal=[21.4,0];

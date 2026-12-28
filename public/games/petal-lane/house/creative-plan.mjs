@@ -53,10 +53,11 @@ export const studioSave=raw=>({...setSave(raw),take:shot(raw?.take)});
 const permutation=a=>order(a)&&a.length===3;
 export function loftSave(raw){
   const printed=raw?.poster,take=shot(printed?.take);
+  const poster=take&&Number.isInteger(printed.frame)&&printed.frame>=0&&printed.frame<=89?{take,frame:printed.frame}:null;
   return {clips:permutation(raw?.clips)?raw.clips.slice():[0,1,2],
     undo:permutation(raw?.undo)?raw.undo.slice():null,
     frame:Number.isInteger(raw?.frame)&&raw.frame>=0&&raw.frame<=89?raw.frame:0,
-    poster:take&&Number.isInteger(printed.frame)&&printed.frame>=0&&printed.frame<=89?{take,frame:printed.frame}:null};
+    poster,print:raw?.print===true||!!poster};
 }
 export const sceneFrame=s=>s.clips[Math.floor(s.frame/30)]*30+s.frame%30;
 export function setAction(s,cmd,i){
@@ -75,7 +76,7 @@ export function edit(s,cmd,value,take){
     [s.clips[i],s.clips[j]]=[s.clips[j],s.clips[i]];
   }else if(cmd==='undo'&&s.undo){s.clips=s.undo;s.undo=null}
   else if(cmd==='seek'&&Number.isInteger(value)&&value>=0&&value<=89)s.frame=value;
-  else if(cmd==='print'&&shot(take))s.poster={take:shot(take),frame:sceneFrame(s)};
+  else if(cmd==='print'&&shot(take)){s.poster={take:shot(take),frame:sceneFrame(s)};s.print=true}
   else if(cmd==='remove'&&s.poster)s.poster=null;
   else return false;
   return true;

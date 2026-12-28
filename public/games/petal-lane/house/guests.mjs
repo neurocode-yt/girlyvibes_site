@@ -1,3 +1,5 @@
+import {restoreStamp} from './directory-plan.mjs';
+import {nurserySave} from './nursery-plan.mjs';
 import {fittingSave} from './fitting-plan.mjs';
 import {ballSave,recipeId} from './festive-plan.mjs';
 import {theatreSave,cafeSave} from './outings-plan.mjs';
@@ -17,17 +19,19 @@ import {restoreItems} from './placement.mjs';
 import {restoreRoof} from './roof-state.mjs';
 
 export const guests=['rose','moon','butterfly'];
-export const rooms=['hall','kitchen','school','suite','court','pavilion','library','archive','post','salon','grotto','winter','talks','studio','loft','theatre','cafe','ballroom','wardrobe','braids'];
+export const rooms=['hall','kitchen','school','suite','court','pavilion','library','archive','post','salon','grotto','winter','talks','studio','loft','theatre','cafe','ballroom','wardrobe','braids','nursery'];
 
 function profile(saved={}){
   const archive=restoreArchive(saved.archive);
+  const passage=restorePassage(saved.passage,archive.filed);
   return {
+    nursery:nurserySave(saved.nursery),
     fitting:fittingSave(saved.fitting),
     ball:ballSave(saved.ball),recipe:recipeId(saved.recipe),
     theatre:theatreSave(saved.theatre),cafe:cafeSave(saved.cafe),
     talks:talksSave(saved.talks),studio:studioSave(saved.studio),loft:loftSave(saved.loft),
     winter:winterSave(saved.winter),
-    passage:restorePassage(saved.passage,archive.filed),
+    stamp:restoreStamp(saved.stamp,passage.found),passage,
     salon:restoreSalon(saved.salon),
     post:restorePost(saved.post,saved.roof?.dial?.seal===true),
     archive,
@@ -64,6 +68,7 @@ function tidy(data,id){
   if(id==='post')tidyPost(data.post);
   if(id==='archive')data.archive={...restoreArchive(),mark:data.archive.mark};
   if(id==='library')data.bookmarks={};
+  if(id==='nursery')data.nursery=nurserySave({square:data.nursery.square});
   if(id==='theatre')data.theatre=theatreSave();
   if(id==='ballroom'){
     const {bows,chair,ribbon}=data.ball;data.ball=ballSave({bows,chair,ribbon});
@@ -75,10 +80,10 @@ function tidy(data,id){
   if(id==='cafe')data.cafe=cafeSave();
   if(id==='talks')data.talks=talksSave();
   if(id==='studio')data.studio=studioSave({take:data.studio.take});
-  if(id==='loft')data.loft=loftSave({poster:data.loft.poster});
+  if(id==='loft')data.loft=loftSave({poster:data.loft.poster,print:data.loft.print});
   if(id==='winter')data.winter=winterSave({cutting:data.winter.cutting,turn:data.winter.turn});
   if(id==='grotto')data.grotto.turns=restoreGrotto().turns;
-  if(id==='hall')data.lamp=true;
+  if(id==='hall'){data.lamp=true;data.stamp=null}
   if(id==='court'){
     data.water=true;
     data.court={...restoreCourt(),mark:data.court.mark};

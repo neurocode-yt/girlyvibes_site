@@ -1,3 +1,4 @@
+import {hallDirectory} from './directory.mjs';
 import {makeConstellationLamp} from './constellation-lamp.mjs';
 import {lostLetters} from './archive.mjs';
 import {fountainCourt} from './fountain.mjs';
@@ -181,13 +182,17 @@ export function furnish(kit,tex,floor,plan,floors) {
     glow(0,0,0,1.34);
   });
   inGroup(zip,()=>{pearl(.36,.038,.023,.052,brass);glow(.36,.042,.12,.44)});
+  const invitation=group();
+  floors[1].add(invitation);
   inGroup(floors[1],()=>{
     local(spots.desk[1],0,spots.desk[2],0,()=>{
       table(); lamp(-1.19,-.19);
-      box(0,1.083,.14,.92,.047,.53,cream);
-      for(const side of [-1,1])beam(.454*side,1.11,-.11,0,1.11,.195,.01,brass);
-      post(0,1.135,.16,.1,.04,berry);bow(.02,1.21,.18,.224,pink);
-      bouquet(1.23,1.04,-.1,.47);
+      inGroup(invitation,()=>{
+        box(0,1.083,.14,.92,.047,.53,cream);
+        for(const side of [-1,1])beam(.454*side,1.11,-.11,0,1.11,.195,.01,brass);
+        post(0,1.135,.16,.1,.04,berry);bow(.02,1.21,.18,.224,pink);
+      });
+      bouquet(1.42,1.04,-.43,.3);
     });
     for(const s of [-1,1]){
       if(s<0)seat(s*6.54,0,-15.63);
@@ -247,7 +252,8 @@ export function furnish(kit,tex,floor,plan,floors) {
       post(0,1.115,0,.38,.1,brass);post(0,1.18,0,.34,.049,pink);
     });
     for(const s of [-1,1]){
-      seat(s*6.5,rise*2,-15.6);shelves(s*13.28,rise*2,-16.25,0);
+      if(s<0)seat(s*6.5,rise*2,-15.6);
+      shelves(s*13.28,rise*2,-16.25,0);
       bouquet(s*3.85,rise*2,15.73,1.35);
     }
   });
@@ -263,7 +269,7 @@ export function furnish(kit,tex,floor,plan,floors) {
   });
   const bedding=canopy(kit,floor,floors[3]);
   const constellation=makeConstellationLamp(THREE,floors[3]);
-  return {archive:lostLetters(kit,floors[0]),library:storyLibrary(kit,floors[1]),study:schoolTools(kit,floors,bulbs),pavilion:pavilion(kit,floors[4]),service:teaService(kit,floors),charm,bulbs,bedding,court,constellation,update(p,t,day){
+  return {directory:hallDirectory(kit,floors[1],invitation),archive:lostLetters(kit,floors[0]),library:storyLibrary(kit,floors[1]),study:schoolTools(kit,floors,bulbs),pavilion:pavilion(kit,floors[4]),service:teaService(kit,floors),charm,bulbs,bedding,court,constellation,update(p,t,day){
     terrace.visible=p.z< -7||p.y>rise*2;
     zip.position.y=rise+1.5+.038*Math.sin(t*2);
     charm.rotation.y=Math.sin(.95*t)*.37;

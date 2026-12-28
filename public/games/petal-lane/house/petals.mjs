@@ -15,9 +15,11 @@ export function petalMask(data){
   let mask=data.charm?1:0;
   if(data.salon?.courage)mask|=1<<1;
   if(data.post?.replies?.some(Boolean))mask|=1<<2;
+  if(data.loft?.print)mask|=1<<3;
   if(data.roof?.pattern)mask|=1<<4;
   if(data.fitting?.sketch)mask|=1<<5;
   if(data.bow||data.court?.mark||data.archive?.mark)mask|=1<<6;
+  if(data.nursery?.square!=null)mask|=1<<7;
   return mask;
 }
 export const litIndices=mask=>themes.map((_,i)=>i).filter(i=>mask&(1<<i));

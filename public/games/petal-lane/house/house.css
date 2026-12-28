@@ -156,3 +156,10 @@ dialog.rooftop button:disabled{opacity:.53;cursor:default}
 dialog.rooftop::backdrop{touch-action:none}
 .order-slip{padding:10px 8px;border:1px dashed #b16776;border-radius:9px;background:#fff1d4;color:#71314d;font-weight:700}
 .boba-fill{width:100%;height:11px;accent-color:#854789}
+/* Keep the number on each stop when there is only one row of space.
+   The selected name stays above the seal and in each accessible label. */
+@media (max-height:465px), (max-height:750px) and (orientation:portrait){
+ .grid.map-choices{grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:3px;direction:ltr}
+ .grid.map-choices button{padding:0;min-width:0}
+ .map-choices span{display:none}
+}
