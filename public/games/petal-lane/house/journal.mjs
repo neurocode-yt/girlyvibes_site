@@ -1,4 +1,6 @@
 import {suitePanel} from './suite-panel.mjs';
+import {cookingVisit} from './cooking-visit.mjs';
+import {hostPanel,hostLabel} from './host-panel.mjs';
 import {roomAt,byRoom,gallerySpots} from './floorplan.mjs';
 import {gatePanel} from './gate-panel.mjs';
 import {directoryPanel} from './directory-panel.mjs';
@@ -98,7 +100,11 @@ export function journal(p,book,car,controls,plan,root=document) {
     data.lang=tr('ar','en');save();locale();
     if(step)draw();else msg(tr('English','العربية'),1400);
   }
+  let stopVisit;
   function leave(){
+    if(step==='cookbook'){
+      stopVisit?.();stopVisit=null;page.replaceChildren();card.classList.remove('cookbook');
+    }
     stopReading(editor.roomView);
     if(step==='loft')save();
     editor.directory=null;editor.roomView=null;editor.passage=null;editor.salon=null;editor.mail=null;editor.batch=null;editor.shutter=false;editor.photo=null;editor.frame.replaceChildren();
@@ -106,6 +112,7 @@ export function journal(p,book,car,controls,plan,root=document) {
   }
   function show(id){
     controls.stop();
+    editor.host=id==='maryam'?{id:controls.host.place.id,note:!controls.host.near}:null;
     editor.directory=id==='directory'?directoryView(data):null;
     editor.roomView=id==='vanity'||id==='alcove'?{decor:true,view:id==='vanity'?'basin':'layout'}:id==='gate'?{gate:true,id,view:'gate'}:id==='nursery'?{nursery:true,id,view:'crib'}:Object.hasOwn(festiveSpots,id)||id==='recipe'?{festive:true,id,view:'room'}
       :Object.hasOwn(outings,id)?{outing:true,view:'room'}
@@ -157,7 +164,8 @@ export function journal(p,book,car,controls,plan,root=document) {
       img.src=editor.photo;img.alt=tr('Fountain postcard','بطاقة النافورة');
     }else{editor.shutter=step==='postcard'&&editor.shutter;editor.photo=null}
 
-    card.classList.toggle('rooftop',!!editor.directory||!!editor.roomView||grottoPages.includes(step)||!!editor.passage||!!editor.salon||!!editor.mail||step==='rose'||step==='constellation'||step==='archive'||step==='fountain'||step==='library'||step==='pantry'||step==='breakfast'||step==='tools'||step==='inspect'||pavilion||table||roofPages.includes(step));
+    card.classList.toggle('cookbook',step==='cookbook');
+    card.classList.toggle('rooftop',step==='service'||step==='maryam'||!!editor.directory||!!editor.roomView||grottoPages.includes(step)||!!editor.passage||!!editor.salon||!!editor.mail||step==='rose'||step==='constellation'||step==='archive'||step==='fountain'||step==='library'||step==='pantry'||step==='breakfast'||step==='tools'||step==='inspect'||pavilion||table||roofPages.includes(step));
     card.classList.toggle('study',step==='rose'||roofPages.includes(step)||['school','pack','won','bed'].includes(step));
     $('chapter').textContent=step==='pack'||step==='school'?tr('School Studio','مرسم المدرسة'):tr('Maryam House','بيت مريم');
     const h=(e,a)=>{element('h1',tr(e,a)).id='heading'};
@@ -170,7 +178,21 @@ export function journal(p,book,car,controls,plan,root=document) {
       if(!round.zip(guided)){notes='needs';draw();return}
       save();show('won');
     };
-    if(editor.directory){
+    if(step==='cookbook'){
+      stopVisit?.();
+      stopVisit=cookingVisit({lang:data.lang,page,tr,leave,button,element,retry:draw});
+    }else if(step==='service'){
+      h('Service arch','قوس التقديم');
+      line('Tap the covered cake to open the recipe book. Come back here when you finish.','المسِي الكعكة تحت الغطاء لفتح دفتر الوصفات ثم عودي إلى هنا بعد الانتهاء.');
+      if(data.items.tray.held)line('Your tray stays in your hands.','ستبقى الصينية في يديكِ.');
+      primary('Open cooking game','افتحي لعبة الطبخ',()=>show('cookbook'));
+      button(tr('Find the island','اعثري على طاولة المطبخ'),()=>select('kitchen'));
+      button(tr('Keep walking','تابعي السير'),leave);
+    }else if(step==='maryam'){
+      hostPanel({v:editor.host,h,line,primary,button,tr,select,draw,leave,ring(){
+        controls.host.ring();controls.bell();
+      }});
+    }else if(editor.directory){
       directoryPanel({v:editor.directory,data,title,h,tr,line,grid,primary,button,element,page,draw,select,leave});
     }else if(editor.roomView?.decor){
       suitePanel({v:editor.roomView,data,h,tr,line,button,grid,primary,draw,save,leave,select});
@@ -223,12 +245,14 @@ export function journal(p,book,car,controls,plan,root=document) {
       if(data.cafe.carry)primary('Deliver to '+title(delivery(data.cafe)),'التوصيل إلى '+title(delivery(data.cafe)),()=>select(delivery(data.cafe)));
       button(tr('Tray & flowers','الصينية والورد'),()=>show('belongings'),actions);
       button(tr('Guest saves','ملفات الضيفات'),()=>show('guests'),actions);
+      const destination=controls.host.place.id;
+      button(tr('Find Maryam','اعثري على مريم')+' · '+hostLabel(destination,tr),()=>select(destination));
       const effects=button(tr('Lighter effects','مؤثرات أخف')+' · '+(data.lightEffects?tr('On','مفعّلة'):tr('Off','متوقفة')),()=>{
         data.lightEffects=!data.lightEffects;save();draw();
       });
       effects.setAttribute('aria-pressed',String(data.lightEffects));
       const g=grid();
-      for(const id of ['desk','school','dream','calm','post','mailbox','salon','pins','guest','nursery','gate','suite','alcove','vanity','telescope','fountain','bridge','lanterns','sundial','clock','swing','pantry','library','archive','grotto','bed','musicBox','ballroom','wardrobe','braids',...(nextBow(data.ball.bows)<0?[]:['seal'+nextBow(data.ball.bows)]),...Object.keys(outings),...Object.keys(winterSpots),...Object.keys(creativeSpots),...(data.passage.found?['storyShelf','vaultShelf']:[]),...Object.keys(tables)]){
+      for(const id of ['desk','school','dream','calm','post','mailbox','salon','pins','guest','nursery','gate','suite','alcove','vanity','telescope','fountain','bridge','lanterns','sundial','clock','swing','pantry','service','library','archive','grotto','bed','musicBox','ballroom','wardrobe','braids',...(nextBow(data.ball.bows)<0?[]:['seal'+nextBow(data.ball.bows)]),...Object.keys(outings),...Object.keys(winterSpots),...Object.keys(creativeSpots),...(data.passage.found?['storyShelf','vaultShelf']:[]),...Object.keys(tables)]){
         if(id==='guest'&&controls.friend.following){
           button(title(id),()=>show('guest'),g);continue;
         }
@@ -244,6 +268,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       line('Welcome! I left a violet bag on the desk upstairs. Can you help me get ready for drawing class?','أهلاً بيكي! سبت شنطة بنفسجية على المكتب فوق. تساعديني أجهّز حاجتي لحصة الرسم؟');
       primary('Show me around','ورّيني البيت',()=>select('school',true));
       button(tr('Unroll the directory','افتحي خريطة الطوابق'),()=>show('directory'));
+      button(controls.host.near?tr('Talk to Maryam','تحدّثي مع مريم'):tr('Read Maryam’s note','اقرئي ملاحظة مريم'),()=>show('maryam'));
       button(tr('Pick a room for me','اختاري لي غرفة'),()=>select(data.charm?'telescope':'school'));
       button(tr('I’ll explore','هستكشف بنفسي'),()=>select(''));
       button(data.lamp?tr('Switch off the lamp','أطفئي المصباح'):tr('Light the lamp','أضيئي المصباح'),()=>{
@@ -365,6 +390,7 @@ export function journal(p,book,car,controls,plan,root=document) {
   $('translate').onclick=$('lang').onclick=changeLanguage;
   $('close').onclick=leave;
   $('use').onclick=interact;
+  $('talkHost').onclick=()=>{if(!step&&!car.active&&controls.host.near)show('maryam')};
   card.oncancel=e=>{e.preventDefault();leave()};
   card.onpointerdown=e=>{
     if(step!=='loft'||e.target!==card||!editor.roomView.dragClip)return;
@@ -378,7 +404,11 @@ export function journal(p,book,car,controls,plan,root=document) {
     if(step==='loft'&&editor.roomView.drop){editor.roomView.drop=false;return}
     const r=card.getBoundingClientRect();
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){
-      if(editor.directory)controls.touchMap(e,editor.directory);
+      if(step==='service'){
+        if(controls.touchArch(e))show('cookbook');
+      }else if(step==='maryam'&&editor.host.note){
+        if(controls.touchBell(e))editor.host.ring();
+      }else if(editor.directory)controls.touchMap(e,editor.directory);
       else if(editor.roomView){
         const a=editor.roomView.actions;
         a[controls.touchRoom(e,a,step)]?.();
@@ -429,6 +459,8 @@ export function journal(p,book,car,controls,plan,root=document) {
     if(p.flight?.secret)room=tr('Secret stair','الدرج السرّي');
     label('room',car.active?title('lift'):room);
     $('petal').classList.toggle('lit',!!petalMask(data));
+    $('talkHost').hidden=!controls.host.near||car.active||!!step;
+    if(controls.host.near)label('talkHost',tr('Talk to Maryam','تحدّثي مع مريم'));
     $('use').hidden=!n||car.active;
     if(n)label('use',title(n));
     $('route').hidden=!trail||car.active||trail===n;

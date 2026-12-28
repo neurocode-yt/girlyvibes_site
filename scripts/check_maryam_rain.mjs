@@ -3,7 +3,7 @@
 // companion's following steps to reproduce a long queue at the bridge.
 import assert from 'node:assert/strict';
 
-export async function checkRain({page,tick,shot,walk,host,first}){
+export async function checkRain({page,tick,shot,walk,host,first,serve}){
   const press=async key=>{await page.keyboard.press(key);await tick(2)};
   const touch=async name=>{await host.getByRole('button',{name,exact:true}).tap();await tick(12)};
   const distance=()=>page.evaluate(()=>{
@@ -28,6 +28,23 @@ export async function checkRain({page,tick,shot,walk,host,first}){
   await walk([0,12],[0,-3.6],[15.2,-3.6],[15.2,3],[18,3],[18,8.8],[15.6,8.8]);
   await press('e');await touch('Carry the tray');await shot('tray');
   assert(await page.evaluate(()=>hallTest.book.data.items.tray.held));
+  if(serve){
+    await walk([19,8.8],[19,13.39]);await tick(16);
+    const before=await visit();
+    await press('e');await tick(14);await shot('linked-arch');
+    const [x,y]=await page.evaluate(()=>{
+      const {home,camera}=hallTest,t=home.rooms.arch.hits.targets[2];
+      const v=t.node.localToWorld(t.point.clone()).project(camera);
+      return [innerWidth*(1+v.x)/2,innerHeight*(1-v.y)/2];
+    });
+    await page.touchscreen.tap(x,y);await tick(3);
+    await host.frameLocator('iframe').locator('.mk-book').waitFor({timeout:30000});
+    await shot('linked-cooking');await touch('Back to Maryam’s House');
+    assert.deepEqual(await visit(),before);
+    assert.deepEqual(await outside(),[true,false,first,'rain',true,1305,2,83,false,first?2600:650]);
+    await walk([19,8.8]);
+    console.log('Returned to the service arch with the same linked visitor, tray, kitten, camera, weather and clock.');
+  }
   await walk([18,8.8],[18,3],[15.2,3],[15.2,-5.45]);
   await press('e');await touch('R · Observatory');await tick(210);
   assert(await page.evaluate(()=>!hallTest.car.active&&hallTest.p.floor===3));

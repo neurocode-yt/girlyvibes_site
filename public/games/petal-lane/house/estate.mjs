@@ -1,3 +1,6 @@
+import {serviceArch} from './service-arch.mjs';
+import {houseLight} from './house-light.mjs';
+import {makeHost} from './host.mjs';
 import {doorAngle} from './clearance.mjs';
 import {pots,spires} from './floorplan.mjs';
 import {suiteFurniture} from './suite.mjs';
@@ -36,7 +39,6 @@ export function estate(scene,plan) {
     scene.fog=new T.FogExp2(0xffd5c1,.009);
   }
   const ambient=new T.HemisphereLight(0xfff4f3,0xffcdc1,1.74);
-  const daylightHue=new T.Color(0xfff4f3);
   const sun=new T.DirectionalLight(0xffe8bb,1.38);
   sun.position.set(-16,24,-9);
   const chandelierLight=new T.PointLight(0xffd491,21,14,1.65);
@@ -420,8 +422,11 @@ export function estate(scene,plan) {
   rooms.outings=outingsRooms(kit,interiors[0],rise);
   rooms.decor=suiteFurniture(kit,interiors[3],rise);
   rooms.signs=signRooms(kit,floors,rise);
+  rooms.host=makeHost(kit,interiors[1]);
+  rooms.arch=serviceArch(kit,interiors[1]);
+  rooms.cycle=houseLight(kit,rise,medallion,sun,ambient,chandelierLight);
   kit.finish();
-  return {cab, doors, gates, petals, rooms, roofWalk, update(p,time,open,mask,day,selected=-1,previewHour=null){
+  return {cab, doors, gates, petals, rooms, roofWalk, update(p,time,open,mask,day,selected=-1,previewHour=null,minute=980,weather='clear',light=false){
     setting.visible=selected>=0;
     if(setting.visible){
       const angle=selected*pi/4,rad=2.09*244/512;
@@ -448,20 +453,8 @@ export function estate(scene,plan) {
         m.scale.set(lit?.19:.10,lit?.044:.018,lit?.26:.15);
       });
     }
-    const preview=previewHour!==null;
-    const angle=(previewHour-720)*pi/720;
-    medallion.position.x=preview?2.05*Math.sin(angle)*day:0;
-    medallion.position.z=preview?3.2+1.26*(1-Math.cos(angle))*day:3.2;
-    medallion.material.opacity=preview ? .18+.68*day : (mask?.78:.69)+.055*Math.sin(time*.86);
-    if(preview)sun.position.set(-22*Math.sin(angle),4+20*day,-9);
-    else sun.position.set(-16,24,-9);
+    rooms.cycle.update(p,previewHour??minute,weather,mask,light,previewHour!==null);
     sunset?.material.color.setRGB(.18+.82*day,.19+.81*day,.42+.58*day);
-    ambient.intensity=1.27+.5*day;
-    sun.intensity=.43+.96*day;
-    chandelierLight.intensity=preview?9+28*(1-day):24+(1-day)*12;
-    if(preview)ambient.color.set(0xb2b7ff).lerp(daylightHue,day);
-    else ambient.color.copy(daylightHue);
-    if(preview)ambient.intensity=.68+1.09*day;
     rooms.update(p,time,day);
   }};
 }

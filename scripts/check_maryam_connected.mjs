@@ -1,4 +1,5 @@
 // Start the same localhost server as check_maryam_chromium.mjs.
+// Add --serve to a rainy walk against a full-site server to visit the recipe book.
 // --rain and --rainFP repeat the rooftop round trip at night in each view.
 // Use the actual valley input, linked renderer and character through the arch
 // and back. The only initial position is the public preview's ?start=path.
@@ -44,6 +45,7 @@ try{
   await patch('**/house/visit.mjs',src=>src
     .replace('renderer.render(scene,camera);','if(window.paint)renderer.render(scene,camera);'));
   await page.addInitScript(rain=>{
+    if(window.top!==window)return;
     localStorage.setItem('petal-lane.street.v1',JSON.stringify({coins:[1,3,5],style:{look:'lilac',hat:'flowers'},
       ...(rain?{sound:false,sensitivity:83,sky:{held:true,minute:1305,day:2,weather:'rain'}}:{})}));
     localStorage.setItem('petal-lane.companion.v1',JSON.stringify({name:'Coco',worn:2}));
@@ -86,7 +88,7 @@ try{
   const host=page.locator('#house-controls');
   if(rain){
     const {checkRain}=await import('./check_maryam_rain.mjs');
-    await checkRain({page,tick,shot,walk,host,first});
+    await checkRain({page,tick,shot,walk,host,first,serve:process.argv.includes('--serve')});
   }else{
     await walk([0,29.55],[15.7,29.55],[15.7,27.6]);
     await page.keyboard.press('e');await tick();

@@ -77,6 +77,10 @@ p{margin:0;font-weight:500;text-wrap:pretty}
  h1{font-size:22px}
 }
 
+#talkHost{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(92px,calc(env(safe-area-inset-bottom) + 83px));min-height:46px;border:2px solid #e6b068;background:#fff4dd;color:#7b294d}
+@media(min-width:621px) and (min-height:481px){#talkHost{bottom:max(148px,calc(env(safe-area-inset-bottom) + 134px))}}
+@media(max-height:480px){#talkHost{bottom:73px;font-size:13px}}
+@media(max-width:620px) and (min-height:481px){#talkHost{font-size:13px;bottom:calc(99px + env(safe-area-inset-bottom));min-height:42px;right:var(--edge)}#hud:has(#talkHost:not([hidden])) #tip{bottom:calc(149px + env(safe-area-inset-bottom))}}
 #hud.reading{visibility:hidden}
 @media(min-width:621px){dialog.study::backdrop{background:#47223821}}
 
@@ -163,3 +167,12 @@ dialog.rooftop::backdrop{touch-action:none}
  .grid.map-choices button{padding:0;min-width:0}
  .map-choices span{display:none}
 }
+
+/* The game inside the book owns its responsive layout. Keep a separate,
+   always available exit above it, including on a short landscape screen. */
+dialog.cookbook{position:fixed;inset:0;width:100%;height:100dvh;max-height:none;max-width:none;margin:0;border:0;border-radius:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden}
+dialog.cookbook header{display:none}
+dialog.cookbook #page{height:100%;grid-template-rows:auto 1fr;place-items:center;gap:0}
+dialog.cookbook #heading{border-radius:16px;min-height:44px;margin:4px 0}
+dialog.cookbook iframe{width:100%;height:100%;min-height:0;border:none;grid-area:2/1}
+dialog.cookbook #page p{grid-area:2/1;padding:12px 22px;background:var(--paper);border-radius:20px;position:relative;z-index:2;max-width:85%}

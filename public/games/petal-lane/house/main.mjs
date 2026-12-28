@@ -85,6 +85,8 @@ function flash(i){
 const lightHour=()=>sunHour(sky.minute,ValleyClock.condition(sky));
 const ring=musicPins(link?.state??saved);
 const ui=journal(p,book,car,{
+  touchArch:e=>home.rooms.arch.touch(camera,e,p),
+  host:home.rooms.host,touchBell:e=>home.rooms.host.hits.touch(camera,e,{ring:true}),
   get hour(){return lightHour()},
   get rain(){return ValleyClock.condition(sky)==='rain'},
   clap:slateClick(link?.state??saved),
@@ -126,12 +128,13 @@ $('center').onclick=recenter;
 $('center').setAttribute('aria-keyshortcuts','F');
 $('eyes').setAttribute('aria-keyshortcuts','C');
 const keys=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',
-  'KeyQ','KeyR','KeyE','KeyC','KeyF','ShiftLeft','ShiftRight','PageUp','PageDown'];
+  'KeyQ','KeyR','KeyE','KeyC','KeyF','KeyH','ShiftLeft','ShiftRight','PageUp','PageDown'];
 addEventListener('keydown',e=>{
   if(life.blocked()||link&&!link.state.inHouse)return;
   if(e.altKey||e.ctrlKey||e.metaKey||ui.step||car.active||!keys.includes(e.code))return;
   e.preventDefault();
   if(!e.repeat&&e.code==='KeyE')ui.interact();
+  else if(!e.repeat&&e.code==='KeyH')$('talkHost').click();
   else if(!e.repeat&&e.code==='KeyC')toggle();
   else if(!e.repeat&&e.code==='KeyF')recenter();
   else pressed.add(e.code);
@@ -254,6 +257,8 @@ function view(dt) {
     lastPage=ui.step;
     walkingLens();
   }
+  if(ui.step==='service'){home.rooms.arch.focus(camera,$('card'),p);return true}
+  if(ui.step==='maryam'){home.rooms.host.focus(camera,$('card'),ui.editor.host.note);return true}
   if(ui.editor.directory){home.rooms.directory.focus(camera,$('card'),ui.editor.directory);return true}
   if(ui.editor.roomView?.decor){home.rooms.decor.focus(camera,$('card'),ui.editor.roomView);return true}
   if(ui.editor.roomView?.gate){home.rooms.gate.focus(camera,$('card'),ui.editor.roomView);return true}
@@ -333,6 +338,10 @@ function view(dt) {
 }
 function draw(now,frameTime) {
   if(life.blocked())return;
+  if(ui.step==='cookbook'){
+    // Keep the valley and WebGL scene still behind the full-screen book.
+    last=0;return;
+  }
   if(lastQuality!==book.data.lightEffects||viewWidth!==innerWidth||viewHeight!==innerHeight||pixelRatio!==devicePixelRatio){
     if(!innerWidth||!innerHeight)return;
     lastQuality=book.data.lightEffects;
@@ -380,7 +389,7 @@ function draw(now,frameTime) {
   if(home.rooms.archive.update(dt,ui.step==='archive'?ui.editor.archive:null,state,reduced.matches))ui.refresh();
   const fountain=ui.step==='fountain'?ui.editor.court:null;
   if(home.rooms.court.update(state,dt,fountain,reduced.matches,p,time,state.lightEffects))ui.refresh();
-  home.update(viewer,reduced.matches?0:time,open,petalMask(state),day,ui.step==='rose'?(ui.editor.petal??0):-1,previewHour);
+  home.update(viewer,reduced.matches?0:time,open,petalMask(state),day,ui.step==='rose'?(ui.editor.petal??0):-1,previewHour,nightView(ui.step)?1290:sky.minute,ValleyClock.condition(sky),state.lightEffects);
   const charm=home.rooms.charm;
   charm.visible=!!state.charm;
   if(state.charm==='held')charm.position.set(p.x+.42*Math.cos(avatar.facing),p.y+.94,p.z-.42*Math.sin(avatar.facing));
@@ -404,6 +413,8 @@ function draw(now,frameTime) {
   }
   const batch=ui.breakfast(document.hidden?0:dt,reduced.matches);
   home.rooms.festive.update(state,p,at,roomView?.festive?roomView:null,dt,reduced.matches,avatar);
+  home.rooms.arch.update(ui.step,dt,reduced.matches);
+  home.rooms.host.update(p,sky.minute,time,dt,reduced.matches,ui.step,ui.editor);
   const firstPerson=view(dt);
   $('hud').classList.toggle('reading',!!ui.step);
   Object.assign(avatar,{x:p.x,y:p.y,z:p.z,ground:p.y,time,firstPerson});
@@ -419,7 +430,7 @@ function draw(now,frameTime) {
   home.rooms.salon.reflect({renderer,scene,camera,animate,pose,p,step:ui.step,v:ui.editor.salon,dt,reduced:reduced.matches,light:state.lightEffects});
   animate(pose);
   if(link&&(dancer||inChair||inTheatre||seated))avatar.seated=false;
-  if(ui.editor.directory||(ui.editor.roomView&&!bedside)||ui.editor.passage||ui.editor.salon||clockPages.includes(ui.step)||['grotto','glassStar','kittenSky','socket','ceiling','sundial','rose','post','mailbox','archive','fountain','library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
+  if(ui.step==='service'||ui.step==='maryam'||ui.editor.directory||(ui.editor.roomView&&!bedside)||ui.editor.passage||ui.editor.salon||clockPages.includes(ui.step)||['grotto','glassStar','kittenSky','socket','ceiling','sundial','rose','post','mailbox','archive','fountain','library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
   // The outdoor character casts a long directional decal at valley height.
   // Leave the small contact shadow on the actual landing.
   for(const o of actor.children)if(o.isMesh&&o.position.y===.06)o.visible=false;
@@ -459,7 +470,8 @@ if(link){
       home.rooms.outings.update(book.data,{z:38,y:-.96},null,'',0,true);
       home.rooms.winter.update(book.data.winter,null,0,true,ValleyClock.condition(sky)==='rain',day,{z:38});
       home.rooms.court.update(book.data,0,null,reduced.matches,null,t,book.data.lightEffects);
-      home.update({x:0,y:-.96,z:38,floor:0},reduced.matches?0:t,0,petalMask(book.data),day);
+      home.update({x:0,y:-.96,z:38,floor:0},reduced.matches?0:t,0,petalMask(book.data),day,-1,null,sky.minute,ValleyClock.condition(sky),book.data.lightEffects);
+      home.rooms.host.root.visible=false;
     },
   };
 }

@@ -4,7 +4,7 @@ import {rise} from './layout.mjs';
 
 export function serviceTitle(id,tr){
   return ({
-    kitchen:tr('Kitchen island','طاولة المطبخ'),flowers:tr('Hall flowers','زهور البهو'),
+    service:tr('Service arch','قوس التقديم'),kitchen:tr('Kitchen island','طاولة المطبخ'),flowers:tr('Hall flowers','زهور البهو'),
     tea:tr('Suite table','طاولة الجناح'),pavilion:tr('Roof picnic','نزهة السطح'),
     tray:tr('Breakfast tray','صينية الفطور'),flower:tr('Garden roses','ورد الحديقة'),
   })[id];
@@ -58,6 +58,7 @@ export function servingPanel({step,editor,items,page,title,tr,button,element,gri
     if(held==='tray')button(tr('Center tray','وسّطي الصينية'),()=>{
       Object.assign(d,{x:-.27,z:0});draw();
     });
+    if(step==='kitchen')button(tr('Find the service arch','اعثري على قوس التقديم'),()=>select('service'));
     button(tr('Keep carrying','واصلي الحمل'),leave);
   }else{
     heading(title(step));
@@ -80,6 +81,7 @@ export function servingPanel({step,editor,items,page,title,tr,button,element,gri
     if(step==='kitchen'&&here.includes('tray')){
       button(tr('Pull out breakfast board','اسحبي لوح الفطور'),()=>show('breakfast'));
     }
+    if(step==='kitchen')button(tr('Find the service arch','اعثري على قوس التقديم'),()=>select('service'));
     button(tr('Find or return an item','البحث عن غرض أو إعادته'),()=>show('belongings'));
     button(tr('Done','تم'),leave);
   }

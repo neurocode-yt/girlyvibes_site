@@ -1,5 +1,8 @@
 // Start python3 -m http.server 4173 --bind 127.0.0.1 --directory public.
 // With Playwright and Chromium installed, run node scripts/check_maryam_chromium.mjs.
+// Use --serve with a full-site server to check the existing cooking game.
+// Pass --day for the full light cycle, shutters and roof lamps.
+// Pass --host to meet Maryam at each stop and test the desk bell.
 // Pass --suite for the working tap, shelf and saved furniture.
 // Pass --doors for thirty round trips with the tray and companion.
 // Pass --rewards to earn all eight petals with a new guest.
@@ -117,7 +120,7 @@ try{
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('petal-lane.maryam-house.v1')));
   // Simulate a returning visitor once. Never reseed saves on reload.
   await page.addInitScript(()=>{
-    if(sessionStorage.getItem('seeded'))return;
+    if(window.top!==window||sessionStorage.getItem('seeded'))return;
     sessionStorage.setItem('seeded','yes');
     localStorage.setItem('petal-lane.street.v1',JSON.stringify({style:{look:'mint',hat:'ears'}}));
     localStorage.setItem('petal-lane.companion.v1',JSON.stringify({name:'Coco',worn:2}));
@@ -128,7 +131,19 @@ try{
   const original=await shared();
   assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),1);
   const ctx={page,tick,shot,walk,use,click,close,lift,size,ready,saved};
-  if(process.argv.includes('--suite')){
+  if(process.argv.includes('--serve')){
+    const {checkService}=await import('./check_maryam_service.mjs');
+    await checkService(ctx);
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--day')){
+    const {checkDay}=await import('./check_maryam_day.mjs');
+    await checkDay(ctx);
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--host')){
+    const {checkHost}=await import('./check_maryam_host.mjs');
+    await checkHost(ctx);
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--suite')){
     const {checkSuite}=await import('./check_maryam_suite.mjs');
     await checkSuite(ctx);
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);

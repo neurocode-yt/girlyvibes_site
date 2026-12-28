@@ -48,6 +48,7 @@ export function near(p) {
   let best='',distance=Infinity;
   for(const [id,[f,x,z]] of Object.entries(spots)){
     if(Object.hasOwn(gallerySpots,id))continue;
+    if(id==='service'&&(Math.abs(p.x-x)>1.24||Math.abs(p.z-z)>1.92))continue;
     if(id==='vanity'&&(p.z<.1||Math.abs(p.x-x)>1.89))continue;
     if(id==='alcove'&&p.z>16.6)continue;
     if(Object.hasOwn(festiveSpots,id)){if(byFestive(p,id))return id;continue}
