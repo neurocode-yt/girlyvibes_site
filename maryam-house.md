@@ -66,7 +66,7 @@ Pack a schoolbag, make a film with Maryam or climb to the observatory. Open the 
 
 **First playable preview · 27 December 2026** · [Start in the hall](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/) · [Start by the fountain](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court) · [ابدئي بالعربية](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?lang=ar) · [Source](https://github.com/neurocode-yt/girlyvibes_site/tree/codex/maryam-house/public/games/petal-lane/house/) · [Acceptance walk](#roomplan-23)
 
-**78 of 138 checklist items verified** through [Lantern Theatre and Pookie Boba Café](https://github.com/neurocode-yt/girlyvibes_site/commit/5ecc19baa0255137654372dd850f0edc027ad0ad). This counts checks of different sizes. Several of the 30 destinations are still open shells. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
+**86 of 138 checklist items verified** through [Ballroom, café keepsake and style studio](https://github.com/neurocode-yt/girlyvibes_site/commit/f1fda2c4fe662dd3fc11fd6842b9a33b7652510a). This counts checks of different sizes. Several of the 30 destinations are still open shells. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
 
 ### Walk in from Petal Lane
 
@@ -109,7 +109,7 @@ Run `node scripts/verify_maryam_salon.mjs`, then `node scripts/check_maryam_chro
 
 ### Follow the rose window to the roof
 
-Open **House guide → Rose window**. Each pane has a symbol and a color. Tap a name to find that symbol in the gallery window. The same eight drawings appear in the floor projection. The map adds a check beside each lit pane. A guest can earn School by packing the bag, Curiosity by finding a star in the court or archive or completing the telescope bow, Calm by arranging eight lights, Friendship by reading a reply and Courage by pinning a kind message. The remaining three show a hint for a future activity.
+Open **House guide → Rose window**. Each pane has a symbol and a color. Tap a name to find that symbol in the gallery window. The same eight drawings appear in the floor projection. The map adds a check beside each lit pane. A guest can earn School by packing the bag, Curiosity by finding a star in the court or archive or completing the telescope bow, Calm by arranging eight lights, Friendship by reading a reply and Courage by pinning a kind message. Save a braid or scarf sketch in Style & Braids for the Style petal. Making and Care still show hints for future activities.
 
 1. Follow **R · Telescope**. Open the dome and choose **Aim telescope**. Tap a star, or drag the sight and move the focus slider toward the middle. Link three different stars and choose **Look up**. Hang or take back your charm here.
 2. Follow **R · Skybridge**. Walk over the colored tiles or choose a symbol at the rail. Watch the light travel along the bridge, echo a lit petal or look through the glass at the courtyard fountain. Reduced motion uses a steady color.
@@ -123,13 +123,13 @@ Choose **R · Clock Room** in the guide. Take the east lift to R or climb either
 
 Choose **See the dollhouse** and open its doors. Inside are two staircases, the little chandelier, flowers and a miniature rose floor. **Preview the hall** shows the same Grand Hall from downstairs at the selected hour. Slide the time to move the light, then close the preview. You and the kitten are still upstairs. The model time and doors are saved for the current guest. Valley time and weather stay unchanged.
 
-Run `node scripts/verify_maryam_clock.mjs` and `node scripts/check_maryam_chromium.mjs --clock` with the local server and Chromium. G07, the hidden stamps and linked ballroom chair, is a separate task.
+Run `node scripts/verify_maryam_clock.mjs` and `node scripts/check_maryam_chromium.mjs --clock` with the local server and Chromium. Find one brass bow on each of B, G, 1, 2 and R. Follow **Hidden bow** in the guide to the next column. With all five stamps, tap the miniature chair inside the open dollhouse or choose **Turn the little chair**. Downstairs, the real chair turns to match. Try **Seated rhythm** to sit in it.
 
 ### Try the sundial and lanterns
 
 - Choose **R · Sundial Court** and follow the arrow to the west roof. Tap an hour on the dial, drag the ruby slider or use Earlier and Later to match the nearest hour to the shadow. In rain, clouds, snow or darkness, light the brass sun for a 3 pm shadow. Open the drawer and collect the wax rose. Each guest keeps one seal. Walk back by either stair tower.
 - Choose **R · Lantern garden**. Fill eight pots and choose **Rehearse the light show**. Each shade and color changes a petal. Replay, pause, look up from the lawn or look down at the path. A guest's last complete arrangement survives removing one light. Reduced motion shows the finished flower immediately.
-- When all eight theme petals are earned, the same control offers the crowned celebration. Five themes currently have earnable petals. The full version was tested with an isolated eight-petal playback in Chromium. Rehearsal never awards missing progress.
+- When all eight theme petals are earned, the same control offers the crowned celebration. Six themes currently have earnable petals. The full version was tested with an isolated eight-petal playback in Chromium. Rehearsal never awards missing progress.
 - Run `node scripts/verify_maryam_sundial.mjs` and `node scripts/verify_maryam_lights.mjs`. With Chromium and the local server running, use `node scripts/check_maryam_chromium.mjs --sundial` and repeat with `--lights`.
 
 ### Take breakfast to the roof
@@ -245,21 +245,39 @@ Run `node scripts/verify_maryam_winter.mjs` and `node scripts/verify_maryam_crea
 
 1. From Rose Court, turn toward the striped pink awning west of the fountain. Choose **G · Pookie Boba Café** in the guide for directions. Match the sleeve and tea to the illustrated order. Tap the lever or press Enter on **Pour tea** to fill the cup. Hold and release the button to pause partway through a pour.
 2. Add the matching pearls and press the seal. Pick up the cup and follow the arrow to the numbered table. Tap the glowing saucer. A wrong turn keeps the drink in your hands. The guide can resume the delivery after a reload.
-3. Go back to the counter for another order. Heart and taro go to table 2, flower and strawberry to table 1, star and matcha to table 3. The illustrated recipe on the bedroom desk remains open under R11b.
+3. Go back to the counter for another order. Heart and taro go to table 2, flower and strawberry to table 1, star and matcha to table 3. After serving, choose **Save recipe to my desk** and follow **Find my desk** to the keepsake tray on level 2. Open the card, tap it to zoom and head back to the café. Taking the next order keeps the card. Only **Replace desk recipe** changes it.
 
-**مقهى بوكي بوبا** · اتّجهي إلى المظلّة الوردية غرب النافورة. اختاري غلاف الكوب ونكهة الشاي حسب البطاقة. اسكبي الشاي وأضيفي اللؤلؤ ثم اضغطي الختم. خذي الكوب واتّبعي السهم إلى الطاولة المطلوبة والمسِي الصحن المضيء. عودي إلى المقهى لطلب جديد.
+**مقهى بوكي بوبا** · اتّجهي إلى المظلّة الوردية غرب النافورة. اختاري غلاف الكوب ونكهة الشاي حسب البطاقة. اسكبي الشاي وأضيفي اللؤلؤ ثم اضغطي الختم. خذي الكوب واتّبعي السهم إلى الطاولة المطلوبة والمسِي الصحن المضيء. احفظي الوصفة على مكتبكِ في الطابق الثاني والمسِي البطاقة لتكبيرها. عودي إلى المقهى لطلب جديد. تبقى الوصفة الأولى حتى تختاري استبدالها.
 
 Run `node scripts/verify_maryam_outings.mjs` for drink combinations, guest saves and guided walks. With the local server running, use `node scripts/check_maryam_chromium.mjs --theatre`, repeat with `--cafe`, then run `node scripts/check_maryam_connected.mjs` to serve a drink during a Petal Lane round trip.
 
+### Visit the Rose Ballroom
+
+1. Choose **G · Ballroom doors**. Slide the doors open and walk through. Choose a vase on each table, arrange two bouquets and pull the curtain cord for a view of the garden. Start a party to raise the bunting.
+2. Choose **Three steps** or **Seated rhythm**. Tap the three illuminated tiles in the order shown by the gold diamond. The numbered buttons also work with the keyboard. A missed beat lets you retry at your own pace. Both paths hang the same gold ribbon above the chair.
+3. For a quieter visit, use **Quiet route to the library**. Take the side arch and follow the arrow west. It stays open when the main doors close. A guest keeps the flowers, curtains, party setting, ribbon, stamps and chair position. Resetting the room keeps the ribbon, stamps and chair.
+
+**قاعة الورد** · افتحي البابين ورتّبي الأزهار واسحبي حبل الستارة. اتّبعي الماسة الذهبية على البلاط واقفة أو جالسة لتحصلي على الفيونكة الذهبية نفسها. يقودكِ القوس الجانبي إلى المكتبة حتى أثناء الحفلة. اجمعي ختم فيونكة من كل طابق ثم أديري كرسي بيت الدمى في غرفة الساعة.
+
+### Try an outfit and save a sketch
+
+1. Take the lift to **2 · My Suite**. Find **Wardrobe & runway** in the west gallery. Pull the rail out and tap a dress or turn the hangers. Try it on the runway, mix trim colors, add a headscarf and turn in front of the mirror. **Dress the mannequin** keeps a favorite. Hang everything back or try the favorite again. Your clothes in Petal Lane stay the same.
+2. Walk through the connecting arch or use the second gallery door to **Style & Braids**. Pick a length. Tap the strands for three crossings or drape a scarf in three steps. Undo a step or fasten the rose or gold star on a side shelf. There are no scores.
+3. **Save sketch** frames the outfit, length, pattern and clasp on the easel and lights Style. Try a different design, then choose **See saved sketch → Reopen this design** to restore the saved outfit and pattern. The card stays until you replace it. Each guest has a separate mannequin and sketch.
+
+**الأناقة والضفائر** · اسحبي القضيب من خزانة الطابق الثاني وجرّبي فستانًا وزينة وحجابًا على المنصّة. ألبسي الدمية إطلالتكِ المفضّلة. مرّي من القوس إلى الاستوديو واختاري الطول. اصنعي ضفيرة أو لفّي وشاحًا وثبّتيه بمشبك. احفظي الرسمة لتضيئي بتلة الأناقة. يمكنكِ فتح التصميم مجددًا.
+
+Run `node scripts/verify_maryam_festive.mjs` for the new routes, door guards and guest state. With the local server running, use `node scripts/check_maryam_chromium.mjs` with one of `--cafe`, `--ballroom`, `--bows` or `--style` per run.
+
 ### Check movement around the house
 
-Run `node scripts/verify_maryam_house.mjs` for the ten public flights, 20 directed lift trips and upper rails. Run `node scripts/verify_maryam_corners.mjs` for a 40 cm grid walk out from each lift landing. Of 21,169 wall and rail approaches, 452 tested corners. Six near the curved stair feet on G, around X ±4.3 and Z 7.02, needed a 40 cm sidestep around a post to return to the original point. No sampled position trapped the walker. The survey checks movement on this layout and should be repeated after moving walls.
+Run `node scripts/verify_maryam_house.mjs` for the ten public flights, 20 directed lift trips and upper rails. Run `node scripts/verify_maryam_corners.mjs` for a 40 cm grid walk out from each lift landing. Of 21,967 wall and rail approaches, 520 tested corners. Six near the curved stair feet on G, around X ±4.3 and Z 7.02, needed a 40 cm sidestep around a post to return to the original point. No sampled position trapped the walker. The survey checks movement on this layout and should be repeated after moving walls.
 
 The Chromium walks `--landings` and `--passage` cover both directions on all ten public flights and the hidden stair, every lift stop, both bridge crossings, the kitten and the return from the roof. The `--sundial` walk now approaches the west tower around the bookcase stair at Z 3.2. The previous straight crossing at Z −3 ran into the side wall.
 
 ### Where to pick up
 
-**Next shared milestone** — Read the latest activity log first. Other teams have claimed G02, R17a–b, R18a–b, R08b, E01, M12 and Q03. R06a and R11a are verified. Consider R11b and R12a next if still free, followed by R12b or A11. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. The house origin in Petal Lane is `(−84, 0.98, −298)`.
+**Next shared milestone** — Read the latest activity log first. Other teams have claimed G02, R17a–b, R18a–b, R08b, E01, M12 and Q03. Check the latest claims before starting R24a and R24b in Coco’s Nursery. If taken, consider R01a and R01b on Rose Walk or the room survey in A11. Keep this branch as the integration point. The hall starts at local coordinates `(0, 0, 11.64)`. The court faces positive Z. Floor heights in metres are `−4.8, 0, 4.8, 9.6, 14.4`. The house origin in Petal Lane is `(−84, 0.98, −298)`.
 
 | Work to claim | Starting files | Acceptance check |
 | --- | --- | --- |
@@ -267,12 +285,14 @@ The Chromium walks `--landings` and `--passage` cover both directions on all ten
 | R08b · Directory (claimed) | Hall desk and separate directory modules | Stamp a route and inspect the eight petal symbols. |
 | E01 · Catalog (claimed) | New data file outside the rendering modules | Use the twelve IDs below. Leave all episode cards unpublished pending review. |
 | R06b · Theatre episode | `lantern-theatre.mjs`, `outings-panel.mjs` and reviewed catalog | Wait for editorial approval. Offer a synopsis, optional playback and a return to the same seat. |
-| R11b · Illustrated recipe | `pookie-cafe.mjs`, `outings-plan.mjs`, guest saves and bedroom desk | Save one illustrated recipe. Serve the next order without changing the saved card. Confirm after switching guests and reloading. |
-| R12a–b · Ballroom | Sliding doors, flowers, lit tiles and seating | Test both dance and seated rhythm paths, equal rewards and a quiet way through. |
+| R24a–b · Coco’s Nursery | House `kitten.mjs`, guest saves, new nursery modules and guide | Tuck Coco into a chosen quilt, spin the mobile, open the flap and walk her to bed. Preserve her name, bow and care history. |
+| R01a–b · Rose Walk | Connected approach, saddle pouch, lantern and upstairs curtain | Work the latch, bike stand, keyhole, bow and bell. Tie the ribbon, see the curtain move and ride away safely. |
 
 **Module guide** — `main.mjs` owns input, camera and rendering. `visit.mjs` connects the house to the valley. `layout.mjs` owns geometry for movement. `terrace.mjs` provides the slope used by the walker and `lower-garden.mjs`. `directions.mjs` routes around obstacles. `journey.mjs` connects guest saves, the round and lift. `kitten.mjs` follows the actual steps. `journal.mjs` and `house.css` handle both languages. `atelier.mjs`, `glass.mjs`, `estate.mjs`, `rooms.mjs` and `canopy.mjs` build the 3D scene. `petals.mjs` shares the symbols and progress rules with `petal-panel.mjs` and the stained glass. The roof uses `roof-plan.mjs`, `rooftop.mjs`, `roof-state.mjs`, `roof-view.mjs` and `roof-panel.mjs`.
 
 **New rooms** — `winter-plan.mjs`, `conservatory.mjs`, `winter-garden.mjs` and `winter-panel.mjs` cover the court and sill. `creative-plan.mjs` and `creative-walls.mjs` share the room footprints, doorways and stops. `creative.mjs` connects `girly-talks.mjs`, `studio.mjs`, `still-life.mjs` and `editing-loft.mjs`. Use `talks-panel.mjs` and `creative-panel.mjs` for bilingual controls. The poster saves a copy of the take and its source frame, so a later take cannot change the print. `outings-plan.mjs` holds the new stops, guards and guest data. `outings.mjs` connects `lantern-theatre.mjs` and `pookie-cafe.mjs`. `outings-panel.mjs` supplies bilingual controls.
+
+**Ballroom and style** — `festive-plan.mjs` shares walls, stamp locations, desk recipe, chair and ribbon rules. `festive.mjs` connects the ballroom, keepsakes and runway to the scene. `fitting-plan.mjs`, `runway.mjs` and `ribbons.mjs` handle the fitting copy, mannequin, three strands and sketch. The mirror requests its own attachment points from `character.js`. Use `festive-panel.mjs` and `style-panel.mjs` for both languages.
 
 ### A03 · Northwest garden survey
 
@@ -282,6 +302,8 @@ The Chromium walks `--landings` and `--passage` cover both directions on all ten
 - Chromium survey of the original generated town on 27 Dec 2026. `Town.canStand` passed with 1 m radius every metre at X −86, −84, −82 and −80. At X −88 a trunk blocks Z −245 to −247. Three trees at (−93.55, −266.28), (−75.15, −266.02) and (−67.53, −272.46) occupy the court. Reserve it before planting and move the northern backdrop hills behind the rear terrace. Keep the rotunda (−60, −236) clear. Coins 394 and 395 flank the fork.
 
 ### Verified and still open
+
+- 28 Dec 2026 · All 24 house Node scripts passed. Local Chromium with software WebGL rendered the café and desk, ballroom, five stamps, dollhouse, runway, braid and scarf. Walks used the normal movement, lift, touch and keyboard controls with accelerated frames. Checked both languages, reduced motion, desktop, phone portrait and landscape, tablet, guest isolation, reloads and the return to Petal Lane. Also checked every stair and lift stop with the kitten. Fixed the wardrobe passage, sliding door recesses, tall accessory framing, mannequin face and sketch overlap. Preview assets verified on Vercel. Phone and tablet sizes were emulated. Physical Android and iOS performance still needs P07.
 
 - 28 Dec 2026 · 23 Node checks and 16 Chromium WebGL walks passed. Checks covered the poster and both theatre aisles, ticket, seated view, moving curtains, direct dial taps, 54 cup combinations, all three deliveries, wrong tables, room resets, guest switching and reloading while carrying. The connected walk went from the gate through the Winter Garden, café and salon and back to Petal Lane. A separate normal-speed run in the unmodified game walked from the court, served taro at table 2 with touch controls and reloaded. Tested English and Arabic with keyboard, mouse, touch, reduced motion and desktop, tablet and phone viewports. Chromium used software WebGL. Physical devices and sustained frame rate remain open.
 
@@ -296,7 +318,7 @@ The Chromium walks `--landings` and `--passage` cover both directions on all ten
 - The rooftop pass ran all 18 Node checks, the regular Chromium route, `--roof`, `--sundial`, `--lights` and `--clock`. In a connected Chromium walk at 752 × 468, entered from Rose Walk, opened the miniature, tried morning and moonlight downstairs, collected the wax seal and played the lantern show. Returned through the front gate with the same held 13:45, rain, sensitivity, muted sound, camera and working joystick. No physical device measurements were made.
 - The Friend Post Office passed all 19 Node checks and the `--post` and `--roof` Chromium walks. In the connected game at 752 × 468, entered on Rose Walk, climbed the east staircase, sent Poppy a card, read the reply and left by the side doorway. The same clock, rain, sound setting, sensitivity, camera and joystick returned outside. Phone sizes were emulated.
 - The Confidence Salon passed 20 Node scripts and eight Chromium walks on [the review build](https://github.com/neurocode-yt/girlyvibes_site/actions/runs/52149631857). Checked the default route, roof, lights, sundial, clock, post, salon and connected valley. Compared two outfits in the hall and a third outfit on the connected walk. Checked English and Arabic, 3D taps, keyboard, guest changes, reload, drawer stops and reduced motion. Phone sizes were emulated.
-- Five petals now use guest progress. G04 still needs all souvenirs and three more activities. The dome replay is ready. The full eight-petal unlock still depends on the remaining G04 activities. M02, the remaining rooms, wider indoor weather effects and sound are still open. No channel videos have been approved or embedded.
+- Six petals now use guest progress. G04 still needs the Making and Care activities and the full souvenir set. The dome replay is ready. The full eight-petal unlock still depends on the remaining G04 activities. M02, the remaining rooms, wider indoor weather effects and sound are still open. No channel videos have been approved or embedded.
 
 ### How to continue from another account
 
@@ -309,7 +331,7 @@ The Chromium walks `--landings` and `--passage` cover both directions on all ten
 
 ### Copy into the next chat
 
-> Continue Maryam’s House in neurocode-yt/girlyvibes_site. Check GitHub and Vercel, fetch codex/maryam-house and main, read the complete latest maryam-house.md and reconcile all claims. The last verified gameplay commit was 5ecc19baa0255137654372dd850f0edc027ad0ad with 78/138 checks. Respect newer work. Claim two free items in the activity log before coding. Prefer R11b, a saved illustrated café recipe on the bedroom desk and a fresh order on return, then R12a, Ballroom sliding doors, flower placement and three lit dance steps. Keep R06b unpublished until editorial approval. Work in public/games/petal-lane/house/. Preserve guests, saves, avatar, kitten, Petal Lane and completed activities. Test with all Node checks and actual Chromium WebGL walks, collisions, screenshots, English and Arabic, keyboard, touch, desktop, tablet, phone, reduced motion, guest changes and reloads. Fix issues. Recheck branch heads, push tested gameplay to codex/maryam-house, verify its Vercel preview, update verified boxes, commit, log and next tasks in the checklist. Sync only maryam-house.md to main and leave production gameplay unchanged. Give a continuation prompt.
+> Continue Maryam’s House for Girly Vibes in neurocode-yt/girlyvibes_site. Check GitHub and Vercel, fetch codex/maryam-house and main and read the entire latest maryam-house.md. Compare its activity log with the live branch. The last verified gameplay commit was f1fda2c4fe662dd3fc11fd6842b9a33b7652510a with 86/138 checks. R11b, R12a–b, G07, R21a–b and R22a–b passed. Respect newer work and active claims. Claim free items in the shared log before editing. Prefer R24a and R24b for Coco’s Nursery, then R01a and R01b on Rose Walk. Continue with five more available items if capacity permits. Keep R06b unpublished until editorial review. Build polished, physically interactive rooms in public/games/petal-lane/house/. Preserve guest saves, avatar, kitten, Petal Lane and all completed activities. Run all house Node scripts and actual Chromium WebGL walks with screenshots, collisions, navigation, English, Arabic, keyboard, touch, desktop, tablet, phone, reduced motion, guest changes and reloads. Fix issues before checking items off. Re-fetch before pushing. Push tested gameplay to codex/maryam-house only, verify its Vercel preview, then record verified tasks, issues, commit and next steps. Sync only maryam-house.md to main. Leave production gameplay unchanged pending approval. Give a continuation prompt.
 
 ### Activity log
 
@@ -363,6 +385,8 @@ The Chromium walks `--landings` and `--passage` cover both directions on all ten
 | 28 Dec 2026 | `codex/maryam-house` · [Girly Talks, Studio and Editing Loft](https://github.com/neurocode-yt/girlyvibes_site/commit/dc3e3386a18ce6c0d11e8d8356b9af81121519e6) | R09a, R09b, R19a, R19b, R20a and R20b passed. The radio remembers the topic. The miniature, three reorderable clips and independent theatre poster use the virtual set. Fixed the blocked side aisle, reversed tripod stops and Arabic frame count. | 76 of 138 verified. 22 Node checks, 14 Chromium walks and Vercel preview passed. Six sidesteps, no trapped returns. Physical devices remain open. No ongoing claim from this pass. Next consider R06a, R11a–b or R12a–b if free. |
 | 28 Dec 2026 | `codex/maryam-house` · Scope · Theatre and café (closed) | R06a and R11a. Lantern Theatre ticket, seat, curtains and projector, Pookie Boba Café and terrace service. Separate room modules, guide, camera, movement, guest saves and tests. | Verify the poster approach, both room routes, pouring, carrying and delivery, keyboard, bilingual touch layouts, reduced motion, guest changes and reload in WebGL. Leave R06b and R11b open. |
 | 28 Dec 2026 | `codex/maryam-house` · [Lantern Theatre and Pookie Boba Café](https://github.com/neurocode-yt/girlyvibes_site/commit/5ecc19baa0255137654372dd850f0edc027ad0ad) | R06a and R11a passed. Adjusted the seated view for dial taps, moved the hillside clear of the terrace and kept the table number visible during delivery. Original lantern artwork only. The desk recipe and reviewed episode remain open. | 78 of 138 verified, 60 open. 23 Node checks, 16 Chromium WebGL walks, a separate live café run and Vercel preview passed. Six sidesteps, no trapped returns. Physical device testing remains open. Claim closed. Next consider R11b and R12a if free. |
+| 28 Dec 2026 | `codex/maryam-house` · Scope · Ballroom and style (closed) | R11b, R12a, R12b first. G07 and R21a–b, R22a–b next. House café and desk, ballroom, stamps and Clock Room chair, wardrobe and style modules, shared movement, camera, guest saves, guide and tests. | Verify recipe and second order, both rhythms and quiet route, five stamps, chair, runway and saved sketch. Check both languages, touch, keyboard, guests, reload, collisions and WebGL. |
+| 28 Dec 2026 | `codex/maryam-house` · [Ballroom, café keepsake and style studio](https://github.com/neurocode-yt/girlyvibes_site/commit/f1fda2c4fe662dd3fc11fd6842b9a33b7652510a) | R11b, R12a, R12b, G07, R21a, R21b, R22a and R22b verified. All 24 Node scripts passed. Chromium WebGL covered three drinks, the desk card, both dance paths, the side passage, five bows, both chairs, wardrobe, mannequin, braid, scarf, sketch and connected return. Vercel preview verified. | 86/138. Check R24a–b, then R01a–b against current claims. P07 still needs real hardware. Keep R06b pending review and production gameplay unchanged. |
 
 ### A · Prove the walk
 
@@ -433,9 +457,9 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 - [x] R10a. **Maryam’s Kitchen** — Pull out a board, stir a bowl, set a timer and prepare a breakfast tray.
 - [ ] R10b. Carry it through the service arch and connect the cooking game with a working return.
 - [x] R11a. **Pookie Boba Café** — Match a cup, pour, add pearls, seal and serve at the correct terrace table.
-- [ ] R11b. Save one illustrated recipe on the player’s desk and serve a new order on return.
-- [ ] R12a. **Ballroom** — Slide the doors, set flowers and follow a three-step dance on lit tiles.
-- [ ] R12b. Offer a seated rhythm activity with equal rewards and a quiet route during parties.
+- [x] R11b. Save one illustrated recipe on the player’s desk and serve a new order on return.
+- [x] R12a. **Ballroom** — Slide the doors, set flowers and follow a three-step dance on lit tiles.
+- [x] R12b. Offer a seated rhythm activity with equal rewards and a quiet route during parties.
 - [x] R13a. **School Studio** — Build the violet schoolbag, illustrated timetable and complete the packing activity.
 - [x] R13b. Unzip a pencil case, use the desk lamp and drawer and leave a first task for tomorrow.
 - [x] R14a. **Rose Bridge** — Connect the stairs and provide protected views over the same hall and rose light.
@@ -452,10 +476,10 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 - [x] R19b. Frame the virtual set, ring the slate and compare the miniature without camera access.
 - [x] R20a. **Editing Loft** — Arrange three clips, scrub the sequence, undo a swap and play it silently.
 - [x] R20b. Place a still on the theatre poster frame and allow replacement or removal.
-- [ ] R21a. **Wardrobe** — Open rails, turn hangers and try layered colors and headscarves on the runway.
-- [ ] R21b. Hang items back and show a favorite coordinated look on the mannequin.
-- [ ] R22a. **Style & Braids Studio** — Braid three strands or drape a scarf and add a clasp.
-- [ ] R22b. Keep a style sketch and reopen it. Do not score appearance.
+- [x] R21a. **Wardrobe** — Open rails, turn hangers and try layered colors and headscarves on the runway.
+- [x] R21b. Hang items back and show a favorite coordinated look on the mannequin.
+- [x] R22a. **Style & Braids Studio** — Braid three strands or drape a scarf and add a clasp.
+- [x] R22b. Keep a style sketch and reopen it. Do not score appearance.
 - [x] R23a. **My Suite** — Create a bed, desk, keepsake display and walk-out balcony with a real valley view.
 - [ ] R23b. Rearrange furniture, change colors, run the vanity tap and restore a personalized layout.
 - [x] R23c. Choose rose, lilac, mint or apricot on the canopy bed. Match the quilt, cushions, valance and shades. Restore the choice after changing languages and reloading.
@@ -482,7 +506,7 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 - [ ] G04. Save one reward per theme and test repeats, guided completion and leaving early. No deadlines or streak penalties.
 - [x] G05. Connect the music box and library to the two-way secret stair. Keep normal doors open.
 - [x] G06. Join the fountain, archive and telescope marks to unlock a constellation lamp. Let the missing star change the suite ceiling.
-- [ ] G07. Hide a stamp on every level and link the dollhouse chair to the ballroom chair.
+- [x] G07. Hide a stamp on every level and link the dollhouse chair to the ballroom chair.
 - [ ] G08. Add curated letters, seasonal decor and replayable festivities. Keep the house single-player and free of public chat.
 
 ### E · Episodes and editorial review
