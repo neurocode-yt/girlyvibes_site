@@ -68,7 +68,7 @@ Pack a schoolbag, make a film with Maryam or climb to the observatory. Open the 
 
 This preview combines the [castle and café build](https://github.com/neurocode-yt/girlyvibes_site/commit/5a6c51f46ee606114113cde4ab259aa86de61efd) with the [activity drawer and paper theatre](https://github.com/neurocode-yt/girlyvibes_site/commit/23a40e77b9eec44316d84f60dd4dbb9a1bd513df) on `house/reading-259ebf45`. It includes E02 and E05. Use the [shared checklist](https://github.com/neurocode-yt/girlyvibes_site/blob/codex/maryam-house/maryam-house.md) for the count on `codex/maryam-house`. Production remains separate.
 
-Tap the room name or press **M** for **Ideas here**. Choose **Find the card drawer** to search all 84 cards. For the theatre, search **A light in the sky** or **ضوء في السماء**. Follow the arrow, take a ticket at the box office, lower seat A03 and bring the screen into focus. See [the acceptance walk](#roomplan-23) for the longer route.
+Tap the room name or press **M** for **Ideas here**. Choose **Find the card drawer** to search all 87 cards. For the theatre, search **A light in the sky** or **ضوء في السماء**. Follow the arrow, take a ticket at the box office, lower seat A03 and bring the screen into focus. See [the acceptance walk](#roomplan-23) for the longer route.
 
 ### Walk in from Petal Lane
 
@@ -224,15 +224,21 @@ Run `node scripts/verify_maryam_pantry.mjs` with Three.js installed to check the
 
 Select **House guide → G · Story Library**. The reading stand is between the west tower and the rear arch. Pick a book, turn a page, press a flower and put the book back. Open it again in either language to find your place. The ribbon offers a walk to a related object. The small brass bell opens the guide. Resetting just the library removes the current guest’s flowers.
 
-The three illustrated reads are original offline stories. The channel review queue remains separate. Run `node scripts/verify_maryam_library.mjs` with Three.js for the folded paper, book stops, walking, guest and filter checks.
+The three illustrated reads are original offline stories. A fourth book appears when you [bind a flight](#bind-a-flight). The channel review queue remains separate. Run `node scripts/verify_maryam_library.mjs` with Three.js for the folded paper, book stops, walking, guest and filter checks.
 
 ### Find an idea and walk to it
 
 From the hall, press **M** or tap the room name. **Ideas here** shows three suggestions for the room you are standing in. Choose a card to read it, save a bookmark or follow the arrow to a real object. A different guest keeps a separate set of bookmarks. The library reset clears both the pressed flowers and the card bookmarks.
 
-Choose **Find the card drawer** to reach the Story Library. Tap the brass pull under the book stand. Pick a card from the three that rise up, or use the matching buttons. Search in either language, filter by room, theme or length, and try **Bookmarks**. Search for **A light in the sky** to walk to the theatre. All 84 original activity cards work offline once the house has loaded.
+Choose **Find the card drawer** to reach the Story Library. Tap the brass pull under the book stand. Pick a card from the three that rise up, or use the matching buttons. Search in either language, filter by room, theme or length, and try **Bookmarks**. Search for **A light in the sky** to walk to the theatre. All 87 original activity cards work offline once the house has loaded.
 
 **بطاقات الأنشطة** · افتحي الدليل واختاري «أفكار هنا» لرؤية ثلاث بطاقات للغرفة. اذهبي إلى مكتبة القصص وافتحي الدرج تحت حامل الكتب. ابحثي بالعربية أو الإنجليزية، احفظي علامة أو اختاري «جرّبي» واتبعي السهم. لكل ضيفة علاماتها الخاصة.
+
+### Unfold a lesson on the book cart
+
+Choose **G · Subject wheel** from the guide or **Bring the subject wheel** at the Story Library. Turn the brass wheel and match a subject to a practice task. Open the book and tap three quarters of a tart, carry pollen between the pink and blue flowers or sail a boat from the spring past the bridge to the sea. The cart remembers each guest’s unfinished work. The illustrated models also have buttons for keyboard play.
+
+**عجلة المواد** · اختاري عجلة المواد في الدليل أو أحضريها من مكتبة القصص. طابقي المادة مع تمرينها وافتحي الكتاب. اختاري ثلاثة أرباع الفطيرة، أو انقلي اللقاح بين الزهرتين، أو أبحري بالقارب من النبع إلى البحر مرورًا بالجسر.
 
 ### Float the leaf boat
 
@@ -304,9 +310,16 @@ Run `node scripts/verify_maryam_winter.mjs` and `node scripts/verify_maryam_crea
 1. Ride the east lift to **B · Garden vaults**. Choose **B · Ticket booth** in the guide. At the striped booth near the framed poster, tap the star end of the ticket or choose **Tear ticket**. The stub drops into the tray.
 2. Follow **Find my seat** through the arch. Fold down the pink middle seat and sit in A03. Look at the screen and open the curtains. Turn the brass dial to stop 3 of 5 to bring the castle into focus and reveal a lantern. The artwork runs locally. Episode playback remains open under R06b.
 3. With the screen in focus, tap the lantern or **Tonight’s program** and start **One little light**. Tap the flowers or tower to guide the swallow to her nest. Try the other ending or go back to A03. Pause and skip are available, and reduced motion shows still scenes. This is an original play with no external media.
-4. Stand up and leave by either aisle. Return the ticket to reset the seat, curtains and lens. Your printed poster stays in its frame.
+4. The lever on the left switches the house lights between bright, warm and night. The focus dial stays on the right. Under **Tonight’s program**, choose **Direct a flight** and tap two to six numbered pins. Check the arrows on the stage, undo a stop or start the flight. **Next stop** lets you step through the show with reduced motion.
+5. Stand up and leave by either aisle. Return the ticket to reset the seat, curtains and lens. Your poster, flight and light setting stay with your guest.
 
-**مسرح الفوانيس** · خذي المصعد إلى الطابق السفلي واختاري شبّاك التذاكر. المسِي النجمة لقطع التذكرة ثم مرّي من القوس وأنزلي المقعد الوردي في الوسط. اجلسي وافتحي الستائر ثم أديري القرص إلى الدرجة الثالثة ليظهر الفانوس فوق القصر. المسِي الفانوس واختاري «ابدئي المسرحية». اختاري أضواء الحديقة أو فانوس البرج لترشدي السنونوة إلى عشّها.
+**مسرح الفوانيس** · خذي المصعد إلى الطابق السفلي واختاري شبّاك التذاكر. المسِي النجمة لقطع التذكرة ثم مرّي من القوس وأنزلي المقعد الوردي في الوسط. اجلسي وافتحي الستائر ثم أديري القرص إلى الدرجة الثالثة ليظهر الفانوس فوق القصر. المسِي الفانوس واختاري «ابدئي المسرحية». اختاري أضواء الحديقة أو فانوس البرج لترشدي السنونوة إلى عشّها. يمكنكِ أيضًا تغيير إضاءة المسرح بالذراع اليسرى واختيار «أخرجي رحلة». المسي من دبوسين إلى ستّة لترسمي طريق السنونوة.
+
+### Bind a flight
+
+After a flight, choose **Bind my story**. Follow **Walk to my book** from the theatre to the east lift. Ride to **G · Grand Hall** and head to **G · Story Library**. Tap the blue volume on the right. In **One lost star**, each of your stops becomes an illustrated page and the final stop gives the star a home. Mark a page with a flower, or pull the ribbon to find your seat or the ticket booth. Editing the flight leaves this copy alone until you confirm a replacement. Returning the ticket and resetting the theatre both keep the book. Resetting the library removes it and keeps the flight.
+
+**نجمة تائهة** · بعد انتهاء الرحلة اختاري «اجمعي قصّتي في كتاب» ثم «اذهبي إلى كتابي». خذي المصعد إلى البهو الكبير واتبعي السهم إلى مكتبة القصص. المسِي الكتاب الأزرق على اليمين. ستجدين صفحة لكلّ محطّة. ضعي زهرة لحفظ الصفحة أو اسحبي الشريط للعودة إلى المسرح.
 
 ### Serve a drink on the terrace
 
@@ -412,7 +425,7 @@ The walk checks each signed entrance in both directions with the kitten. `script
 | Remaining work | Status | What completes it |
 | --- | --- | --- |
 | G02, R17a–b, R18a–b · 5 | Reserved for the welcome and gallery contributor | Test the optional choices, framed garden and fish room across guests, languages and reloads. |
-| E04, R06b · 2 | 84 offline activity cards in 28 rooms and a working theatre reader | Write three ideas each for the two remaining rooms after their activities exist. Check an approved synopsis and its optional link at A03 once available. |
+| E04, R06b · 2 | 87 offline activity cards in 28 rooms and a working theatre reader | Write three ideas each for the two remaining rooms after their activities exist. Check an approved synopsis and its optional link at A03 once available. |
 | E03 and V01–V12 · 13 | Withheld pending bilingual review | Record each full viewing and editorial decision before adding any approved item to the game. |
 | P07 and Q06 · 2 | [Device and first-visit checks](#device-and-first-visit-checks) | Record results on physical Android and iOS devices and observe a first-time player. |
 | Q07 · 1 | [Room audit](#room-audit--q07) | After rooms 17 and 18 land, recheck their activities, discoveries, places to pause, guest saves and routes. |
@@ -434,6 +447,10 @@ The walk checks each signed entrance in both directions with the kitten. `script
 - Chromium survey of the original generated town on 27 Dec 2026. `Town.canStand` passed with 1 m radius every metre at X −86, −84, −82 and −80. At X −88 a trunk blocks Z −245 to −247. Three trees at (−93.55, −266.28), (−75.15, −266.02) and (−67.53, −272.46) occupy the court. Reserve it before planting and move the northern backdrop hills behind the rear terrace. Keep the rotunda (−60, −236) clear. Coins 394 and 395 flank the fork.
 
 ### Verified and still open
+
+- 29 Dec 2026 · [Combined walk](https://github.com/neurocode-yt/girlyvibes_site/commit/d2f13cd6d1057818f296e2d65cee862ee52fb0a5) and [Story Library cart](https://github.com/neurocode-yt/girlyvibes_site/commit/44731ae53acac9736bb90bf69e95c599a489d09c). Both routes passed for all 30 destinations. The tray and kitten came too. The library test used the cart, all three models, incorrect choices, a saved unfinished task, guest changes and the arrow from a search result. The door and accessibility checks covered 534 ways out of the panels. These were browser runs.
+- [Director’s seat](https://github.com/neurocode-yt/girlyvibes_site/commit/6d823a6ffea55e0d03d202d2ef4d06558f092b15) and [One lost star](https://github.com/neurocode-yt/girlyvibes_site/commit/4d52e66edb8d65ab43ceab05db16b359bf0f6f44). Checked all 20 directed pairs at four frame rates and all 6,820 permitted orders of two to six stops. A third visit to a location now gets its own text. A browser walk bound a six-page story, went upstairs, opened its actual cover, read offline, restored a flower in Arabic, followed the ribbon and replaced the book. Checked both room resets. These additions leave E04 and R06b open.
+- Run `node scripts/verify_maryam_subjects.mjs`, `node scripts/verify_maryam_flights.mjs` and `node scripts/verify_maryam_storybook.mjs`. With the game on port 4173, use `node scripts/check_maryam_chromium.mjs --subjects`, then repeat with `--direct` and `--storybook`.
 
 - 28 Dec 2026 · [Reading and screenings](https://github.com/neurocode-yt/girlyvibes_site/commit/23a40e77b9eec44316d84f60dd4dbb9a1bd513df) · 39 house and four valley Node scripts passed. The 12 Chromium runs covered the original walk, controls, doors, reading, theatre, café, paper play, optional links and four connected routes. Checkpoints produced 165 views. The 30 entrances were crossed in both directions with the tray and kitten, including 28 rooms with three ideas each. Tested 534 exits across 89 sheets, English and Arabic, guest changes, keyboard, touch, reduced motion and emulated phones. The linked walk started in Petal Lane, searched for a card, took the lift to A03 and returned outside. Offline checks disconnected the browser after loading.
 - [Channel comparison](https://github.com/neurocode-yt/girlyvibes_site/commit/519b6076f519f2c9b0c94ba360897159b7f3a818) · The preview build read 386 unique public entries across eight pages. The independent 50-item window matched, with all 12 proposal IDs present. The site feed also matched the 12 proposed titles and durations. Tests exercised private, missing, deleted, duplicated and changed records and incomplete scans. No episode received approval. The optional popup used a local replacement in an isolated browser. Closing it restored the card and the chair. The test removed the source and confirmed the guest’s progress still loaded.
@@ -611,6 +628,10 @@ With the local server running, use `node scripts/check_maryam_device.mjs` for a 
 | 29 Dec 2026 | `codex/maryam-house` · Scope · Lighter effects | The emulated hall still submitted over 750,000 triangles in a low-detail frame. Reduce repeated window and ornament geometry in `atelier.mjs` and `estate.mjs`. Preserve the full setting, controls and switching between guests. | Compare fixed cameras in WebGL and recheck late-loaded floors, visibility, save and restore. Leave P07 open for real devices. |
 | 29 Dec 2026 | `house/reading-259ebf45` · Combined preview | Bring in the shared castle, room streaming, nursery, two routes, tray, ballroom and café work through `5a6c51f4`. Use a single set of measurements for ordinary and temporary phone checks. Keep the separate first-visit and temporary-guest rehearsals. | 114/138. P07 needs actual phones and Q06 needs a new player. |
 | 29 Dec 2026 | `house/reading-259ebf45` · Story Library follow-up | Add a book cart, a subject wheel and folding paper models in the existing library. Store the last display with the guest. The activity uses original material and works independently of editorial decisions. | Test physical controls, all models, language changes, guest saves, room reset, access with the tray and both entrances. |
+| 29 Dec 2026 | `house/reading-259ebf45` · Story Library and theatre | Make a finished flight into an optional illustrated book on the library shelf. Keep the story independent of later edits and preserve the existing three books. | Check the trip between rooms, artwork, flowers, guest changes, replacement and reset. |
+| 29 Dec 2026 | `house/reading-259ebf45` · [Subject wheel](https://github.com/neurocode-yt/girlyvibes_site/commit/44731ae53acac9736bb90bf69e95c599a489d09c) and [director’s seat](https://github.com/neurocode-yt/girlyvibes_site/commit/6d823a6ffea55e0d03d202d2ef4d06558f092b15) | Matched three subjects and worked their paper models. Adjusted the A03 camera so both the switch and the lens can be reached. Tested all three light levels, pin order, pause, replay, undo, reduced motion, two languages and guest changes. | Follow-ups verified in preview. |
+| 29 Dec 2026 | `house/reading-259ebf45` · [Fourth volume](https://github.com/neurocode-yt/girlyvibes_site/commit/4d52e66edb8d65ab43ceab05db16b359bf0f6f44) | Tested the bound book on the shelf at 320, 390, 844 and 1120 pixel widths. Repeated visits, all five endings and preserving a copy after the theatre reset passed. | No additional checklist item counted. |
+| 29 Dec 2026 | `house/reading-259ebf45` · Bookmark follow-up | Connect the saved activity cards to the house guide and the illustrated Rose Bridge album. Leave the original album, hidden stair and mechanical controls available. | Check map positions, ordering, keyboard and touch, guest changes, language and object trails. |
 
 ### A · Prove the walk
 
