@@ -1,4 +1,4 @@
-import {carryReach} from './clearance.mjs';
+import {carryReach,trayOrigin} from './clearance.mjs';
 import {thread} from './pantry.mjs';
 import {kitchen} from './kitchen.mjs';
 import {ink} from './atelier.mjs';
@@ -157,9 +157,18 @@ export function teaService(kit,floors,plan){
         const a=model.rotation.y,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));
         const halfX=unit*(tray?.354*c+.207*s:.232),halfZ=unit*(tray?.354*s+.207*c:.232);
         const dx=model.position.x-p.x,dz=model.position.z-p.z;
-        const reach=carryReach(plan,p,dx,dz,halfX,halfZ,model.position.y-.06,model.position.y+unit*(tray?.34:.73),riding);
-        if(reach<1){
-          model.position.x=p.x+reach*dx;model.position.z=p.z+reach*dz;
+        const low=model.position.y-.06,high=model.position.y+unit*(tray?.34:.73);
+        let reach=carryReach(plan,p,dx,dz,halfX,halfZ,low,high,riding);
+        let start=p;
+        if(!reach&&tray&&!avatar.firstPerson){
+          start=trayOrigin(plan,p,halfX,halfZ,low,high,riding);
+          if(start!==p){
+            avatar.x=start.x;avatar.z=start.z;
+            reach=carryReach(plan,start,dx,dz,halfX,halfZ,low,high,riding);
+          }
+        }
+        if(reach<1||start!==p){
+          model.position.x=start.x+reach*dx;model.position.z=start.z+reach*dz;
           if(!avatar.firstPerson)avatar.carryGrip={...grips[id],z:grips[id].z*reach};
         }
       }

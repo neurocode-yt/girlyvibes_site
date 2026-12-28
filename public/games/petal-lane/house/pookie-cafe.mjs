@@ -1,3 +1,4 @@
+import {terraceGuest} from './terrace-guest.mjs';
 import {ink} from './atelier.mjs';
 import {tables,orders} from './outings-plan.mjs';
 import {frameCamera} from './pavilion.mjs';
@@ -7,6 +8,8 @@ const {brass,cream,white,blush,pink,berry,gold,lilac,mint}=ink;
 const tones=[0xf59ca2,0xb599e2,0x83c997],syrup=[0xe9547b,0x8359bf,0x519860];
 const bands=[pink,0xffcb70,mint],boba=[0x482738,0xffb638],jade=0x427c78;
 const centre=-15.55,z=25.5,y=-.96;
+// Leave a sight line between the numbered sign and the striped straw.
+const saucerX=-.308,tableScale=.81;
 function emblem(k,i,x,h,d,r){
   if(i===0)k.heart(x,h,d,r,berry);
   if(i===1)for(let j=0;j<4;j++)k.ball(x,h,d,.058*r,.583*r,.062*r,jade,0,0,j*pi/4);
@@ -88,7 +91,7 @@ function orderCard(s){
 export function pookieCafe(k,hits){
   const {box,ball,beam,post,group,mesh,hoop,pearl,shade,local,inGroup,bow,bloom,bouquet,glow}=k;
   const root=group(centre,y,z),cup=makeCup(k),deck=group(),axis=new T.Vector3();
-  const cards=orders.map((_,i)=>orderCard(i)),lights=[],select=[];
+  const guests=[],cards=orders.map((_,i)=>orderCard(i)),lights=[],select=[];
   const glass=new T.MeshPhongMaterial({color:0xfde3e8,opacity:.22,transparent:true,depthWrite:false});
   let card,lever,stream,press,head,ring;
   inGroup(root,()=>{
@@ -189,9 +192,9 @@ export function pookieCafe(k,hits){
         shade(0,0,.27,2.85,3.02);
         post(0,.085,0,.454,.106,brass);post(0,.51,0,.082,.892,cream);
         post(0,.946,0,.745,.143,brass);post(0,1.026,0,.748,.061,cream);
-        post(0,1.07,-.147,.34,.027,bands[i]);hoop(0,1.096,-.147,.315,brass,true);
-        post(.524,1.267,.169,.027,.436,brass);
-        local(.524,1.638,.169,pi,()=>{
+        post(saucerX,1.07,-.147,.316,.027,bands[i]);hoop(saucerX,1.096,-.147,.301,brass,true);
+        post(.498,1.234,-.092,.027,.385,brass);
+        local(.498,1.531,-.092,pi-.15,()=>{
           box(0,0,0,.573,.533,.085,brass);
           const map=Art.texture(192,192,c=>{
             c.fillStyle='#994464';c.fillRect(0,0,192,192);
@@ -204,8 +207,10 @@ export function pookieCafe(k,hits){
         ball(0,.589,1.13,.51,.129,.389,[pink,lilac,mint][i],0,0,0,'silk');
         ball(0,.967,1.41,.501,.54,.123,[pink,lilac,mint][i],0,0,0,'silk');
         local(0,1.127,1.257,pi,()=>bow(0,0,0,.364,cream));
-        const mark=glow(0,1.12,-.147,1.92);mark.rotation.x=-pi/2;lights.push(mark);
-        hits['table'+(i+1)].add(g,'serve',0,1.139,-.15,.603);
+        const mark=glow(saucerX,1.12,-.147,1.53);mark.rotation.x=-pi/2;lights.push(mark);
+        const hit=hits['table'+(i+1)];
+        hit.add(g,'serve',saucerX,1.139,-.15,.5);
+        guests.push(terraceGuest(k,i+1,hit));
       });
     }
   });
@@ -213,6 +218,8 @@ export function pookieCafe(k,hits){
   function update(s,p,v,id,dt,still){
     const show=p.z>10||p.y>=9.59||!!v;
     root.visible=deck.visible=show;
+    if(show)guests.forEach((guest,i)=>guest.pose(id==='table'+(i+1)?v:null,
+      s.served&&orders[s.order].table===i+1,dt,still));
     if(v?.pouring){
       v.fill=Math.min(1,(v.fill||0)+(still?1:dt/.93));
       v.progress?.(v.fill);
@@ -240,12 +247,12 @@ export function pookieCafe(k,hits){
     if(s.served){
       const [x,z]=tables[orders[s.order].table-1];
       const t=ease(placed);
-      cup.root.position.set(x-.556*(1-t),y+1.09+.126*(1-t)+.112*Math.sin(t*pi),z-.147-.51*(1-t));
+      cup.root.position.set(x+saucerX-(.556+saucerX)*(1-t),y+1.09+.126*(1-t)+.112*Math.sin(t*pi),z-.147-.51*(1-t));
       cup.root.rotation.set(0,pi,0);
     }else{
       cup.root.position.set(centre,y+1.232,z+.122);cup.root.rotation.set(0,0,0);
     }
-    cup.root.scale.setScalar(1);
+    cup.root.scale.setScalar(s.served?tableScale:1);
   }
   function carry(data,p,avatar,camera,step){
     if(!data.cafe.carry)return;
@@ -254,6 +261,7 @@ export function pookieCafe(k,hits){
     if(!model.visible)return;
     if(step){
       const [x,z]=tables[Number(step.at(-1))-1];
+      model.scale.setScalar(tableScale);
       model.position.set(x-.556,y+1.216,z-.657);model.rotation.y=pi;return;
     }
     // A table activity can later put the tray in hand. Keep the sealed cup
@@ -275,9 +283,9 @@ export function pookieCafe(k,hits){
     if(id==='cafe')frameCamera(camera,panel,[centre,2.07,z+4.48],[centre,.886,z],7.64,4.59);
     else{
       const [x,z]=tables[Number(id.at(-1))-1];
-      frameCamera(camera,panel,[x+.46,y+2.165,z-2.553],[x,y+1.374,z],3.05,2.39);
+      frameCamera(camera,panel,[x+.656,y+2.57,z-2.6],[x-.02,y+1.318,z+.328],2.56,2.34);
     }
     return true;
   }
-  return {focus,carry,update,cup,lever,stream,press,lights};
+  return {focus,carry,update,cup,guests,lever,stream,press,lights};
 }

@@ -8,7 +8,8 @@ export async function checkOutings({page,tick,shot,walk,use,click,close,lift,siz
   const tap=async id=>{
     const pt=await page.evaluate(id=>{
       const {home,camera,ui}=walkTest;
-      const {node,point}=home.rooms.outings.hits[ui.step].targets.find(t=>t.id===id);
+      const hits=ui.step==='recipe'?home.rooms.festive.hits:home.rooms.outings.hits;
+      const {node,point}=hits[ui.step].targets.find(t=>t.id===id);
       camera.updateMatrixWorld();
       const v=node.localToWorld(point.clone()).project(camera);
       return [(v.x+1)*innerWidth/2,(1-v.y)*innerHeight/2];
@@ -68,17 +69,31 @@ export async function checkOutings({page,tick,shot,walk,use,click,close,lift,siz
   assert((await saved()).cafe.carry);await walk([-15.55,29.43]);
   await page.evaluate(()=>{walkTest.p.yaw=-1.1});await tick(25);await shot('cafe-carry');
   await walk([-19,29.43]);
-  await use();await at('table1');await shot('cafe-wrong');assert((await saved()).cafe.carry);await close();
+  await use();await at('table1');await shot('cafe-wrong');
+  await tap('wave');assert(await page.getByText(/Hana waves/).isVisible());
+  assert((await saved()).cafe.carry);await close();
   await guest('Moon');assert(!(await saved()).cafe.carry);await guest('Rose');assert((await saved()).cafe.carry);
   await page.reload();await ready();assert((await saved()).cafe.carry);await size(768,1024);
   await walk([0,15],[0,29.52],[-12.1,29.52]);await use();await at('table2');await fit();await shot('cafe-tablet');
   await tap('serve');assert((await saved()).cafe.served);await size(1152,720);await shot('cafe-served');
+  const wave=page.getByRole('button',{name:'Wave to Rima'});
+  await wave.press('Enter');await tick(9);
+  assert(await page.evaluate(()=>walkTest.home.rooms.outings.cafe.guests[1].elbow.rotation.x<.4));
+  await shot('cafe-wave');await tick(27);
   await click('Save recipe to my desk');assert.equal((await saved()).recipe,0);
   await click('Find my desk');await walk([0,29.52],[0,15],[0,-3.6],[15.2,-3.6],[15.2,-5.45]);
   await lift('2 · My Suite');await walk([15.2,6.2],[-1.6,6.2],[-1.6,10.75],[-6,10.75]);await use();
   await click('Open café recipe');await shot('cafe-card');
   assert(await page.evaluate(()=>walkTest.home.rooms.festive.cards.card.visible));
-  await size(390,810);await lang();await click('نظرة أقرب',true);await shot('cafe-card-ar');await lang();
+  const angle=()=>page.evaluate(()=>walkTest.home.rooms.festive.cards.pivot.rotation.y);
+  await tap('flip');assert.equal(await angle(),Math.PI);
+  assert(await page.getByText(/Rima · Thank you/).isVisible());await shot('cafe-letter');
+  await size(390,810);await lang();assert(await page.getByText(/ريما · شكرًا/).isVisible());
+  await shot('cafe-letter-ar');await click('عرض الوصفة',true);await tick(12);
+  assert.equal(await angle(),0);
+  await click('نظرة أقرب',true);await shot('cafe-card-ar');await lang();
+  await page.getByRole('button',{name:'Turn card over'}).press('Enter');
+  await tick(11);assert.equal(await angle(),Math.PI);
   await click('Return to the café');await guest('Moon');assert.equal((await saved()).recipe,null);
   await guest('Rose');await page.reload();await ready();assert.equal((await saved()).recipe,0);
   await walk([0,15],[0,29.52]);
@@ -87,6 +102,8 @@ export async function checkOutings({page,tick,shot,walk,use,click,close,lift,siz
   for(const name of ['زهرة','فراولة','اسكبي الشاي','لؤلؤ العسل','اضغطي الختم'])await click(name,true);
   await size(844,390);await fit();await shot('cafe-ready-ar');await click('خذي الكوب',true);
   await walk([-15.55,29.5],[-19,29.5]);await use();await at('table1');await click('قدّمي الكوب على الصحن',true);
+  await tap('wave');assert(await page.getByText(/تلوّح هناء/).isVisible());
+  assert.equal(await page.evaluate(()=>walkTest.ui.editor.roomView.wave),0);
   await shot('cafe-served-ar');await lang();await close();await page.reload();await ready();
   assert.equal((await saved()).recipe,0);const end=(await saved()).cafe;assert(end.served&&!end.carry&&end.order===1);
   await size(1152,720);await counter();await use();await at('cafe');
@@ -94,5 +111,10 @@ export async function checkOutings({page,tick,shot,walk,use,click,close,lift,siz
   await walk([-15.55,32.72]);await use();await at('table3');await tap('serve');
   assert((await saved()).cafe.served);await shot('cafe-matcha');assert.equal((await saved()).recipe,0);
   await click('Replace desk recipe');assert.equal((await saved()).recipe,2);await close();
-  console.log('Sleeves, teas, hold and keyboard pour, pearls, seal, carry, wrong table, service, reload, guests and Arabic touch passed.');
+  await walk([-15.55,29.52],[0,29.52],[0,15],[0,-3.6],[15.2,-3.6],[15.2,-5.45]);
+  await lift('2 · My Suite');await walk([15.2,6.2],[-1.6,6.2],[-1.6,10.75],[-6,10.75]);await use();
+  await click('Open café recipe');assert.equal(await angle(),0);await click('Turn card over');
+  assert.equal(await angle(),Math.PI);assert(await page.getByText(/Salma · Thank you/).isVisible());
+  await shot('cafe-new-note');await close();assert.equal(await angle(),0);
+  console.log('Three café visitors, serving, waving, turning and replacing a note, guests, reload, reduced motion and Arabic touch passed.');
 }

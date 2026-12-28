@@ -7,6 +7,7 @@
 // Pass --host to meet Maryam at each stop and test the desk bell.
 // Pass --suite for the working tap, shelf and saved furniture.
 // Pass --doors for thirty round trips with the tray and companion.
+// Pass --alternate to walk from the signs to each activity and other exit.
 // Pass --rewards to earn all eight petals with a new guest.
 // Pass --recovery for reloads, graphics recovery and lighter effects.
 // Pass --directory or --nursery for the paper map or both kitten visits.
@@ -179,9 +180,9 @@ try{
     const {checkSuite}=await import('./check_maryam_suite.mjs');
     await checkSuite(ctx);
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
-  }else if(process.argv.includes('--doors')){
+  }else if(process.argv.includes('--doors')||process.argv.includes('--alternate')){
     const {checkDoors}=await import('./check_maryam_doors.mjs');
-    await checkDoors(ctx);
+    await checkDoors(ctx,process.argv.includes('--alternate'));
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
   }else if(process.argv.includes('--rewards')){
     const {checkRewards}=await import('./check_maryam_rewards.mjs');

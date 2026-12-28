@@ -58,6 +58,30 @@ export function carryReach(plan,p,dx,dz,rx,rz,low,high,riding){
   }
   return leafReach(reach,p,(low+high)/2,dx,0,dz,plan.open??1,Math.max(rx,rz),(high-low)/2);
 }
+// At a diagonal a 71 × 41 cm tray can be 82 cm across. The walker's
+// clearance is 72 cm. Retracting to the player's centre alone can leave
+// a corner in the wall. Move the carrying pose a few cm off the jamb
+// before sweeping the arms. Never change the walker's position or yaw.
+export function trayOrigin(plan,p,rx,rz,low,high,riding){
+  let x=p.x,z=p.z;
+  // A correction on one axis can expose the other side of a corner.
+  for(let pass=0;pass<2;pass++){
+    const ox=x,oz=z;
+    for(const w of plan.walls){
+      if(w.h<=0||w.y>=high||w.y+w.h<=low)continue;
+      if(riding&&w.x===15.2&&w.z===-8.5)continue;
+      const dx=x-w.x,dz=z-w.z;
+      const u=w.w/2+rx+.002-Math.abs(dx);
+      const v=w.d/2+rz+.002-Math.abs(dz);
+      if(u<=0||v<=0)continue;
+      // Do not move across a different room or floor on a lift or stair.
+      if(u<=v&&Math.abs(x+Math.sign(dx)*u-p.x)<=.058)x+=Math.sign(dx)*u;
+      else if(v<u&&Math.abs(z+Math.sign(dz)*v-p.z)<=.058)z+=Math.sign(dz)*v;
+    }
+    if(x===ox&&z===oz)break;
+  }
+  return x===p.x&&z===p.z?p:{x,y:p.y,z,floor:p.floor};
+}
 export function followCamera(){
   let arm=1,nearEye=false,stairTilt=0;
   function reset(){arm=1;nearEye=false;stairTilt=0}

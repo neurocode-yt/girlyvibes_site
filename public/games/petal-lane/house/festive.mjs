@@ -13,7 +13,7 @@ export function festiveRooms(k,levels,rise,plan){
   }
   function update(data,body,pet,v,dt,still,avatar){
     plan.ball.update(data.ball.open,body,pet,dt,still);
-    ball.update(data.ball,v,dt,still);cards.update(data);
+    ball.update(data.ball,v,dt,still);cards.update(data,v?.id==='recipe'?v:null,dt,still);
     style.update(data.fitting,v,dt,still,avatar);
   }
   return {ball,cards,style,hits,focus,update};

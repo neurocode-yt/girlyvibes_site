@@ -1,6 +1,7 @@
 // Walk every signed threshold in the live scene. No coordinate overrides.
 // Use one sample of the guide's distance field at a time to hug the aisle.
 import assert from 'node:assert/strict';
+import {audit} from './maryam_room_routes.mjs';
 import {destinations} from '../public/games/petal-lane/house/floorplan.mjs';
 
 export async function watchTray(page){
@@ -29,7 +30,7 @@ export async function watchTray(page){
   });
 }
 
-export async function checkDoors({page,walk,click,tick,use,close,lift,shot,size}){
+export async function checkDoors({page,walk,click,tick,use,close,lift,shot,size},alternate=false){
   await walk([0,13.5],[15.6,13.5],[15.6,8.42]);await use();await click('Carry the tray');await close();
   await walk([15.6,13.5],[0,13.5],[0,-3.6],[6.7,-3.6],[6.7,-4.64]);
   await use();await click('Slide doors open');await tick(22);await close();
@@ -75,6 +76,26 @@ export async function checkDoors({page,walk,click,tick,use,close,lift,shot,size}
       await walk(b);await tick(19);await at(1);
       assert.equal(await page.evaluate(async()=> (await import('./floorplan.mjs')).roomAt(walkTest.p)?.id),id);
       if(['dream','archive','kitchen','suite','sundial'].includes(id))await shot('cross-'+id);
+      if(alternate){
+        const {main,activity,exit}=audit(destinations[number-1]);
+        const back=points=>points.slice(0,-1).reverse();
+        if(activity){
+          await walk(...activity);
+          const selected=await page.evaluate(async()=>(await import('./journey.mjs')).near(walkTest.p));
+          assert.equal(selected,main,id+' control');
+          await walk(...back(activity));
+        }
+        assert(exit,id+' additional crossing');
+        await walk(...exit);await tick(21);
+        const outside=await page.evaluate(([l,r,n,s])=>{
+          const {p,cat}=walkTest;
+          return [p,cat.root.position].every(({x,z})=>x<l||x>r||z<n||z>s);
+        },destinations[number-1].bounds);
+        assert(outside,id+' companion crossing');
+        if(['school','swing','kitchen','salon'].includes(id))await shot('exit-'+id);
+        await walk(...back(exit),b);await tick(19);await at(1);
+        console.log('Second route',id,activity?main:'signed bay');
+      }
       await walk(a);await tick(19);await at(-1);
     }
   }

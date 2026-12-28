@@ -1,3 +1,4 @@
+import {visitorFace} from './visitor-face.mjs';
 import {ink} from './atelier.mjs';
 import {inward,tableX} from './party-plan.mjs';
 import {ease} from './room-tools.mjs';
@@ -5,57 +6,7 @@ import {frameCamera} from './pavilion.mjs';
 
 const {white,cream,brass,gold,blush,pink,berry,mint,lilac,velvet}=ink;
 const T=THREE,pi=Math.PI;
-const porcelain=0xfffaf1,plum=0x472138;
-const orb=new T.SphereGeometry(1,20,14);
-const satin=new T.MeshPhongMaterial({shininess:18,specular:0x271822});
-
-// Smooth cheeks, fringe and eyes all use the same geometry and a single
-// submission per head. The table settings use the estate's shared batches.
-function face(k,head,i,skin,hair,dress){
-  const parts=[],o=new T.Object3D(),side=inward(i);
-  const oval=(x,y,z,w,h,d,c,a=0)=>{
-    o.position.set(x,y,z);o.rotation.z=a;o.scale.set(w,h,d);o.updateMatrix();
-    parts.push([o.matrix.clone(),c]);
-  };
-  oval(0,.043,-.076,.409,.405,.345,hair);
-  oval(0,-.022,.032,.357,.356,.337,skin);
-  for(const s of [-1,1]){
-    oval(s*.348,-.051,.048,.053,.083,.058,skin);
-    oval(s*.363,-.129,.091,.032,.042,.028,gold);
-    oval(s*.133,-.059,.344,.051,.076,.031,plum);
-    oval(s*.133,-.078,.364,.04,.043,.015,i?0x6f423a:0x524275);
-    oval(s*.134,-.047,.375,.032,.045,.012,0x2b1831);
-    oval(s*.133-.014,-.028,.389,.017,.021,.008,white);
-    oval(s*.133+.017,-.074,.384,.008,.009,.006,white);
-    oval(s*.183,-.019,.349,.03,.009,.009,plum,s*.55);
-    oval(s*.131,.051,.351,.054,.01,.008,hair,-s*.08);
-    oval(s*.198,-.14,.283,.06,.032,.028,i?0xcf705d:0xff978b,s*.19);
-    if(i){
-      for(let j=0;j<5;j++){
-        const x=s*(.344+.031*Math.sin(j*1.74));
-        oval(x,.111-j*.107,.024+j*.016,.109,.155,.143,hair,s*(j%2?.45:-.26));
-        oval(x,.116-j*.107,.149+j*.016,.046,.073,.023,0x5d3646,s*.32);
-      }
-    }else{
-      oval(.344*s,.027,.098,.093,.256,.114,hair,s*.18);
-      oval(.316*s,.321,-.045,.156,.169,.161,hair);
-      oval(.316*s,.286,.042,.153,.031,.117,dress,-s*.27);
-    }
-    for(let j=0;j<3;j++)oval((.048+.102*j)*s,.268-.031*j,.267-j*j*.025,.112,.167,.105,hair,s*.44);
-  }
-  for(let j=-4;j<=4;j++)oval(.014*j,-.179+j*j*.00156,.34+j*j*.00023,.011,.008,.008,plum,j*.175);
-  for(let j=-5;j<=5;j++){
-    const a=j*.216;
-    oval(.338*Math.sin(a),.29*Math.cos(a)+.039,.385-.078*a*a,.023,.026,.023,j%2?gold:cream);
-  }
-  const batch=new T.InstancedMesh(orb,satin,parts.length),colour=new T.Color();
-  parts.forEach(([m,c],n)=>{batch.setMatrixAt(n,m);batch.setColorAt(n,colour.setHex(c))});
-  batch.computeBoundingSphere();head.add(batch);
-  k.inGroup(head,()=>{
-    if(i)for(let j=0;j<3;j++)k.bloom(-side*(.17+.09*j),.358-.076*j,.276,.092,[white,pink,lilac][j]);
-    else k.bow(-.23,.292,.377,.224,dress);
-  });
-}
+const porcelain=0xfffaf1;
 
 function embroidery(g){
   g.translate(128,128);
@@ -130,7 +81,7 @@ export function partyTables(k,hits,chair){
     inGroup(seat,()=>chair(k));
     const guest=group(x+side*.078,0,-14.54);
     const head=add(guest,0,1.706,.064);
-    face(k,head,i,skin,hair,dress);
+    visitorFace(k,head,i,skin,hair,dress);
     inGroup(guest,()=>{
       ball(0,.739,.118,.363,.225,.329,dress,0,0,0,'silk');
       ball(0,1.044,0,.237,.313,.189,dress,0,0,0,'silk');
