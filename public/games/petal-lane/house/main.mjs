@@ -128,12 +128,13 @@ $('center').onclick=recenter;
 $('center').setAttribute('aria-keyshortcuts','F');
 $('eyes').setAttribute('aria-keyshortcuts','C');
 const keys=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',
-  'KeyQ','KeyR','KeyE','KeyC','KeyF','KeyH','ShiftLeft','ShiftRight','PageUp','PageDown'];
+  'KeyQ','KeyR','KeyE','KeyC','KeyF','KeyH','KeyM','ShiftLeft','ShiftRight','PageUp','PageDown'];
 addEventListener('keydown',e=>{
   if(life.blocked()||link&&!link.state.inHouse)return;
   if(e.altKey||e.ctrlKey||e.metaKey||ui.step||car.active||!keys.includes(e.code))return;
   e.preventDefault();
   if(!e.repeat&&e.code==='KeyE')ui.interact();
+  else if(!e.repeat&&e.code==='KeyM')ui.map();
   else if(!e.repeat&&e.code==='KeyH')$('talkHost').click();
   else if(!e.repeat&&e.code==='KeyC')toggle();
   else if(!e.repeat&&e.code==='KeyF')recenter();

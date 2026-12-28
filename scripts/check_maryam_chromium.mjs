@@ -1,5 +1,6 @@
 // Start python3 -m http.server 4173 --bind 127.0.0.1 --directory public.
 // With Playwright and Chromium installed, run node scripts/check_maryam_chromium.mjs.
+// Pass --access to exercise the shared dialog shell and all exit controls.
 // Use --serve with a full-site server to check the existing cooking game.
 // Pass --day for the full light cycle, shutters and roof lamps.
 // Pass --host to meet Maryam at each stop and test the desk bell.
@@ -40,6 +41,10 @@ try{
   page.on('pageerror',e=>{console.error(e.message);errors.push(e.message)});
   page.on('console',e=>{if(e.type()==='error'){console.error(e.text().slice(0,180));if(/WebGLProgram|Shader Error|GL_INVALID/.test(e.text()))errors.push(e.text().slice(0,180))}});
   page.setDefaultTimeout(30000);
+  if(process.argv.includes('--access')){
+    const {installPanelChecks}=await import('./check_maryam_access.mjs');
+    await installPanelChecks(page);
+  }
   await page.route('**/house/main.mjs',async route=>{
     const src=await (await route.fetch()).text();
     const body=src.replace('}else renderer.render(scene,camera);',
@@ -131,7 +136,11 @@ try{
   const original=await shared();
   assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),1);
   const ctx={page,tick,shot,walk,use,click,close,lift,size,ready,saved};
-  if(process.argv.includes('--serve')){
+  if(process.argv.includes('--access')){
+    const {checkAccess}=await import('./check_maryam_access.mjs');
+    await checkAccess(ctx);
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--serve')){
     const {checkService}=await import('./check_maryam_service.mjs');
     await checkService(ctx);
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);

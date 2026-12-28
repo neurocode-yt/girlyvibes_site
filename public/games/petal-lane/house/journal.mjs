@@ -100,7 +100,16 @@ export function journal(p,book,car,controls,plan,root=document) {
     data.lang=tr('ar','en');save();locale();
     if(step)draw();else msg(tr('English','العربية'),1400);
   }
-  let stopVisit;
+  let stopVisit,opener,rendered='';
+  const fields='button,input,select,textarea,a[href]';
+  function restoreFocus(){
+    // The HUD can still be hidden by the previous animation frame.
+    $('hud').classList.remove('reading');
+    const target=opener;
+    opener=null;
+    if(target?.isConnected&&!target.disabled&&!target.hidden)target.focus({preventScroll:true});
+    if(!target||root.activeElement!==target)$('view').focus({preventScroll:true});
+  }
   function leave(){
     if(step==='cookbook'){
       stopVisit?.();stopVisit=null;page.replaceChildren();card.classList.remove('cookbook');
@@ -108,7 +117,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     stopReading(editor.roomView);
     if(step==='loft')save();
     editor.directory=null;editor.roomView=null;editor.passage=null;editor.salon=null;editor.mail=null;editor.batch=null;editor.shutter=false;editor.photo=null;editor.frame.replaceChildren();
-    step='';editor.draft=null;notes='';card.close();$('view').focus({preventScroll:true});
+    step=rendered='';editor.draft=null;notes='';card.close();restoreFocus();
   }
   function show(id){
     controls.stop();
@@ -131,7 +140,11 @@ export function journal(p,book,car,controls,plan,root=document) {
     editor.detail=id==='pantry'?'bay':'desk';
     editor.draft=startDraft(data.items,id);
     step=id;notes='';
-    if(!card.open)card.showModal();
+    if(!card.open){
+      const active=root.activeElement;
+      opener=$('hud').contains(active)?active:$('view');
+      card.showModal();
+    }
     draw();
     if(id==='guide'||id==='rose'){
       card.scrollTop=0;
@@ -154,7 +167,10 @@ export function journal(p,book,car,controls,plan,root=document) {
     b.onclick=fn;return b;
   }
   function draw() {
-    const focus=Array.from(page.querySelectorAll('button')).indexOf(root.activeElement);
+    const previous=root.activeElement,entering=rendered!==step;
+    const focus=Array.from(page.querySelectorAll(fields)).indexOf(previous);
+    const scroll=card.scrollTop;
+    rendered=step;
     page.replaceChildren();
     const table=Object.hasOwn(tables,step),pavilion=pavilionPages.includes(step);
     editor.frame.hidden=step!=='postcard'&&step!=='print';
@@ -238,7 +254,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     } else if(step==='guide'){
       h('Where shall we go?','نروح فين؟');
       roseStrip({page,data,tr,button,element,show});
-      line('Move with WASD, arrows or the stick. Drag to look, or use Q and R to turn. E interacts. C changes view.','تحركي بالأسهم أو عصا التحكم واسحبي لتغيير اتجاه النظر. زر العين يغيّر الكاميرا.');
+      line('Move with WASD, arrows or the stick. Drag to look, or use Q and R to turn. E interacts. M opens the guide. C switches views. F centers the camera.','تحركي بالأسهم أو عصا التحكم واسحبي لتغيير اتجاه النظر. اضغطي E للتفاعل وM للدليل وC لتغيير المنظور وF لتوسيط الكاميرا.');
       explain(trail?('Heading to '+title(trail)):'The bag is upstairs on the left. Find the brass lift behind the right staircase.',
         trail?('الوجهة هي '+title(trail)):'الحقيبة في الأعلى على اليسار. المصعد النحاسي خلف السلم الأيمن.');
       const actions=grid();
@@ -374,10 +390,23 @@ export function journal(p,book,car,controls,plan,root=document) {
       courtPanel({editor,data,tr,h,line,grid,button,primary,save,draw,select});
     }
     if(saveIssue)explain('Saving is unavailable. You can still play this session.','الحفظ غير متاح. تقدري تكمّلي اللعب في الجلسة دي.');
-    // Keep focus on the safe button when asking to erase anything.
-    if(step==='confirmGuest'||step==='confirmRoom')page.querySelector('button.primary').focus();
-    else if(focus>=0)page.querySelectorAll('button')[focus]?.focus({preventScroll:true});
-    else card.scrollTop=0;
+    if(step==='cookbook')return; // The embedded game owns its return control.
+    if(entering){
+      card.scrollTop=0;
+      const safe=step==='confirmGuest'||step==='confirmRoom';
+      (safe?page.querySelector('button.primary'):$('close')).focus();
+    }else if(focus>=0){
+      // A rerender may replace a slider, insert a hint or disable the old
+      // choice. Hold on to the same control, then the closest usable one.
+      const nodes=Array.from(page.querySelectorAll(fields));
+      const usable=b=>b&&!b.disabled&&!b.hidden&&b.getClientRects().length;
+      const label=b=>b.getAttribute('aria-label')||b.textContent;
+      const match=nodes.find(b=>usable(b)&&label(b)===label(previous));
+      const next=match||nodes.slice(focus).find(usable)||nodes.slice(0,focus).reverse().find(usable)||$('close');
+      card.scrollTop=scroll;
+      next.focus({preventScroll:true});
+      if(next.matches(':focus-visible'))next.scrollIntoView({block:'nearest'});
+    }else if(previous===$('translate'))card.scrollTop=0;
   }
   function interact(){
     if(step||car.active)return;
@@ -391,6 +420,15 @@ export function journal(p,book,car,controls,plan,root=document) {
   $('close').onclick=leave;
   $('use').onclick=interact;
   $('talkHost').onclick=()=>{if(!step&&!car.active&&controls.host.near)show('maryam')};
+  // Keep Tab inside the sheet even in the valley's shadow root.
+  card.addEventListener('keydown',e=>{
+    if(e.key!=='Tab'||e.ctrlKey||e.metaKey||e.altKey||step==='cookbook')return;
+    const enabled=Array.from(card.querySelectorAll(fields)).filter(b=>b.tabIndex>=0&&!b.disabled&&b.getClientRects().length);
+    const edge=e.shiftKey?enabled[0]:enabled.at(-1);
+    if(root.activeElement===edge&&enabled.length){
+      e.preventDefault();(e.shiftKey?enabled.at(-1):enabled[0]).focus();
+    }
+  });
   card.oncancel=e=>{e.preventDefault();leave()};
   card.onpointerdown=e=>{
     if(step!=='loft'||e.target!==card||!editor.roomView.dragClip)return;
