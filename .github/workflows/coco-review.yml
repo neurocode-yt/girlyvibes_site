@@ -12,15 +12,30 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: kitchen
-            modes: serve linkedServe
+          - name: effects
+            modes: ornaments
+          - name: stream
+            modes: stream device
+          - name: windows
+            modes: weather recovery winter gate
+          - name: friends
+            modes: cafe nursery ballroom
+          - name: routes
+            modes: alternate first-visit
+          - name: valley
+            modes: connected rainFP
+          - name: hall
+            modes: access suite day
     name: ${{ matrix.name }}
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: defed16a73e63c23951f133d461111c53aac6e51
+          ref: 3a44a76761058ccf1ab855bc17e18110f8ab5b6f
           persist-credentials: false
+          sparse-checkout: |
+            public/games/petal-lane
+            scripts
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '24'
@@ -28,29 +43,14 @@ jobs:
       - name: Prepare Chromium and run the house checks
         run: |
           npm install --prefix "$RUNNER_TEMP/check" --ignore-scripts --no-audit --no-fund playwright@1.56.1 three@0.184.0
-          npm ci --ignore-scripts --no-audit --no-fund --legacy-peer-deps
-          if ! test -d node_modules/playwright; then ln -s "$RUNNER_TEMP/check/node_modules/playwright" node_modules/playwright; fi
-          mkdir -p node_modules/.bin
-          if ! test -e node_modules/.bin/playwright; then ln -s "$RUNNER_TEMP/check/node_modules/.bin/playwright" node_modules/.bin/playwright; fi
-          npm run build >"$RUNNER_TEMP/build.log" 2>&1 || { tail -30 "$RUNNER_TEMP/build.log"; exit 1; }
-          find dist -name index.html | head -30
-          test -s dist/client/games/index.html
-          cp dist/client/games/index.html dist/client/recipes.html
-          cat > "$RUNNER_TEMP/site.py" <<'PY'
-          import http.server as h
-          class Site(h.SimpleHTTPRequestHandler):
-              def translate_path(self,path):
-                  return super().translate_path('/recipes.html' if path.split('?')[0]=='/games' else path)
-          h.test(HandlerClass=Site,ServerClass=h.ThreadingHTTPServer,port=4173,bind="127.0.0.1")
-          PY
+          ln -s "$RUNNER_TEMP/check/node_modules" node_modules
           node_modules/.bin/playwright install chromium --only-shell
           for f in scripts/verify_maryam_*.mjs scripts/verify_petal_*.mjs; do node "$f"; done
       - name: Walk the house with WebGL
         run: |
-          (cd dist/client && python3 "$RUNNER_TEMP/site.py") >"$RUNNER_TEMP/http.log" 2>&1 &
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory public >"$RUNNER_TEMP/http.log" 2>&1 &
           server=$!
           trap 'kill "$server"' EXIT
-          for i in {1..80}; do curl -sf http://127.0.0.1:4173/games/petal-lane/house/ >/dev/null && break; sleep 1; done
           status=0
           for mode in ${{ matrix.modes }}; do
             echo "Starting $mode"
@@ -58,6 +58,7 @@ jobs:
             file=chromium
             case "$mode" in
               connected|rain|rainFP) file=connected ;;
+              device) file=device ;;
               linkedServe) file=connected; mode="rain --serve" ;;
               valley) file=valley ;;
             esac
@@ -67,7 +68,7 @@ jobs:
       - name: Inspect selected gameplay frames
         if: always()
         run: |
-          for frame in serve/recipes-ar serve/hatch; do
+          for frame in ornaments/hall-full ornaments/hall-light ornaments/court-light ornaments/sash-light gate/castle-ar; do
             path="test-results/$frame.jpg"
             if test -s "$path"; then
               echo "Frame $frame"
