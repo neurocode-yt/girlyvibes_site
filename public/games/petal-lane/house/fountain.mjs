@@ -192,7 +192,7 @@ export function fountainCourt(kit){
   });
   const motion=current();
   let elapsed=0;
-  function update(data,dt,view,reduced,p,t){
+  function update(data,dt,view,reduced,p,t,light=false){
     const on=data.water;
     if(view&&!reduced)elapsed+=dt;
     const now=reduced?0:t+elapsed;
@@ -209,7 +209,7 @@ export function fountainCourt(kit){
     stamp.visible=(on&&pose.ready)||(data.court.mark&&view?.detail==='mark');
     lid.visible=!stamp.visible;
     valve.rotation.z=dt&&!reduced?T.MathUtils.damp(valve.rotation.z,on?0:2.7,7,dt):on?0:2.7;
-    spray.visible=on&&(!p||p.z>12&&p.y<10);
+    spray.visible=!light&&on&&(!p||p.z>12&&p.y<10);
     if(spray.visible){
       for(let i=0;i<spray.count;i++){
         drop.position.set(...point(i*pi/4,(now*.86+i/48)%1));
@@ -225,5 +225,5 @@ export function fountainCourt(kit){
     else if(view==='pool')frameCamera(camera,card,[6.6,8.38,27.69],[6.6,-.1,26],6.31,6.17);
     else frameCamera(camera,card,[7.43,2.94,32.12],[6.6,.31,26],6.81,5.28);
   }
-  return {update,focus,course,streams,stamp,boat};
+  return {update,focus,course,streams,stamp,boat,spray};
 }

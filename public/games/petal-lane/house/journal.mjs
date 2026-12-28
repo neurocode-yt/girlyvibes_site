@@ -217,6 +217,10 @@ export function journal(p,book,car,controls,plan,root=document) {
       if(data.cafe.carry)primary('Deliver to '+title(delivery(data.cafe)),'التوصيل إلى '+title(delivery(data.cafe)),()=>select(delivery(data.cafe)));
       button(tr('Tray & flowers','الصينية والورد'),()=>show('belongings'),actions);
       button(tr('Guest saves','ملفات الضيفات'),()=>show('guests'),actions);
+      const effects=button(tr('Lighter effects','مؤثرات أخف')+' · '+(data.lightEffects?tr('On','مفعّلة'):tr('Off','متوقفة')),()=>{
+        data.lightEffects=!data.lightEffects;save();draw();
+      });
+      effects.setAttribute('aria-pressed',String(data.lightEffects));
       const g=grid();
       for(const id of ['desk','school','post','mailbox','salon','pins','guest','nursery','gate','suite','telescope','fountain','bridge','lanterns','sundial','clock','swing','pantry','library','archive','grotto','bed','musicBox','ballroom','wardrobe','braids',...(nextBow(data.ball.bows)<0?[]:['seal'+nextBow(data.ball.bows)]),...Object.keys(outings),...Object.keys(winterSpots),...Object.keys(creativeSpots),...(data.passage.found?['storyShelf','vaultShelf']:[]),...Object.keys(tables)]){
         if(id==='guest'&&controls.friend.following){

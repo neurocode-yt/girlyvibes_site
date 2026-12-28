@@ -42,16 +42,20 @@
   <script src="../character.js"></script>
   <script src="../cat-model.js"></script>
   <script type="module">
+    const loading=document.querySelector('#loading');
+    const retry=document.createElement('button');
+    retry.textContent='Retry · حاولي مجددًا';
+    retry.onclick=()=>location.reload();
+    function offerRetry(message){
+      loading.hidden=false;
+      loading.querySelector('span').textContent=message;
+      loading.append(retry);
+    }
+    const slow=setTimeout(()=>offerRetry('Still loading… · لا يزال التحميل جاريًا…'),18000);
     import('./main.mjs').then(module=>module.startHouse()).catch(error=>{
       console.error(error);
-      const loading=document.querySelector('#loading');
-      loading.hidden=false;
-      loading.querySelector('span').textContent='Could not start 3D · تعذّر تشغيل اللعبة';
-      const retry=document.createElement('button');
-      retry.textContent='Retry · حاولي مجددًا';
-      retry.onclick=()=>location.reload();
-      loading.append(retry);
-    });
+      offerRetry(navigator.onLine?'Could not start 3D · تعذّر تشغيل اللعبة':'Reconnect and try again · تحقّقي من الاتصال ثم حاولي مجددًا');
+    }).finally(()=>clearTimeout(slow));
   </script>
 </body>
 </html>

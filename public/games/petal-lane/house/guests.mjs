@@ -26,6 +26,7 @@ function profile(saved={}){
   const archive=restoreArchive(saved.archive);
   const passage=restorePassage(saved.passage,archive.filed);
   return {
+    lightEffects:saved.lightEffects===true,
     gate:gateSave(saved.gate),nursery:nurserySave(saved.nursery),
     fitting:fittingSave(saved.fitting),
     ball:ballSave(saved.ball),recipe:recipeId(saved.recipe),

@@ -1,3 +1,4 @@
+import {houseLifecycle} from './house-lifecycle.mjs';
 import {cinemaPose} from './lantern-theatre.mjs';
 import {slateClick} from './creative.mjs';
 import {talksPose} from './girly-talks.mjs';
@@ -36,6 +37,7 @@ const plan=makePlan(!!link),walker=createWalker(plan),p=walker.body;
 const saved=readSave('petal-lane.street.v1'),sky=link?.state.sky??ValleyClock.restore(saved.sky),book=memories();
 const options=new URLSearchParams(location.search);
 if(options.get('start')!=='court')Object.assign(p,{z:11.64,y:0,pitch:.049});
+if(options.get('detail')==='low')book.data.lightEffects=true;
 if(['en','ar'].includes(options.get('lang')))book.data.lang=options.get('lang');
 let sensitivity=Number.isFinite(saved.sensitivity)?clamp(saved.sensitivity,35,150)/100:.75;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -46,6 +48,7 @@ scene.add(cat.root);
 cat.root.position.set(spots.guest[1],rise+.04,spots.guest[2]);
 cat.root.scale.setScalar(1.24);
 const petSave=readSave('petal-lane.companion.v1');
+let petName=petSave.name;
 let adopted=typeof petSave.name==='string'&&!!petSave.name;
 if(adopted)cat.dress(petSave.worn);
 let friend=companion(p,adopted);
@@ -102,7 +105,7 @@ const ui=journal(p,book,car,{
     book.data.roof.dial.marker=hit;
     return true;
   },
-  stop:release,get friend(){return friend},get adopted(){return adopted},get petName(){return petSave.name||'Coco'},pet(){petUntil=time+4},
+  stop:release,get friend(){return friend},get adopted(){return adopted},get petName(){return petName||'Coco'},pet(){petUntil=time+4},
   push:home.rooms.pavilion.push,get reduced(){return reduced.matches},
   read:(e,r)=>home.rooms.library.touch(camera,e,r,book.data),
   flash,positionTray:(draft,e)=>positionTray(camera,scene.position,draft,e),
@@ -117,7 +120,7 @@ $('center').onclick=()=>{if(!car.active){p.yaw=avatar.facing-pi;p.pitch=.04}};
 const keys=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',
   'KeyQ','KeyR','KeyE','KeyC','ShiftLeft','ShiftRight','PageUp','PageDown'];
 addEventListener('keydown',e=>{
-  if(link&&!link.state.inHouse)return;
+  if(life.blocked()||link&&!link.state.inHouse)return;
   if(e.altKey||e.ctrlKey||e.metaKey||ui.step||car.active||!keys.includes(e.code))return;
   e.preventDefault();
   if(!e.repeat&&e.code==='KeyE')ui.interact();
@@ -126,7 +129,16 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>pressed.delete(e.code));
 addEventListener('blur',release);
-document.addEventListener('visibilitychange',()=>{release();last=0});
+const life=houseLifecycle({
+  canvas:renderer.domElement,root,active:()=>!link||link.state.inHouse,
+  reset(){if(!link||link.state.inHouse)release();last=0},
+  pause(){if(!link)renderer.setAnimationLoop(null)},
+  resume(){if(!link)renderer.setAnimationLoop(now=>draw(now))},
+  redraw(){
+    home.rooms.creative.loft.invalidate();home.rooms.salon.invalidate();
+    viewWidth=0;renderer.shadowMap.needsUpdate=true;
+  },
+});
 function movePad(e){
   if(e.pointerId!==pad)return;
   const rect=stick.getBoundingClientRect(),r=rect.width*.32;
@@ -203,12 +215,13 @@ function resize(){
   camera.fov=camera.aspect<.85?77:camera.aspect<1.3?65:60;
   camera.updateProjectionMatrix();
   if(link)return;
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.65,Math.sqrt(1920000/(innerWidth*innerHeight))));
+  const light=book.data.lightEffects;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,light?1:1.65,Math.sqrt((light?820000:1920000)/(innerWidth*innerHeight))));
   renderer.setSize(innerWidth,innerHeight,false);
 }
 // Resize and render on the same frame. Updating the WebGL drawing buffer
 // between frames clears it, particularly during a phone rotation.
-let viewWidth=0,viewHeight=0,pixelRatio=0,stairTilt=0;
+let lastQuality,viewWidth=0,viewHeight=0,pixelRatio=0,stairTilt=0;
 let frameBounds;
 function indoorSky(){
   return (ui.step==='sight'||ui.step==='skyview')&&
@@ -308,8 +321,10 @@ function view(dt) {
   return fp;
 }
 function draw(now,frameTime) {
-  if(viewWidth!==innerWidth||viewHeight!==innerHeight||pixelRatio!==devicePixelRatio){
+  if(life.blocked())return;
+  if(lastQuality!==book.data.lightEffects||viewWidth!==innerWidth||viewHeight!==innerHeight||pixelRatio!==devicePixelRatio){
     if(!innerWidth||!innerHeight)return;
+    lastQuality=book.data.lightEffects;
     viewWidth=innerWidth;viewHeight=innerHeight;pixelRatio=devicePixelRatio;
     resize();
   }
@@ -351,7 +366,7 @@ function draw(now,frameTime) {
   if(home.rooms.winter.update(state.winter,roomView?.gate||roomView?.nursery||roomView?.festive||roomView?.creative||roomView?.outing?null:roomView,dt,reduced.matches,ValleyClock.condition(sky)==='rain',day,viewer))ui.refresh();
   if(home.rooms.archive.update(dt,ui.step==='archive'?ui.editor.archive:null,state,reduced.matches))ui.refresh();
   const fountain=ui.step==='fountain'?ui.editor.court:null;
-  if(home.rooms.court.update(state,dt,fountain,reduced.matches,p,time))ui.refresh();
+  if(home.rooms.court.update(state,dt,fountain,reduced.matches,p,time,state.lightEffects))ui.refresh();
   home.update(viewer,reduced.matches?0:time,open,petalMask(state),day,ui.step==='rose'?(ui.editor.petal??0):-1,previewHour);
   const charm=home.rooms.charm;
   charm.visible=!!state.charm;
@@ -388,7 +403,7 @@ function draw(now,frameTime) {
   const dancer=ui.step==='waltz'&&home.rooms.festive.ball.pose(avatar,roomView);
   const pose=dancer|| (inTheatre?cinemaPose(avatar):inChair?talksPose(avatar):seated?{...avatar}:avatar);
   home.rooms.pavilion.update(dt,state.awning,ui.editor.turn,seated,reduced.matches,pose);
-  home.rooms.salon.reflect({renderer,scene,camera,animate,pose,p,step:ui.step,v:ui.editor.salon,dt,reduced:reduced.matches});
+  home.rooms.salon.reflect({renderer,scene,camera,animate,pose,p,step:ui.step,v:ui.editor.salon,dt,reduced:reduced.matches,light:state.lightEffects});
   animate(pose);
   if(link&&(dancer||inChair||inTheatre||seated))avatar.seated=false;
   if(ui.editor.directory||(ui.editor.roomView&&!bedside)||ui.editor.passage||ui.editor.salon||clockPages.includes(ui.step)||['grotto','glassStar','kittenSky','socket','ceiling','sundial','rose','post','mailbox','archive','fountain','library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
@@ -398,11 +413,10 @@ function draw(now,frameTime) {
   ui.update();
   if(link){
     camera.position.add(scene.position);
-    link.render(camera,viewer,ui.step,dt,previewHour);
+    link.render(camera,viewer,ui.step,dt,previewHour,state.lightEffects);
   }else renderer.render(scene,camera);
   if(ui.step==='postcard'||ui.step==='print')ui.capture(renderer.domElement,frameBounds);
 }
-renderer.domElement.addEventListener('webglcontextrestored',home.rooms.creative.loft.invalidate);
 if(link){
   spots.garden=[0,0,35.9];
   $('hud').hidden=false;
@@ -414,7 +428,7 @@ if(link){
       sensitivity=s.sensitivity/100;
       Object.assign(avatar,{style:s.style,facing:s.facing,gait:s.gait,stride:s.stride,speed:s.speed});
       if(pet.name){
-        adopted=true;cat.dress(pet.worn);
+        adopted=true;petName=pet.name;cat.dress(pet.worn);
         friend=companion(p,true);
       }
       $('eyes').setAttribute('aria-pressed',eye);
@@ -431,13 +445,11 @@ if(link){
       home.rooms.projector.star.visible=false;
       home.rooms.outings.update(book.data,{z:38,y:-.96},null,'',0,true);
       home.rooms.winter.update(book.data.winter,null,0,true,ValleyClock.condition(sky)==='rain',day,{z:38});
-      home.rooms.court.update(book.data,0,null,reduced.matches,null,t);
+      home.rooms.court.update(book.data,0,null,reduced.matches,null,t,book.data.lightEffects);
       home.update({x:0,y:-.96,z:38,floor:0},reduced.matches?0:t,0,petalMask(book.data),day);
     },
   };
 }
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();release();renderer.setAnimationLoop(null)});
-canvas.addEventListener('webglcontextrestored',()=>{last=0;renderer.setAnimationLoop(now=>draw(now))});
 draw(performance.now());$('loading').hidden=true;$('hud').hidden=false;
-ui.help();renderer.setAnimationLoop(now=>draw(now));
+ui.help();if(!life.blocked())renderer.setAnimationLoop(now=>draw(now));
 }

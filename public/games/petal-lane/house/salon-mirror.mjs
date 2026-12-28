@@ -10,8 +10,11 @@ export function lookingGlass(kit,rise){
   const surface=kit.mesh(geometry,new T.MeshBasicMaterial({color:0xe3ecf6}),x,height,z);
   const eye=new T.PerspectiveCamera(),center=new T.Vector3(x,rise+height,z);
   let target=null,elapsed=0,dirty=true,previous='';
-  function reflect({renderer,scene,camera,animate,pose,p,step,v,dt,reduced}){
+  function reflect({renderer,scene,camera,animate,pose,p,step,v,dt,reduced,light=false}){
     const active=step==='salon';
+    if(light&&!active){dirty=true;return}
+    const size=light?224:512;
+    if(target&&target.width!==size){target.setSize(size,size);dirty=true}
     if(!inSalon(p)||step&&!active||p.z<z+.39){
       dirty=true;return;
     }
@@ -25,7 +28,7 @@ export function lookingGlass(kit,rise){
     if(!dirty&&key===previous&&(active||elapsed<.1))return;
     previous=key;elapsed=0;dirty=false;
     if(!target){
-      target=new T.WebGLRenderTarget(512,512,{depthBuffer:true,stencilBuffer:false});
+      target=new T.WebGLRenderTarget(size,size,{depthBuffer:true,stencilBuffer:false});
       surface.material.color.set(0xffffff);
       surface.material.map=target.texture;surface.material.needsUpdate=true;
     }
@@ -66,5 +69,5 @@ export function lookingGlass(kit,rise){
       frameCamera(camera,card,[x+aside,rise+2.13,z+3.91],[x,rise+1.996,z],4.21,3.81);
     }
   }
-  return {surface,focus,reflect};
+  return {surface,focus,reflect,invalidate(){dirty=true}};
 }

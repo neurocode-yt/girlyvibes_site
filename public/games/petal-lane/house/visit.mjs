@@ -43,14 +43,14 @@ export async function connectGarden({scene,renderer,ui,sky,character,updateCat,u
     worldActor.ground+=site.y;worldActor.z+=site.z;
     character(worldActor);
   }
-  function render(camera,p,step,dt,previewHour){
+  function render(camera,p,step,dt,previewHour,light){
     // The movement stick belongs to the valley, outside the house's shadow
     // root. Give the camera its full viewport while a room sheet is open.
     if(stick.hidden!==!!step)stick.hidden=!!step;
     const sheltered=inWinter(p)||Math.abs(p.z)<17.2 && p.y<14.35;
     const preview=nightView(step)||previewHour!==null;
     const clock=preview?{...s.sky,minute:previewHour??1320,weather:ValleyClock.condition(s.sky)}:s.sky;
-    sky.update(clock,camera.position,dt,preview,sheltered?1:0);
+    sky.update(clock,camera.position,dt,preview,sheltered?1:0,light);
     // Never infer a cave descent from the castle's world Z coordinate.
     // Dampen the valley haze inside rather than colouring nearby walls pink.
     if(sheltered)scene.fog.density*=.58;
