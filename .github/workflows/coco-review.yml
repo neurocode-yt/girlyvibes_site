@@ -12,20 +12,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - name: cafe
+            modes: cafe
+          - name: access
+            modes: access doors
           - name: stream
-            modes: stream
-          - name: device
-            modes: device
-          - name: court
-            modes: gate winter
-          - name: ball
-            modes: ballroom salon
+            modes: stream ballroom
+          - name: extras
+            modes: theatre suite style
     name: ${{ matrix.name }}
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: c2249ae7b1159a629c65c296de008e19d6dbf463
+          ref: d48a817abfc839ae36e88f96b1d17a4929beb1d9
           persist-credentials: false
           sparse-checkout: |
             public/games/petal-lane
@@ -62,7 +62,7 @@ jobs:
       - name: Inspect selected gameplay frames
         if: always()
         run: |
-          for frame in gate/castle gate/crest gate/castle-ar; do
+          for frame in cafe/cafe-wrong cafe/cafe-served cafe/cafe-wave cafe/cafe-letter cafe/cafe-letter-ar cafe/cafe-card-ar cafe/cafe-served-ar cafe/cafe-matcha cafe/cafe-new-note; do
             path="test-results/$frame.jpg"
             if test -s "$path"; then
               echo "Frame $frame"
