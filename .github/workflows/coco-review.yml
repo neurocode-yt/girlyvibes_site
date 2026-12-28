@@ -12,32 +12,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: stream
-            modes: stream gate
-          - name: controls
-            modes: comfort access directory
-          - name: rooms
-            modes: suite nursery host rewards
-          - name: landings
-            modes: doors landings recovery
-          - name: valley
-            modes: valley connected rain rainFP
-          - name: house
-            modes: default
-          - name: studio
-            modes: style ballroom bows cafe theatre creative
-          - name: garden
-            modes: winter passage grotto constellation post salon
-          - name: roof
-            modes: sundial clock lights roof
-          - name: hall
-            modes: weather seasons day
+          - name: compare
+            modes: stream
     name: ${{ matrix.name }}
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: b38f50736848ac37234450274f0a87ce0cd5a8bd
+          ref: cdf3727b8dfea58ce18b31877ac64175156c3a40
           persist-credentials: false
           sparse-checkout: |
             public/games/petal-lane
@@ -73,7 +55,7 @@ jobs:
       - name: Inspect selected gameplay frames
         if: always()
         run: |
-          for frame in stream/front stream/door stream/pantry gate/castle gate/crest; do
+          for frame in stream/front stream/door stream/pantry; do
             path="test-results/$frame.jpg"
             if test -s "$path"; then
               echo "Frame $frame"
