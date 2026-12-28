@@ -12,7 +12,7 @@ export function musicPins(settings){
     try{
       audio??=new AudioContext();
       if(audio.state!=='running')audio.resume().catch(()=>{});
-      const pins=[[622.25,932.33],[783.99,698.46],[1046.5,1244.51]][stop-1];
+      const pins=stop===0?[1137]:[[622.25,932.33],[783.99,698.46],[1046.5,1244.51]][stop-1];
       pins.forEach((pitch,i)=>{
         const at=audio.currentTime+.035+i*.235;
         for(const [mult,strength,len] of [[1,.035,.76],[2.01,.009,.25],[3.92,.003,.11]]){

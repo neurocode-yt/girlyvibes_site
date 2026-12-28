@@ -36,7 +36,7 @@ export async function checkNursery({page,tick,shot,walk,use,click,close,lift,siz
   assert.deepEqual(await shared(),original);
   await page.evaluate(()=>localStorage.removeItem('petal-lane.companion.v1'));
   await page.reload();await ready();await size(768,1024);await page.emulateMedia({reducedMotion:'reduce'});
-  await walk([-6.25,11.64],[-6.25,-4.32],[-3.4,-4.32]);await use();
+  await walk([0,12.16],[-6.25,12.16],[-6.25,-4.32],[-3.4,-4.32]);await use();
   await click('Come with me');await walk([11.57,-4.32],[11.57,-3.6]);await door();
   await click('Slide door open',true);await click('Invite the kitten to bed',true);await tick(3);
   assert(await arrival());await fit();await shot('guest-cot');

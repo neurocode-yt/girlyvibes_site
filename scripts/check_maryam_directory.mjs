@@ -44,7 +44,7 @@ export async function checkDirectory({page,tick,shot,walk,use,click,close,lift,s
     const s=walkTest.book.data,prev=structuredClone(s);
     // A transient guest fixture exercises all actual badge conditions, without saving.
     s.charm='suite';s.salon.courage=true;s.post.replies=[true];s.loft.print=true;
-    s.roof.pattern=true;s.fitting.sketch={};s.bow=true;s.nursery.square=1;
+    s.roof.pattern=true;s.fitting.sketch={dress:2,trim:1,scarf:true,mode:'braid',length:1,count:3,clasp:0};s.bow=true;s.nursery.square=1;
     walkTest.ui.refresh();return prev;
   });
   await shot('lens');await fit();

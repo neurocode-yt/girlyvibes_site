@@ -1,3 +1,4 @@
+import {gateSave} from './gate-plan.mjs';
 import {restoreStamp} from './directory-plan.mjs';
 import {nurserySave} from './nursery-plan.mjs';
 import {fittingSave} from './fitting-plan.mjs';
@@ -19,13 +20,13 @@ import {restoreItems} from './placement.mjs';
 import {restoreRoof} from './roof-state.mjs';
 
 export const guests=['rose','moon','butterfly'];
-export const rooms=['hall','kitchen','school','suite','court','pavilion','library','archive','post','salon','grotto','winter','talks','studio','loft','theatre','cafe','ballroom','wardrobe','braids','nursery'];
+export const rooms=['hall','kitchen','school','suite','court','pavilion','library','archive','post','salon','grotto','winter','talks','studio','loft','theatre','cafe','ballroom','wardrobe','braids','nursery','gate'];
 
 function profile(saved={}){
   const archive=restoreArchive(saved.archive);
   const passage=restorePassage(saved.passage,archive.filed);
   return {
-    nursery:nurserySave(saved.nursery),
+    gate:gateSave(saved.gate),nursery:nurserySave(saved.nursery),
     fitting:fittingSave(saved.fitting),
     ball:ballSave(saved.ball),recipe:recipeId(saved.recipe),
     theatre:theatreSave(saved.theatre),cafe:cafeSave(saved.cafe),
@@ -68,6 +69,7 @@ function tidy(data,id){
   if(id==='post')tidyPost(data.post);
   if(id==='archive')data.archive={...restoreArchive(),mark:data.archive.mark};
   if(id==='library')data.bookmarks={};
+  if(id==='gate')data.gate=gateSave();
   if(id==='nursery')data.nursery=nurserySave({square:data.nursery.square});
   if(id==='theatre')data.theatre=theatreSave();
   if(id==='ballroom'){

@@ -90,7 +90,11 @@ try{
   const shared=()=>page.evaluate(()=>['petal-lane.street.v1','petal-lane.companion.v1'].map(k=>localStorage.getItem(k)));
   const original=await shared();
   assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),1);
-  if(process.argv.includes('--directory')){
+  if(process.argv.includes('--gate')){
+    const {checkGate}=await import('./check_maryam_gate.mjs');
+    await checkGate({page,tick,shot,walk,use,click,close,lift,size,ready,saved});
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--directory')){
     const {checkDirectory}=await import('./check_maryam_directory.mjs');
     await checkDirectory({page,tick,shot,walk,use,click,close,lift,size,ready,saved});
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);

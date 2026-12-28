@@ -1,3 +1,4 @@
+import {gatePanel} from './gate-panel.mjs';
 import {directoryPanel} from './directory-panel.mjs';
 import {directoryView} from './directory-plan.mjs';
 import {nurseryPanel} from './nursery-panel.mjs';
@@ -52,6 +53,7 @@ export function journal(p,book,car,controls,plan,root=document) {
   const en=()=>data.lang==='en';
   const tr=(e,a)=>en()?e:a;
   const title=id=>Object.hasOwn(names,id)?tr(...names[id]):Object.hasOwn(labels,id)?tr(...labels[id]):Object.hasOwn(creativeTitles,id)?tr(...creativeTitles[id]):({
+    gate:tr('Rose Walk','طريق الورد'),
     nursery:tr('Coco’s Nursery','غرفة كوكو'),
     winter:tr('Winter Garden','الحديقة الشتوية'),sill:tr('Bedroom windowsill','نافذة غرفة النوم'),
     grotto:tr('Moonlit Grotto','مغارة القمر'),
@@ -101,7 +103,7 @@ export function journal(p,book,car,controls,plan,root=document) {
   function show(id){
     controls.stop();
     editor.directory=id==='directory'?directoryView(data):null;
-    editor.roomView=id==='nursery'?{nursery:true,id,view:'crib'}:Object.hasOwn(festiveSpots,id)||id==='recipe'?{festive:true,id,view:'room'}
+    editor.roomView=id==='gate'?{gate:true,id,view:'gate'}:id==='nursery'?{nursery:true,id,view:'crib'}:Object.hasOwn(festiveSpots,id)||id==='recipe'?{festive:true,id,view:'room'}
       :Object.hasOwn(outings,id)?{outing:true,view:'room'}
       :Object.hasOwn(winterSpots,id)?{view:'bench',rain:controls.rain}
       :Object.hasOwn(creativeSpots,id)?{view:'room',creative:true}:null;
@@ -166,6 +168,8 @@ export function journal(p,book,car,controls,plan,root=document) {
     };
     if(editor.directory){
       directoryPanel({v:editor.directory,data,title,h,tr,line,grid,primary,button,element,page,draw,select,leave});
+    }else if(editor.roomView?.gate){
+      gatePanel({v:editor.roomView,s:data.gate,h,tr,line,primary,grid,button,explain,save,draw,controls,leave});
     }else if(editor.roomView?.nursery){
       nurseryPanel({v:editor.roomView,s:data.nursery,controls,h,tr,line,button,primary,grid,select,explain,save,draw});
     }else if(editor.roomView?.festive){
@@ -214,7 +218,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       button(tr('Tray & flowers','الصينية والورد'),()=>show('belongings'),actions);
       button(tr('Guest saves','ملفات الضيفات'),()=>show('guests'),actions);
       const g=grid();
-      for(const id of ['desk','school','post','mailbox','salon','pins','guest','nursery','suite','telescope','fountain','bridge','lanterns','sundial','clock','swing','pantry','library','archive','grotto','bed','musicBox','ballroom','wardrobe','braids',...(nextBow(data.ball.bows)<0?[]:['seal'+nextBow(data.ball.bows)]),...Object.keys(outings),...Object.keys(winterSpots),...Object.keys(creativeSpots),...(data.passage.found?['storyShelf','vaultShelf']:[]),...Object.keys(tables)]){
+      for(const id of ['desk','school','post','mailbox','salon','pins','guest','nursery','gate','suite','telescope','fountain','bridge','lanterns','sundial','clock','swing','pantry','library','archive','grotto','bed','musicBox','ballroom','wardrobe','braids',...(nextBow(data.ball.bows)<0?[]:['seal'+nextBow(data.ball.bows)]),...Object.keys(outings),...Object.keys(winterSpots),...Object.keys(creativeSpots),...(data.passage.found?['storyShelf','vaultShelf']:[]),...Object.keys(tables)]){
         if(id==='guest'&&controls.friend.following){
           button(title(id),()=>show('guest'),g);continue;
         }
@@ -403,7 +407,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     if(p.floor===3){
       room=n==='clock'||n==='sundial'||n==='lanterns'?title(n):p.z>17?title('bridge'):p.z< -2?room:tr('Tower walk','ممشى الأبراج');
     }
-    if(n==='nursery'||n==='archive'||n==='pantry'||n==='library'||Object.hasOwn(tables,n))room=title(n);
+    if(n==='gate'||n==='nursery'||n==='archive'||n==='pantry'||n==='library'||Object.hasOwn(tables,n))room=title(n);
     if(p.flight?.secret)room=tr('Secret stair','الدرج السرّي');
     label('room',car.active?title('lift'):room);
     $('petal').classList.toggle('lit',!!petalMask(data));

@@ -91,17 +91,17 @@ export function nursery(k,parent,rise){
     beam(4.67,1.05,-15.72,7.49,1.05,-15.72,.062,cream);
     for(let i=0;i<4;i++){
       const x=4.83+i*.48;
-      box(x,1.02,-13.43,.41,.44,.078,quilts[i][2]);
-      box(x,1.02,-13.38,.34,.37,.02,quilts[i][3]);
-      heart(x,1.02,-13.34,.18,quilts[i][2]);
-      hits.add(room,'quilt'+i,x,1.02,-13.34,.22);
+      box(x,.47,-13.26,.41,.44,.078,quilts[i][2]);
+      box(x,.47,-13.21,.34,.37,.02,quilts[i][3]);
+      heart(x,.47,-13.17,.18,quilts[i][2]);
+      hits.add(room,'quilt'+i,x,.47,-13.17,.22);
     }
     for(const x of [4.44,6.68,7.81,9.08,9.61]){
       post(x,.654,-13.39,.061,1.31,cream);pearl(x,1.34,-13.39,.087,brass);
     }
     for(const [a,b] of [[3.18,7.81],[9.08,10.12]]){
-      for(let x=a+.17;x<b;x+=.23)post(x,.51,-13.39,.033,.92,cream);
-      for(const h of [.17,.92])beam(a,h,-13.39,b,h,-13.39,.061,cream);
+      for(let x=a+.17;x<b;x+=.23)post(x,.37,-13.39,.033,.65,cream);
+      for(const h of [.13,.68])beam(a,h,-13.39,b,h,-13.39,.061,cream);
     }
     for(let j=0;j<4;j++){
       const x=7.9-j*.155;box(x,.062+j*.057,-14.74,.3,.123+j*.114,.86,cream);
@@ -154,7 +154,7 @@ export function nursery(k,parent,rise){
     angle+=turn;remaining-=turn;mobile.rotation.y=angle;
   }
   function focus(camera,card){
-    frameCamera(camera,card,[7.48,2*rise+2.73,-9.22],[6.63,2*rise+1.57,-14.5],6.18,3.96);
+    frameCamera(camera,card,[6.93,2*rise+3.81,-9.9],[6.6,2*rise+1.41,-14.56],5.76,3.61);
   }
   return {update,focus,hits,door,mobile,get open(){return slide===1}};
 }

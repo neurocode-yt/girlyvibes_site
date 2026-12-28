@@ -1,3 +1,4 @@
+import {atGate} from './gate-plan.mjs';
 import {nearCrib} from './nursery-plan.mjs';
 import {festiveSpots,byFestive} from './festive-plan.mjs';
 import {outings,reach} from './outings-plan.mjs';
@@ -38,6 +39,7 @@ export function schoolRound(data) {
 }
 export function near(p) {
   if(p.flight)return '';
+  if(atGate(p))return 'gate';
   if(nearCrib(p))return 'nursery';
   if(atMirrors(p))return 'grotto';
   if(Math.abs(p.x-lift.x)<2 && p.z>=-6.3 && p.z<=-3.06)return 'lift';
@@ -46,7 +48,7 @@ export function near(p) {
   for(const [id,[f,x,z]] of Object.entries(spots)){
     if(Object.hasOwn(festiveSpots,id)){if(byFestive(p,id))return id;continue}
     if(Object.hasOwn(outings,id)){if(reach(p,id))return id;continue}
-    if(id==='nursery'||id==='grotto'||id==='garden'||id==='bridge'||id==='lanterns'||id==='guest'&&p.withKitten)continue;
+    if(id==='gate'||id==='nursery'||id==='grotto'||id==='garden'||id==='bridge'||id==='lanterns'||id==='guest'&&p.withKitten)continue;
     if(Object.hasOwn(secretSpots,id)&&!nearSecret(p,id))continue;
     if(Object.hasOwn(salonSpots,id)&&!bySalon(p,id))continue;
     if(Object.hasOwn(stations,id)&&!inOffice(p))continue;
