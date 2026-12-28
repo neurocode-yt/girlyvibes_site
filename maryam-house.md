@@ -309,7 +309,7 @@ The Chromium walks `--landings` and `--passage` cover both directions on all ten
 
 ### Where to pick up
 
-**Next shared milestone** — Navigation, suite, both camera views and the eight-reward walk are verified. G01 and P03 are reserved below for the next pass. Leave G02, R17a–b and R18a–b with their contributor. Confirm status against the current branch before claiming any work.
+**Next shared milestone** — Navigation, suite, both camera views and the eight-reward walk are verified. G01, P03 and R10b are reserved below for the next pass. Leave G02, R17a–b and R18a–b with their contributor. Confirm status against the current branch before claiming any work.
 
 | Work to claim | Starting files | Acceptance check |
 | --- | --- | --- |
@@ -437,6 +437,7 @@ The Chromium walks `--landings` and `--passage` cover both directions on all ten
 | 28 Dec 2026 | `codex/maryam-house` · Active claim · House navigation and suite | A11, A12, R23b, M02 and G04. House layout, physical signs and directory, movement, kitten, camera, suite furnishings, guest state, petals and scripts. Leave G02 and R17–18 activities with their contributor. | Walk all 30 signed entries both ways with a companion and tray. Check layout clearance, tap, both camera modes, eight rewards in one fresh save, bilingual controls, reload, WebGL and connected returns. |
 | 28 Dec 2026 | `codex/maryam-house` · [Thirty signed entrances and personal suite](https://github.com/neurocode-yt/girlyvibes_site/commit/42280f985d50685a211b30d5536f693b976e5237) | A11, A12, R23b, M02 and G04 verified. Closes the navigation and suite claim. Added a second kitchen arch, moved the gallery threshold and cleared the clock aisle after the first walks. Kept both reserved activities untouched. | 100/138. All 30 house and four valley Node checks, 28 Chromium walks, 369 screenshots and 24,168 wall and rail approaches. Physical device checks remain open. |
 | 28 Dec 2026 | `codex/maryam-house` · Active claim · Maryam and the valley clock | G01 and P03. Host model, timed route, note, short dialogue, café shutters, rose projection, evening and roof lights, scene and journal integration, and checks. G02 and R17–18 remain with their contributor. | Walk and inspect the route. Test the note while away, skip in both languages, dawn, sunset, night, held time, reduced motion and linked valley return. |
+| 28 Dec 2026 | `codex/maryam-house` · Active claim · Service arch | R10b. Service arch and recipe sign, kitchen panel, house journal and movement, frame return and Chromium checks. Keep existing kitchen code and wallet in their own game. | Serve a dish, carry it through the arch and return from the existing cooking game with the same guest, hands, kitten and camera. |
 
 ### A · Prove the walk
 
