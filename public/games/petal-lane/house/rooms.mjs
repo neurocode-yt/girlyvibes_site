@@ -1,3 +1,4 @@
+import {rampRails,topiary,furnishings} from './floorplan.mjs';
 import {hallDirectory} from './directory.mjs';
 import {makeConstellationLamp} from './constellation-lamp.mjs';
 import {lostLetters} from './archive.mjs';
@@ -58,21 +59,18 @@ export function furnish(kit,tex,floor,plan,floors) {
   }
   const a=Math.atan2(.96,8.8);
   box(-6.9,-.635,23.58,3.8,.32,Math.hypot(8.8,.96),cream,a);
-  for(const x of [-8.75,-5.05]){
+  for(const x of rampRails){
     beam(x,1,19.2,x,.04,28,.08,brass);
     for(let i=0;i<12;i++)post(x,.48-.087*i,19.2+.8*i,.046,1,cream);
-    plan.block(x,23.6,.12,8.8,-1,2);
   }
   for(const side of [-1,1]){
     const x=side*4.8;
     post(x,.87,34,.32,3.66,cream);post(x,2.8,34,.41,.24,brass);
     ball(x,3.22,34,.32,.46,.32,0xfff0bd,0,0,0,'light');
     rail(side*23.68,17,side*23.68,37,-.96);
-    for(let i=0;i<6;i++){
-      const z=19+i*3;
+    for(const [i,z] of topiary.entries()){
       post(side*22,-.47,z,.72,.98,cream);post(side*22,.022,z,.8,.13,brass);
       ball(side*22,1.54,z,.73,1.96,.73,i%2?moss:leaf);
-      plan.block(side*22,z,1.36,1.36,-1,5);
     }
   }
   if(plan.connected){
@@ -160,7 +158,6 @@ export function furnish(kit,tex,floor,plan,floors) {
       }
       box(0,3.75,0,4.38,.23,.83,shell);bow(0,3.76,.44,.56,brass);
     });
-    plan.block(x,z,rotation?.8:4.16,rotation?4.16:.8,y,3.94);
   }
   function seat(x,y,z,rotation=0) {
     local(x,y,z,rotation,()=>{
@@ -172,7 +169,6 @@ export function furnish(kit,tex,floor,plan,floors) {
         pearl(side*1.2,.99,-.057,.052,brass);
       }
     });
-    plan.block(x,z,rotation?1.63:3.73,rotation?3.73:1.63,y,1.21,false);
   }
   const [,sx,sz]=spots.school;
   const charm=group(-6,2*rise+1.4,9.3),zip=group(sx,rise+1.48,sz+.36);
@@ -194,17 +190,14 @@ export function furnish(kit,tex,floor,plan,floors) {
       });
       bouquet(1.42,1.04,-.43,.3);
     });
+    furnishings(0,rise,shelves,seat);
     for(const s of [-1,1]){
-      if(s<0)seat(s*6.54,0,-15.63);
       floor(s*15.8,6.5,.013,7.2,9,'carpet');
-      shelves(s*15.9,0,-15.96,0);
-      seat(s*22.66,0,6.5,-s*pi/2);
     }
   });
   inGroup(floors[2],()=>{
     floor(-16.38,4,rise+.013,10.06,9.63,'carpet');
-    shelves(-14.5,rise,-1.14,0);shelves(-19.07,rise,-1.14,0);
-    seat(-22.68,rise,6.45,pi/2);
+    furnishings(1,rise,shelves,seat);
     for(const z of [4.18,8.65])bouquet(-22.52,rise,z,1.22);
     local(sx,rise,sz,0,()=>{
       table(true);lamp(-1.28,-.23);
@@ -243,7 +236,6 @@ export function furnish(kit,tex,floor,plan,floors) {
       for(let j=0;j<3;j++)box(-.81+.073*j,1.085,.134,.05,.05,.67,[gold,pink,mint][j],0,-.17);
       box(-1.27,1.092,.364,.185,.071,.12,pink);
     });
-    for(const s of [-1,1])seat(6.5*s,rise,-15.6);
   });
   inGroup(floors[3],()=>{
     floor(-5.51,9.3,rise*2+.01,7.2,6.2,'carpet');
@@ -251,14 +243,13 @@ export function furnish(kit,tex,floor,plan,floors) {
       table();lamp(-1.15,-.29);journal(1.03,1.096,.06,lilac);
       post(0,1.115,0,.38,.1,brass);post(0,1.18,0,.34,.049,pink);
     });
+    furnishings(2,rise,shelves,seat);
     for(const s of [-1,1]){
-      if(s<0)seat(s*6.5,rise*2,-15.6);
-      shelves(s*13.28,rise*2,-16.25,0);
       bouquet(s*3.85,rise*2,15.73,1.35);
     }
   });
   inGroup(floors[0],()=>{
-    for(const x of [-19,-14,-6,6,14,19])shelves(x,-rise,-16.29,0);
+    furnishings(-1,rise,shelves,seat);
     floor(0,0,-rise+.01,7.3,19,'carpet');
   });
   inGroup(floors[4],()=>{
@@ -269,7 +260,7 @@ export function furnish(kit,tex,floor,plan,floors) {
   });
   const bedding=canopy(kit,floor,floors[3]);
   const constellation=makeConstellationLamp(THREE,floors[3]);
-  return {directory:hallDirectory(kit,floors[1],invitation),archive:lostLetters(kit,floors[0]),library:storyLibrary(kit,floors[1]),study:schoolTools(kit,floors,bulbs),pavilion:pavilion(kit,floors[4]),service:teaService(kit,floors),charm,bulbs,bedding,court,constellation,update(p,t,day){
+  return {directory:hallDirectory(kit,floors[1],invitation),archive:lostLetters(kit,floors[0]),library:storyLibrary(kit,floors[1]),study:schoolTools(kit,floors,bulbs),pavilion:pavilion(kit,floors[4]),service:teaService(kit,floors,plan),charm,bulbs,bedding,court,constellation,update(p,t,day){
     terrace.visible=p.z< -7||p.y>rise*2;
     zip.position.y=rise+1.5+.038*Math.sin(t*2);
     charm.rotation.y=Math.sin(.95*t)*.37;

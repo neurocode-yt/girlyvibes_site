@@ -1,8 +1,12 @@
+import {watchTray} from './check_maryam_doors.mjs';
 import assert from 'node:assert/strict';
 
 // Use the normal walking controller through every landing in sequence.
 // The separate --passage walk tests the optional bookcase stair with a tray.
-export async function checkLandings({page,tick,shot,walk,lift,size}){
+export async function checkLandings({page,tick,shot,walk,lift,size,use,click,close}){
+  await walk([0,13.5],[15.6,13.5],[15.6,8.42]);
+  await use();await click('Carry the tray');await close();await watchTray(page);
+  await walk([15.6,13.5],[0,13.5]);
   const at=async f=>{
     await tick(3);
     const state=await page.evaluate(()=>{
@@ -47,5 +51,5 @@ export async function checkLandings({page,tick,shot,walk,lift,size}){
     await walk([15.2,-3.6],[15.2,-5.45]);
   }
   await walk([15.2,-3.6],[0,-3.6],[0,12]);await at(0);await shot('landings-return');
-  console.log('All ten public flights both ways, both Skybridge crossings, all lift stops and rooftop return passed with the kitten.');
+  console.log('All ten public flights both ways, both Skybridge crossings, all lift stops and rooftop return passed with the kitten and tray.',await page.evaluate(()=>window.samples),'frames checked.');
 }

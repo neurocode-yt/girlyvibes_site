@@ -1,6 +1,6 @@
 import {themes,tint} from './petals.mjs';
 import {spots,levels} from './layout.mjs';
-import {directoryRows} from './directory-plan.mjs';
+import {directoryRows,stopName,stopNumber} from './directory-plan.mjs';
 
 // Print the current level onto a single reusable scroll. Separate the
 // numbered marks for neighbouring stations in the gallery and on the roof.
@@ -8,10 +8,18 @@ export const paperW=1200,paperH=720;
 export const petalXY=i=>[933+144*(i%2),159+139*((i/2)|0)];
 export const tabXY=i=>[110,151+i*105];
 export function pinXY(id){
+  const pins={
+    gate:[508,585],fountain:[599,525],cafe:[327,536],winter:[740,543],
+    library:[337,151],storyShelf:[289,232],talks:[310,383],pantry:[771,287],
+    kitchen:[700,369],desk:[460,418],flowers:[569,416],ballroom:[613,215],
+    theatre:[324,440],grotto:[729,467],dream:[444,164],calm:[611,164],
+    braids:[300,436],vanity:[631,306],alcove:[612,493]
+  };
+  if(Object.hasOwn(pins,id))return pins[id];
   const [,x,z]=spots[id];
   const [u,v]=({post:[-34,-26],mailbox:[13,-26],salon:[-36,33],pins:[13,33],
     nursery:[0,10],wardrobe:[-33,-43],studio:[-14,38],loft:[-24,-8],pavilion:[69,-19],swing:[-6,-31],sundial:[-14,20],tea:[28,12],bed:[-13,-11],
-    storyShelf:[-38,51],library:[10,15],archive:[0,15],pantry:[-26,0]})[id]??[0,0];
+    archive:[0,15]})[id]??[0,0];
   return [527+x*11.6+u,297+z*10.9+v];
 }
 export function floorPaper(){
@@ -46,7 +54,7 @@ export function floorPaper(){
     }
     g.direction=ar?'rtl':'ltr';
     text(level[ar?2:1],523,68,berry,47);
-    text(title(selected),523,647,ink,43,566);
+    text(stopName(selected,lang,title),523,647,ink,43,566);
     text(ar?'البتلات':'Petals',1005,70,ink,39);
     g.direction='ltr';
     levels.forEach(([name],i)=>{
@@ -91,14 +99,14 @@ export function floorPaper(){
       }
     }
     rect(846,104,4,508,gold);
-    directoryRows(f,discovered).forEach((id,i)=>{
+    directoryRows(f,discovered).forEach(id=>{
       const [x,y]=pinXY(id),active=selected===id,marked=id===stamp;
       if(marked){
         for(let a=0;a<24;a++)circle(x+41*Math.cos(a*Math.PI/12),y+41*Math.sin(a*Math.PI/12),4,'#be3137');
         circle(x,y,36,'#be3137',5);
       }
       circle(x,y,30,active?gold:ink);circle(x,y,26,active?berry:cream);
-      text(String(i+1),x,y+1,active?'white':ink,36);
+      text(stopNumber(id),x,y+1,active?'white':ink,33);
     });
     for(let i=0;i<8;i++){
       const [x,y]=petalXY(i),lit=mask&(1<<i);

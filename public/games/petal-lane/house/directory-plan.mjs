@@ -1,12 +1,19 @@
-// Only on-foot destinations with a working activity appear on the paper.
+import {byRoom} from './floorplan.mjs';
+
+// All 30 rooms plus useful secondary stops. Gallery rooms have walking targets.
 // The guest keeps the last stamp, never a route or a position.
 export const directory=[
-  ['archive','vaultShelf'],
-  ['library','pantry','kitchen','flowers','fountain','storyShelf'],
-  ['school','salon','pins','post','mailbox','musicBox'],
-  ['suite','bed','tea','nursery','studio','loft','wardrobe'],
+  ['archive','grotto','theatre','vaultShelf'],
+  ['library','pantry','kitchen','flowers','fountain','desk','gate','winter','cafe','talks','ballroom','storyShelf'],
+  ['school','salon','pins','post','mailbox','musicBox','dream','calm'],
+  ['suite','bed','tea','nursery','studio','loft','wardrobe','braids','vanity','alcove'],
   ['telescope','clock','sundial','bridge','lanterns','swing','pavilion']
 ];
+// Use the same numbers on the scroll, the accessible list and the floors.
+// Secondary stations keep a letter even as the two hidden stops are found.
+const extra=directory.flat().filter(id=>!byRoom[id]);
+export const stopNumber=id=>byRoom[id]?String(byRoom[id].number).padStart(2,'0'):String.fromCharCode(65+extra.indexOf(id));
+export const stopName=(id,lang,title)=>byRoom[id]?.[lang]||title(id);
 const shelf=id=>id==='storyShelf'||id==='vaultShelf';
 export function directoryRows(f,discovered){
   return directory[f+1].filter(id=>discovered||!shelf(id));

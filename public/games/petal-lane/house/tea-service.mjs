@@ -1,3 +1,4 @@
+import {carryReach} from './clearance.mjs';
 import {thread} from './pantry.mjs';
 import {kitchen} from './kitchen.mjs';
 import {ink} from './atelier.mjs';
@@ -8,7 +9,7 @@ const {white,cream,shell,oak,brass,gold,berry,leaf,moss,blush,pink,lilac,mint}=i
 const pi=Math.PI;
 const grips={tray:{x:.32,y:1.075,z:.374},flower:{x:.062,y:1.04,z:.346}};
 
-export function teaService(kit,floors){
+export function teaService(kit,floors,plan){
   const {inGroup,group,local,box,post,beam,ball,pearl,hoop,bow,shade,use}=kit;
   const models={tray:group(),flower:group()},marks={};
   const tints={pavilion:blush,tea:lilac,kitchen:mint,flowers:pink};
@@ -119,7 +120,7 @@ export function teaService(kit,floors){
   });
   const island=kitchen(kit,floors[1],models.tray,pancakes);
   const offset=new THREE.Vector3();
-  function update(items,p,avatar,camera,step,draft,dish,batch,linen){
+  function update(items,p,avatar,camera,step,draft,dish,batch,linen,riding){
     for(const id in napkins)napkins[id].visible=id===linen;
     const held=heldItem(items);
     avatar.carryGrip=grips[held];
@@ -150,6 +151,17 @@ export function teaService(kit,floors){
         const a=avatar.facing,g=grips[id];
         model.position.set(p.x+g.z*Math.sin(a),p.y+(id==='tray'?1.02:.854),p.z+g.z*Math.cos(a));
         model.rotation.set(0,a,0);
+      }
+      if(item.held&&!step){
+        const tray=id==='tray',unit=model.scale.x;
+        const a=model.rotation.y,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));
+        const halfX=unit*(tray?.354*c+.207*s:.232),halfZ=unit*(tray?.354*s+.207*c:.232);
+        const dx=model.position.x-p.x,dz=model.position.z-p.z;
+        const reach=carryReach(plan,p,dx,dz,halfX,halfZ,model.position.y-.06,model.position.y+unit*(tray?.34:.73),riding);
+        if(reach<1){
+          model.position.x=p.x+reach*dx;model.position.z=p.z+reach*dz;
+          if(!avatar.firstPerson)avatar.carryGrip={...grips[id],z:grips[id].z*reach};
+        }
       }
     }
     island.update(batch,dish);

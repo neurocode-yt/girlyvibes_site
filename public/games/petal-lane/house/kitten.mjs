@@ -20,7 +20,7 @@ export function companion(p,adopted=false){
       spots.guest[1]=at.x;spots.guest[2]=at.z;
     }
   }
-  let visit=null;
+  let visit=null,idle=0;
   function tick(dt,riding,bed=false,still=false){
     let step=0;
     if(following){
@@ -33,7 +33,10 @@ export function companion(p,adopted=false){
         if(moved>.035){
           queue.push({x:p.x,y:p.y,z:p.z});trail+=moved;
         }
-        const gap=bed?0:riding?.47:1.04;
+        // Catch up once the player pauses inside a doorway, especially
+        // in the front theatre aisle where a full metre is unavailable.
+        idle=moved>.035?0:idle+dt;
+        const gap=bed?0:riding?.47:Math.max(.57,1.04-Math.max(0,idle-.22)*1.3);
         let left=visit?0:Math.min(bed&&still?Infinity:dt*(riding?8:6.88),Math.max(0,trail-gap));
         while(left>.00001&&queue.length){
           const next=queue[0],length=distance(at,next);

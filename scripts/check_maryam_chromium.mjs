@@ -1,5 +1,8 @@
 // Start python3 -m http.server 4173 --bind 127.0.0.1 --directory public.
 // With Playwright and Chromium installed, run node scripts/check_maryam_chromium.mjs.
+// Pass --suite for the working tap, shelf and saved furniture.
+// Pass --doors for thirty round trips with the tray and companion.
+// Pass --rewards to earn all eight petals with a new guest.
 // Pass --recovery for reloads, graphics recovery and lighter effects.
 // Pass --directory or --nursery for the paper map or both kitten visits.
 // Pass --theatre or --cafe for the box office and screen or the terrace counter.
@@ -28,7 +31,9 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
   args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']});
 try{
   const page=await browser.newPage({viewport:{width:900,height:540},hasTouch:true});
-  const errors=[];
+  const errors=[],views=new Set();
+  page.on('console',e=>{if(e.text().startsWith('Lens probe '))views.add(e.text().slice(11))});
+  process.on('exit',()=>console.log('Tested camera returns',Array.from(views).sort().join(' ')));
   page.on('pageerror',e=>{console.error(e.message);errors.push(e.message)});
   page.on('console',e=>{if(e.type()==='error'){console.error(e.text().slice(0,180));if(/WebGLProgram|Shader Error|GL_INVALID/.test(e.text()))errors.push(e.text().slice(0,180))}});
   page.setDefaultTimeout(30000);
@@ -38,9 +43,40 @@ try{
       '}else if(window.paint||ui.editor.shutter)renderer.render(scene,camera);')
       .replace('home.rooms.salon.reflect({','if(window.paint)home.rooms.salon.reflect({')
       .replaceAll('renderer.setAnimationLoop(now=>draw(now))','renderer.setAnimationLoop(null)')
+      .replace('const firstPerson=view(dt);',`
+        const firstPerson=view(dt);
+        const checkLens=(lens,eyes,fp,stage)=>{
+          const expected=innerWidth/innerHeight;
+          if(lens.view?.enabled||Math.abs(lens.aspect-expected)>.0001||lens.zoom!==1||
+             lens.fov!==(expected<.85?77:expected<1.3?65:60)||
+             lens.rotation.order!=='YXZ'||!Number.isFinite(lens.position.length())||
+             lens.rotation.y!==p.yaw||eyes&&!fp||
+             (fp&&Math.hypot(lens.position.x-p.x,lens.position.y-p.y-1.51,lens.position.z-p.z)>.001)){
+            throw Error('Camera did not recover from '+stage);
+          }
+        };
+        if(ui.step){
+          // Clone the actual close-up projection before each return probe.
+          // Leave both the live camera and the smoothing state untouched.
+          const stage=[ui.step,ui.editor.roomView?.view].filter(Boolean).join('/');
+          if(window.lastSheet!==stage){
+            for(const eyes of [true,false])for(const still of [true,false]){
+              const lens=camera.clone();
+              walkingLens(lens);
+              checkLens(lens,eyes,walkView(lens,followCamera(),dt,eyes,still),stage);
+            }
+            console.log('Lens probe '+stage);
+          }
+          window.lastSheet=stage;
+        }else if(window.lastSheet){
+          checkLens(camera,eye,firstPerson,window.lastSheet);
+          window.lastSheet=null;
+        }
+      `)
+      .replace("  animate(pose);","  animate(pose);window.checkRoute?.();")
       .replace('draw(performance.now());',`
         window.walkTest={
-          p,ui,book,car,avatar,home,friend,cat,sky,camera,
+          p,ui,book,car,avatar,home,friend,cat,sky,camera,plan,walker,
           tick(n=1){for(let i=0;i<n;i++)draw(100,.05)},
           to(x,z){
             const d=Math.hypot(x-p.x,z-p.z),n=Math.ceil(d/.22);
@@ -91,7 +127,20 @@ try{
   const shared=()=>page.evaluate(()=>['petal-lane.street.v1','petal-lane.companion.v1'].map(k=>localStorage.getItem(k)));
   const original=await shared();
   assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),1);
-  if(process.argv.includes('--recovery')){
+  const ctx={page,tick,shot,walk,use,click,close,lift,size,ready,saved};
+  if(process.argv.includes('--suite')){
+    const {checkSuite}=await import('./check_maryam_suite.mjs');
+    await checkSuite(ctx);
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--doors')){
+    const {checkDoors}=await import('./check_maryam_doors.mjs');
+    await checkDoors(ctx);
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--rewards')){
+    const {checkRewards}=await import('./check_maryam_rewards.mjs');
+    await checkRewards(ctx);
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--recovery')){
     const {checkRecovery}=await import('./check_maryam_recovery.mjs');
     await checkRecovery({page,tick,shot,walk,use,click,close,lift,size,ready,saved});
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);

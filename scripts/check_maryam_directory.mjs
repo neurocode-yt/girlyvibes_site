@@ -29,7 +29,7 @@ export async function checkDirectory({page,tick,shot,walk,use,click,close,lift,s
   await touch('press');await tick(2);assert((await pose()).stamp>.2);await shot('pressing');await close();
   assert(!(await saved()).stamp);
   await use();await click('Unroll the directory');await tick(18);
-  await click('1 · Rose Bridge');await click('2 · Confidence Salon');
+  await click('1 · Rose Bridge');await click('15 · Confidence Salon');
   await page.getByRole('button',{name:'Stamp destination',exact:true}).press('Enter');await tick(9);
   await shot('waxMap');await tick(12);assert.equal((await saved()).stamp,'salon');
   assert.deepEqual((await pose()).where,before);await shot('markedMap');

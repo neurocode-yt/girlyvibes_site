@@ -1,3 +1,6 @@
+import {cameraReach} from './clearance.mjs';
+import {vanity,alcove,guardSuite} from './suite-plan.mjs';
+import {guardDestinations,gallerySpots,guardFurnishings} from './floorplan.mjs';
 import {gateSpot} from './gate-plan.mjs';
 import {crib,guardNursery} from './nursery-plan.mjs';
 import {festiveSpots,festiveWalls} from './festive-plan.mjs';
@@ -28,6 +31,8 @@ export const levels = [
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export const lift = { x: 15.2, z: -8.5, stop: -5.45 };
 export const spots = {
+  ...gallerySpots,
+  vanity,alcove,
   gate:gateSpot,nursery:crib,...festiveSpots,...outings,...creativeSpots,...winterSpots,grotto:grottoSpot,swing,pantry,...secretSpots,...salonSpots,...stations,...tables,archive:archiveSpot,library:[0,-15.9,-15.96],
   clock:clockSpot,sundial:dialSpot,
   bridge:[3,0,23.9], lanterns:[3,-11.7,26.54],
@@ -96,6 +101,14 @@ export function makePlan(connected=false) {
     block(side*17.85,18.02,4.68,4.82,-1,16);
     block(side*4.8,34,.6,.6,-1,4);
   }
+  // The leaves park against the façade. Reserve their two shallow
+  // returns, leaving the full crossway to the west ramp unobstructed.
+  for(const f of [0,2])for(const side of [-1,1]){
+    block(side*3.47,17.23,1.65,.71,f*rise,4.3);
+    block(side*4.94,17.48,1.51,.85,f*rise,4.3);
+  }
+  guardDestinations(block,rise);
+  guardSuite(block,rise);
   guardNursery(block,rise);
   protectOutings(block,rise);
   guardWinter(block,rise);
@@ -109,7 +122,9 @@ export function makePlan(connected=false) {
   if(connected){
     for(const side of [-1,1])block(side*13.725,37,20.55,.3,-1,1.3);
   }else block(0,37,48,.3,-1,1.3);
-  return {walls,block,connected,ball:festiveWalls(block,rise),passage:guardPassage(block,rise)};
+  const ball=festiveWalls(block,rise),passage=guardPassage(block,rise);
+  guardFurnishings(block,rise);
+  return {walls,block,connected,ball,passage};
 }
 export function ground(x,z) {
   if (z <= 19.2 && x>=-8.8 && x<=3.6) return 0;
@@ -183,28 +198,6 @@ export function createWalker(plan) {
     p.z=clamp(z,f===0||f===-1?-23:-16.42,f===0?(plan.connected?37.6:36.45):f===2?20.92:f===3?28.3:16.42);
     p.y=f===0&&p.z>17?ground(p.x,p.z):f*rise;
   }
-  // A swept camera arm cannot pass through the wall behind the player.
-  function boom(p,dx,dy,dz) {
-    let reach=1;
-    for (const w of plan.walls) {
-      if (!w.camera) continue;
-      // Recess the arm an extra half metre for sills and the deep window trim.
-      const pad=w.w>=12||w.d>=12?.58:.1;
-      let near=0,far=1;
-      for (const [origin,v,min,max] of [
-        [p.x,dx,w.x-w.w/2-pad,w.x+w.w/2+pad],
-        [p.y+1.51,dy,w.y-.07,w.y+w.h+.07],
-        [p.z,dz,w.z-w.d/2-pad,w.z+w.d/2+pad],
-      ]) {
-        if (Math.abs(v)<1e-6) {if(origin<min||origin>max) far=-1;}
-        else {
-          const a=(min-origin)/v,b=(max-origin)/v;
-          near=Math.max(near,Math.min(a,b));far=Math.min(far,Math.max(a,b));
-        }
-      }
-      if (near<far) reach=Math.min(reach,Math.max(0,near-.03));
-    }
-    return reach;
-  }
+  const boom=(p,dx,dy,dz,open)=>cameraReach(plan,p,dx,dy,dz,open);
   return { body, travel, boom };
 }

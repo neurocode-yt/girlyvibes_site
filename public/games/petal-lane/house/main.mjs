@@ -1,3 +1,4 @@
+import {followCamera} from './clearance.mjs';
 import {houseLifecycle} from './house-lifecycle.mjs';
 import {cinemaPose} from './lantern-theatre.mjs';
 import {slateClick} from './creative.mjs';
@@ -68,7 +69,8 @@ for(const i of [-1,0,1]){
 }
 ribbon.position.set(0,rise*3+6.8,-16.86);
 
-let eye=false,arm=1,time=0,open=0,petUntil=0,last=0;
+const follow=followCamera();
+let eye=false,time=0,open=0,petUntil=0,last=0;
 let pad=null,drag=null,horizontal=0,forward=0;
 const pressed=link?.input.keys??new Set();
 function release(){
@@ -87,7 +89,7 @@ const ui=journal(p,book,car,{
   get rain(){return ValleyClock.condition(sky)==='rain'},
   clap:slateClick(link?.state??saved),
   clipSpacing:()=>home.rooms.creative.loft.spacing(camera),
-  touchRoom:(e,a,id)=>(id==='gate'?home.rooms.gate.hits:id==='nursery'?home.rooms.nursery.hits:home.rooms.festive.hits[id]??home.rooms.outings.hits[id]??home.rooms.creative.hits[id]??home.rooms.winter.taps).touch(camera,e,a),
+  touchRoom:(e,a,id)=>(id==='vanity'||id==='alcove'?home.rooms.decor.hits:id==='gate'?home.rooms.gate.hits:id==='nursery'?home.rooms.nursery.hits:home.rooms.festive.hits[id]??home.rooms.outings.hits[id]??home.rooms.creative.hits[id]??home.rooms.winter.taps).touch(camera,e,a),
   get cloudy(){return indoorWeather(ValleyClock.condition(sky))},
   touchMap:(e,v)=>home.rooms.directory.touch(camera,e,v),
   touchGlass:e=>home.rooms.grotto.touch(camera,e),
@@ -111,20 +113,27 @@ const ui=journal(p,book,car,{
   flash,positionTray:(draft,e)=>positionTray(camera,scene.position,draft,e),
 },plan,root);
 function toggle(){
-  if(car.active)return;
-  eye=!eye;
+  if(car.active||ui.step)return;
+  eye=!eye;follow.reset();
   $('eyes').setAttribute('aria-pressed',eye);
 }
 $('eyes').onclick=toggle;
-$('center').onclick=()=>{if(!car.active){p.yaw=avatar.facing-pi;p.pitch=.04}};
+function recenter(){
+  if(car.active||ui.step)return;
+  drag=null;p.yaw=avatar.facing-pi;p.pitch=.04;follow.reset();
+}
+$('center').onclick=recenter;
+$('center').setAttribute('aria-keyshortcuts','F');
+$('eyes').setAttribute('aria-keyshortcuts','C');
 const keys=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',
-  'KeyQ','KeyR','KeyE','KeyC','ShiftLeft','ShiftRight','PageUp','PageDown'];
+  'KeyQ','KeyR','KeyE','KeyC','KeyF','ShiftLeft','ShiftRight','PageUp','PageDown'];
 addEventListener('keydown',e=>{
   if(life.blocked()||link&&!link.state.inHouse)return;
   if(e.altKey||e.ctrlKey||e.metaKey||ui.step||car.active||!keys.includes(e.code))return;
   e.preventDefault();
   if(!e.repeat&&e.code==='KeyE')ui.interact();
   else if(!e.repeat&&e.code==='KeyC')toggle();
+  else if(!e.repeat&&e.code==='KeyF')recenter();
   else pressed.add(e.code);
 });
 addEventListener('keyup',e=>pressed.delete(e.code));
@@ -210,10 +219,21 @@ function move(dt) {
     avatar.facing+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-14*dt));
   }
 }
+function walkingLens(lens=camera){
+  if(lens.view?.enabled)lens.clearViewOffset();
+  lens.zoom=1; lens.rotation.order='YXZ';
+  lens.aspect=innerWidth/innerHeight;
+  lens.fov=lens.aspect<.85?77:lens.aspect<1.3?65:60;
+  lens.updateProjectionMatrix();
+}
+function walkView(lens,controller,dt,eyes,still){
+  const pose=controller.sample(p,walker.boom,open,dt,eyes,still);
+  lens.position.set(pose.x,pose.y,pose.z);
+  lens.rotation.set(pose.pitch,p.yaw,0,'YXZ');
+  return pose.fp;
+}
 function resize(){
-  camera.aspect=innerWidth/innerHeight;
-  camera.fov=camera.aspect<.85?77:camera.aspect<1.3?65:60;
-  camera.updateProjectionMatrix();
+  walkingLens();
   if(link)return;
   const light=book.data.lightEffects;
   renderer.setPixelRatio(Math.min(devicePixelRatio,light?1:1.65,Math.sqrt((light?820000:1920000)/(innerWidth*innerHeight))));
@@ -221,14 +241,21 @@ function resize(){
 }
 // Resize and render on the same frame. Updating the WebGL drawing buffer
 // between frames clears it, particularly during a phone rotation.
-let lastQuality,viewWidth=0,viewHeight=0,pixelRatio=0,stairTilt=0;
+let lastQuality,viewWidth=0,viewHeight=0,pixelRatio=0,lastPage=null;
 let frameBounds;
 function indoorSky(){
   return (ui.step==='sight'||ui.step==='skyview')&&
     (ui.editor.indoor||indoorWeather(ValleyClock.condition(sky)));
 }
 function view(dt) {
+  // A close-up may change the projection and view offset, even after the
+  // phone rotates. Restore the walking lens for every exit and page change.
+  if(lastPage!==ui.step){
+    lastPage=ui.step;
+    walkingLens();
+  }
   if(ui.editor.directory){home.rooms.directory.focus(camera,$('card'),ui.editor.directory);return true}
+  if(ui.editor.roomView?.decor){home.rooms.decor.focus(camera,$('card'),ui.editor.roomView);return true}
   if(ui.editor.roomView?.gate){home.rooms.gate.focus(camera,$('card'),ui.editor.roomView);return true}
   if(ui.editor.roomView?.nursery){home.rooms.nursery.focus(camera,$('card'),ui.editor.roomView);return true}
   if(ui.editor.roomView?.festive)return home.rooms.festive.focus(camera,$('card'),ui.step,ui.editor.roomView);
@@ -288,7 +315,7 @@ function view(dt) {
     roofCamera(camera,ui.step,$('card'),ui.editor);return true;
   }
   if(ui.step==='constellation'){constellationCamera(camera,$('card'));return true}
-  if(camera.view?.enabled){camera.clearViewOffset();resize()}
+  if(camera.view?.enabled)walkingLens();
   if(ui.step==='bed'){
     const [,x,z]=spots.bed;
     const portrait=innerWidth<=620&&innerHeight>480;
@@ -302,23 +329,7 @@ function view(dt) {
       rise+(innerWidth<=620&&innerHeight>480?.22:1.56),2);
     return true;
   }
-  // On the enclosed stair, look along the incline. Blend through turns
-  // and both landings without changing the player's stored look direction.
-  const aim=p.flight?.secret ? .421*Math.cos(p.yaw) : 0;
-  stairTilt=reduced.matches?aim:T.MathUtils.damp(stairTilt,aim,8,dt);
-  const pitch=clamp(p.pitch+stairTilt,-.87,.97);
-  const length=(p.flight?2.94:4.74)*Math.cos(pitch);
-  const dx=Math.sin(p.yaw)*length,dz=Math.cos(p.yaw)*length;
-  const behind=p.flight?Math.max(0,-dz*rise/9):p.floor===0&&p.z>17?-p.y:0;
-  const dy=clamp(1.03-4.4*Math.sin(pitch),behind-.91,2.68);
-  const reach=walker.boom(p,dx,dy,dz);
-  arm=Math.min(reach,T.MathUtils.damp(arm,reach,11,dt));
-  const fp=eye||car.active||length*arm<.93;
-  const scale=fp?0:arm;
-  camera.position.set(p.x+dx*scale,p.y+1.51+dy*scale,p.z+dz*scale);
-  const tilt=.122+.116*(1-T.MathUtils.smoothstep(arm,.36,.94));
-  camera.rotation.set(pitch-(fp?0:tilt),p.yaw,0,'YXZ');
-  return fp;
+  return walkView(camera,follow,dt,eye||car.active,reduced.matches);
 }
 function draw(now,frameTime) {
   if(life.blocked())return;
@@ -334,7 +345,8 @@ function draw(now,frameTime) {
     if(car.active){car.tick(dt);avatar.facing=0}
     else if(dt>0)move(dt);
   }
-  open=T.MathUtils.damp(open,Math.abs(p.x)<4.4&&Math.abs(p.z-17)<4.09&&(p.floor===0||p.floor===2)?1:0,6,dt);
+  const nearDoors=Math.abs(p.x)<7.94&&Math.abs(p.z-17)<5.42&&(p.floor===0||p.floor===2);
+  plan.open=open=reduced.matches?Number(nearDoors):T.MathUtils.damp(open,Number(nearDoors),8,dt);
   const state=book.data;
   const hall=ui.step==='hallPreview';
   const previewHour=hall?timeForPreview(ui.step,state.roof.clock,sky):null;
@@ -361,9 +373,10 @@ function draw(now,frameTime) {
   home.rooms.projector.update(state,p,ui.step,indoorSky());
   home.rooms.constellation.update(state);
   const roomView=ui.editor.roomView;
+  home.rooms.decor.update(state,roomView?.decor?roomView:null,dt,reduced.matches);
   home.rooms.outings.update(state,viewer,roomView?.outing?roomView:null,ui.step,dt,reduced.matches);
   if(home.rooms.creative.update(renderer,state,viewer,roomView,ui.step,dt,reduced.matches)){ui.save();ui.refresh()}
-  if(home.rooms.winter.update(state.winter,roomView?.gate||roomView?.nursery||roomView?.festive||roomView?.creative||roomView?.outing?null:roomView,dt,reduced.matches,ValleyClock.condition(sky)==='rain',day,viewer))ui.refresh();
+  if(home.rooms.winter.update(state.winter,roomView?.decor||roomView?.gate||roomView?.nursery||roomView?.festive||roomView?.creative||roomView?.outing?null:roomView,dt,reduced.matches,ValleyClock.condition(sky)==='rain',day,viewer))ui.refresh();
   if(home.rooms.archive.update(dt,ui.step==='archive'?ui.editor.archive:null,state,reduced.matches))ui.refresh();
   const fountain=ui.step==='fountain'?ui.editor.court:null;
   if(home.rooms.court.update(state,dt,fountain,reduced.matches,p,time,state.lightEffects))ui.refresh();
@@ -394,7 +407,7 @@ function draw(now,frameTime) {
   const firstPerson=view(dt);
   $('hud').classList.toggle('reading',!!ui.step);
   Object.assign(avatar,{x:p.x,y:p.y,z:p.z,ground:p.y,time,firstPerson});
-  home.rooms.service.update(state.items,p,avatar,camera,ui.step,ui.draft,state.dish,batch,state.pantry.linen);
+  home.rooms.service.update(state.items,p,avatar,camera,ui.step,ui.draft,state.dish,batch,state.pantry.linen,car.active);
   home.rooms.post.carry(p,avatar,camera,ui.step,state.post);
   home.rooms.projector.carry(state.grotto,p,avatar,camera,ui.step);
   const seated=ui.step==='sit',inChair=ui.step==='talks'&&roomView.seated&&!roomView.detail;
@@ -424,7 +437,7 @@ if(link){
   return {
     p,draw,
     enter(s,pet,parked){
-      time=s.time;eye=s.firstPerson;arm=1;drag=null;
+      time=s.time;eye=s.firstPerson;follow.reset();drag=null;
       sensitivity=s.sensitivity/100;
       Object.assign(avatar,{style:s.style,facing:s.facing,gait:s.gait,stride:s.stride,speed:s.speed});
       if(pet.name){

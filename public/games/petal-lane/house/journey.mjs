@@ -1,3 +1,4 @@
+import {gallerySpots} from './floorplan.mjs';
 import {atGate} from './gate-plan.mjs';
 import {nearCrib} from './nursery-plan.mjs';
 import {festiveSpots,byFestive} from './festive-plan.mjs';
@@ -46,6 +47,9 @@ export function near(p) {
   if(p.floor===3&&roofActivity(p.x,p.z))return roofActivity(p.x,p.z);
   let best='',distance=Infinity;
   for(const [id,[f,x,z]] of Object.entries(spots)){
+    if(Object.hasOwn(gallerySpots,id))continue;
+    if(id==='vanity'&&(p.z<.1||Math.abs(p.x-x)>1.89))continue;
+    if(id==='alcove'&&p.z>16.6)continue;
     if(Object.hasOwn(festiveSpots,id)){if(byFestive(p,id))return id;continue}
     if(Object.hasOwn(outings,id)){if(reach(p,id))return id;continue}
     if(id==='gate'||id==='nursery'||id==='grotto'||id==='garden'||id==='bridge'||id==='lanterns'||id==='guest'&&p.withKitten)continue;

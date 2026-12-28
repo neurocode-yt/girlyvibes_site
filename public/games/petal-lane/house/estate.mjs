@@ -1,3 +1,7 @@
+import {doorAngle} from './clearance.mjs';
+import {pots,spires} from './floorplan.mjs';
+import {suiteFurniture} from './suite.mjs';
+import {signRooms} from './wayfinding.mjs';
 import {roseGate} from './gate.mjs';
 import {nursery} from './nursery.mjs';
 import {festiveRooms} from './festive.mjs';
@@ -264,22 +268,20 @@ export function estate(scene,plan) {
     });
   }
   for (const side of [-1,1]) {
-    for(const x of [3.88,8.92]) {
+    for(const x of pots) {
       shade(side*x,0,7.8,2.32,2.12);
       bouquet(side*x,0,7.8,x===3.88?1:1.21);
-      plan.block(side*x,7.8,1.19,1.09,0,1.3,false);
     }
     bouquet(side*9,rise,-3.35,1.03);
     for(const z of [-11,1,13]) {
       bouquet(side*9.45,0,z,.92);shade(side*9.45,0,z,1.85,1.75);
     }
     // Four spires outside the protected rooftop path.
-    for(const z of [15.3,-15.3]) {
+    for(const z of spires) {
       const x=side*25.46;
       post(x,15.3,z,1.86,1.78,shell);post(x,16.23,z,2,.27,cream);
       cone(x,18.48,z,2.32,4.54,roof);
       post(x,20.95,z,.063,.96,brass);ball(x,21.37,z,.172,.22,.172,gold);
-      plan.block(x,z,3.56,3.56,14.4,3);
     }
   }
   inGroup(exterior,()=>{
@@ -416,6 +418,8 @@ export function estate(scene,plan) {
   rooms.nursery=nursery(kit,interiors[3],rise);
   rooms.festive=festiveRooms(kit,interiors,rise,plan);
   rooms.outings=outingsRooms(kit,interiors[0],rise);
+  rooms.decor=suiteFurniture(kit,interiors[3],rise);
+  rooms.signs=signRooms(kit,floors,rise);
   kit.finish();
   return {cab, doors, gates, petals, rooms, roofWalk, update(p,time,open,mask,day,selected=-1,previewHour=null){
     setting.visible=selected>=0;
@@ -435,7 +439,7 @@ export function estate(scene,plan) {
     }
     for(const {g,s} of stairGroups)g.visible=s.central?p.y<=rise:
       s.level>=low-1&&s.level<=high;
-    for(const {pivot,side,level} of doors)pivot.rotation.y=level===p.floor?side*open*1.5:0;
+    for(const {pivot,side,level} of doors)pivot.rotation.y=level===p.floor?side*open*doorAngle:0;
     if(tex.paintRose(mask)){
       petals.forEach((m,i)=>{
         const lit=mask&(1<<i),c=themes[i][2];

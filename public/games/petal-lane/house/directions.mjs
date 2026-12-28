@@ -11,7 +11,7 @@ const unit=.4,cols=121,rows=151;
 const px=i=>(i%cols-60)*unit, pz=i=>(Math.floor(i/cols)-58)*unit;
 const index=(x,z)=>Math.round(x/unit)+60+(58+Math.round(z/unit))*cols;
 const steps=[1,-1,-cols,cols,cols+1,cols-1,-cols+1,-cols-1];
-function map(plan,f,x,z){
+export function routeField(plan,f,x,z,preview=3){
   const d=new Int16Array(rows*cols);d.fill(-1);
   const walls=plan.walls.filter(w=>f*rise>=w.y-.06&&f*rise<w.y+w.h-.01);
   const stairs=flights.concat(secretFlight).filter(s=>f===s.level||s.level+1===f);
@@ -52,7 +52,7 @@ function map(plan,f,x,z){
         if(v<dist){dist=v;at=n}
       }
     }
-    for(let j=0;j<3&&d[at]>1;j++){
+    for(let j=0;j<preview&&d[at]>1;j++){
       let next=at,best=Infinity;
       for(const s of steps){
         const n=at+s;
@@ -89,7 +89,7 @@ export function directions(plan){
       if(p.floor===0&&z>=-11.41&&z<=-9)return [stairX,-12.31];
       if(p.floor===-1&&z>=0&&z<=2.41)return [stairX,3.21];
     }
-    let goal=[x,z+({gate:0,nursery:3,talks:1.75,studio:-1.64,loft:2.24,poster:2.41,winter:2.32,sill:-1.93,grotto:-2.26,bed:3.18,musicBox:-2.27,storyShelf:-1.34,vaultShelf:1.48,salon:2.38,pins:2.38,post:-2.2,mailbox:-2.2,archive:2.54,library:2.4,desk:1.54,school:2,suite:1.87,telescope:1.91,garden:0,bridge:0,lanterns:0,clock:2.29,sundial:2.64,guest:0,fountain:0,swing:2.1}[id]??1.65)];
+    let goal=[x,z+({alcove:-1.92,vanity:2.41,dream:0,calm:0,gate:0,nursery:3,talks:1.75,studio:-1.64,loft:2.24,poster:2.41,winter:2.32,sill:-1.93,grotto:-2.26,bed:3.18,musicBox:-2.27,storyShelf:-1.34,vaultShelf:1.48,salon:2.38,pins:2.38,post:-2.2,mailbox:-2.2,archive:2.54,library:2.4,desk:1.54,school:2,suite:1.87,telescope:1.91,garden:0,bridge:0,lanterns:0,clock:2.29,sundial:2.64,guest:0,fountain:0,swing:2.1}[id]??1.65)];
     if(Object.hasOwn(festiveSpots,id))goal=festiveGoal(id);
     if(Object.hasOwn(outings,id))goal=waypoint(id);
     if(id==='pantry')goal=[21.4,0];
@@ -100,7 +100,7 @@ export function directions(plan){
       goal=[sx,7.77];
     } else if(p.floor!==f)goal=[lift.x,lift.stop];
     const next=[p.floor,plan.passage.passable,plan.ball.passable,...goal].join('/');
-    if(key!==next){key=next;seek=map(plan,p.floor,...goal)}
+    if(key!==next){key=next;seek=routeField(plan,p.floor,...goal)}
     return seek(p);
   };
 }

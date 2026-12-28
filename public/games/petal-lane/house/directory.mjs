@@ -1,6 +1,6 @@
 import {ink} from './atelier.mjs';
 import {spots} from './layout.mjs';
-import {directoryRows,advanceMap} from './directory-plan.mjs';
+import {directory,directoryRows,advanceMap} from './directory-plan.mjs';
 import {floorPaper,paperW,paperH,pinXY,petalXY,tabXY} from './directory-paper.mjs';
 import {petalMask} from './petals.mjs';
 import {frameCamera} from './pavilion.mjs';
@@ -23,7 +23,7 @@ export function hallDirectory(kit,parent,letter){
     return m;
   }
   const levels=Array.from({length:5},(_,i)=>target('level'+i,53));
-  const choices=Array.from({length:7},(_,i)=>target('stop'+i,41));
+  const choices=Array.from({length:Math.max(...directory.map(rows=>rows.length))},(_,i)=>target('stop'+i,41));
   const gems=Array.from({length:8},(_,i)=>target('petal'+i,68));
   function at(m,xy){const [x,z]=local(xy);m.position.set(x,.006,z)}
   levels.forEach((m,i)=>at(m,tabXY(i)));gems.forEach((m,i)=>at(m,petalXY(i)));

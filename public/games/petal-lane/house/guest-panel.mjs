@@ -92,7 +92,7 @@ export function guestPanel({book,step,editor,tr,h,grid,button,primary,line,expla
       hall:['Light the lamp, clear the stamp and tidy the flower table.','أضيئي المصباح وامسحي الختم ورتّبي طاولة الورد.'],
       kitchen:['Close the window and tidy the island. If the tray is here, restore its pancakes and lilac napkin.','أغلقي النافذة ورتّبي الطاولة. إذا كانت الصينية هنا، سيعود البان كيك والمنديل الليلكي.'],
       school:['Light the lamp, zip the case and remove the reminder.','أضيئي المصباح وأغلقي المقلمة وامسحي التذكير.'],
-      suite:['Restore the blush quilt, switch the lights back on and tidy the table. Any sticker on the journal goes into your pocket.','أعيدي اللحاف الوردي وأضيئي المصابيح ورتّبي الطاولة. يعود ملصق الدفتر إلى جيبك.'],
+      suite:['Restore the blush quilt, wall color, furniture and lights. Tidy the table and keep earned souvenirs. Any sticker on the journal goes into your pocket.','أعيدي اللحاف الوردي ولون الجدار والأثاث والإضاءة ورتّبي الطاولة. تبقى الذكريات. يعود ملصق الدفتر إلى جيبك.'],
       court:['Restart the fountain, wheel and boat. Keep any stars you found.','أعيدي تشغيل النافورة واضبطي العجلة والقارب. ستبقى النجمات التي وجدتها.'],
       pavilion:['Open the awning and tidy the table.','افتحي المظلّة ورتّبي الطاولة.'],
     };

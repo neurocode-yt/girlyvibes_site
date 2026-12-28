@@ -1,3 +1,4 @@
+import {suiteSave} from './suite-plan.mjs';
 import {gateSave} from './gate-plan.mjs';
 import {restoreStamp} from './directory-plan.mjs';
 import {nurserySave} from './nursery-plan.mjs';
@@ -27,6 +28,7 @@ function profile(saved={}){
   const passage=restorePassage(saved.passage,archive.filed);
   return {
     lightEffects:saved.lightEffects===true,
+    decor:suiteSave(saved.decor),
     gate:gateSave(saved.gate),nursery:nurserySave(saved.nursery),
     fitting:fittingSave(saved.fitting),
     ball:ballSave(saved.ball),recipe:recipeId(saved.recipe),
@@ -94,7 +96,7 @@ function tidy(data,id){
   if(id==='pavilion')data.awning=true;
   if(id==='school')data.study={...restoreStudy(),sticker:data.study.sticker};
   if(id==='suite'){
-    data.bedding=0;data.constellationOn=true;data.grotto.dim=false;
+    data.decor=suiteSave();data.bedding=0;data.constellationOn=true;data.grotto.dim=false;
     if(data.study.sticker==='suite')data.study.sticker='pocket';
   }
 }
