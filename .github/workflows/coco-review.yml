@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 88a299e623f837a8373fe0be2a4bb22b786c385a
+          ref: ea9dc67f4701958bb343211ba998e806f3bc0cce
           persist-credentials: false
           sparse-checkout: |
             public/games/petal-lane
@@ -33,12 +33,12 @@ jobs:
           server=$!
           trap 'kill "$server"' EXIT
           status=0
-          for mode in recovery salon gate nursery directory; do
+          for mode in rain rainFP connected landings; do
             echo "Starting $mode"
             export HOUSE_PICTURES=test-results/$mode
             file=chromium
             case "$mode" in
-              connected|rain) file=connected ;;
+              connected|rain|rainFP) file=connected ;;
             esac
             node "scripts/check_maryam_$file.mjs" "--$mode" || status=1
           done
@@ -46,7 +46,7 @@ jobs:
       - name: Inspect selected gameplay frames
         if: always()
         run: |
-          for frame in recovery/mirror224 recovery/lost recovery/restored recovery/retry recovery/lighter nursery/guest-cot gate/lanternsAR directory/mapAR; do
+          for frame in rain/bridge rain/wall rain/home rain/backOutside rainFP/tray rainFP/bridge rainFP/backOutside; do
             path="test-results/$frame.jpg"
             if test -s "$path"; then
               echo "Frame $frame"
