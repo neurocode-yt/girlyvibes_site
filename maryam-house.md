@@ -66,7 +66,7 @@ Pack a schoolbag, make a film with Maryam or climb to the observatory. Open the 
 
 **First playable preview · 27 December 2026** · [Start in the hall](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/) · [Start by the fountain](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court) · [ابدئي بالعربية](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?lang=ar) · [Source](https://github.com/neurocode-yt/girlyvibes_site/tree/codex/maryam-house/public/games/petal-lane/house/) · [Acceptance walk](#roomplan-23)
 
-**103 of 138 checklist items verified** through [Maryam’s visits, the valley clock and the cooking game](https://github.com/neurocode-yt/girlyvibes_site/commit/7bf8f2c8a31540fa69a9d8b204aa928dafee9ebe). All 30 destinations have walkable entrances. Dream Atelier and Calm Room have signed bays, with their activities reserved for the current contributor. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
+**105 of 138 checklist items verified** through [Keyboard controls, phone layouts and dialog returns](https://github.com/neurocode-yt/girlyvibes_site/commit/6f3be0bebd0134836766b5396fbd886d00c7c5fc). All 30 destinations have walkable entrances. Dream Atelier and Calm Room have signed bays, with their activities reserved for the current contributor. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
 
 ### Walk in from Petal Lane
 
@@ -331,12 +331,10 @@ The Chromium walks `--landings` and `--passage` cover both directions on all ten
 
 ### Where to pick up
 
-**Next shared milestone** — The entrance, camera, reward, suite, host, clock and service arch passes are complete. Start with M10 and Q05. Then consider P04, P02 and Q08. Leave G02, R17a–b and R18a–b with their contributor. Confirm status against the current branch before claiming any work.
+**Next shared milestone** — M10 and Q05 passed. P04, P02 and Q08 remain in progress on the working branch. Leave G02, R17a–b and R18a–b with their contributor. Check the latest branch and log before taking an ID.
 
 | Work to claim | Starting files | Acceptance check |
 | --- | --- | --- |
-| M10 · Controls and layout | House `journal.mjs`, styles and controls | Check keyboard navigation and safe areas at narrow and wide sizes in both languages. |
-| Q05 · Modal exits | House journal, room panels and Chromium walks | Exercise the close, cancel, confirm, focus return and reduced motion paths for every panel. |
 | P04 · Weather | Estate, windows, terrace and valley weather | Respond to rain, cloud and snow. Keep all routes and activities usable. |
 | P02 · Surfaces | Estate materials, lighting and furniture | Check oak, glass, stone, velvet, silk and brass in daylight and lamplight. |
 | Q08 · Valley regression | Petal Lane entry, street, river, bike, pet and shops | Run the linked round trip and the older activities with existing saves. Check scene, loop and input ownership on exit. |
@@ -358,6 +356,8 @@ The Chromium walks `--landings` and `--passage` cover both directions on all ten
 - Chromium survey of the original generated town on 27 Dec 2026. `Town.canStand` passed with 1 m radius every metre at X −86, −84, −82 and −80. At X −88 a trunk blocks Z −245 to −247. Three trees at (−93.55, −266.28), (−75.15, −266.02) and (−67.53, −272.46) occupy the court. Reserve it before planting and move the northern backdrop hills behind the rear terrace. Keep the rotunda (−60, −236) clear. Coins 394 and 395 flank the fork.
 
 ### Verified and still open
+
+- 28 Dec 2026 · [6f3be0be](https://github.com/neurocode-yt/girlyvibes_site/commit/6f3be0bebd0134836766b5396fbd886d00c7c5fc) · [Controls and room walks](https://github.com/neurocode-yt/girlyvibes_site/actions/runs/52298942695) tested 86 sheets at six sizes from 320 × 640 to 1366 × 768. The checks open the sheets individually and use 516 closes or cancels. Keyboard and touch walks also check actual entry, nested confirmations, Tab wrapping, focus restoration, smaller motion settings and both writing directions. The [full site cooking checks](https://github.com/neurocode-yt/girlyvibes_site/actions/runs/52299909384) passed in standalone and linked play after switching the test host to the built site. Mobile sizes are emulated. P07 still needs real devices.
 
 - 28 Dec 2026 · Through `7bf8f2c8`, 32 house Node scripts and four valley Node scripts passed. Across the two development passes, 32 Chromium walkthroughs produced 397 captured views. These were local software WebGL runs with checkpoint renders and emulated mobile and tablet dimensions. No physical Android or iOS benchmarks were collected. Vercel marked the working build ready. The hall and Arabic lighter page, stylesheet and twelve deployed modules matched the tested files byte for byte.
 - `--host` checked all three stops, the desk bell, note, skip, the H key, Arabic touch, reduced motion, the held clock and activity return. The portrait camera now looks down the studio aisle. `verify_maryam_day.mjs` checked 28,800 intervals against the walker and collision plan, including four stair traversals. `--day` checked morning shutters, the changing floor projection, rain attenuation, amber evening lights and the roof after dark.
@@ -398,10 +398,6 @@ The Chromium walks `--landings` and `--passage` cover both directions on all ten
 4. Check off only what you verified. Record the commit, what you tried, the outcome, any known gap and the next ID. Split an oversized item if only part is done. Leave the remaining work unchecked.
 5. Fetch current changes again before pushing. Merge other contributors’ checked items and notes. Never overwrite a branch that has moved. Keep this checklist in sync with the working branch at each handoff. A new chat needs GitHub access and the branch name to continue.
 6. Keep prototypes in preview until the public route passes the release checks. The existing design below defines the finished experience. No unreviewed episode cards or unfinished doors in the public game.
-
-### Copy into the next chat
-
-> Continue Maryam’s House for Girly Vibes in neurocode-yt/girlyvibes_site. Check GitHub and Vercel, fetch codex/maryam-house and main, read the latest maryam-house.md in full and compare the log with the current branch. The last verified gameplay commit was 7bf8f2c8a31540fa69a9d8b204aa928dafee9ebe with 103/138 checks. A11, A12, R23b, M02, G04, G01, P03 and R10b passed. Respect newer work and the G02, R17 and R18 claims. Claim free IDs in the activity log before editing. Start with M10, Q05, P04, P02 and Q08 if available. Build physical interactions under public/games/petal-lane/house/. Preserve all guest saves, the avatar, kitten, valley controls and existing activities. Keep R06b and the episode proposals unpublished until editorial review. Run all house Node checks and Chromium WebGL walks with screenshots, keyboard, touch, English, Arabic, desktop, phone, tablet, reduced motion, guest switching, reloads, navigation and collisions. Include recovery, lighter effects, rainy-night trips, --doors, --suite, --rewards, --day and --host. Use the full games site for --serve and the linked --rain --serve trip. Fix issues before checking items off. Re-fetch before pushing. Push tested gameplay only to codex/maryam-house, verify the Vercel preview, record what passed and what remains, then sync only maryam-house.md to main. Leave production gameplay unchanged pending approval and provide a continuation prompt.
 
 ### Activity log
 
@@ -466,6 +462,8 @@ The Chromium walks `--landings` and `--passage` cover both directions on all ten
 | 28 Dec 2026 | `codex/maryam-house` · Active claim · Service arch | R10b. Service arch and recipe sign, kitchen panel, house journal and movement, frame return and Chromium checks. Keep existing kitchen code and wallet in their own game. | Serve a dish, carry it through the arch and return from the existing cooking game with the same guest, hands, kitten and camera. |
 | 28 Dec 2026 | `codex/maryam-house` · [Host, day cycle and kitchen return](https://github.com/neurocode-yt/girlyvibes_site/commit/7bf8f2c8a31540fa69a9d8b204aa928dafee9ebe) | G01, P03 and R10b passed. Closes the host, lighting and service arch claims. Verified the daily walk, skippable dialogue, bell, clock lighting, café shutters, moving projection and kitchen return on foot and from the linked valley. | 103/138. The two passes covered 32 house and four valley Node checks, 32 Chromium walks and 397 captured views. Start with M10 and Q05. G02, R17 and R18 stay reserved. P07 needs physical devices. |
 | 28 Dec 2026 | `codex/maryam-house` · Active claim · Room controls, weather, materials and valley | M10, Q05, P04, P02 and Q08. House journal, layouts, weather, lighting, surface finishes and checks. Keep G02 and R17–18 with their contributor. | Check keyboard and touch, modal exits and focus, both languages, rain, clouds, snow, shelter, companion tracks, daylight and evening, and the original valley with saved progress. |
+| 28 Dec 2026 | `codex/maryam-house` · [M10 · Input and layout](https://github.com/neurocode-yt/girlyvibes_site/commit/6f3be0bebd0134836766b5396fbd886d00c7c5fc) | Added the M shortcut, restored focus on close and after redraw, kept close and language controls reachable, and allowed for phone safe areas in the journal and styles. Verified English and Arabic at six sizes. | Q05 |
+| 28 Dec 2026 | `codex/maryam-house` · [Q05 · Panel exits](https://github.com/neurocode-yt/girlyvibes_site/actions/runs/52298942695) | Added `check_maryam_access.mjs` and `--access`. The 516 exits passed. [Both recipe visits](https://github.com/neurocode-yt/girlyvibes_site/actions/runs/52299909384) passed using Escape, touch, an offline retry and return to the same guest. | P04 |
 
 ### A · Prove the walk
 
@@ -507,7 +505,7 @@ The Chromium walks `--landings` and `--passage` cover both directions on all ten
 - [x] M07. Persist a first local house save safely. Verify invalid or unavailable storage stays playable and other games’ keys remain unchanged.
 - [x] M08. Add multiple guest slots with picture icons, save migrations, one-room resets, deletion confirmation and a shared-device explanation.
 - [x] M09. Keep all prompts and activities in Arabic and English. Switch languages mid-task with correct reading order and no reset.
-- [ ] M10. Fit phone portrait, phone landscape, tablet and desktop. Verify legible labels, focus, large targets, safe areas and keyboard-only play.
+- [x] M10. Fit phone portrait, phone landscape, tablet and desktop. Verify legible labels, focus, large targets, safe areas and keyboard-only play.
 - [x] M11. Preserve the existing valley time and weather across the threshold, including held time, mute and sensitivity settings.
 - [x] M12. Recover safely from backgrounding, interrupted loading, lost graphics context and reloading on a moving lift.
 
@@ -626,7 +624,7 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 - [x] Q02. Walk from Petal Lane to the rooftop and back by a different route in both camera modes without teleporting or opening a separate game.
 - [x] Q03. Repeat in rain and at night, with a tray, a delayed pet and the camera against a wall. Verify safe reunion.
 - [x] Q04. Carry a sticker to the suite, reload, restore the avatar and pet and reset only that room.
-- [ ] Q05. Test bilingual text, keyboard, phone touch, portrait, landscape, tablet, desktop and a reduced-motion setting. Test all modal exits.
+- [x] Q05. Test bilingual text, keyboard, phone touch, portrait, landscape, tablet, desktop and a reduced-motion setting. Test all modal exits.
 - [ ] Q06. Give a new player three unprompted tasks. Find the kitten, take something upstairs and reach the telescope. Record where navigation fails.
 - [ ] Q07. Audit each room for two working exits where planned, working reachable controls, a discovery, an activity, a place to linger and a persistent change.
 - [ ] Q08. Check the old valley, bike, river, diving, pet care, shops, road, clock and saved progress after integration. Confirm no extra scene work on an ordinary startup.
