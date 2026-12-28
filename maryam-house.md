@@ -66,7 +66,7 @@ Pack a schoolbag, make a film with Maryam or climb to the observatory. Open the 
 
 **First playable preview · 27 December 2026** · [Start in the hall](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/) · [Start by the fountain](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court) · [ابدئي بالعربية](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?lang=ar) · [Source](https://github.com/neurocode-yt/girlyvibes_site/tree/codex/maryam-house/public/games/petal-lane/house/) · [Acceptance walk](#roomplan-23)
 
-**109 of 138 checklist items verified** through [Seasonal letters and the original valley regression](https://github.com/neurocode-yt/girlyvibes_site/commit/2358a0b21387b826dd9ad019559ac91d3ee7c79c). All 30 destinations have walkable entrances. Dream Atelier and Calm Room have signed bays, with their activities reserved for the current contributor. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
+**110 of 138 checklist items verified** through [House sound, hints and motion settings](https://github.com/neurocode-yt/girlyvibes_site/commit/032b864569fed3494916a72a26bc3737593c5f95). All 30 destinations have walkable entrances. Dream Atelier and Calm Room have signed bays, with their activities reserved for the current contributor. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
 
 ### Walk in from Petal Lane
 
@@ -341,13 +341,16 @@ Walk to **G · Invitation** left of the entrance. Choose **Seasonal letters**. P
 
 **رسائل الفصول** · من مكتب الدعوة اختاري فصلًا ثم «افتحي الرسالة» و«زيّني البهو». يمكنكِ إعادة الاحتفال أو إيقافه وإزالة الزينة.
 
+### Choose sound and motion
+
+Press **M** and open **Sound and motion**. Set the ambience to soft, full or off. Turn on spoken hints to hear printed directions with a local device voice. Text stays available when a matching voice is missing. The valley mute takes priority. The house follows your device’s reduced motion setting and can also reduce motion just for this guest.
+
 ### Where to pick up
 
-**Next shared milestone** — Q08 and G08 passed. The active work is sound and motion (P05) and the entrance silhouette (P01). Leave G02, R17a–b and R18a–b with their contributor. Check the latest branch and log before taking an ID.
+**Next shared milestone** — P05 is verified. The current pass is finishing the architecture and interactive crest under P01. Leave G02, R17a–b and R18a–b with their contributor. Check the latest branch and log before taking an ID.
 
 | Work to claim | Starting files | Acceptance check |
 | --- | --- | --- |
-| P05 · Sound and motion | House guide, local sound and guest settings | Verify material changes, window and door muffling, hints, reduced motion and linked exit. |
 | P01 · Exterior | Façade, garden gate and glazed conservatory | Compare the court view with the reference and verify the entrance crest works. |
 | R06b · Theatre episode | House `lantern-theatre.mjs`, `outings-panel.mjs` and reviewed catalog | Wait for editorial approval. Offer a synopsis, optional playback and a return to the same seat. |
 
@@ -367,6 +370,8 @@ Walk to **G · Invitation** left of the entrance. Choose **Seasonal letters**. P
 - Chromium survey of the original generated town on 27 Dec 2026. `Town.canStand` passed with 1 m radius every metre at X −86, −84, −82 and −80. At X −88 a trunk blocks Z −245 to −247. Three trees at (−93.55, −266.28), (−75.15, −266.02) and (−67.53, −272.46) occupy the court. Reserve it before planting and move the northern backdrop hills behind the rear terrace. Keep the rotunda (−60, −236) clear. Coins 394 and 395 flank the fork.
 
 ### Verified and still open
+
+- 28 Dec 2026 · [Sound, motion, room and rain checks](https://github.com/neurocode-yt/girlyvibes_site/actions/runs/52302913242) passed on the P05 code. Checked a running Chromium audio context, gain levels, changing filter frequency at the moving sash and entrance, saved controls and muted valley return. Voice dispatch used a local English fixture and a deliberately absent Arabic voice. Real device voices and the listening balance still need phone testing. The access pass now covers 88 sheets and 528 exits.
 
 - 28 Dec 2026 · [Seasonal celebrations and town retest](https://github.com/neurocode-yt/girlyvibes_site/actions/runs/52302166014) passed. `--seasons` checked all four letters, four animated decorations, natural ends, replay, a static Arabic phone view, removing the garland, guest switches and reloads. `--access` now covers 87 sheets and 522 exits. These are original in-game messages, independent of the channel review queue.
 - 28 Dec 2026 · [Ordinary valley check](https://github.com/neurocode-yt/girlyvibes_site/actions/runs/52301741536) passed twice including the seasonal run. The first route met the fountain at (0, 0). The corrected walk cycles up the market road and walks beside the fountain. The unflagged start and reload requested zero house modules, created no house controls or visit and kept all 775 pickups. The separate linked and rainy walks passed with the house enabled.
@@ -489,6 +494,7 @@ Walk to **G · Invitation** left of the entrance. Choose **Seasonal letters**. P
 | 28 Dec 2026 | `codex/maryam-house` · Active claim · P01 | Review the slate roof, dormers, masonry, glazing, turrets, flower boxes and interactive crest against the reference. | Verify the garden entrance in both languages |
 | 28 Dec 2026 | `codex/maryam-house` · [Q08 · Original valley](https://github.com/neurocode-yt/girlyvibes_site/commit/5a1d9cb3bb69fd7fd12935e16ce4795f5ef53542) | Added `scripts/check_maryam_valley.mjs`. Verified cycling, ten shopfronts and paths, dressing, kitten care and outfit purchase, held sky, river, front flip and retry, driving, return and reload with old saves. Ordinary startup kept the house out of the scene. | G08 |
 | 28 Dec 2026 | `codex/maryam-house` · [G08 · Letters and celebrations](https://github.com/neurocode-yt/girlyvibes_site/commit/2358a0b21387b826dd9ad019559ac91d3ee7c79c) | Added `season-letters.mjs` and `season-garland.mjs`. Four bilingual letters rotate locally. Guests can keep a garland, replay a display or remove it. Tested 200 weekly boundaries, 400 replays and three guest slots. No public messages or data collection. | P05 and P01 |
+| 28 Dec 2026 | `codex/maryam-house` · [P05 · Sound and motion](https://github.com/neurocode-yt/girlyvibes_site/commit/032b864569fed3494916a72a26bc3737593c5f95) | Added `soundscape.mjs` and guest controls for outdoor sounds, optional local speech and reduced motion. Checked footsteps on carpet, oak, stone and paving, separate door and sash filters, mute, save and reload. 36 house and four valley scripts passed. | P01 |
 
 ### A · Prove the walk
 
@@ -638,7 +644,7 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 - [x] P02. Give brass, glass, oak, limestone, silk and velvet distinct surfaces. Add contact shading, reflected color, warm sconces and restrained highlights.
 - [x] P03. Animate sunlight through the rose glass, evening lamps, morning shutters and nighttime roof lighting with the valley clock.
 - [x] P04. Respond to rain, cloud and snow with window beads, covered paths, exposed ledges and paw prints. Keep every activity available.
-- [ ] P05. Separate ambience, hints and motion settings. Change footsteps by material and muffle sound through closed windows and doors.
+- [x] P05. Separate ambience, hints and motion settings. Change footsteps by material and muffle sound through closed windows and doors.
 - [ ] P06. Batch repeated ornament and hide occluded interiors. Stream adjoining rooms before doors open. Verify no geometry pop through windows.
 - [ ] P07. Measure first load, frame time, draw calls, texture memory and long-session stability on actual Android and iOS hardware. Record device, settings and results.
 - [x] P08. Test the low-detail setting. Cut expensive reflections and particles first, retaining every meaningful interaction.
