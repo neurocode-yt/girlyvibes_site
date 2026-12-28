@@ -1,0 +1,63 @@
+name: Maryam House WebGL review
+on:
+  push:
+    branches: ['house/coco-checks-66443128']
+    paths: ['.github/workflows/coco-review.yml']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 1772ca0fa810979670b9f23d2dddbd89e66ae0e2
+          persist-credentials: false
+          sparse-checkout: |
+            public/games/petal-lane
+            scripts
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Prepare Chromium and run the house checks
+        run: |
+          npm install --prefix "$RUNNER_TEMP/check" --ignore-scripts --no-audit --no-fund playwright@1.56.1 three@0.184.0
+          ln -s "$RUNNER_TEMP/check/node_modules" node_modules
+          node_modules/.bin/playwright install chromium --only-shell
+          for f in scripts/verify_maryam_*.mjs; do node "$f"; done
+      - name: Walk the house with WebGL
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory public >"$RUNNER_TEMP/http.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          status=0
+          for mode in nursery directory landings creative; do
+            echo "Starting $mode"
+            export HOUSE_PICTURES=test-results/$mode
+            file=chromium
+            case "$mode" in
+              connected|recovery) file="$mode" ;;
+            esac
+            node "scripts/check_maryam_$file.mjs" "--$mode" || status=1
+          done
+          exit "$status"
+      - name: Inspect selected gameplay frames
+        if: always()
+        run: |
+          for frame in nursery/nursery nursery/two-kittens nursery/nurseryAR directory/groundMap directory/mapAR; do
+            path="test-results/$frame.jpg"
+            if test -s "$path"; then
+              echo "Frame $frame"
+              base64 -w 3000 "$path"
+              echo "End frame"
+            fi
+          done
+      - name: Keep the gameplay frames
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: maryam-house
+          path: test-results
+          retention-days: 14
