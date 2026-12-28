@@ -1,5 +1,6 @@
 // Start python3 -m http.server 4173 --bind 127.0.0.1 --directory public.
 // With Playwright and Chromium installed, run node scripts/check_maryam_chromium.mjs.
+// Pass --first-visit for a fresh save, the kitten, the tray upstairs and the telescope.
 // Pass --access to exercise the shared dialog shell and all exit controls.
 // Use --serve with a full-site server to check the existing cooking game.
 // Pass --day for the full light cycle, shutters and roof lamps.
@@ -124,7 +125,8 @@ try{
   const size=async(width,height)=>{await page.setViewportSize({width,height});await tick(2)};
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('petal-lane.maryam-house.v1')));
   // Simulate a returning visitor once. Never reseed saves on reload.
-  await page.addInitScript(()=>{
+  const firstVisit=process.argv.includes('--first-visit');
+  if(!firstVisit)await page.addInitScript(()=>{
     if(window.top!==window||sessionStorage.getItem('seeded'))return;
     sessionStorage.setItem('seeded','yes');
     localStorage.setItem('petal-lane.street.v1',JSON.stringify({style:{look:'mint',hat:'ears'}}));
@@ -134,9 +136,14 @@ try{
   await page.goto('http://127.0.0.1:4173/games/petal-lane/house/');await ready();
   const shared=()=>page.evaluate(()=>['petal-lane.street.v1','petal-lane.companion.v1'].map(k=>localStorage.getItem(k)));
   const original=await shared();
-  assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),1);
+  if(!firstVisit)assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),1);
   const ctx={page,tick,shot,walk,use,click,close,lift,size,ready,saved};
-  if(process.argv.includes('--access')){
+  if(firstVisit){
+    const {checkFirstVisit}=await import('./check_maryam_first_visit.mjs');
+    assert.deepEqual(original,[null,null]);
+    await checkFirstVisit(ctx);
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--access')){
     const {checkAccess}=await import('./check_maryam_access.mjs');
     await checkAccess(ctx);
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);

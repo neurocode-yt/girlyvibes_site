@@ -53,7 +53,14 @@
       loading.append(retry);
     }
     const slow=setTimeout(()=>offerRetry('Still loading… · لا يزال التحميل جاريًا…'),18000);
-    import('./main.mjs').then(module=>module.startHouse()).catch(error=>{
+    import('./main.mjs').then(async module=>{
+      let measure;
+      if(new URLSearchParams(location.search).get('measure')==='1'){
+        try{({measure}=await import('./device-check.mjs'))}
+        catch{console.warn('Device check unavailable · تعذّر فحص الجهاز')}
+      }
+      module.startHouse(null,measure);
+    }).catch(error=>{
       console.error(error);
       offerRetry(navigator.onLine?'Could not start 3D · تعذّر تشغيل اللعبة':'Reconnect and try again · تحقّقي من الاتصال ثم حاولي مجددًا');
     }).finally(()=>clearTimeout(slow));
