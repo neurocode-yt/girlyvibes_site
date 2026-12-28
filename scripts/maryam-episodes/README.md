@@ -1,0 +1,45 @@
+# Maryam’s House episode review
+
+All commands run from the repository root with Node 24. The game reads only the generated selection. Keep inventories and decisions outside the repository and the web root. The twelve proposed links are already in the public design. They carry no editorial approval.
+
+## Compare uploads
+
+Use the server’s existing YouTube Data API configuration. Only metadata is requested. The audit reads the channel’s complete uploads playlist and independently requests the newest page. It prints aggregate counts and fails on missing proposals, duplicate IDs, a count mismatch or disagreement between reads.
+
+```sh
+node scripts/maryam-episodes/sync.mjs --audit
+```
+
+For a private inventory, use a new file for every run. The commands below assume a private directory called `$HOME/maryam-review`.
+
+```sh
+node scripts/maryam-episodes/sync.mjs --full "$HOME/maryam-review/first.json"
+node scripts/maryam-episodes/sync.mjs --recent "$HOME/maryam-review/second.json" "$HOME/maryam-review/first.json"
+node scripts/maryam-episodes/sync.mjs --full "$HOME/maryam-review/third.json" "$HOME/maryam-review/second.json"
+```
+
+An incomplete response stops the scan. A refresh retains older IDs outside the newest page. A full scan marks absent IDs missing. Only explicit deletion is recorded as removed. Hidden, unlisted, unavailable and duplicate entries have no public link. Inventories carry no decisions, so a new upload cannot change a reviewer’s work.
+
+## Review a card
+
+Start with a private copy of `candidates.json`. Keep each source ID, title, duration and room number accurate. Further uploads use the same schema. A bilingual reviewer watches the entire episode before deciding. Keep private information and unsuitable topics out of the selection.
+
+- Use `unreviewed` or `pending` for outstanding work.
+- For a withheld episode set `reviewState` to `withheld`. Record `decision.reviewer`, `decision.date` in YYYY-MM-DD format and a private `decision.reason`.
+- For an approved episode set `reviewState` to `approved` and `availability` to `available` after checking the source. Record the reviewer, date and `decision.activityId`. Use an existing `house-` ID from the same room in `house-cards.mjs`.
+- Supply both labels and both `copy.en` and `copy.ar`. Each needs a short `focus`, exactly three `takeaways`, a matching optional `question` or null, and `captions` set to `checked`.
+- In `checks`, record each completed check as true. These fields are `viewed`, `audience`, `source`, `bilingual`, `activity`, `takeaways` and `question`. Check that the real object can be used without watching.
+
+## Check the selection
+
+Run a fresh full inventory before exporting. Inspect the counts for changed and unavailable records. Revisit changed source metadata with the reviewer. Export replaces only the generated local module. Review the diff before committing it. Publishing is a separate release decision.
+
+```sh
+node scripts/maryam-episodes/select.mjs --check "$HOME/maryam-review/decisions.json" "$HOME/maryam-review/third.json"
+node scripts/maryam-episodes/select.mjs --export "$HOME/maryam-review/decisions.json" "$HOME/maryam-review/third.json"
+node scripts/verify_maryam_review.mjs
+node scripts/verify_maryam_uploads.mjs
+node scripts/verify_maryam_reading.mjs
+```
+
+With the local site running on port 4173, run the Chromium checks with `--reading`, `--play` and `--links`. The last one uses temporary test cards and intercepts the new tab locally. Verify actual approved episodes separately. The house never needs the review queue or an API key.

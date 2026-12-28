@@ -11,8 +11,9 @@ export function outingsRooms(k,basement,rise){
     return (indoor(id)?theatre:cafe).focus(camera,panel,id,v);
   }
   function update(data,p,v,id,dt,still){
-    theatre.update(data.theatre,indoor(id)?v:null,dt,still);
+    const changed=theatre.update(data.theatre,indoor(id)?v:null,dt,still);
     cafe.update(data.cafe,p,indoor(id)?null:v,id,dt,still);
+    return changed;
   }
   return {hits,focus,update,carry:cafe.carry,theatre,cafe};
 }

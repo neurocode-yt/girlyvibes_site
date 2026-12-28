@@ -88,7 +88,7 @@ export function guestPanel({book,step,editor,tr,h,grid,button,primary,line,expla
       salon:['Light the lamps and clear the loose note. Pinned messages and Courage stay.','أضيئي المصابيح وامسحي الرسالة غير المثبّتة. تبقى الرسائل المثبّتة وبتلة الشجاعة.'],
       post:['Clear your unfinished card. Posted mail and replies stay in the mailbox.','امسحي البطاقة غير المكتملة. ستبقى الرسائل المرسلة والردود في صندوق البريد.'],
       archive:['Return the three letters and their seals. Keep the star discovery.','أعيدي الرسائل الثلاث وأختامها. ستبقى النجمات التي اكتشفتِها.'],
-      library:['Take the pressed flowers out of these three books.','أزيلي الزهور المجفّفة من القصص الثلاث.'],
+      library:['Remove the pressed flowers and all your card bookmarks.','أزيلي الزهور المجفّفة من الكتب وكلّ علامات البطاقات.'],
       hall:['Light the lamp, clear the stamp and tidy the flower table.','أضيئي المصباح وامسحي الختم ورتّبي طاولة الورد.'],
       kitchen:['Close the window and tidy the island. If the tray is here, restore its pancakes and lilac napkin.','أغلقي النافذة ورتّبي الطاولة. إذا كانت الصينية هنا، سيعود البان كيك والمنديل الليلكي.'],
       school:['Light the lamp, zip the case and remove the reminder.','أضيئي المصباح وأغلقي المقلمة وامسحي التذكير.'],

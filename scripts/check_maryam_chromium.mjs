@@ -1,5 +1,7 @@
 // Start python3 -m http.server 4173 --bind 127.0.0.1 --directory public.
 // With Playwright and Chromium installed, run node scripts/check_maryam_chromium.mjs.
+// Pass --play for the swallow or --links for isolated screening fixtures.
+// Pass --reading for the library card drawer, search, bookmarks and object trails.
 // Pass --access to exercise the shared dialog shell and all exit controls.
 // Use --serve with a full-site server to check the existing cooking game.
 // Pass --day for the full light cycle, shutters and roof lamps.
@@ -41,6 +43,7 @@ try{
   page.on('pageerror',e=>{console.error(e.message);errors.push(e.message)});
   page.on('console',e=>{if(e.type()==='error'){console.error(e.text().slice(0,180));if(/WebGLProgram|Shader Error|GL_INVALID/.test(e.text()))errors.push(e.text().slice(0,180))}});
   page.setDefaultTimeout(30000);
+  const links=process.argv.includes('--links')?await (await import('./check_maryam_screening.mjs')).mockLinks(page):null;
   if(process.argv.includes('--access')){
     const {installPanelChecks}=await import('./check_maryam_access.mjs');
     await installPanelChecks(page);
@@ -136,7 +139,15 @@ try{
   const original=await shared();
   assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),1);
   const ctx={page,tick,shot,walk,use,click,close,lift,size,ready,saved};
-  if(process.argv.includes('--access')){
+  if(links||process.argv.includes('--play')){
+    const {checkScreening}=await import('./check_maryam_screening.mjs');
+    await checkScreening(ctx,links);
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--reading')){
+    const {checkReading}=await import('./check_maryam_reading.mjs');
+    await checkReading(ctx);
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--access')){
     const {checkAccess}=await import('./check_maryam_access.mjs');
     await checkAccess(ctx);
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);

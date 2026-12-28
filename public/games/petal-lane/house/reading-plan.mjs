@@ -1,0 +1,53 @@
+import {byRoom} from './floorplan.mjs';
+import {themes} from './petals.mjs';
+import {activities} from './house-cards.mjs';
+import {published} from './published-episodes.mjs';
+
+export const collection=[...published,...activities];
+// The guide can offer three local choices without a trip back to the desk.
+const roomCards=new Map();
+for(const c of collection){
+  if(!roomCards.has(c.room))roomCards.set(c.room,[]);
+  const list=roomCards.get(c.room);
+  if(list.length<3)list.push(c);
+}
+export const featured=room=>roomCards.get(room)||[];
+const ids=new Set(collection.map(c=>c.id));
+export const bookmarks=raw=>Array.isArray(raw)?[...new Set(raw.filter(id=>ids.has(id)))]:[];
+export const newDrawer=()=>({room:'',theme:'',length:'',query:'',saved:false,offset:0,selected:null});
+export const videoLink=card=>card?.watch===true&&/^video-[a-zA-Z0-9_-]{11}$/.test(card.id)
+  ?'https://www.youtube.com/watch?v='+card.id.slice(6):null;
+export function runtime(c,lang){
+  if(c.original){
+    const pad=n=>String(n).padStart(2,'0');
+    const minutes=Math.floor(c.seconds/60);
+    return (minutes>=60?Math.floor(minutes/60)+':'+pad(minutes%60):minutes)+':'+pad(c.seconds%60);
+  }
+  return lang==='ar'?['','نحو دقيقة','نحو دقيقتين','نحو ٣ دقائق'][c.seconds/60]:'~'+c.seconds/60+' min';
+}
+// Match either language even when a card is being read in the other one.
+// Ignore vowel marks, tatweel, case and Latin accents when searching.
+const fold=s=>s.normalize('NFKD').toLowerCase().replace(/[\p{Mark}ـ]/gu,'').replace(/ى/g,'ي').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const index=new Map(collection.map(c=>{
+  const room=byRoom[c.room];
+  return [c,fold([...c.title,...c.focus,c.original||'',room.en,room.ar,...themes[c.theme].slice(0,2)].join(' '))];
+}));
+export function matches(drawer,kept){
+  const query=fold(drawer.query),words=query.split(' ');
+  const found=collection.filter(c=>(!drawer.room||drawer.room===c.room)&&
+    (drawer.theme===''||Number(drawer.theme)===c.theme)&&
+    (!drawer.saved||kept.includes(c.id))&&
+    (!drawer.length||(drawer.length==='quick'?c.seconds<=120:drawer.length==='short'?c.seconds>120&&c.seconds<=600:c.seconds>600))&&
+    words.every(w=>index.get(c).includes(w)));
+  if(!query)return found;
+  // A full title should lead the list even if scattered matches in other
+  // titles, topics or room names share the same short words.
+  const rank=c=>c.title.some(t=>fold(t)===query)?0:index.get(c).includes(query)?1:2;
+  return found.sort((a,b)=>rank(a)-rank(b));
+}
+export function cardsOnStand(drawer,kept){
+  const list=matches(drawer,kept);
+  drawer.offset=Math.max(0,Math.min(drawer.offset,Math.floor((list.length-1)/3)*3));
+  drawer.shown=list.slice(drawer.offset,drawer.offset+3);
+  return list.length;
+}

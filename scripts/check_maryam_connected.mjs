@@ -1,5 +1,6 @@
 // Start the same localhost server as check_maryam_chromium.mjs.
 // Add --serve to a rainy walk against a full-site server to visit the recipe book.
+// --reading follows a library card downstairs to the theatre and back outside.
 // --rain and --rainFP repeat the rooftop round trip at night in each view.
 // Use the actual valley input, linked renderer and character through the arch
 // and back. The only initial position is the public preview's ?start=path.
@@ -52,7 +53,7 @@ try{
   },rain);
   const shot=async name=>{
     await page.evaluate(()=>valleyTest.render());
-    await page.screenshot({type:'jpeg',quality:80,path:out+'/'+name+'.jpg'});
+    await page.screenshot({timeout:90000,type:'jpeg',quality:80,path:out+'/'+name+'.jpg'});
     console.log('Rendered '+name);
   };
   const tick=(n=1)=>page.evaluate(n=>{for(let i=0;i<n;i++)valleyTest.tick()},n);
@@ -89,6 +90,41 @@ try{
   if(rain){
     const {checkRain}=await import('./check_maryam_rain.mjs');
     await checkRain({page,tick,shot,walk,host,first,serve:process.argv.includes('--serve')});
+  }else if(process.argv.includes('--reading')){
+    const click=async name=>{await host.getByRole('button',{name,exact:true}).tap();await tick(2)};
+    const key=async code=>{await page.keyboard.press(code);await tick(2)};
+    const lift=async to=>{await key('e');await click(to);await tick(240)};
+    const halls=[[0,-3.6],[15.2,-3.6],[15.2,-5.45]];
+    await walk([0,-3.6],[-12,-3.6],[-12,-13.5],[-15.9,-13.5]);
+    await key('e');await click('Open card drawer');await tick(18);
+    await host.locator('.file-search').pressSequentially('A light in the sky');
+    await tick();assert.equal(await host.locator('.file-card b').first().textContent(),'A light in the sky');
+    await shot('linkedDrawer');
+    const [x,y]=await page.evaluate(()=>{
+      const {camera,home}=hallTest;
+      const face=home.rooms.library.file.slots[0].face;
+      camera.updateMatrixWorld();
+      const v=face.localToWorld(new THREE.Vector3()).project(camera);
+      return [(1+v.x)*innerWidth/2,(1-v.y)*innerHeight/2];
+    });
+    await page.touchscreen.tap(x,y);await tick(10);await click('Save bookmark');
+    await click('Try it · Lantern Theatre');
+    assert.equal(await host.locator('#target').textContent(),'B · Lantern Theatre');
+    await walk([-12,-13.5],[-12,-3.6],...halls);await lift('B · Garden vaults');
+    await walk([15.2,-3.6],[0,-3.6],[0,8.69],[-20.79,8.69]);
+    await key('e');await click('Tear ticket');await key('Escape');
+    await walk([-17.35,8.69],[-17.35,11.45]);await key('e');
+    assert.match(await host.locator('.file-tip').textContent(),/paper play/);
+    for(const name of ['Fold seat down','Sit in A03','Look at the screen','Open curtains','Turn focus dial','Turn focus dial'])await click(name);
+    await tick(28);await click('Tonight’s program');await click('Start the paper play');await tick(90);
+    await click('Tower beacon');await tick(45);await shot('linkedBeacon');
+    await tick(65);await click('Back to A03');await tick(12);
+    assert(await page.evaluate(()=>hallTest.ui.editor.roomView.sitting));
+    await key('Escape');await walk([-17.35,8.69],[0,8.69],...halls);await lift('G · Grand Hall');
+    await walk([15.2,-3.6],[0,-3.6],[0,37.14]);
+    assert(await page.evaluate(()=>!valleyTest.state.inHouse&&document.getElementById('house-controls').hidden&&
+      !document.getElementById('stick').hidden&&hallTest.book.data.reading.includes('house-focus')));
+    console.log('Connected keyboard search, physical card, bookmark, east lift, A03, lantern play and valley return passed.');
   }else{
     await walk([0,29.55],[15.7,29.55],[15.7,27.6]);
     await page.keyboard.press('e');await tick();
@@ -124,5 +160,5 @@ try{
   const player=await page.evaluate(()=>JSON.parse(localStorage.getItem('petal-lane.street.v1')));
   assert.equal(player.style.hat,'flowers');assert([1,3,5].every(id=>player.coins.includes(id)));
   await shot('backOutside');assert.deepEqual(errors,[]);
-  if(!rain)console.log('Petal Lane gate, connected avatar and sky, Winter Garden, boba delivery, salon visit, garden return and existing coin IDs passed.');
+  if(!rain&&!process.argv.includes('--reading'))console.log('Petal Lane gate, connected avatar and sky, Winter Garden, boba delivery, salon visit, garden return and existing coin IDs passed.');
 }finally{await browser.close()}

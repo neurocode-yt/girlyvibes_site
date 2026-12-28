@@ -1,3 +1,5 @@
+import {paperPlay} from './paper-play.mjs';
+import {advancePlay} from './playbill.mjs';
 import {ink} from './atelier.mjs';
 import {theatreWalls} from './outings-plan.mjs';
 import {frameCamera} from './pavilion.mjs';
@@ -176,6 +178,7 @@ export function lanternTheatre(k,parent,rise,hits){
       glow(0,0,0,.92);ball(0,0,0,.108,.154,.047,flame,0,0,0,'light');
       for(const s of [-1,1])box(0,.123*s,.036,.146,.04,.05,brass);
     });
+    hits.theatre.add(lantern,'program',0,0,0,.394);
     for(const side of [-1,1]){
       const curtain=group(side*4.83,.48,.383);curtains.push(curtain);
       inGroup(curtain,()=>{
@@ -215,6 +218,7 @@ export function lanternTheatre(k,parent,rise,hits){
     hits.theatre.add(knob,'dial',0,0,.139,.531);
     light=glow(0,.65,.993,6.71);light.rotation.x=-pi/2;
   });
+  const play=paperPlay(k,stage,hits.theatre);
   let torn=0,draw=0,down=0,dial=0,time=0;
   function update(s,v,dt,reduced){
     const speed=reduced||!v?8:dt;
@@ -227,17 +231,21 @@ export function lanternTheatre(k,parent,rise,hits){
     seats.forEach((g,i)=>g.rotation.x=-1.33*(i===2?1-ease(down):.62));
     knob.rotation.z=(2-dial)*.556;
     glass.material.map=maps[Math.abs(s.focus-2)];
-    lantern.visible=s.focus===2&&draw>.53;
+    const changed=advancePlay(v?.program,dt,reduced);
+    play.update(v?.program,dt,reduced);
+    lantern.visible=s.focus===2&&draw>.53&&!play.scene.visible;
     if(!reduced)time+=dt;
     lantern.position.set(1.594+(reduced?0:.153*Math.sin(time*.78)),2.12+(reduced?0:.27*Math.sin(time)),.139);
     light.visible=draw>.61;
+    return changed;
   }
   function focus(camera,card,id,v){
     if(id==='tickets')frameCamera(camera,card,[-19.37,y+2.426,8.28],[-22.33,y+1.93,8.28],4.45,4.03);
     else if(v.view==='seat')frameCamera(camera,card,[-15.91,y+1.84,14.937],[-17.35,y+1.17,12.625],4.05,3.07);
+    else if(v.program)frameCamera(camera,card,[-17.35,y+2.21,12.67],[-17.35,y+2.30,15.86],8.16,4.55);
     else if(v.view==='screen')frameCamera(camera,card,[-17.35,y+1.957,12.67],[-17.93,y+2.15,16.07],10.55,5.92);
     else frameCamera(camera,card,[-17.35,y+2.41,10.82],[-17.35,y+1.963,15.87],11.66,5.85);
     return !v.sitting||v.view==='screen';
   }
-  return {update,focus,curtains,stub,seats,knob,glass,lantern};
+  return {update,focus,play,curtains,stub,seats,knob,glass,lantern};
 }

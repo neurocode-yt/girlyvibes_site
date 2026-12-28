@@ -74,6 +74,18 @@ export async function checkDoors({page,walk,click,tick,use,close,lift,shot,size}
       },[x,z,dx,dz,side]),id+' player and companion');
       await walk(b);await tick(19);await at(1);
       assert.equal(await page.evaluate(async()=> (await import('./floorplan.mjs')).roomAt(walkTest.p)?.id),id);
+      // Use the player's actual position, including door edges shared with
+      // the next room. A local idea must never move the tray or guide.
+      await page.keyboard.press('m');
+      const offer=page.locator('.local-ideas');
+      if(id==='dream'||id==='calm')assert.equal(await offer.count(),0);
+      else{
+        await offer.click();
+        assert.equal(await page.locator('.file-card').count(),3,id);
+        assert.equal(await page.evaluate(()=>walkTest.ui.editor.ideas.room),id);
+        if(id==='kitchen'||id==='theatre')await shot('ideas-'+id);
+      }
+      await close();
       if(['dream','archive','kitchen','suite','sundial'].includes(id))await shot('cross-'+id);
       await walk(a);await tick(19);await at(-1);
     }

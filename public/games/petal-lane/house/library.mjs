@@ -1,3 +1,4 @@
+import {cardDrawer} from './card-drawer.mjs';
 import {ink} from './atelier.mjs';
 import {spots} from './layout.mjs';
 import {stories,catalogue} from './stories.mjs';
@@ -47,6 +48,7 @@ export function storyLibrary(kit,floor){
     let result;inGroup(parent,()=>{result=group(...coords)});return result;
   }
   const root=child(floor,x,0,z);
+  const file=cardDrawer(kit,root);
   const stand=child(root,0,1.119,1.046);stand.rotation.x=-.78;
   const bell=child(root,.87,1.026,1.115);
   inGroup(root,()=>{
@@ -144,6 +146,7 @@ export function storyLibrary(kit,floor){
   const rest=new T.Vector3(0,0,.092).applyQuaternion(stand.quaternion).add(stand.position);
   let active=null,travel=0,page=0,ring=0,zoom=0,lang,filters,marks;
   function update(dt,r,state,reduced){
+    file.update(dt,r?.drawer,state,reduced||!r);
     const ar=state.lang==='ar',next=r?.book;
     const filter=r?[r.topic,r.minutes,r.mood].join('/'):'';
     if(!active&&!r&&lang===state.lang&&filters===''&&!ring&&marks===state.bookmarks)return false;
@@ -202,14 +205,19 @@ export function storyLibrary(kit,floor){
   }
   function focus(camera,card){
     const at=[x,move(2.12,2.57,zoom),z+move(3.48,2.57,zoom)];
-    const target=[x,move(1.511,rest.y,zoom),z+move(.56,rest.z,zoom)];
-    frameCamera(camera,card,at,target,move(2.86,.998,zoom),move(1.98,.691,zoom));
+    const target=[x,move(1.385,rest.y,zoom),z+move(.56,rest.z,zoom)];
+    const t=file.zoom;
+    at[1]=move(at[1],1.56,t);at[2]=move(at[2],z+3.63,t);
+    target[1]=move(target[1],.997,t);target[2]=move(target[2],z+1.81,t);
+    frameCamera(camera,card,at,target,move(move(2.86,.998,zoom),1.615,t),move(move(1.98,.691,zoom),1.14,t));
   }
   // Use the real offset camera, including the connected valley translation.
   function touch(camera,e,r,state){
     const ray=new T.Raycaster();
     camera.updateMatrixWorld();root.updateWorldMatrix(true,true);
     ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-2*e.clientY/innerHeight},camera);
+    if(!r.book&&file.touch(ray,r))return true;
+    if(r.drawer)return false;
     if(!r.book){
       if(ray.intersectObject(bell,true).length){r.ringing=true;return true}
       const visible=catalogue(r);
@@ -228,5 +236,5 @@ export function storyLibrary(kit,floor){
     }
     return false;
   }
-  return {update,focus,books,spread,flower,bell,front,touch};
+  return {update,focus,file,books,spread,flower,bell,front,touch};
 }

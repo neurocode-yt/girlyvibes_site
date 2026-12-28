@@ -1,9 +1,14 @@
+import {newDrawer} from './reading-plan.mjs';
+import {drawerPanel} from './reading-panel.mjs';
 import {stories,catalogue} from './stories.mjs';
 
-export function libraryPanel({reader:r,flowers,passage,tr,h,line,button,grid,primary,save,draw,select}){
+export function libraryPanel(ctx){
+  const {reader:r,flowers,passage,tr,h,line,button,grid,primary,save,draw,select}=ctx;
+  if(r.drawer)return drawerPanel(ctx,r);
   const s=r.book;
   if(!s){
     h('Story Library','مكتبة القصص');
+    button(tr('Open card drawer','افتحي درج البطاقات'),()=>{r.drawer=newDrawer();draw()});
     const filters=grid();
     filters.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';
     function cycle(key,label,options){

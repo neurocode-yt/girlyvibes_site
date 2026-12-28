@@ -241,3 +241,21 @@ dialog.cookbook #page p{grid-area:2/1;padding:12px 22px;background:var(--paper);
 #page .season-choice[aria-pressed=true]{background:#7b2851;color:white;border-color:#7b2851}
 #page .season-letter{padding:12px 14px;background:#fff7da;border-inline-start:4px double #b16d42;border-radius:8px;color:#642a3a;font-size:1rem;line-height:1.5}
 .season-letter strong{display:block;text-align:end;color:#88274b;margin-top:5px}
+
+/* The index stays beside the brass drawer, including in the linked house. */
+#page .file-filters{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.file-filters select:first-child{grid-column:1/-1}
+.file-search,.file-filters select,.watch-link{box-sizing:border-box;width:100%;min-width:0;min-height:44px;border:1px solid #c88c91;background:#fffdf3;color:#572237;padding:7px 10px;border-radius:12px;font:inherit;font-size:16px}
+.file-filters select:focus-visible,.watch-link:focus-visible{outline:3px solid #61228e;outline-offset:1px}
+.file-results{display:grid;gap:6px}
+#page .file-card{text-align:start;display:grid;gap:4px;border-inline-start:7px solid}
+.file-card small,.file-status{font-size:.86rem;color:#6e354c}
+#page .file-tip{padding:11px 12px;background:#fff4d8;border-radius:7px;text-align:start;font-size:1rem;line-height:1.5}
+#page .file-meta{border-inline-start:7px solid;font-weight:bold;padding-inline:6px}
+.file-notes{padding-inline-start:23px;margin:4px 0;text-align:start;line-height:1.55}
+.watch-link{background:#802849;color:white;display:grid;place-items:center;font-weight:bold}
+#page .grid[hidden]{display:none}
+#page .local-ideas{background:#fff0ce;color:#78354e;border-color:#e3bc84}
+#page :is(.file-card,.file-source,.file-tip,.file-notes){overflow-wrap:anywhere;min-width:0}
+#page .file-source{font-size:.94rem;color:#704554}
+#page .file-search{user-select:text;-webkit-user-select:text}

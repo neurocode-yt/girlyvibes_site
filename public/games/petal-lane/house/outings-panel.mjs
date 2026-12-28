@@ -1,3 +1,4 @@
+import {openProgram,playbill} from './playbill.mjs';
 import {keepRecipe} from './festive-plan.mjs';
 import {theatreAction,mix,orders,delivery,mismatch,labels} from './outings-plan.mjs';
 import {heldItem} from './placement.mjs';
@@ -5,6 +6,7 @@ import {heldItem} from './placement.mjs';
 export function outingsPanel(ctx){
   const {step,data,v,tr,h,line,grid,button,primary,explain,save,draw,select,leave,page,element,controls}=ctx;
   v.actions={};
+  if(step==='theatre'&&v.program)return playbill(ctx);
   const held=heldItem(data.items);
   const action=(id,fn)=>v.actions[id]=()=>{fn();save();draw()};
   const go=id=>select(id);
@@ -56,7 +58,11 @@ export function outingsPanel(ctx){
     }
     button(s.open?tr('Close curtains','أغلقي الستائر'):tr('Open curtains','افتحي الستائر'),change('drape'),page,s.down&&!s.open?'primary':'');
     if(s.open){
-      if(s.focus===2)explain('In focus · A lantern floats above the rooftops.','الصورة واضحة · فانوس يطفو فوق الأسطح.');
+      if(s.focus===2){
+        explain('In focus · A lantern floats above the rooftops.','الصورة واضحة · فانوس يطفو فوق الأسطح.');
+        if(v.sitting)primary('Tonight’s program','برنامج الليلة',v.actions.program=()=>{v.program=openProgram();draw()});
+        else line('Sit in A03 for tonight’s paper play.','اجلسي في A03 لمشاهدة مسرحية الليلة الورقية.');
+      }
       else line('Turn the brass dial until the lantern appears.','أديري القرص النحاسي حتى يظهر الفانوس.');
       const g=grid();
       button(tr('Turn left','أديري لليسار'),change('back'),g);

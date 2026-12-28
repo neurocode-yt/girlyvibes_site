@@ -7,7 +7,7 @@ export function installPanelChecks(page){
     const src=await (await route.fetch()).text();
     const body=src.replace('  function interact(){',`
   window.auditSheets=[...new Set([
-    'maryam','service','directory','vanity','alcove','gate','nursery','recipe',
+    'ideas','maryam','service','directory','vanity','alcove','gate','nursery','recipe',
     ...Object.keys(festiveSpots),...Object.keys(outings),...Object.keys(creativeSpots),
     ...Object.keys(winterSpots),...grottoPages,...Object.keys(secretSpots),'salon','pins',
     'post','mailbox','rose','archive','library','pantry','breakfast',...guestPages,
@@ -65,7 +65,7 @@ export async function checkAccess({page,tick,shot,walk,click,close,size,ready,sa
           if(!card.querySelector('#heading')?.textContent.trim())fail(id,'missing heading');
           if(getComputedStyle(card).direction!==(ar?'rtl':'ltr'))fail(id,'direction');
           if(card.scrollWidth>card.clientWidth+1)fail(id,'overflow '+card.scrollWidth+'/'+card.clientWidth);
-          for(const b of card.querySelectorAll('button,input')){
+          for(const b of card.querySelectorAll('button,input,select,a[href]')){
             const r=b.getBoundingClientRect();
             if(!r.width||b.disabled)continue;
             if(r.height<43.9||r.width<43.9)fail(id,'size '+[r.width,r.height]+' '+b.textContent.slice(0,16));

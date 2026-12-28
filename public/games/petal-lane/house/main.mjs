@@ -403,7 +403,7 @@ function draw(now,frameTime) {
   home.rooms.constellation.update(state);
   const roomView=ui.editor.roomView;
   home.rooms.decor.update(state,roomView?.decor?roomView:null,dt,reduced.matches);
-  home.rooms.outings.update(state,viewer,roomView?.outing?roomView:null,ui.step,dt,reduced.matches);
+  if(home.rooms.outings.update(state,viewer,roomView?.outing?roomView:null,ui.step,dt,reduced.matches))ui.refresh();
   if(home.rooms.creative.update(renderer,state,viewer,roomView,ui.step,dt,reduced.matches)){ui.save();ui.refresh()}
   if(home.rooms.winter.update(state.winter,roomView?.decor||roomView?.gate||roomView?.nursery||roomView?.festive||roomView?.creative||roomView?.outing?null:roomView,dt,reduced.matches,condition()==='rain',day,viewer))ui.refresh();
   if(home.rooms.archive.update(dt,ui.step==='archive'?ui.editor.archive:null,state,reduced.matches))ui.refresh();
