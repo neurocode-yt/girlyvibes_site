@@ -140,6 +140,10 @@ try{
     const {checkAccess}=await import('./check_maryam_access.mjs');
     await checkAccess(ctx);
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--weather')){
+    const {checkWeather}=await import('./check_maryam_weather.mjs');
+    await checkWeather(ctx);
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
   }else if(process.argv.includes('--serve')){
     const {checkService}=await import('./check_maryam_service.mjs');
     await checkService(ctx);

@@ -44,7 +44,7 @@ export async function checkAccess({page,tick,shot,walk,click,close,size,ready,sa
   const z=await page.evaluate(()=>walkTest.p.z);
   await page.keyboard.down('w');await tick(4);await page.keyboard.up('w');
   assert((await page.evaluate(()=>walkTest.p.z))<z);
-  await walk([0,12.16],[-4.22,12.16]);await key('e');await shot('keyboard');
+  await walk([0,12.16],[-4.22,12.16]);await key('e');assert.equal(await page.evaluate(()=>walkTest.ui.step),'desk');await shot('keyboard');
   await close();assert.equal(await active(),'view');
   await page.reload();await ready();
   const failures=[];

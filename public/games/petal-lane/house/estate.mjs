@@ -16,6 +16,7 @@ import {secretFlight,stairX} from './secret-plan.mjs';
 import {confidenceSalon} from './salon.mjs';
 import {postOffice} from './post-office.mjs';
 import {themes} from './petals.mjs';
+import {houseWeather} from './house-weather.mjs';
 import {makePantry} from './pantry.mjs';
 import {atelier,ink} from './atelier.mjs';
 import {creativeRooms} from './creative.mjs';
@@ -28,6 +29,8 @@ import {furnish} from './rooms.mjs';
 const T=THREE, pi=Math.PI, tau=2*pi;
 export function estate(scene,plan) {
   const kit=atelier(scene), tex=glass(), floor=surfaces(kit,tex);
+  const weatherKit=houseWeather(kit,plan.connected),storm=new T.Color(0xa2b8d5);
+  kit.glaze(weatherKit.wet);
   const {group,inGroup,local,box,post,ball,beam,mesh,heart,cone,hoop,pearl,bloom,bouquet,
     shade,path,spindle,rail,light,column,arch,bow,use,glow,random}=kit;
   const {cream,white,shell,sand,brass,gold,dark,oak,berry,pink,blush,leaf,moss,velvet,lilac,mint,roof,slate}=ink;
@@ -61,6 +64,7 @@ export function estate(scene,plan) {
     // The upper sash has a fan of radial glazing bars and recessed stone trim.
     const r=w/2,top=h-r;
     if(!clear)box(0,top/2,.04,w,top,.04,c,0,0,0,'light');
+    if(w>=3&&top>0)use('film',0,top/2,.074,w,top,1,0xffffff,0,0,0,'rain');
     if(!clear)mesh(new T.CircleGeometry(r,32,0,pi),pane,0,top,.055);
     arch(0,0,.12,w,h,cream,.24);
     arch(0,0,.18,w-.26,h-.12,brass,.065);
@@ -412,7 +416,8 @@ export function estate(scene,plan) {
   rooms.passage=buildPassage(kit,interiors,rise,plan);
   rooms.salon=confidenceSalon(kit,interiors[2],rise);
   rooms.post=postOffice(kit,interiors[2],rise);
-  rooms.pantry=makePantry(kit,interiors[1]);
+  rooms.weather=weatherKit;
+  rooms.pantry=makePantry(kit,interiors[1],weatherKit.wet);
   const roofWalk=rooftop(kit,floor);
   rooms.grotto=moonlitGrotto(kit,interiors[0],rise);
   rooms.projector=starProjector(kit,floors,rise,roofWalk.scope);
@@ -455,6 +460,7 @@ export function estate(scene,plan) {
     }
     rooms.cycle.update(p,previewHour??minute,weather,mask,light,previewHour!==null);
     sunset?.material.color.setRGB(.18+.82*day,.19+.81*day,.42+.58*day);
+    if(sunset&&weather!=='clear')sunset.material.color.lerp(storm,.45*day);
     rooms.update(p,time,day);
   }};
 }

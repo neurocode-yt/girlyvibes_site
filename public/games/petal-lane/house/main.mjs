@@ -23,6 +23,7 @@ import {makePlan,createWalker,clamp,spots,rise} from './layout.mjs';
 import {estate} from './estate.mjs';
 import {memories,readSave,near,elevator} from './journey.mjs';
 import {companion} from './kitten.mjs';
+import {forecast} from './weather-plan.mjs';
 import {journal} from './journal.mjs';
 
 // Both the direct hall URL and the garden use this controller. In the valley
@@ -37,6 +38,8 @@ const scene=link?.stage??new T.Scene(),camera=new T.PerspectiveCamera(55,1,.045,
 const plan=makePlan(!!link),walker=createWalker(plan),p=walker.body;
 const saved=readSave('petal-lane.street.v1'),sky=link?.state.sky??ValleyClock.restore(saved.sky),book=memories();
 const options=new URLSearchParams(location.search);
+let skyChoice=forecast(options.get('weather'));
+const condition=()=>skyChoice==='auto'?ValleyClock.condition(sky):skyChoice;
 if(options.get('start')!=='court')Object.assign(p,{z:11.64,y:0,pitch:.049});
 if(options.get('detail')==='low')book.data.lightEffects=true;
 if(['en','ar'].includes(options.get('lang')))book.data.lang=options.get('lang');
@@ -82,17 +85,21 @@ function flash(i){
   home.roofWalk.flash(i);
   book.data.roof.tile=i;
 }
-const lightHour=()=>sunHour(sky.minute,ValleyClock.condition(sky));
+const lightHour=()=>sunHour(sky.minute,condition());
 const ring=musicPins(link?.state??saved);
 const ui=journal(p,book,car,{
   touchArch:e=>home.rooms.arch.touch(camera,e,p),
   host:home.rooms.host,touchBell:e=>home.rooms.host.hits.touch(camera,e,{ring:true}),
   get hour(){return lightHour()},
-  get rain(){return ValleyClock.condition(sky)==='rain'},
+  get forecast(){return skyChoice},
+  set forecast(value){skyChoice=forecast(value)},
+  get powder(){return condition()==='snow'&&!book.data.awning&&!home.rooms.pavilion.brushed},
+  brush:home.rooms.pavilion.brush,
+  get rain(){return condition()==='rain'},
   clap:slateClick(link?.state??saved),
   clipSpacing:()=>home.rooms.creative.loft.spacing(camera),
   touchRoom:(e,a,id)=>(id==='vanity'||id==='alcove'?home.rooms.decor.hits:id==='gate'?home.rooms.gate.hits:id==='nursery'?home.rooms.nursery.hits:home.rooms.festive.hits[id]??home.rooms.outings.hits[id]??home.rooms.creative.hits[id]??home.rooms.winter.taps).touch(camera,e,a),
-  get cloudy(){return indoorWeather(ValleyClock.condition(sky))},
+  get cloudy(){return indoorWeather(condition())},
   touchMap:(e,v)=>home.rooms.directory.touch(camera,e,v),
   touchGlass:e=>home.rooms.grotto.touch(camera,e),
   touchSky:e=>home.rooms.projector.touch(camera,e),
@@ -249,7 +256,7 @@ let lastQuality,viewWidth=0,viewHeight=0,pixelRatio=0,lastPage=null;
 let frameBounds;
 function indoorSky(){
   return (ui.step==='sight'||ui.step==='skyview')&&
-    (ui.editor.indoor||indoorWeather(ValleyClock.condition(sky)));
+    (ui.editor.indoor||indoorWeather(condition()));
 }
 function view(dt) {
   // A close-up may change the projection and view offset, even after the
@@ -386,11 +393,11 @@ function draw(now,frameTime) {
   home.rooms.decor.update(state,roomView?.decor?roomView:null,dt,reduced.matches);
   home.rooms.outings.update(state,viewer,roomView?.outing?roomView:null,ui.step,dt,reduced.matches);
   if(home.rooms.creative.update(renderer,state,viewer,roomView,ui.step,dt,reduced.matches)){ui.save();ui.refresh()}
-  if(home.rooms.winter.update(state.winter,roomView?.decor||roomView?.gate||roomView?.nursery||roomView?.festive||roomView?.creative||roomView?.outing?null:roomView,dt,reduced.matches,ValleyClock.condition(sky)==='rain',day,viewer))ui.refresh();
+  if(home.rooms.winter.update(state.winter,roomView?.decor||roomView?.gate||roomView?.nursery||roomView?.festive||roomView?.creative||roomView?.outing?null:roomView,dt,reduced.matches,condition()==='rain',day,viewer))ui.refresh();
   if(home.rooms.archive.update(dt,ui.step==='archive'?ui.editor.archive:null,state,reduced.matches))ui.refresh();
   const fountain=ui.step==='fountain'?ui.editor.court:null;
   if(home.rooms.court.update(state,dt,fountain,reduced.matches,p,time,state.lightEffects))ui.refresh();
-  home.update(viewer,reduced.matches?0:time,open,petalMask(state),day,ui.step==='rose'?(ui.editor.petal??0):-1,previewHour,nightView(ui.step)?1290:sky.minute,ValleyClock.condition(sky),state.lightEffects);
+  home.update(viewer,reduced.matches?0:time,open,petalMask(state),day,ui.step==='rose'?(ui.editor.petal??0):-1,previewHour,nightView(ui.step)?1290:sky.minute,condition(),state.lightEffects);
   const charm=home.rooms.charm;
   charm.visible=!!state.charm;
   if(state.charm==='held')charm.position.set(p.x+.42*Math.cos(avatar.facing),p.y+.94,p.z-.42*Math.sin(avatar.facing));
@@ -427,7 +434,9 @@ function draw(now,frameTime) {
   const inTheatre=ui.step==='theatre'&&roomView.sitting&&roomView.view!=='screen';
   const dancer=ui.step==='waltz'&&home.rooms.festive.ball.pose(avatar,roomView);
   const pose=dancer|| (inTheatre?cinemaPose(avatar):inChair?talksPose(avatar):seated?{...avatar}:avatar);
-  home.rooms.pavilion.update(dt,state.awning,ui.editor.turn,seated,reduced.matches,pose);
+  home.rooms.pavilion.update(dt,state.awning,ui.editor.turn,seated,reduced.matches,pose,condition()==='snow');
+  home.rooms.weather.update({p:viewer,at:friend.following?at:null,weather:condition(),dt,
+    reduced:reduced.matches,light:state.lightEffects,open:state.awning,seated});
   home.rooms.salon.reflect({renderer,scene,camera,animate,pose,p,step:ui.step,v:ui.editor.salon,dt,reduced:reduced.matches,light:state.lightEffects});
   animate(pose);
   if(link&&(dancer||inChair||inTheatre||seated))avatar.seated=false;
@@ -438,7 +447,7 @@ function draw(now,frameTime) {
   ui.update();
   if(link){
     camera.position.add(scene.position);
-    link.render(camera,viewer,ui.step,dt,previewHour,state.lightEffects);
+    link.render(camera,viewer,ui.step,dt,previewHour,state.lightEffects,home.rooms.weather.covered,skyChoice);
   }else renderer.render(scene,camera);
   if(ui.step==='postcard'||ui.step==='print')ui.capture(renderer.domElement,frameBounds);
 }
@@ -462,16 +471,18 @@ if(link){
         'البهو أمامك · المنحدر على اليسار'),4200,true);
     },
     exit(s){
+      skyChoice='auto';home.rooms.weather.paws.trail.clear();
       drag=null;cat.root.visible=false;
       Object.assign(s,{firstPerson:eye,facing:avatar.facing,stride:avatar.stride,time});
     },
     outside(t,day){
+      home.rooms.weather.update({p:{x:0,y:-.96,z:38},at:null,weather:condition(),dt:0,reduced:true,light:book.data.lightEffects,open:book.data.awning});
       home.rooms.gate.update(book.data.gate,null,0,true);
       home.rooms.projector.star.visible=false;
       home.rooms.outings.update(book.data,{z:38,y:-.96},null,'',0,true);
-      home.rooms.winter.update(book.data.winter,null,0,true,ValleyClock.condition(sky)==='rain',day,{z:38});
+      home.rooms.winter.update(book.data.winter,null,0,true,condition()==='rain',day,{z:38});
       home.rooms.court.update(book.data,0,null,reduced.matches,null,t,book.data.lightEffects);
-      home.update({x:0,y:-.96,z:38,floor:0},reduced.matches?0:t,0,petalMask(book.data),day,-1,null,sky.minute,ValleyClock.condition(sky),book.data.lightEffects);
+      home.update({x:0,y:-.96,z:38,floor:0},reduced.matches?0:t,0,petalMask(book.data),day,-1,null,sky.minute,condition(),book.data.lightEffects);
       home.rooms.host.root.visible=false;
     },
   };

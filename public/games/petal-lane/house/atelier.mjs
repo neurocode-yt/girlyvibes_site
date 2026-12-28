@@ -11,7 +11,7 @@ const {cream,white,shell,sand,brass,gold,dark,oak,berry,velvet,pink,blush,lilac,
 export function atelier(scene) {
   const random=Art.random(987654);
   const geo = {
-    box:new T.BoxGeometry(), post:new T.CylinderGeometry(1,1,1,20),
+    film:new T.PlaneGeometry(),box:new T.BoxGeometry(), post:new T.CylinderGeometry(1,1,1,20),
     cone:new T.CylinderGeometry(.01,1,1,24), bud:new T.SphereGeometry(1,9,6),
     drop:new T.OctahedronGeometry(), ring:new T.TorusGeometry(1,.033,7,44),
     heart:Art.heartGeometry(), beam:new T.CylinderGeometry(1,1,1,6,1,true),
@@ -148,5 +148,5 @@ export function atelier(scene) {
     use('drop',x,y-.45*s,z,.09*s,.15*s,.09*s,gold);
   }
   return {random,group,inGroup,local,use,box,ball,post,cone,hoop,heart,pearl,beam,path,mesh,
-    finish,shade,glow,bloom,bouquet,spindle,rail,column,arch,bow,light};
+    glaze(mat){finishes.rain=mat},finish,shade,glow,bloom,bouquet,spindle,rail,column,arch,bow,light};
 }

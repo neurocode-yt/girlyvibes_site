@@ -81,7 +81,22 @@ export function pavilion(kit,roof){
     }
     bow(0,.735,-.36,.31,blush);
   });
-  return {push:motion.push,update(dt,open,turn,seated,reduced,avatar){
+  let drift,brushed=false,powder=0;
+  inGroup(chair,()=>{
+    drift=group(0,.073,.05);
+    inGroup(drift,()=>{
+      ball(0,0,0,.58,.092,.33,0xeaf1ff);
+      for(let i=-3;i<=3;i++)ball(i*.14,.026,.20-.014*i*i,.155,.071,.149,0xf8faff);
+    });
+  });
+  return {push:motion.push,brush(){brushed=true},get brushed(){return brushed},
+    update(dt,open,turn,seated,reduced,avatar,snowing=false){
+    if(!snowing||open)brushed=false;
+    else if(seated)brushed=true;
+    const target=+(snowing&&!open&&!brushed);
+    powder=reduced||seated?target:powder+Math.sign(target-powder)*Math.min(Math.abs(target-powder),dt*3.1);
+    drift.visible=powder>.001;drift.scale.set(powder,powder,1);
+    drift.position.x=(1-powder)*.49;
     const {angle,yaw,cloth}=motion.move(dt,open,turn,seated,reduced);
     canopy.scale.z=.09+.91*cloth;
     pivot.rotation.set(-angle,yaw,0,'YXZ');

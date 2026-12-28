@@ -16,7 +16,7 @@ export function pantryCamera(camera,card,detail){
   frameCamera(camera,card,at,target,w,h);
 }
 
-export function makePantry(kit,floor){
+export function makePantry(kit,floor,beads){
   const {box,group,inGroup,ball,post,beam,mesh,hoop,pearl,local,bow,bloom,shade}=kit;
   const child=(g,...pos)=>{let node;inGroup(g,()=>{node=group(...pos)});return node};
   const bay=child(floor,eastWall,0,0);
@@ -121,6 +121,7 @@ export function makePantry(kit,floor){
     windows.push({side,sash});
     inGroup(sash,()=>local(-side*.74,0,0,0,()=>{
       mesh(pane,glaze,0,1.307,0);
+      if(beads)mesh(pane,beads,0,1.307,.011);
       for(const sign of [-1,1]){
         box(sign*.704,1.307,0,.071,2.615,.072,oak);
         box(sign*.655,1.307,.041,.019,2.515,.019,brass);

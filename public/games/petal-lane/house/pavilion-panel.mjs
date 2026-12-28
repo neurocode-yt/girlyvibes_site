@@ -8,6 +8,7 @@ export function pavilionPanel({step,editor,page,data,tr,button,element,h,grid,pr
     button(data.awning?tr('Roll up the awning','اطوي المظلّة'):tr('Open the awning','افتحي المظلّة'),()=>{
       data.awning=!data.awning;save();draw();
     });
+    if(controls.powder)button(tr('Brush off the snow','أزيلي الثلج'),()=>{controls.brush();draw()});
     button(tr('Frame a postcard','صمّمي بطاقة بريدية'),()=>{
       editor.zoom=1;editor.angle=0;show('postcard');
     });

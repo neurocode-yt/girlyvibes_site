@@ -33,6 +33,7 @@ import {newBatch,cook,canPull} from './breakfast.mjs';
 import {breakfastPanel} from './breakfast-panel.mjs';
 import {guestPages,guestPanel} from './guest-panel.mjs';
 import {studyPanel} from './study-panel.mjs';
+import {forecasts} from './weather-plan.mjs';
 import {pavilionPages} from './pavilion.mjs';
 import {pavilionPanel,postcard} from './pavilion-panel.mjs';
 import {servingPanel,serviceTitle,startDraft} from './serving-panel.mjs';
@@ -267,6 +268,10 @@ export function journal(p,book,car,controls,plan,root=document) {
         data.lightEffects=!data.lightEffects;save();draw();
       });
       effects.setAttribute('aria-pressed',String(data.lightEffects));
+      const ix=forecasts.findIndex(([key])=>key===controls.forecast);
+      button(tr('Weather','الطقس')+' · '+tr(...forecasts[ix].slice(1)),()=>{
+        controls.forecast=forecasts[(ix+1)%forecasts.length][0];draw();
+      });
       const g=grid();
       for(const id of ['desk','school','dream','calm','post','mailbox','salon','pins','guest','nursery','gate','suite','alcove','vanity','telescope','fountain','bridge','lanterns','sundial','clock','swing','pantry','service','library','archive','grotto','bed','musicBox','ballroom','wardrobe','braids',...(nextBow(data.ball.bows)<0?[]:['seal'+nextBow(data.ball.bows)]),...Object.keys(outings),...Object.keys(winterSpots),...Object.keys(creativeSpots),...(data.passage.found?['storyShelf','vaultShelf']:[]),...Object.keys(tables)]){
         if(id==='guest'&&controls.friend.following){
