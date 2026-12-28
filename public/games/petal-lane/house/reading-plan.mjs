@@ -53,3 +53,34 @@ export function cardsOnStand(drawer,kept){
   drawer.shown=list.slice(drawer.offset,drawer.offset+3);
   return list.length;
 }
+
+// Bookmarks are an ordered walk. Entering a destination advances the
+// bookmark once. Merely walking past, browsing or stopping the arrow does not.
+const byID=new Map(collection.map(c=>[c.id,c]));
+export function bookmarkAt(data){
+  const index=Math.max(0,data.reading.indexOf(data.readingAt));
+  return {index,total:data.reading.length,card:byID.get(data.reading[index])};
+}
+export function pointTo(data,index){
+  if(!Number.isInteger(index)||!data.reading[index])return false;
+  data.readingAt=data.reading[index];return true;
+}
+export function moveIdea(data,delta){
+  const {index,card}=bookmarkAt(data),to=index+delta;
+  if(!card||Math.abs(delta)!==1||!Number.isInteger(to)||!data.reading[to])return false;
+  data.reading[index]=data.reading[to];data.reading[to]=card.id;
+  data.readingAt=card.id;return true;
+}
+export function unmark(data,id){
+  const index=data.reading.indexOf(id);
+  if(index<0)return false;
+  data.reading.splice(index,1);
+  if(data.readingAt===id)data.readingAt=data.reading[index]??data.reading.at(-1)??null;
+  return true;
+}
+export function reachedBookmark(data,suggestion,id){
+  if(!suggestion?.savedWalk||suggestion.target!==id||data.reading.length<2)return false;
+  const i=data.reading.indexOf(suggestion.id);
+  if(i<0||data.readingAt!==suggestion.id)return false;
+  return pointTo(data,(i+1)%data.reading.length);
+}

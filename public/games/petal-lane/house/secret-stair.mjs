@@ -134,7 +134,7 @@ export function buildPassage(kit,floors,rise,plan){
     for(const {g,side} of hinges)g.rotation.y=-side*ease(u)*pi/2;
     marks.forEach(m=>m.visible=s.found);
     const changed=advancePart(v,dt,reduced,u);
-    music.update(s,v,data.lang);
+    music.update(s,v,data.lang,dt,reduced);
     return changed;
   }
   function focus(camera,card,id){
@@ -144,6 +144,7 @@ export function buildPassage(kit,floors,rise,plan){
   }
   function touch(camera,e,id,v){
     const ray=new T.Raycaster();camera.updateMatrixWorld();
+    if(id==='musicBox'&&v.commands.pin&&music.kept.hit(camera,e)){v.commands.pin();return}
     for(const m of targets)m.updateWorldMatrix(true,false);
     ray.setFromCamera({x:e.clientX*2/innerWidth-1,y:1-e.clientY*2/innerHeight},camera);
     for(const {object} of ray.intersectObjects(targets,false)){

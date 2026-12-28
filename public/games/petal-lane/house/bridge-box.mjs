@@ -1,3 +1,4 @@
+import {bookmarkAlbum} from './bookmark-album.mjs';
 import {albums,secretSpots,stairX} from './secret-plan.mjs';
 import {ink} from './atelier.mjs';
 import {frameCamera} from './pavilion.mjs';
@@ -132,12 +133,23 @@ export function bridgeBox(kit,part,target,parent,rise){
   target(album,'musicBox','page',0,0,.118,1.314,.785);
   target(key,'musicBox','wind',0,0,.165,.591,.364);
   target(root,'musicBox','wind',offset,1.594,.041,1.016,.721);
-  function update(s,v){
+  const pin=part(album,0,0,.042);
+  pin.visible=false;
+  inGroup(pin,()=>{
+    hoop(0,0,.001,.026,brass);
+    beam(0,0,0,0,0,.035,.007,gold);
+    pearl(0,0,.036,.018,berry);
+    pearl(-.005,.006,.05,.004,cream,'light');
+  });
+  const kept=bookmarkAlbum(left,right,turning,leaf,pin);
+  function update(s,v,lang,dt,still){
     const turningPage=v?.action==='page',winding=v?.action==='wind';
-    left.material=sheets[turningPage?v.prior:s.page][0];right.material=sheets[s.page][1];
-    leaf.visible=turningPage;
-    if(turningPage){
-      turning.material=sheets[v.prior][1];leaf.rotation.y=-pi*ease(v.t);
+    if(!kept.update(v?.savedList?.selected,lang,dt,still||!v)){
+      left.material=sheets[turningPage?v.prior:s.page][0];right.material=sheets[s.page][1];
+      leaf.visible=turningPage;
+      if(turningPage){
+        turning.material=sheets[v.prior][1];leaf.rotation.y=-pi*ease(v.t);
+      }
     }
     const a=winding?ease(v.t):1;
     const turns=winding?s.turns-1+a:s.turns;
@@ -146,7 +158,9 @@ export function bridgeBox(kit,part,target,parent,rise){
     dots.forEach((d,i)=>d.visible=turns>=i+1);
   }
   function focus(camera,card){
-    frameCamera(camera,card,[x,rise+2.74,z-2.031],[x,rise+1.367,z],3.646,2.368);
+    const u=kept.zoom,center=x+.788*u;
+    frameCamera(camera,card,[center,rise+2.74+.11*u,z-2.031+.69*u],
+      [center,rise+1.367-.025*u,z],3.646-2.15*u,2.368-1.451*u);
   }
-  return {focus,update,spindle,heading,key,leaf};
+  return {focus,update,spindle,heading,key,leaf,kept};
 }

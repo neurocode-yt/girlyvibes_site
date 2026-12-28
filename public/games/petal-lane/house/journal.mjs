@@ -1,5 +1,6 @@
 import {turnSubject} from './subject-plan.mjs';
-import {featured} from './reading-plan.mjs';
+import {bookmarkPanel} from './bookmark-panel.mjs';
+import {featured,reachedBookmark} from './reading-plan.mjs';
 import {ideasPanel} from './reading-panel.mjs';
 import {suitePanel} from './suite-panel.mjs';
 import {cookingVisit} from './cooking-visit.mjs';
@@ -131,6 +132,8 @@ export function journal(p,book,car,controls,plan,root=document) {
     step=rendered='';editor.draft=null;notes='';card.close();restoreFocus();
   }
   function show(id){
+    const savedWalk=id==='savedIdeas';
+    if(savedWalk)id='ideas';
     const atWheel=id==='subjects';
     if(atWheel)id='library';
     controls.stop();
@@ -152,7 +155,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     editor.archive=id==='archive'?archiveView(data.archive):null;
     editor.court=id==='fountain'?{detail:'court',ready:false}:null;
     editor.reader=id==='library'?(atWheel?{lesson:{}}:{}):null;
-    editor.ideas=id==='ideas'?{room:roomAt(p)?.id||'desk'}:null;
+    editor.ideas=id==='ideas'?{savedWalk,room:roomAt(p)?.id||'desk'}:null;
     editor.batch=id==='breakfast'?newBatch():null;
     editor.drawer=editor.door=editor.blocked=false;
     editor.detail=id==='pantry'?'bay':'desk';
@@ -247,7 +250,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     }else if(grottoPages.includes(step)){
       grottoPanel({step,data,editor,tr,h,line,grid,button,primary,explain,save,draw,show,select,leave});
     }else if(editor.passage){
-      passagePanel({id:step,v:editor.passage,s:data.passage,ring:controls.ring,tr,h,line,button,primary,grid,explain,save,draw,leave,select});
+      passagePanel({data,title,element,page,id:step,v:editor.passage,s:data.passage,ring:controls.ring,tr,h,line,button,primary,grid,explain,save,draw,leave,select});
     }else if(editor.salon){
       salonPanel({p,v:editor.salon,s:data.salon,atBoard:step==='pins',h,line,grid,tr,button,primary,explain,save,draw,leave,select});
     }else if(editor.mail){
@@ -272,7 +275,9 @@ export function journal(p,book,car,controls,plan,root=document) {
     }else if(table||step==='inspect'||step==='belongings'||step==='returnItem'){
       servingPanel({step,editor,items:data.items,page,title,tr,button,element,grid,show,leave,save,draw,select});
     } else if(step==='ideas'){
-      ideasPanel({data,h,tr,button,element,page,draw,select,show,save,primary,title,line},editor.ideas);
+      const ctx={data,h,tr,button,element,page,draw,select,show,save,primary,title,line,grid};
+      if(editor.ideas.savedWalk)bookmarkPanel(ctx,editor.ideas,()=>show('guide'));
+      else ideasPanel(ctx,editor.ideas);
     } else if(step==='guide'){
       h('Where shall we go?','نروح فين؟');
       roseStrip({page,data,tr,button,element,show});
@@ -280,6 +285,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       if(here&&featured(here.id).length){
         button(tr('Ideas here','أفكار هنا')+' · '+here[data.lang],()=>show('ideas'),page,'local-ideas');
       }
+      if(data.reading.length)button(tr('Saved ideas','أفكاري المحفوظة')+' · '+data.reading.length,()=>show('savedIdeas'));
       line('Move with WASD, arrows or the stick. Drag to look, or use Q and R to turn. E interacts. M opens the guide. C switches views. F centers the camera.','تحركي بالأسهم أو عصا التحكم واسحبي لتغيير اتجاه النظر. اضغطي E للتفاعل وM للدليل وC لتغيير المنظور وF لتوسيط الكاميرا.');
       explain(trail?('Heading to '+title(trail)):'The bag is upstairs on the left. Find the brass lift behind the right staircase.',
         trail?('الوجهة هي '+title(trail)):'الحقيبة في الأعلى على اليسار. المصعد النحاسي خلف السلم الأيمن.');
@@ -427,13 +433,13 @@ export function journal(p,book,car,controls,plan,root=document) {
     } else if(step==='fountain'){
       courtPanel({editor,data,tr,h,line,grid,button,primary,save,draw,select});
     }
-    if(suggestion&&suggestion.target===step&&step!=='library'&&!editor.roomView?.program){
+    if(suggestion&&suggestion.target===step&&step!=='library'&&!editor.roomView?.program&&!editor.passage?.savedList){
       const hint=element('p',tr(...suggestion.focus),page,'file-tip');
       page.querySelector('h1')?.after(hint);
     }
     if(saveIssue)explain('Saving is unavailable. You can still play this session.','الحفظ غير متاح. تقدري تكمّلي اللعب في الجلسة دي.');
     if(step==='cookbook')return; // The embedded game owns its return control.
-    const panel=editor.reader?.drawer||editor.roomView?.program||editor.ideas;
+    const panel=editor.reader?.drawer||editor.roomView?.program||editor.ideas||editor.passage?.savedList;
     const section=editor.reader?.lesson?(data.paper.open?'model':'subjects'):panel&&(panel.confirm?'watch':panel.selected?.id||panel.page||'list');
     if(editor.section!==section){
       editor.section=section;
@@ -463,6 +469,7 @@ export function journal(p,book,car,controls,plan,root=document) {
   function interact(){
     if(step||car.active)return;
     const id=near(p);if(!id)return;
+    if(reachedBookmark(data,suggestion,id))save();
     if(id==='school')round=schoolRound(data);
     if(id==='lanterns')editor.pot=nearestPot(p.x);
     if(id==='subjects'){

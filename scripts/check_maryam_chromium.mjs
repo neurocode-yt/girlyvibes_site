@@ -5,6 +5,7 @@
 // Pass --trial to rehearse the temporary three-task walk.
 // Pass --direct to operate the house lights and direct a flight.
 // Pass --play for the swallow or --links for isolated screening fixtures.
+// Pass --bookmarks for the ordered walking list and the Rose Bridge map.
 // Pass --reading for the library card drawer, search, bookmarks and object trails.
 // Pass --first-visit for a fresh save, the kitten, the tray upstairs and the telescope.
 // Pass --access to exercise the shared dialog shell and all exit controls.
@@ -157,6 +158,10 @@ try{
   }else if(links||process.argv.includes('--play')||process.argv.includes('--direct')||process.argv.includes('--storybook')){
     const {checkScreening}=await import('./check_maryam_screening.mjs');
     await checkScreening(ctx,links,process.argv.includes('--direct'),process.argv.includes('--storybook'));
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--bookmarks')){
+    const {checkBookmarks}=await import('./check_maryam_bookmarks.mjs');
+    await checkBookmarks(ctx);
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
   }else if(process.argv.includes('--reading')){
     const {checkReading}=await import('./check_maryam_reading.mjs');

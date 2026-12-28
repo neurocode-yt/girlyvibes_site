@@ -1,3 +1,4 @@
+import {bookmarkPanel} from './bookmark-panel.mjs';
 import {albums,playPart} from './secret-plan.mjs';
 
 // Follow Petal Lane's Web Audio approach. A turn plucks two short notes.
@@ -25,7 +26,8 @@ export function musicPins(settings){
     }catch{/* The mechanical stops never depend on audio permission. */}
   };
 }
-export function passagePanel({id,v,s,ring,tr,h,line,button,primary,grid,explain,save,draw,leave,select}){
+export function passagePanel(ctx){
+  const {id,v,s,ring,tr,h,line,button,primary,grid,explain,save,draw,leave,select,data}=ctx;
   v.commands={};
   function command(name,en,ar,cls){
     const play=()=>{
@@ -36,6 +38,7 @@ export function passagePanel({id,v,s,ring,tr,h,line,button,primary,grid,explain,
     v.commands[name]=play;button(tr(en,ar),play,undefined,cls);
   }
   if(id==='musicBox'){
+    if(v.savedList)return bookmarkPanel(ctx,v.savedList,()=>{v.savedList=null;draw()},v.commands);
     h('The bridge music box','صندوق موسيقى الجسر');
     const page=albums[s.page];
     if(v.action){
@@ -47,6 +50,9 @@ export function passagePanel({id,v,s,ring,tr,h,line,button,primary,grid,explain,
       v.commands.page=()=>{if(playPart(s,v,'page')){save();draw()}};
       turn.setAttribute('aria-label',turn.textContent);
       button(tr('Visit this place','زوري هذا المكان'),()=>select(page.room),g);
+      if(data.reading.length){
+        button(tr('Saved ideas','أفكاري المحفوظة')+' · '+data.reading.length,()=>{v.savedList={};draw()});
+      }
       if(s.turns===3){
         explain('The last step points to the west archive shelf. Look for the same stars in the library.','الدرجة الأخيرة تشير إلى رف الأرشيف الغربي. ابحثي عن النجمات نفسها في المكتبة.');
         primary('Find the library shelf','إلى رف المكتبة',()=>select('storyShelf'));

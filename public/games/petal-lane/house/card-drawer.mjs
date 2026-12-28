@@ -9,7 +9,7 @@ const T=THREE,pi=Math.PI;
 
 // These little letterpress cards share their symbols with the rose window.
 // Only the three sheets on display have textures, however long the catalog.
-function print(map,c,lang){
+export function printCard(map,c,lang){
   const g=map.image.getContext('2d'),i=+(lang==='ar'),d=byRoom[c.room];
   g.save();
   const paper=g.createLinearGradient(0,0,384,504);
@@ -106,7 +106,7 @@ export function cardDrawer(k,root){
         s.item=item;s.card.visible=!!item;
         if(item){
           const key=item.id+data.lang;
-          if(s.key!==key){print(s.map,item,data.lang);s.key=key}
+          if(s.key!==key){printCard(s.map,item,data.lang);s.key=key}
           s.tab.visible=data.reading.includes(item.id);
         }
       }
