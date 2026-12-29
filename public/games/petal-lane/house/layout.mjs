@@ -52,6 +52,9 @@ export const flights = [-1,1].flatMap(side => [
   flight(side,true,0), ...[-1,0,1,2].map(level => flight(side,false,level)),
 ]);
 const routes=flights.concat(secretFlight);
+// Recess the lights into the newel caps, clear of a walker hugging the
+// outside curve. The rendered cap and the camera sweep share one height.
+export const stairLightHeight=1.2;
 // Both the builder and the camera need the exact edges of the open stairwells.
 export function floorPanels(f){
   const panels=[],stairX=secretFlight.center(0);
@@ -85,7 +88,7 @@ function sightLines(connected){
     }
     for(const t of [0,1])for(const side of [-1,1]){
       boxes.push({x:s.center(t)+side*(s.width/2-.075),z:s.start-9*t,
-        w:.39,d:.39,y:(s.level+t)*rise,h:1.68,rail:true});
+        w:.4,d:.4,y:(s.level+t)*rise,h:stairLightHeight,rail:true});
     }
   }
   if(connected){

@@ -26,7 +26,7 @@ import {atelier,ink} from './atelier.mjs';
 import {creativeRooms} from './creative.mjs';
 import {winterGarden} from './winter-garden.mjs';
 import {glass,surfaces} from './glass.mjs';
-import {rise,flights,floorPanels,spots,lift,clamp} from './layout.mjs';
+import {rise,flights,floorPanels,stairLightHeight,spots,lift,clamp} from './layout.mjs';
 import {rooftop} from './rooftop.mjs';
 import {furnish} from './rooms.mjs';
 
@@ -145,9 +145,10 @@ export function estate(scene,plan) {
     });
   }
   function lampStand(x,y,z) {
-    post(x,y+.59,z,.159,1.18,cream);
-    for(const v of [.08,.24,1.1,1.21])post(x,y+v,z,.205,.088,brass);
-    ball(x,y+1.45,z,.178,.22,.178,0xffe3a1,0,0,0,'light');
+    const cap=stairLightHeight-.18;
+    post(x,y+cap/2,z,.154,cap,cream);
+    for(const v of [.08,.22,cap-.1,cap])post(x,y+v,z,.2,.063,brass);
+    ball(x,y+cap+.03,z,.166,.15,.166,0xffe3a1,0,0,0,'light');
   }
   function flightArt(s) {
     const g=group();stairGroups.push({g,s});

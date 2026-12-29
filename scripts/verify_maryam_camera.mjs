@@ -59,6 +59,22 @@ for(const s of [...flights,secretFlight])for(const dir of [1,-1]){
     assert.equal(p.floor,s.level+1-upper);assert.equal(p.flight,null);
   }
 }
+// The camera can graze a lamp while the player is following the outside
+// curve. Cross both edges facing both ways and reverse on the last steps.
+for(const s of flights.filter(s=>s.central))for(const side of [-1,1]){
+  for(const yaw of [0,Math.PI])for(const margin of [.36,.48]){
+    start(s.center(0)+side*(s.width/2-margin),s.start+.45,0,yaw,.105);
+    const sample=track('curved rail '+[s.side,side,yaw,margin],1/60,false,false,2);
+    sample();
+    for(const [direction,frames] of [[-1,16],[1,16],[-1,198],[1,198]]){
+      for(let frame=0;frame<frames;frame++){
+        travel(0,direction*.05,1);sample();
+      }
+      assert.equal(p.floor,frames===198&&direction<0?1:0);
+    }
+    assert.equal(p.flight,null);
+  }
+}
 for(const dir of [1,-1]){
   start(0,dir===1?36:10,0,dir===1?0:Math.PI,.105);
   const sample=track('court and front steps',1/60,false,false,4.4,4);
