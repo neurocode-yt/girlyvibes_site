@@ -72,7 +72,7 @@ Tap the room name or press **M** for **Ideas here**. Choose **Find the card draw
 
 ### Watch from the Lantern Theatre
 
-In a program with eligible videos, choose **Girly Vibes** and filter by topic, **Episodes** or **Shorts**. Choose **Watch in theatre** to dim the auditorium and pause the game audio. The control bar starts hidden. Check **Show YouTube controls** on the card to access player settings. YouTube can still display its own titles and captions. Tap **×** below the screen to return to the same card at A03. **Try it** leads to the activity without requiring playback.
+In a program with eligible videos, choose **Girly Vibes** and filter by topic, **Episodes** or **Shorts**. Choose **Watch in theatre** to play a video on the castle screen between the curtains. The frame narrows for Shorts. Game audio pauses and the program moves out of view. The control bar starts hidden. Check **Show YouTube controls** on the card to access player settings. YouTube can still display its own titles and captions. Tap **×** below the screen to return to the same card at A03. **Try it** leads to the activity without requiring playback.
 
 اختاري موضوعًا أو **المقاطع القصيرة** من برنامج المسرح. فعّلي **إظهار أدوات يوتيوب** إذا أردتِ ضبط الصوت أو الترجمة، ثم اختاري **شاهدي في المسرح**. اضغطي **×** أسفل الشاشة للعودة إلى البطاقة نفسها. يمكنكِ تجربة النشاط دون مشاهدة الفيديو.
 

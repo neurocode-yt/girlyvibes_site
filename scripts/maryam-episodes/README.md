@@ -76,7 +76,9 @@ node scripts/maryam-episodes/serve.mjs "$HOME/maryam-review/Theatre.html"
 
 The server reads only the generated HTML. It does not serve a directory. The offline copy can still open the activity cards. Use the HTTP address for video because YouTube needs to identify the embedding origin.
 
-Choose a topic or **Shorts**, then a card and **Watch in theatre**. The frame connects to YouTube’s privacy-enhanced player only on that choice. The title stays on the card and the player requests hidden controls by default. Check **Show YouTube controls** before opening to get the normal caption, sound and seeking options. The [YouTube player](https://developers.google.com/youtube/player_parameters#controls) can still display its own titles, captions and channel information. The × below the picture restores the card at A03. The ↗ opens the original YouTube page.
+Choose a topic or **Shorts**, then a card and **Watch in theatre**. The video takes the place of the castle on the stage. The curtains and brass frame adjust for portrait Shorts and phone rotation. The × below the picture restores the card at A03. The ↗ opens the original YouTube page.
+
+The theatre connects to YouTube’s privacy-enhanced player only when you choose to watch. The title stays on the card and the player requests hidden controls by default. Check **Show YouTube controls** before opening to get the normal caption, sound and seeking options. The [YouTube player](https://developers.google.com/youtube/player_parameters#controls) can still display its own titles, captions and channel information.
 
 For a private screening without any YouTube interface, choose **Use original video file** and select a local video you own. The browser uses it for that card only, even if the card normally has only an external link. Open **Watch in theatre** and use the controls below the picture. **Detach local video** or reload to clear the choice. The file stays in the tab and is never included in drafts, guest saves or the website.
 

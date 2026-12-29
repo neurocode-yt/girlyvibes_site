@@ -20,7 +20,8 @@ export async function mockLinks(page){
     requests.push({url:route.request().url(),referrer:route.request().headers().referer});
     await route.fulfill({status:200,contentType:'text/html',body:'<title>Local stand-in</title>'});
   });
-  const cards=[stub,{...stub,id:'video-fixture5678',watch:false,title:['Lost page','صفحة مفقودة']}];
+  const cards=[stub,{...stub,id:'video-fixture5678',watch:false,title:['Lost page','صفحة مفقودة']},
+    {...stub,id:'video-fixture9012',short:true,seconds:34,title:['A small bow','فيونكة صغيرة']}];
   await page.route('**/house/published-episodes.mjs',route=>route.fulfill({
     contentType:'text/javascript',body:'export const published='+JSON.stringify(cards),
   }));
@@ -69,6 +70,33 @@ export async function checkScreening({page,tick,shot,walk,use,click,close,lift,s
   }
   if(requests){
     const before=await stage();
+    // Compare the live WebGL surface to the HTML player independently of
+    // the camera math. Resizing must keep the same player and the same seat.
+    const checkProjection=async(short=false)=>{
+      const result=await page.evaluate(()=>{
+        const {camera,home}=walkTest;
+        const {glass,lantern}=home.rooms.outings.theatre;
+        const film=document.querySelector('.cinema-film'),rect=film.getBoundingClientRect();
+        const {width,height}=glass.geometry.parameters;
+        camera.updateMatrixWorld();
+        let error=0;
+        for(const x of [-1,1])for(const y of [-1,1]){
+          const point=glass.position.clone().set(x*width/2,y*height/2,0);
+          const p=glass.localToWorld(point).project(camera);
+          error=Math.max(error,Math.abs((1+p.x)*innerWidth/2-(x<0?rect.left:rect.right)),
+            Math.abs((1-p.y)*innerHeight/2-(y>0?rect.top:rect.bottom)));
+        }
+        const foot=document.querySelector('.cinema-foot').getBoundingClientRect();
+        return {error,portrait:rect.width<rect.height,lantern:lantern.visible,card:getComputedStyle(document.querySelector('#card')).visibility,
+          backdrop:getComputedStyle(film.closest('dialog'),'::backdrop').backgroundColor,
+          fits:rect.width>=200&&rect.height>=200&&rect.left>=0&&rect.top>=0&&rect.right<=innerWidth&&
+            foot.top>=rect.bottom&&foot.bottom<=innerHeight};
+      });
+      assert(result.error<1&&result.fits&&!result.lantern,JSON.stringify(result));
+      assert.equal(result.portrait,short);
+      assert.equal(result.card,'hidden');
+      assert.equal(result.backdrop,'rgba(0, 0, 0, 0)');
+    };
     await click('A paper flower · 1:33');
     assert.equal(await page.locator('.file-notes li').count(),3);
     assert.equal(await page.locator('.watch-link').count(),0);
@@ -83,10 +111,16 @@ export async function checkScreening({page,tick,shot,walk,use,click,close,lift,s
     assert.equal(new URL(embed.url).pathname,'/embed/fixture1234');
     assert.equal(new URL(embed.url).searchParams.get('controls'),'0');
     assert.equal(embed.referrer,'http://127.0.0.1:4173/');
+    await checkProjection();
+    for(const [w,h] of [[390,844],[844,390],[320,568],[1120,720]]){
+      await size(w,h);await checkProjection();
+    }
+    assert.equal(requests.length,0);
     await tick(130);
     assert.deepEqual((await stage()).at,seat.at);
     await click('Close player');await tick(5);
     assert.equal(await page.locator('.cinema-screen').count(),0);
+    assert.equal(await page.evaluate(()=>walkTest.home.rooms.outings.theatre.glass.scale.x),1);
     assert.deepEqual(await saved(),prior);
     assert.deepEqual((await stage()).lens,before.lens);
     assert((await stage()).sitting);
@@ -103,6 +137,14 @@ export async function checkScreening({page,tick,shot,walk,use,click,close,lift,s
     assert.equal(await page.getByRole('button',{name:'Watch on YouTube'}).count(),0);
     assert.equal(await page.locator('.cinema-start').count(),0);
     await click('Back to the program');assert.equal(requests.length,0);
+    await click('A small bow · 0:34');await click('Watch in theatre');
+    await page.frameLocator('.cinema-screen iframe').getByText('Local player').waitFor();
+    assert.equal(new URL(requests.shift().url).pathname,'/embed/fixture9012');
+    await checkProjection(true);
+    await size(390,844);await checkProjection(true);
+    await size(844,390);await checkProjection(true);
+    await close();await size(1120,720);await click('Back to the program');
+    assert.deepEqual(requests,[]);assert.deepEqual((await stage()).lens,before.lens);
     await click('A paper flower · 1:33');await click('Save bookmark');
     const marked=await saved();assert.deepEqual(marked.reading,[stub.id]);
     await click('Watch on YouTube');await lang();await fit();
