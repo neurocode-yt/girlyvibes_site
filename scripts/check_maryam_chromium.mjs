@@ -19,6 +19,7 @@
 // Pass --recovery for reloads, graphics recovery and lighter effects.
 // Pass --detail to compare geometry at the same cameras in both settings.
 // Pass --gallery for Maryam's choices, the paper garden and the aquarium.
+// Pass --routine for the bedside planner, suite lighting and guest saves.
 // Pass --directory or --nursery for the paper map or both kitten visits.
 // Pass --theatre or --cafe for the box office and screen or the terrace counter.
 // Pass --creative for the radio, set, miniature, editing desk and theatre.
@@ -149,7 +150,11 @@ try{
   const original=await shared();
   if(!firstVisit)assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),1);
   const ctx={page,tick,shot,walk,use,click,close,lift,size,ready,saved};
-  if(process.argv.includes('--gallery')){
+  if(process.argv.includes('--routine')){
+    const {checkRoutine}=await import('./check_maryam_routine.mjs');
+    await checkRoutine(ctx);
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--gallery')){
     const {checkGallery}=await import('./check_maryam_gallery.mjs');
     await checkGallery(ctx,firstVisit);
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);

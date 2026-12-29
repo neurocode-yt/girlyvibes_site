@@ -108,7 +108,7 @@ room('braids',[
   ['sketch',5,3,'My style sketch','رسمتي','Keep a sketch and open it again to try another style.','احفظي رسمة وافتحيها ثانية لتجربة أسلوب آخر.'],
 ]);
 room('suite',[
-  ['bed',4,1,'Under the canopy','تحت المظلّة','Choose a quilt color and look up at the matching canopy.','اختاري لون اللحاف وانظري إلى المظلّة المتناسقة معه.','bed'],
+  ['bed',4,1,'Under the canopy','تحت المظلّة','Choose a quilt color, then open the bedside planner and replay your day.','اختاري لون اللحاف ثم افتحي مفكرة السرير وشاهدي يومكِ.','bed'],
   ['nook',5,2,'A window of my own','نافذتي الخاصة','Move the chair and choose a color for your window nook.','حرّكي الكرسي واختاري لونًا لركن النافذة.','alcove'],
   ['tap',7,1,'Rosewater tap','صنبور الورد','Turn on the vanity tap. Watch the basin and close it again.','افتحي صنبور المغسلة وراقبي الحوض ثم أغلقيه.','vanity'],
 ]);

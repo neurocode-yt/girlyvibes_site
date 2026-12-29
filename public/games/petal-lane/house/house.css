@@ -17,6 +17,7 @@ header,nav,#place,#route,#use{display:flex;align-items:center;gap:8px}
 header{justify-content:space-between}
 #hud header{padding:max(14px,env(safe-area-inset-top)) var(--edge) 0}
 svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+svg.little-day{display:block;width:100%;max-width:320px;height:auto;stroke:none;margin:auto}
 nav button,dialog header button{width:46px;height:46px;padding:0;display:grid;place-items:center;border-radius:50%}
 #place{border-radius:33px;padding:6px 15px 6px 7px;line-height:1.18;text-align:start}
 #place b{display:grid;place-items:center;width:43px;height:43px;border-radius:50%;background:#973758;color:#fff6da;border:3px double #ffd9a3;font:700 22px Georgia,serif}

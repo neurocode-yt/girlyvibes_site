@@ -74,7 +74,7 @@ export function gallery(k,floors,rise,curtains){
   }
   function update(data,v,dt,still){
     const choice=windows.indexOf(data.welcome?.window);
-    planner.visible=data.welcome?.goal==='school';
+    planner.visible=data.welcome?.goal==='school'||data.routine.some(i=>i!==null);
     boxes.visible=choice>=0;
     tintGroup(curtains,choice);tintGroup(boxes,choice);
     garden.update(data,dt,still);

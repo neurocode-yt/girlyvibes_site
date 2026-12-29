@@ -1,3 +1,4 @@
+import {moments,advanceRoutine} from './routine.mjs';
 import {windows} from './gallery-plan.mjs';
 import {followCamera} from './clearance.mjs';
 import {houseLifecycle} from './house-lifecycle.mjs';
@@ -367,7 +368,7 @@ function view(dt) {
   }
   if(ui.step==='constellation'){constellationCamera(camera,$('card'));return true}
   if(camera.view?.enabled)walkingLens();
-  if(ui.step==='bed'){
+  if(ui.step==='bed'||ui.step==='routine'){
     const [,x,z]=spots.bed;
     const portrait=innerWidth<=620&&innerHeight>480;
     camera.position.set(x+.77,2*rise+2.47,z+7.1);
@@ -405,7 +406,9 @@ function draw(now,frameTime) {
   plan.open=open=reduced.matches?Number(nearDoors):T.MathUtils.damp(open,Number(nearDoors),8,dt);
   const state=book.data;
   const hall=ui.step==='hallPreview';
-  const previewHour=hall?timeForPreview(ui.step,state.roof.clock,sky):null;
+  const routine=ui.editor.routine;
+  if(routine&&!document.hidden&&advanceRoutine(routine,dt,reduced.matches))ui.refresh();
+  const previewHour=hall?timeForPreview(ui.step,state.roof.clock,sky):routine?.replaying?moments[routine.slot].minute:null;
   const day=nightView(ui.step)?0:daylight(previewHour??sky.minute);
   // Borrow the hall's visibility and light without moving the visitor or pet.
   const viewer=hall||ui.editor.directory?{x:0,y:0,z:12,floor:0}:p;

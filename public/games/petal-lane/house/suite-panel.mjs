@@ -6,7 +6,7 @@ const souvenirs=[
   ['Heart charm','تعليقة القلب'],['Mirror pin','دبوس المرآة'],['Letter','رسالة'],['Print','ملصق'],
   ['Lantern','فانوس'],['Style sketch','رسمة الأناقة'],['Brass lens','عدسة نحاسية'],['Quilt square','قطعة لحاف']
 ];
-export function suitePanel({v,data,h,tr,line,button,grid,primary,draw,save,leave,select}){
+export function suitePanel({v,data,h,tr,line,button,grid,primary,draw,save,leave,select,show}){
   const s=data.decor,a=v.actions={};
   function change(fn){return ()=>{fn();save();draw()}}
   const go=view=>()=>{v.view=view;draw()};
@@ -58,6 +58,7 @@ export function suitePanel({v,data,h,tr,line,button,grid,primary,draw,save,leave
     b.setAttribute('aria-pressed',String(s.color===i));
   });
   button(s.lamp?tr('Dim the window lights','خفّفي ضوء النافذة'):tr('Light the window','أضيئي النافذة'),a.lamp=change(()=>s.lamp=!s.lamp));
+  button(tr('Bedside planner','مفكرة السرير'),()=>show('routine'));
   button(tr('Find the vanity','اعثري على المغسلة'),()=>select('vanity'));
   button(tr('Done','تم'),leave);
 }

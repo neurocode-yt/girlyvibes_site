@@ -3,6 +3,8 @@ import {bookmarkPanel} from './bookmark-panel.mjs';
 import {featured,reachedBookmark} from './reading-plan.mjs';
 import {ideasPanel} from './reading-panel.mjs';
 import {suitePanel} from './suite-panel.mjs';
+import {openRoutine} from './routine.mjs';
+import {routinePanel} from './routine-panel.mjs';
 import {cookingVisit} from './cooking-visit.mjs';
 import {hostPanel,hostLabel} from './host-panel.mjs';
 import {roomAt,byRoom} from './floorplan.mjs';
@@ -134,7 +136,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     editor.season=null;editor.directory=null;editor.roomView=null;editor.passage=null;editor.salon=null;editor.mail=null;editor.batch=null;editor.shutter=false;editor.photo=null;editor.frame.replaceChildren();
     if(step===suggestion?.target)suggestion=null;
     editor.reader=null;editor.ideas=null;editor.section=null;
-    editor.gallery=editor.welcome=null;
+    editor.gallery=editor.welcome=editor.routine=null;
     step=rendered='';editor.draft=null;notes='';card.close();restoreFocus();
   }
   function show(id){
@@ -143,6 +145,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     const atWheel=id==='subjects';
     if(atWheel)id='library';
     controls.stop();
+    editor.routine=id==='routine'?openRoutine(data.routine,step):null;
     if(id==='cookbook')controls.audio.pause();
     editor.gallery=['dream','calm','printWall'].includes(id)?{id}:null;
     editor.welcome=id==='welcome'?{draft:{...data.welcome},page:data.welcome?3:0}:null;
@@ -218,7 +221,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     card.classList.toggle('cookbook',step==='cookbook');
     card.classList.toggle('rooftop',step==='seasons'||step==='service'||step==='maryam'||!!editor.directory||!!editor.roomView||grottoPages.includes(step)||!!editor.passage||!!editor.salon||!!editor.mail||step==='rose'||step==='constellation'||step==='archive'||step==='fountain'||step==='library'||step==='pantry'||step==='breakfast'||step==='tools'||step==='inspect'||pavilion||table||roofPages.includes(step));
     if(editor.gallery)card.classList.add('rooftop');
-    card.classList.toggle('study',step==='rose'||roofPages.includes(step)||['school','pack','won','bed'].includes(step));
+    card.classList.toggle('study',step==='rose'||roofPages.includes(step)||['school','pack','won','bed','routine'].includes(step));
     $('chapter').textContent=step==='pack'||step==='school'?tr('School Studio','مرسم المدرسة'):tr('Maryam House','بيت مريم');
     const h=(e,a)=>{element('h1',tr(e,a)).id='heading'};
     const line=(e,a)=>element('p',tr(e,a));
@@ -251,8 +254,10 @@ export function journal(p,book,car,controls,plan,root=document) {
       button(tr('Plan my visit','خطّطي لزيارتي'),()=>show('welcome'));
     }else if(editor.directory){
       directoryPanel({v:editor.directory,data,title,h,tr,line,grid,primary,button,element,page,draw,select,leave});
+    }else if(editor.routine){
+      routinePanel({v:editor.routine,data,h,tr,explain,button,grid,primary,element,save,draw,show});
     }else if(editor.roomView?.decor){
-      suitePanel({v:editor.roomView,data,h,tr,line,button,grid,primary,draw,save,leave,select});
+      suitePanel({v:editor.roomView,data,h,tr,line,button,grid,primary,draw,save,leave,select,show});
     }else if(editor.roomView?.gate){
       gatePanel({v:editor.roomView,s:data.gate,h,tr,line,primary,grid,button,explain,save,draw,controls,leave});
     }else if(editor.roomView?.nursery){
@@ -410,6 +415,7 @@ export function journal(p,book,car,controls,plan,root=document) {
         b.setAttribute('aria-pressed',data.bedding===i);
         b.style.borderBottom='6px solid '+['#ed87aa','#b79ae6','#61bba9','#e9aa68'][i];
       });
+      button(tr('Bedside planner','مفكرة السرير'),()=>show('routine'));
       button(tr('Arrange the window nook','رتّبي ركن النافذة'),()=>select('alcove'));
       button(tr('Find the vanity','اعثري على المغسلة'),()=>select('vanity'));
       bedside({s:data.grotto,tr,line,button,show,save,draw});
@@ -462,7 +468,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     if(saveIssue)explain('Saving is unavailable. You can still play this session.','الحفظ غير متاح. تقدري تكمّلي اللعب في الجلسة دي.');
     if(step==='cookbook')return; // The embedded game owns its return control.
     const panel=editor.reader?.drawer||editor.roomView?.program||editor.ideas||editor.passage?.savedList;
-    const section=editor.welcome?'welcome'+editor.welcome.page:editor.gallery?
+    const section=editor.routine?(editor.routine.replaying?'dayReplay':'routine'):editor.welcome?'welcome'+editor.welcome.page:editor.gallery?
       (editor.gallery.book?'sketchbook':editor.gallery.preview?'frame':step==='dream'&&data.dream.cut===3?'place':step):
       editor.reader?.lesson?(data.paper.open?'model':'subjects'):panel&&(panel.confirm?'watch':panel.contents?'walk':panel.selected?.id||panel.page||'list');
     if(editor.section!==section){

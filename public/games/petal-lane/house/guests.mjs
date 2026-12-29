@@ -1,3 +1,4 @@
+import {routineSave} from './routine.mjs';
 import {welcomeSave,calmSave,dreamSave} from './gallery-plan.mjs';
 import {restoreBook} from './swallow-book.mjs';
 import {restorePaper} from './subject-plan.mjs';
@@ -36,7 +37,7 @@ function profile(saved={}){
   return {
     welcome:welcomeSave(saved.welcome),dream:dreamSave(saved.dream),calm:calmSave(saved.calm),
     lightEffects:saved.lightEffects===true,comfort:comfortSave(saved.comfort),
-    decor:suiteSave(saved.decor),season:seasonalSave(saved.season),
+    decor:suiteSave(saved.decor),routine:routineSave(saved.routine),season:seasonalSave(saved.season),
     gate:gateSave(saved.gate),nursery:nurserySave(saved.nursery),
     fitting:fittingSave(saved.fitting),
     ball:ballSave(saved.ball),recipe:recipeId(saved.recipe),
@@ -107,6 +108,7 @@ function tidy(data,id){
   if(id==='pavilion')data.awning=true;
   if(id==='school')data.study={...restoreStudy(),sticker:data.study.sticker};
   if(id==='suite'){
+    data.routine=routineSave();
     data.decor=suiteSave();data.bedding=0;data.constellationOn=true;data.grotto.dim=false;
     if(data.study.sticker==='suite')data.study.sticker='pocket';
   }
