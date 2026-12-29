@@ -70,6 +70,14 @@ Continue from `codex/maryam-house`. The [optional welcome and north gallery](htt
 
 Tap the room name or press **M** for **Ideas here**. Choose **Find the card drawer** to search all 93 cards. For the theatre, search **A light in the sky** or **ضوء في السماء**. Follow the arrow, take a ticket at the box office, lower seat A03 and bring the screen into focus. See [the acceptance walk](#roomplan-23) for the longer route.
 
+### Replay a day in My Suite
+
+On floor **2 · My Suite**, choose **Bedside planner** at the canopy bed or window nook. Choose a card for morning, afternoon and evening. Tap a time to change its card. **Replay my day** shows the chosen pictures on a clock and changes the room lighting. Pause or step through the three moments at your own pace. Reduced motion starts in manual mode. The valley clock stays put.
+
+The planner saves each choice for the current guest, including an unfinished day. Resetting the suite clears that plan. The room can be used without any episode link. Run `node scripts/verify_maryam_routine.mjs` and `node scripts/check_maryam_chromium.mjs --routine` for all eight combinations, both entrances, the clock and guest checks.
+
+من الطابق الثاني افتحي **مفكرة السرير** عند السرير أو ركن النافذة. اختاري بطاقة لكلّ من الصباح وبعد الظهر والمساء ثم اضغطي **شاهدي يومي**. يمكنكِ تغيير أيّ بطاقة ومشاهدة اليوم من جديد.
+
 ### Plan a visit and make a paper garden
 
 Press **M** or tap the room name, then choose **Plan my visit**. Maryam also offers the questions at the invitation desk. Choose an activity, a window color and a guide. Edit the answers before starting or return here to reset them. Skip restores free exploration and the default suite. These choices never lock a room or change a kitten’s adoption.
@@ -439,12 +447,14 @@ The walk checks each signed entrance in both directions with the kitten. `script
 
 ### Where to pick up
 
-**This preview has 17 open checks.** The route and activity audit covers all 30 destinations. The public video selection is empty. All twelve proposals matched the full channel inventory. Use the [private worksheet and review workflow](scripts/maryam-episodes/README.md) to record editorial decisions.
+**This preview has 17 open checks.** The route and activity audit covers all 30 destinations. All 58 house and Petal Lane verification scripts passed. All twelve proposals matched the full channel inventory. The [private worksheet and theatre](scripts/maryam-episodes/README.md) can open the bilingual drafts without changing the public selection, which is still empty.
+
+V01–V09 have draft text based on the supplied Arabic transcripts. V10’s transcript follows the soundtrack. V10–V12 are Shorts, and their draft text is based on a muted visual pass. Check audio and on-screen text as part of the full review. The upload metadata did not list captions even though the player offered automatic Arabic transcripts for V01 and V02. Keep transcripts, drafts, private notes and reviewer decisions outside the repository.
 
 | Remaining work | Status | What completes it |
 | --- | --- | --- |
-| R06b · 1 | The theatre reader and optional link passed with local fixtures | Check a real approved synopsis, optional playback and the return to seat A03. |
-| E03 and V01–V12 · 13 | Awaiting full bilingual viewing and editorial review | Check captions, audience fit, both languages and playable activities. Record approved and withheld decisions privately. |
+| R06b · 1 | Tried all 12 pending cards in A03. Declining or closing a locally intercepted YouTube tab preserved the session. | With an approved card, confirm real playback and return to the same seat. |
+| E03 and V01–V12 · 13 | Both languages drafted with three takeaways, a question and a working activity per card. | Complete full viewing, audio, captions, audience fit and bilingual review. Record approvals or withholding privately. |
 | P07 and Q06 · 2 | [Device and first-visit checks](#device-and-first-visit-checks) | Record results on physical Android and iOS devices and observe a first-time player. |
 | Q09 · 1 | Production build checked locally, preview branch only | After the remaining checks, verify the final build and preview, publish and confirm the live route. |
 
@@ -527,7 +537,7 @@ The [temporary phone check](https://girlyvibesyt-git-codex-maryam-house-azeems-p
 
 The [three-goal rehearsal](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?check=walk) lets a tester try all three goals in any order. Tap the counter to reopen them, mark a confusing location or undo a mark. The task marks stay on this screen until reload. For the independent observation below, give each goal separately in a fresh normal visit. [جرّبي المهمات الثلاث](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?check=walk&lang=ar)
 
-For P07, use the [standalone device check](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?measure=1) on actual Android and iOS devices. Use **Stats** or **الأداء** to pause and select a local report. No report is transmitted or saved automatically. Ordinary visits do not import the measurement code.
+For P07, use the [standalone device check](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?measure=1) on actual Android and iOS devices. Open **Stats** or **الأداء** to pause and inspect the minute samples. Choose **Save report** or **احفظي التقرير** to download the displayed JSON, or select the text to copy it. No report is transmitted or saved automatically. Ordinary visits do not import the measurement code. Run `node scripts/check_maryam_device.mjs --minutes` to check the report and two complete minute samples in desktop Chromium.
 
 Record the preview commit, model, OS, browser, cold or warm load and graphics settings. Compare the same route on a fresh load with and without lighter effects. Walk through doors, open the salon mirror, visit the roof, turn the phone and return. Repeat during an extended session. Check pauses and any graphics loss or restoration alongside the minute samples. The first render time ends at submission, before display. The frame intervals include all passes and exclude time spent away or reading the report. Texture MiB estimates WebGL 2 storage from allocated dimensions and mip levels. Unmeasured images are counted separately. It does not measure total GPU memory.
 
@@ -660,6 +670,10 @@ With the local server running, use `node scripts/check_maryam_device.mjs` for a 
 | 29 Dec 2026 | `codex/maryam-house` · [Q07 · All 30 activities](https://github.com/neurocode-yt/girlyvibes_site/commit/c70cec999b86f1284734ea4f5e2a29b9aee85a95) | Both routes worked with the kitten and tray. Checked 558 panel exits. The connected walk entered from Petal Lane, matched a fish, framed a sun, followed a library card to A03 and returned outside. All 57 Node checks passed. | 121/138. P07 and Q06 need physical devices and a first-time player. |
 | 29 Dec 2026 | `codex/maryam-house` · [Private episode worksheet](https://github.com/neurocode-yt/girlyvibes_site/commit/86662d59a0376c20026c2408e8018a8ba8079e64) | Checked 386 available uploads on eight pages and compared the newest 50 separately. All 12 proposed titles and durations matched. Confirmed cross-drive input checks, draft recovery, withholding and bilingual export with a fictional test record. | No approvals or publication. R06b, E03 and V01–V12 remain open. |
 | 29 Dec 2026 | `codex/maryam-house` · [Production build check](https://github.com/neurocode-yt/girlyvibes_site/commit/d731def66b8093e9d11dcfa7e1b02af3405033bf) | The site checker now verifies the Dressing Room artwork manifest inserted during the build. Verified 10 pages and 3,219 public files, with no changed house assets. Tests rejected unexpected HTML, invalid paths, an extra entry and missing artwork. | Q09 remains open until the final release and live verification. |
+| 29 Dec 2026 | `codex/maryam-house` · [Subtitle import](https://github.com/neurocode-yt/girlyvibes_site/commit/2758422752e85ea2e881665a30d20b7bb7e03065) and [time marks](https://github.com/neurocode-yt/girlyvibes_site/commit/90efe4d79adfdc0cb5d3ec8172c4e18d1197f1d2) | The private worksheet opened ten local files with 2,916 time links. Checked 42 review marks across the twelve drafts. Verified that imported transcript text stayed out of exports. | V07 includes digital skills. V10–V12 are Shorts. Review and playback checks remain open. |
+| 29 Dec 2026 | `codex/maryam-house` · [Private Lantern Theatre](https://github.com/neurocode-yt/girlyvibes_site/commit/07b2fef65e875a47dff7f72f4a086d9a70cc640f) | Tested all 12 draft cards, both languages, four program pages, bookmarks, both link choices and the return to A03. The test intercepted all external destinations. | No public cards, approvals or stored guest changes. |
+| 29 Dec 2026 | `codex/maryam-house` · [Phone reports](https://github.com/neurocode-yt/girlyvibes_site/commit/cb00c2bca80d122b288b568b4bc860714095a4ed) | A desktop Chromium session recorded two complete minute samples. Checked the JSON download against the visible report. | P07 needs physical hardware. Q06 needs an unprompted first visit. |
+| 29 Dec 2026 | `codex/maryam-house` · [Bedside planner](https://github.com/neurocode-yt/girlyvibes_site/commit/f42db541fd5e2e1ffb282694da25c410d3acf3f2) | Verified eight plans, lights, pause, partial saves, Arabic touch, reduced motion, guest switching and 564 panel exits. The production build passed 10 pages and 3,221 files. All house files matched. | 121/138. The preview includes the new planner. Production release remains open. |
 
 ### A · Prove the walk
 
