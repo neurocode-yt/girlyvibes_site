@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import {collection,bookmarkAt,pointTo,moveIdea,unmark,reachedBookmark} from '../public/games/petal-lane/house/reading-plan.mjs';
+import {collection,bookmarkAt,pointTo,moveIdea,unmark,reachedBookmark,savedSpread,spreadSize} from '../public/games/petal-lane/house/reading-plan.mjs';
+import {entryAt} from '../public/games/petal-lane/house/walk-pages.mjs';
 import {mapPin,project} from '../public/games/petal-lane/house/bookmark-map.mjs';
 import {spots} from '../public/games/petal-lane/house/layout.mjs';
 import {memories} from '../public/games/petal-lane/house/journey.mjs';
@@ -7,6 +8,7 @@ import {temporaryStore} from '../public/games/petal-lane/house/playtest-plan.mjs
 
 const store=temporaryStore(),book=memories(store),data=book.data;
 assert.equal(bookmarkAt(data).card,undefined);
+assert.deepEqual(savedSpread(data,'',0),{start:0,count:0,rows:[]});
 for(const d of [0,1,-1,3,NaN])assert(!moveIdea(data,d));
 const used=new Set();
 for(const c of collection){
@@ -18,6 +20,28 @@ for(const c of collection){
 }
 const ids=collection.map(c=>c.id);
 data.reading=ids.slice();assert.equal(bookmarkAt(data).card,collection[0]);
+const all=[];
+for(let i=0;i<ids.length;i+=spreadSize){
+  const spread=savedSpread(data,'',i);
+  assert.equal(spread.start,i);assert.equal(spread.count,ids.length);
+  for(const {card,index} of spread.rows){
+    assert.equal(index,all.length);all.push(card.id);
+  }
+}
+assert.deepEqual(all,ids);
+for(let i=0;i<spreadSize;i++){
+  assert.equal(entryAt(Math.floor(i/3),.5,1-(137+124*(i%3))/504),i);
+}
+for(const [x,y] of [[.5,0],[0,.4],[1,.5],[.5,1]])assert.equal(entryAt(0,x,y),-1);
+const reversed={reading:ids.toReversed(),readingAt:ids[7]};
+for(const query of ['أَثَر الختم','wax IMPRESSION']){
+  const spread=savedSpread(reversed,query,300);
+  assert.equal(spread.start,0);assert.equal(spread.count,1);
+  assert.equal(spread.rows[0].card.id,'house-guestbook');
+  assert.equal(spread.rows[0].index,reversed.reading.indexOf('house-guestbook'));
+}
+assert.equal(reversed.readingAt,ids[7]);assert.deepEqual(reversed.reading,ids.toReversed());
+assert.equal(savedSpread(reversed,'zzzz',6).count,0);
 assert(!moveIdea(data,-1));assert(!pointTo(data,-1));assert(!pointTo(data,ids.length));
 for(let i=0;i<ids.length;i++){
   const c=collection[i],guide={...c,savedWalk:true};

@@ -440,7 +440,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     if(saveIssue)explain('Saving is unavailable. You can still play this session.','الحفظ غير متاح. تقدري تكمّلي اللعب في الجلسة دي.');
     if(step==='cookbook')return; // The embedded game owns its return control.
     const panel=editor.reader?.drawer||editor.roomView?.program||editor.ideas||editor.passage?.savedList;
-    const section=editor.reader?.lesson?(data.paper.open?'model':'subjects'):panel&&(panel.confirm?'watch':panel.selected?.id||panel.page||'list');
+    const section=editor.reader?.lesson?(data.paper.open?'model':'subjects'):panel&&(panel.confirm?'watch':panel.contents?'walk':panel.selected?.id||panel.page||'list');
     if(editor.section!==section){
       editor.section=section;
       if(!entering){

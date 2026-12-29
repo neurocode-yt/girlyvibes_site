@@ -144,7 +144,7 @@ export function bridgeBox(kit,part,target,parent,rise){
   const kept=bookmarkAlbum(left,right,turning,leaf,pin);
   function update(s,v,lang,dt,still){
     const turningPage=v?.action==='page',winding=v?.action==='wind';
-    if(!kept.update(v?.savedList?.selected,lang,dt,still||!v)){
+    if(!kept.update(v?.savedList,lang,dt,still||!v)){
       left.material=sheets[turningPage?v.prior:s.page][0];right.material=sheets[s.page][1];
       leaf.visible=turningPage;
       if(turningPage){

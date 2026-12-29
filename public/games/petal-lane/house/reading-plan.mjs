@@ -57,6 +57,17 @@ export function cardsOnStand(drawer,kept){
 // Bookmarks are an ordered walk. Entering a destination advances the
 // bookmark once. Merely walking past, browsing or stopping the arrow does not.
 const byID=new Map(collection.map(c=>[c.id,c]));
+// Three entries per leaf of the open album. Filtering never renumbers the
+// walk or changes which card the guest will resume.
+export const spreadSize=6;
+export function savedSpread(data,query,offset){
+  const found=query?new Set(matches({...newDrawer(),query},data.reading)):null;
+  const rows=data.reading.map((id,index)=>({card:byID.get(id),index}))
+    .filter(({card})=>card&&(!found||found.has(card)));
+  const last=Math.max(0,rows.length-1);
+  const start=Math.floor(Math.max(0,Math.min(offset,last))/spreadSize)*spreadSize;
+  return {start,count:rows.length,rows:rows.slice(start,start+spreadSize)};
+}
 export function bookmarkAt(data){
   const index=Math.max(0,data.reading.indexOf(data.readingAt));
   return {index,total:data.reading.length,card:byID.get(data.reading[index])};

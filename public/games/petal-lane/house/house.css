@@ -261,3 +261,8 @@ dialog.cookbook #page p{grid-area:2/1;padding:12px 22px;background:var(--paper);
 #page .file-search{user-select:text;-webkit-user-select:text}
 #page .paper-tasks button:last-child{grid-column:1/-1}
 #page .flight-stops button:last-child{grid-column:1/-1}
+.walk-list{display:grid;gap:5px}
+#page .walk-stop{display:grid;grid-template-columns:34px minmax(0,1fr);gap:1px 10px;align-items:center;text-align:start;padding:7px 10px}
+.walk-stop span{display:grid;place-items:center;grid-row:span 2;aspect-ratio:1;border-radius:50%;color:#41263c;border:2px solid #fff;box-shadow:0 0 0 1px #c68755}
+.walk-stop small{color:#784051;font-size:.9rem;font-weight:500;letter-spacing:normal;text-transform:none}
+#page .walk-stop[aria-current]{background:#ffe5df;border-color:#a24165}

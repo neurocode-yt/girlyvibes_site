@@ -147,6 +147,11 @@ export function buildPassage(kit,floors,rise,plan){
     if(id==='musicBox'&&v.commands.pin&&music.kept.hit(camera,e)){v.commands.pin();return}
     for(const m of targets)m.updateWorldMatrix(true,false);
     ray.setFromCamera({x:e.clientX*2/innerWidth-1,y:1-e.clientY*2/innerHeight},camera);
+    if(id==='musicBox'&&v.commands.entry){
+      const row=music.kept.entry(ray);
+      if(row>=0)v.commands.entry(row);
+      return;
+    }
     for(const {object} of ray.intersectObjects(targets,false)){
       const [page,action]=object.userData.action;
       if(id===page&&v.commands[action]){v.commands[action]();break}
