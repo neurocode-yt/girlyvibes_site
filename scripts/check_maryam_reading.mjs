@@ -39,7 +39,7 @@ export async function checkReading({page,tick,walk,use,shot,click,size,close,sav
   await click('Bookmarks · 1');await cards.first().click();await tick();
   await click('Remove bookmark');await click('Back to cards');await click('Clear filters');
   await click('Next cards');await tick(3);
-  assert.equal(await room.locator('option').count(),29);
+  assert.equal(await room.locator('option').count(),31);
   await click('Previous cards');await room.selectOption('suite');await tick(4);
   await tap(2);assert.equal(await id(),'house-tap');
   await tap(1);assert.equal(await id(),'house-nook');await tap(2);assert.equal(await id(),'house-tap');await shot('rosewater');
@@ -76,5 +76,5 @@ export async function checkReading({page,tick,walk,use,shot,click,size,close,sav
   assert.match(await page.locator('.file-tip').textContent(),/directory/);
   await shot('arrive');await click('Unroll the directory');await tick(20);await close();
   assert.deepEqual((await saved()).reading,['house-tap']);
-  console.log('Reading drawer, 28 rooms, physical selection in both directions, search, guest bookmarks, reload, on-foot invitation route and reduced motion passed.');
+  console.log('Reading drawer, 30 rooms, physical selection in both directions, search, guest bookmarks, reload, on-foot invitation route and reduced motion passed.');
 }

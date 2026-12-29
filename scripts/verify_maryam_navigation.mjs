@@ -2,7 +2,7 @@
 // live scene, carrying the tea tray and accompanied by an adopted kitten.
 import assert from 'node:assert/strict';
 import {makePlan,createWalker,lift,rise,spots,ground} from '../public/games/petal-lane/house/layout.mjs';
-import {byRoom,roomAt,destinations,gallerySpots} from '../public/games/petal-lane/house/floorplan.mjs';
+import {byRoom,roomAt,destinations} from '../public/games/petal-lane/house/floorplan.mjs';
 import {directory,directoryRows,stopName,stopNumber,restoreStamp} from '../public/games/petal-lane/house/directory-plan.mjs';
 import {followCamera,carryReach} from '../public/games/petal-lane/house/clearance.mjs';
 import {directions} from '../public/games/petal-lane/house/directions.mjs';
@@ -31,7 +31,7 @@ for(const id of ids){
   if(!restoreStamp(id,false))continue;
   const [floor]=spots[id];
   Object.assign(p,{x:lift.x,z:lift.stop,floor,y:floor*rise,flight:null,withKitten:true});
-  const there=()=>gallerySpots[id]?roomAt(p)?.id===id:near(p)===id;
+  const there=()=>near(p)===id;
   for(let i=0;i<1800&&!there();i++){
     const [x,z]=guide(p,id),d=Math.hypot(x-p.x,z-p.z);
     if(d<.001)break;

@@ -26,6 +26,7 @@ function icon(parent,id){
 }
 export function guestPanel({book,step,editor,tr,h,grid,button,primary,line,explain,show,changed}){
   const labels={
+    dream:tr('Dream Atelier','مرسم الأحلام'),calm:tr('Calm Room','غرفة الهدوء'),
     rose:tr('Rose','ورد'),moon:tr('Moon','قمر'),butterfly:tr('Butterfly','فراشة'),
     wardrobe:tr('Wardrobe','خزانة الملابس'),braids:tr('Style & Braids','الأناقة والضفائر'),
     gate:tr('Rose Walk','طريق الورد'),
@@ -73,6 +74,8 @@ export function guestPanel({book,step,editor,tr,h,grid,button,primary,line,expla
   if(room){
     h('Reset '+labels[id]+'?', 'إعادة ضبط '+labels[id]+'؟');
     const changes={
+      dream:['Clear the draft and put the mat away. Both framed copies stay.','امسحي المسودة ولفّي الحصيرة. تبقى النسختان المؤطرتان.'],
+      calm:['Reset the aquarium, lamp, rain and blinds. Your pearl stays.','أعيدي ضبط الحوض والمصباح والمطر والستائر. تبقى لؤلؤتكِ.'],
       gate:['Return the ribbon to the pouch and close the latch.','أعيدي الشريط إلى الحقيبة وأغلقي المزلاج.'],
       nursery:['Fold the quilt and shut the flap. Your quilt square stays.','اطوي اللحاف وأغلقي باب القطة. تبقى قطعة اللحاف لديكِ.'],
       theatre:['Return the ticket, fold the seat, reset the lights and screen and clear your flight. Your poster and bound book stay.','أعيدي التذكرة واطوي المقعد وأعيدي ضبط الإضاءة والشاشة وامسحي مسار الرحلة. سيبقى الملصق والكتاب.'],

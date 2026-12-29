@@ -1,3 +1,4 @@
+import {gallery} from './gallery.mjs';
 import {serviceArch} from './service-arch.mjs';
 import {houseLight} from './house-light.mjs';
 import {makeHost} from './host.mjs';
@@ -88,6 +89,7 @@ export function estate(scene,plan) {
     }
     beam(-w*.72,h,.33,w*.72,h,.33,.05,brass);
   }
+  let suiteCurtains;
   function facade(y,z,turn,hasGap,special){
     local(0,y,z,turn,()=>{
       if(hasGap) {
@@ -117,7 +119,10 @@ export function estate(scene,plan) {
         local(xx*side,.90,.16,0,()=>windowBay(3.4,3.37,undefined,clear));
         local(xx*side,.90,-.16,pi,()=>windowBay(3.4,3.37,undefined,clear));
         if(clear){
-          if(z>0)local(xx*side,.18,-.21,pi,()=>curtains(3.52,4.13));
+          if(z>0){
+            suiteCurtains=group();
+            inGroup(suiteCurtains,()=>local(xx*side,.18,-.21,pi,()=>curtains(3.52,4.13)));
+          }
           // Consume the same seeded samples as the decorative window box.
           for(let i=0;i<11;i++)random();
           continue;
@@ -417,6 +422,7 @@ export function estate(scene,plan) {
     const detail=new T.Group();level.add(detail);return detail;
   });
   const rooms=furnish(kit,tex,floor,plan,interiors);
+  rooms.gallery=gallery(kit,interiors,rise,suiteCurtains);
   rooms.winter=winterGarden(kit,floors,rise);
   rooms.creative=creativeRooms(kit,interiors,rise);
   rooms.passage=buildPassage(kit,interiors,rise,plan);

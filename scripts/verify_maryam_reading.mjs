@@ -29,13 +29,13 @@ for(const length of lengths){
   assert(rows.length&&rows.every(c=>timeGroup(c)===length));
 }
 const all=collection.map(c=>c.id);
-assert.equal(activities.length,87);
+assert.equal(activities.length,93);
 assert.deepEqual(activities.filter(c=>c.target==='subjects').map(c=>c.subject),[0,1,2]);
 assert.deepEqual(bookmarks([...all,...all,'not-a-card',3,null,'toString']),all);
 assert.deepEqual(bookmarks({}),[]);
 assert.equal(new Set(all).size,all.length);
 const rooms=new Set(activities.map(c=>c.room));
-assert.equal(rooms.size,28);
+assert.equal(rooms.size,30);
 for(const room of rooms){
   const v={...newDrawer(),room};
   const list=matches(v,[]);

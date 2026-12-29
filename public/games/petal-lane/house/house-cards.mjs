@@ -147,6 +147,16 @@ room('sundial',[
   ['drawer',6,2,'The sealed drawer','الدرج المختوم','Line up the marker and look for a drawer under the dial.','اضبطي المؤشّر وابحثي عن درج تحت المزولة.'],
   ['model',0,2,'Sunlight in the rain','شمس تحت المطر','Try the little model when clouds hide the sun.','جرّبي النموذج الصغير حين تحجب الغيوم الشمس.'],
 ]);
+room('dream',[
+  ['garden-mat',3,1,'Fifteen paper ideas','خمس عشرة فكرة ورقية','Pull out the mat and choose a butterfly from the sketchbook.','اسحبي الحصيرة واختاري فراشة من دفتر الرسم.'],
+  ['garden-cut',3,2,'Three little snips','ثلاث قصّات صغيرة','Cut the three dots in order and place a flower in a square.','قصّي النقاط الثلاث بالترتيب وضعي زهرة في مربّع.'],
+  ['garden-print',5,3,'A picture upstairs','لوحة في الطابق العلوي','Layer two cutouts, frame a copy and hang it above your desk in the suite.','رتّبي قصاصتين وضعي نسخة في إطار وعلّقيها فوق مكتبكِ في الجناح.'],
+]);
+room('calm',[
+  ['tank-pearl',6,2,'Pearl in the shell','لؤلؤة في الصدفة','Follow one fish and match its color with the lamp.','تابعي سمكة وطابقي لون المصباح مع لونها.'],
+  ['tank-hour',4,1,'A little time','قليل من الوقت','Open the blinds and turn the sand timer beside the tank.','افتحي الستائر واقلبي الساعة الرملية بجوار الحوض.'],
+  ['tank-leaf',4,2,'Leaf above water','ورقة فوق الماء','Feed the fish, set the rain and follow the leaf for as long as you like.','أطعمي الأسماك واضبطي المطر وتابعي الورقة كما تحبين.'],
+]);
 // Additional drawer entries leave the three featured story cards in place.
 for(const [subject,id,en,ar,focus,hint] of [
   [0,'quarters','Three pink quarters','ثلاثة أرباع وردية','Choose Fractions on the subject wheel. Turn three equal parts of a circle pink.','اختاري الكسور على عجلة المواد ولوّني ثلاثة أجزاء متساوية من دائرة بالوردي.'],

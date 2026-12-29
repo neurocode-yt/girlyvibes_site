@@ -72,11 +72,14 @@ export function soundscape(data,settings){
   let level=-1,hz=-1,air=-1;
   function update(p,door,sash,weather){
     if(!audio)return;
-    const a=transmission(p,door,sash),rain=weather==='rain';
+    const quiet=p.floor===2&&p.x<10.3&&p.x>-10.3&&p.z> -1.4&&data.welcome?.goal==='calm';
+    const inside=p.floor===1&&p.x>2.9&&p.x<10.3&&p.z< -10.3&&p.z> -17;
+    const localRain=inside?(data.calm?.rain||0):0;
+    const a=localRain?1:transmission(p,door,sash),rain=localRain||weather==='rain';
     const master=muted()?0:[0,.47,.9][data.comfort.ambience],now=audio.currentTime;
     const cutoff=240+(rain?5500:1450)*a;
     const spray=p.floor===0?Math.max(0,1-Math.hypot(p.x-6.6,p.z-26)/10):0;
-    const amount=a*((rain?.04:weather==='snow'?.009:.014)+.032*spray);
+    const amount=quiet?0:localRain?localRain*.023:a*((rain?.04:weather==='snow'?.009:.014)+.032*spray);
     if(level!==master){bus.gain.setTargetAtTime(master,now,.043);level=master}
     if(Math.abs(hz-cutoff)>6){filter.frequency.setTargetAtTime(cutoff,now,.14);hz=cutoff}
     if(Math.abs(air-amount)>.00015){wind.gain.setTargetAtTime(amount,now,.14);air=amount}

@@ -1,3 +1,4 @@
+import {welcomeSave,calmSave,dreamSave} from './gallery-plan.mjs';
 import {restoreBook} from './swallow-book.mjs';
 import {restorePaper} from './subject-plan.mjs';
 import {bookmarks} from './reading-plan.mjs';
@@ -26,13 +27,14 @@ import {restoreItems} from './placement.mjs';
 import {restoreRoof} from './roof-state.mjs';
 
 export const guests=['rose','moon','butterfly'];
-export const rooms=['hall','kitchen','school','suite','court','pavilion','library','archive','post','salon','grotto','winter','talks','studio','loft','theatre','cafe','ballroom','wardrobe','braids','nursery','gate'];
+export const rooms=['hall','kitchen','school','suite','court','pavilion','library','archive','post','salon','grotto','winter','talks','studio','loft','theatre','cafe','ballroom','wardrobe','braids','nursery','gate','dream','calm'];
 
 function profile(saved={}){
   const archive=restoreArchive(saved.archive),flightBook=restoreBook(saved.flightBook);
   const reading=bookmarks(saved.reading);
   const passage=restorePassage(saved.passage,archive.filed);
   return {
+    welcome:welcomeSave(saved.welcome),dream:dreamSave(saved.dream),calm:calmSave(saved.calm),
     lightEffects:saved.lightEffects===true,comfort:comfortSave(saved.comfort),
     decor:suiteSave(saved.decor),season:seasonalSave(saved.season),
     gate:gateSave(saved.gate),nursery:nurserySave(saved.nursery),
@@ -76,6 +78,8 @@ function tidy(data,id){
     }
   }
   if(id==='salon')data.salon=restoreSalon({pins:data.salon.pins,courage:data.salon.courage});
+  if(id==='dream')data.dream=dreamSave({hung:data.dream.hung,print:data.dream.print});
+  if(id==='calm')data.calm=calmSave({matched:data.calm.matched});
   if(id==='post')tidyPost(data.post);
   if(id==='archive')data.archive={...restoreArchive(),mark:data.archive.mark};
   if(id==='library'){data.bookmarks={};data.reading=[];data.readingAt=null;data.paper=restorePaper();data.flightBook=null}

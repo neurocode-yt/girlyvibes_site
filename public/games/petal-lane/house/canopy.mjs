@@ -80,13 +80,14 @@ export function canopy(kit,floor,level){
     });
   });
   let current=-1;
-  return function change(index,dim=false){
-    const key=2*index+Number(dim);
+  return function change(index,dim=false,windowColor=-1){
+    const key=2*index+Number(dim)+8*(windowColor+1);
     if(key===current)return;
     lights.visible=!dim;
     for(const g of [fabric,shades])for(const part of g.children){
       if(current===-1)part.material=part.material.clone();
-      part.material.color.set([0xf78da9,0xbc99ee,0x71cfbc,0xf3b376][index]);
+      const swatch=g===shades&&windowColor>=0?windowColor:index;
+      part.material.color.set([0xf78da9,0xbc99ee,0x71cfbc,0xf3b376][swatch]);
       if(dim)part.material.color.multiplyScalar(g===fabric?.69:.21);
     }
     current=key;

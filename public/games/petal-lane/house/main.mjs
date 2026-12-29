@@ -1,3 +1,4 @@
+import {windows} from './gallery-plan.mjs';
 import {followCamera} from './clearance.mjs';
 import {houseLifecycle} from './house-lifecycle.mjs';
 import {cinemaPose} from './lantern-theatre.mjs';
@@ -65,6 +66,14 @@ let petName=petSave.name;
 let adopted=typeof petSave.name==='string'&&!!petSave.name;
 if(adopted)cat.dress(petSave.worn);
 let friend=companion(p,adopted);
+let parkedFriend=null;
+const pathRibbon=new T.Group();scene.add(pathRibbon);pathRibbon.visible=false;
+const pointShape=new T.ConeGeometry(.117,.187,3);
+const pointFinish=new T.MeshBasicMaterial({color:0xffdf84});
+for(let i=0;i<5;i++){
+  const mark=new T.Mesh(pointShape,pointFinish);
+  mark.rotation.x=pi/2;mark.position.z=.37+i*.32;pathRibbon.add(mark);
+}
 const avatar={style:Wardrobe.restore(saved.style,0,0),gait:0,dash:0,landing:0,turn:0,
   speed:0,stride:0,facing:pi,bike:{},riding:false};
 const lamp=new T.PointLight(0xffb166,3.1,4.3,1.6);
@@ -97,6 +106,22 @@ function flash(i){
 const lightHour=()=>sunHour(sky.minute,condition());
 const ring=musicPins(link?.state??saved);
 const ui=journal(p,book,car,{
+  guideKitten(on){
+    if(on&&!friend.following&&!parkedFriend){parkedFriend=friend;friend=companion(p,true)}
+    if(!on&&parkedFriend){friend=parkedFriend;parkedFriend=null}
+  },
+  ribbon(target,guide){
+    pathRibbon.visible=!!target&&!p.flight;
+    if(!pathRibbon.visible)return;
+    const dx=target[0]-p.x,dz=target[1]-p.z;
+    pathRibbon.position.set(p.x,p.y+.13,p.z);pathRibbon.rotation.y=Math.atan2(dx,dz);
+    pointFinish.color.set(guide==='ribbon'?0xe8649a:guide==='maryam'?0xffd16a:0x70dbcc);
+    for(const node of pathRibbon.children)node.visible=node.position.z<=Math.hypot(dx,dz);
+  },
+  touchGallery(e,v){
+    const key=home.rooms.gallery.hits[v.id].touch(camera,e,v.actions);
+    if(key)v.actions[key]();
+  },
   audio,get systemStill(){return systemMotion.matches},
   touchArch:e=>home.rooms.arch.touch(camera,e,p),
   host:home.rooms.host,touchBell:e=>home.rooms.host.hits.touch(camera,e,{ring:true}),
@@ -279,6 +304,7 @@ function view(dt) {
   if(ui.step==='seasons'){home.rooms.season.focus(camera,$('card'));return true}
   if(ui.step==='service'){home.rooms.arch.focus(camera,$('card'),p);return true}
   if(ui.step==='maryam'){home.rooms.host.focus(camera,$('card'),ui.editor.host.note);return true}
+  if(ui.editor.gallery){home.rooms.gallery.focus(camera,$('card'),ui.editor.gallery);return true}
   if(ui.editor.directory){home.rooms.directory.focus(camera,$('card'),ui.editor.directory);return true}
   if(ui.editor.roomView?.decor){home.rooms.decor.focus(camera,$('card'),ui.editor.roomView);return true}
   if(ui.editor.roomView?.gate){home.rooms.gate.focus(camera,$('card'),ui.editor.roomView);return true}
@@ -382,7 +408,7 @@ function draw(now,frameTime) {
   const previewHour=hall?timeForPreview(ui.step,state.roof.clock,sky):null;
   const day=nightView(ui.step)?0:daylight(previewHour??sky.minute);
   // Borrow the hall's visibility and light without moving the visitor or pet.
-  const viewer=hall?{x:0,y:0,z:12,floor:0}:p;
+  const viewer=hall||ui.editor.directory?{x:0,y:0,z:12,floor:0}:p;
   const tile=p.floor===3?tileAt(p.x,p.z):-1;
   if(tile!==lastTile&&tile!==-1){flash(tile);book.save()}
   lastTile=tile;
@@ -399,7 +425,8 @@ function draw(now,frameTime) {
   audio.update(p,open,home.rooms.pantry.windows[0].sash.rotation.y,condition());
   const studying=ui.step==='tools';
   home.rooms.study.update(state.study,dt,studying&&ui.editor.drawer,studying,reduced.matches);
-  home.rooms.bedding(state.bedding,state.grotto.dim);
+  home.rooms.bedding(state.bedding,state.grotto.dim,windows.indexOf(state.welcome?.window));
+  if(home.rooms.gallery.update(state,ui.editor.gallery,dt,reduced.matches))ui.refresh();
   home.rooms.grotto.update(state.grotto,dt,reduced.matches,viewer.y<0&&viewer.z<17.2);
   home.rooms.projector.update(state,p,ui.step,indoorSky());
   home.rooms.constellation.update(state);
@@ -454,6 +481,7 @@ function draw(now,frameTime) {
     reduced:reduced.matches,light:state.lightEffects,open:state.awning,seated});
   home.rooms.salon.reflect({renderer,scene,camera,animate,pose,p,step:ui.step,v:ui.editor.salon,dt,reduced:reduced.matches,light:state.lightEffects});
   animate(pose);
+  if(ui.editor.gallery)cat.root.visible=false;
   if(link&&(dancer||inChair||inTheatre||seated))avatar.seated=false;
   if(ui.step==='seasons'||ui.step==='service'||ui.step==='maryam'||ui.editor.directory||(ui.editor.roomView&&!bedside)||ui.editor.passage||ui.editor.salon||clockPages.includes(ui.step)||['grotto','glassStar','kittenSky','socket','ceiling','sundial','rose','post','mailbox','archive','fountain','library','pantry','postcard','print'].includes(ui.step))cat.root.visible=false;
   // The outdoor character casts a long directional decal at valley height.
@@ -480,6 +508,7 @@ if(link){
       Object.assign(avatar,{style:s.style,facing:s.facing,gait:s.gait,stride:s.stride,speed:s.speed});
       if(pet.name){
         adopted=true;petName=pet.name;cat.dress(pet.worn);
+        parkedFriend=null;
         friend=companion(p,true);
       }
       $('eyes').setAttribute('aria-pressed',eye);

@@ -79,8 +79,8 @@ export async function checkDoors({page,walk,click,tick,use,close,lift,shot,size}
       // the next room. A local idea must never move the tray or guide.
       await page.keyboard.press('m');
       const offer=page.locator('.local-ideas');
-      if(id==='dream'||id==='calm')assert.equal(await offer.count(),0);
-      else{
+      assert.equal(await offer.count(),1,id);
+      {
         await offer.click();
         assert.equal(await page.locator('.file-card').count(),3,id);
         assert.equal(await page.evaluate(()=>walkTest.ui.editor.ideas.room),id);
@@ -104,7 +104,7 @@ export async function checkDoors({page,walk,click,tick,use,close,lift,shot,size}
           return [p,cat.root.position].every(({x,z})=>x<l||x>r||z<n||z>s);
         },destinations[number-1].bounds);
         assert(outside,id+' companion crossing');
-        if(['school','swing','kitchen','salon'].includes(id))await shot('exit-'+id);
+        if(['school','swing','kitchen','salon','dream','calm'].includes(id))await shot('exit-'+id);
         await walk(...back(exit),b);await tick(19);await at(1);
         console.log('Second route',id,activity?main:'signed bay');
       }

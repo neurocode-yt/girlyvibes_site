@@ -18,6 +18,7 @@
 // Pass --rewards to earn all eight petals with a new guest.
 // Pass --recovery for reloads, graphics recovery and lighter effects.
 // Pass --detail to compare geometry at the same cameras in both settings.
+// Pass --gallery for Maryam's choices, the paper garden and the aquarium.
 // Pass --directory or --nursery for the paper map or both kitten visits.
 // Pass --theatre or --cafe for the box office and screen or the terrace counter.
 // Pass --creative for the radio, set, miniature, editing desk and theatre.
@@ -95,7 +96,7 @@ try{
       .replace("  animate(pose);","  animate(pose);window.checkRoute?.();")
       .replace('draw(performance.now());',`
         window.walkTest={
-          p,ui,book,car,avatar,home,friend,cat,sky,camera,plan,walker,audio,reduced,scene,renderer,
+          p,ui,book,car,avatar,home,get friend(){return friend},cat,sky,camera,plan,walker,audio,reduced,scene,renderer,
           tick(n=1){for(let i=0;i<n;i++)draw(100,.05)},
           to(x,z){
             const d=Math.hypot(x-p.x,z-p.z),n=Math.ceil(d/.22);
@@ -148,7 +149,11 @@ try{
   const original=await shared();
   if(!firstVisit)assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),1);
   const ctx={page,tick,shot,walk,use,click,close,lift,size,ready,saved};
-  if(process.argv.includes('--subjects')){
+  if(process.argv.includes('--gallery')){
+    const {checkGallery}=await import('./check_maryam_gallery.mjs');
+    await checkGallery(ctx,firstVisit);
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--subjects')){
     const {checkSubjects}=await import('./check_maryam_subjects.mjs');
     await checkSubjects(ctx);
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);

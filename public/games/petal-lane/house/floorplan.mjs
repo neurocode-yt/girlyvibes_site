@@ -47,8 +47,7 @@ export function roomAt(p){
   }
   return match;
 }
-// Only the footprints and doors belong to the shared plan. The two
-// activities on the north gallery remain independent of these shells.
+// Approach the two rear consoles inside the north gallery.
 export const gallerySpots={dream:[1,-6.6,-12.6],calm:[1,6.6,-12.6]};
 export const partitions=[
   [-1,-3.95,-10,12.7,.24],[-1,9,-10,2.6,.24],
@@ -95,7 +94,10 @@ export function furnishings(f,rise,shelves,seat){
 export function guardFurnishings(block,rise){
   for(const f of [-1,0,1,2])furnishings(f,rise,
     (x,y,z)=>block(x,z,4.16,.8,y,3.94),
-    (x,y,z,a)=>block(x,z,a?1.63:3.73,a?3.73:1.63,y,1.21,false));
+    (x,y,z,a)=>{
+      const console=f===1&&z<0;
+      block(x,z,a?1.63:3.73,a?3.73:1.63,y,console?(x>0?2.63:1.69):1.21,console);
+    });
   for(const x of rampRails)block(x,23.6,.12,8.8,-1,2);
   for(const side of [-1,1]){
     for(const z of topiary)block(side*22,z,1.36,1.36,-1,5);

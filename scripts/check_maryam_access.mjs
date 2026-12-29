@@ -7,7 +7,7 @@ export function installPanelChecks(page){
     const src=await (await route.fetch()).text();
     const body=src.replace('  function interact(){',`
   window.auditSheets=[...new Set([
-    'ideas','maryam','service','directory','vanity','alcove','gate','nursery','recipe',
+    'ideas','maryam','welcome','dream','calm','printWall','service','directory','vanity','alcove','gate','nursery','recipe',
     ...Object.keys(festiveSpots),...Object.keys(outings),...Object.keys(creativeSpots),
     ...Object.keys(winterSpots),...grottoPages,...Object.keys(secretSpots),'salon','pins',
     'post','mailbox','rose','archive','library','pantry','breakfast',...guestPages,

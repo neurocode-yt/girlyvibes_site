@@ -1,6 +1,6 @@
 // Start the same localhost server as check_maryam_chromium.mjs.
 // Add --serve to a rainy walk against a full-site server to visit the recipe book.
-// --reading follows a library card downstairs to the theatre and back outside.
+// --reading visits the gallery, then follows a card to the theatre and back outside.
 // --rain and --rainFP repeat the rooftop round trip at night in each view.
 // Use the actual valley input, linked renderer and character through the arch
 // and back. The only initial position is the public preview's ?start=path.
@@ -95,6 +95,16 @@ try{
     const key=async code=>{await page.keyboard.press(code);await tick(2)};
     const lift=async to=>{await key('e');await click(to);await tick(240)};
     const halls=[[0,-3.6],[15.2,-3.6],[15.2,-5.45]];
+    await walk(...halls);await lift('1 · Rose Bridge');
+    await walk([15.2,-3.6],[6.5,-3.6],[6.5,-12.65]);await key('e');
+    await click('Open blinds');await click('Feed the fish');await click('Sky');await click('Blue');
+    await tick(20);await shot('linkedPearl');await key('Escape');
+    await walk([6.5,-9.53],[-6.5,-9.53],[-6.5,-12.65]);await key('e');
+    await click('Pull out the mat');await tick(16);
+    for(const name of ['Sketchbook · 15 ideas','Sun · Mint','Cut 1','Cut 2','Cut 3','Place 5','Frame a copy'])await click(name);
+    await shot('linkedGarden');
+    assert(await page.evaluate(()=>hallTest.book.data.calm.matched&&hallTest.book.data.dream.print[0].pattern===14));
+    await key('Escape');await walk([-6.5,-3.6],[15.2,-3.6],[15.2,-5.45]);await lift('G · Grand Hall');
     await walk([0,-3.6],[-12,-3.6],[-12,-13.5],[-15.9,-13.5]);
     await key('e');await click('Open card drawer');await tick(18);
     await host.locator('.file-search').pressSequentially('A light in the sky');
@@ -124,7 +134,7 @@ try{
     await walk([15.2,-3.6],[0,-3.6],[0,37.14]);
     assert(await page.evaluate(()=>!valleyTest.state.inHouse&&document.getElementById('house-controls').hidden&&
       !document.getElementById('stick').hidden&&hallTest.book.data.reading.includes('house-focus')));
-    console.log('Connected keyboard search, physical card, bookmark, east lift, A03, lantern play and valley return passed.');
+    console.log('Connected aquarium, garden print, keyboard search, physical card, bookmark, east lift, A03, lantern play and valley return passed.');
   }else{
     await walk([0,29.55],[15.7,29.55],[15.7,27.6]);
     await page.keyboard.press('e');await tick();

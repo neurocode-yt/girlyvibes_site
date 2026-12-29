@@ -196,7 +196,8 @@ export function furnish(kit,tex,floor,plan,floors) {
   });
   inGroup(floors[2],()=>{
     floor(-16.38,4,rise+.013,10.06,9.63,'carpet');
-    furnishings(1,rise,shelves,seat);
+    // The two rear benches now hold the paper console and aquarium.
+    furnishings(1,rise,shelves,(x,y,z,a)=>{if(z>0)seat(x,y,z,a)});
     for(const z of [4.18,8.65])bouquet(-22.52,rise,z,1.22);
     local(sx,rise,sz,0,()=>{
       table(true);lamp(-1.28,-.23);
