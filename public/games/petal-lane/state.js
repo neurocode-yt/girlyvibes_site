@@ -346,18 +346,23 @@ const Town = (() => {
       input.jump = false;
       return;
     }
-    const { right, forward, sprint, steer = 0 } = input.motion();
+    const { right, forward, sprint, steer = 0, stick = false } = input.motion();
     const pace = s.riding ? (sprint ? 11 : 7.8) : (sprint ? 6.6 : 3.35) * footPace;
     const strength = Math.hypot(right, forward);
     const speed = strength < 0.04 ? 0 : pace / Math.max(1, strength);
-    // Only steering and deliberate look gestures change a held bearing.
-    // Releasing A/D leaves W aimed along the new heading.
-    if (!speed || s.firstPerson) s.moveYaw = null;
-    else s.moveYaw ??= s.yaw;
     const turnRate = s.riding && s.y > s.ground ? 0 : -steer * (s.riding ? 1.95 : 2.45);
-    if (s.firstPerson) s.yaw += turnRate * dt;
-    else if (s.moveYaw !== null) s.moveYaw += turnRate * dt;
-    const bearing = s.moveYaw ?? s.yaw;
+    const walking = !s.riding && !s.firstPerson;
+    let bearing;
+    if (walking) {
+      bearing = Valley.walkBearing(s, right, forward, dt, stick);
+      s.facing = s.yaw + Math.PI;
+    } else {
+      if (!speed || s.firstPerson) s.moveYaw = null;
+      else s.moveYaw ??= s.yaw;
+      if (s.firstPerson) s.yaw += turnRate * dt;
+      else if (s.moveYaw !== null) s.moveYaw += turnRate * dt;
+      bearing = s.moveYaw ?? s.yaw;
+    }
     const sin = Math.sin(bearing),
       cos = Math.cos(bearing);
     const targetX = (right * cos - forward * sin) * speed;
@@ -411,7 +416,9 @@ const Town = (() => {
       const stepLength = 0.79 + 0.55 * s.dash;
       s.stride += ((distance * Math.PI) / stepLength) * (1 - smooth(s.y - s.ground, 0, 0.7));
       let spin = 0;
-      if (distance > dt * 0.14) {
+      if (walking) {
+        spin = s.walkRate;
+      } else if (distance > dt * 0.14) {
         const delta = Math.atan2(s.vx, s.vz) - s.facing;
         spin = clamp(Math.atan2(Math.sin(delta), Math.cos(delta)) * 13, -11, 11);
         s.facing += spin * dt * (s.sensitivity / 100);

@@ -94,11 +94,12 @@ ribbon.position.set(0,rise*3+6.8,-16.86);
 const follow=followCamera();
 let eye=false,time=0,open=0,petUntil=0,last=0;
 let pad=null,drag=null,horizontal=0,forward=0;
-let pan=0,tilt=0,lookSpeed=0,centerYaw=null;
-function stopLooking(){pan=tilt=lookSpeed=0;centerYaw=drag=null}
+let pan=0,tilt=0,lookSpeed=0;
+function stopLooking(){pan=tilt=lookSpeed=0;drag=null}
 const pressed=link?.input.keys??new Set();
 function release(){
   if(link?.state.inHouse)link.input.reset();
+  p.moveYaw=null;
   pressed.clear();horizontal=forward=0;stopLooking();pad=null;stick.firstElementChild.style.transform='';
 }
 let lastTile=-1;
@@ -161,23 +162,16 @@ const ui=journal(p,book,car,{
 },plan,root);
 function toggle(){
   if(car.active||ui.step)return;
-  eye=!eye;follow.reset();
+  eye=!eye;p.moveYaw=null;follow.reset();
   $('eyes').setAttribute('aria-pressed',eye);
 }
 $('eyes').onclick=toggle;
 function recenter(){
   if(car.active||ui.step)return;
   stopLooking();
-  const target=avatar.facing-pi,angle=target-p.yaw;
-  if(reduced.matches){
-    p.yaw=target;p.pitch=.04;
-    return;
-  }
-  // Keep the current arm length. A fresh arm can jump through a corner
-  // before the player has even finished turning.
-  centerYaw=target;
-  pan=Math.atan2(Math.sin(angle),Math.cos(angle));
-  tilt=.04-p.pitch;
+  // Walking already faces the camera forward. Reset only the vertical look.
+  if(reduced.matches)p.pitch=.04;
+  else tilt=.04-p.pitch;
 }
 $('center').onclick=recenter;
 $('center').setAttribute('aria-keyshortcuts','F');
@@ -225,7 +219,6 @@ stick.onlostpointercapture=stick.onpointercancel=stick.onpointerup=e=>{
 };
 canvas.onpointerdown=e=>{
   if(drag||ui.step||car.active)return;
-  if(centerYaw!==null)stopLooking();
   canvas.setPointerCapture(e.pointerId);
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0};
 };
@@ -257,11 +250,10 @@ canvas.onpointerup=e=>{
   drag=null;
 };
 function move(dt) {
-  if(link)[horizontal,forward]=link.input.pad();
+  const previousYaw=p.yaw;
   const key=(...codes)=>Number(codes.some(code=>pressed.has(code)));
   const turn=key('KeyQ')-key('KeyR'),look=key('PageUp')-key('PageDown');
   if(turn||look){
-    if(centerYaw!==null)stopLooking();
     pan+=turn*dt*2.35*sensitivity;
     tilt=clamp(p.pitch+tilt+look*dt,-.87,.97)-p.pitch;
   }
@@ -274,14 +266,20 @@ function move(dt) {
     pan*=1-amount;tilt*=1-amount;
   }
   if(Math.abs(pan)+Math.abs(tilt)<.0001){
-    p.yaw=centerYaw??(p.yaw+pan);p.pitch+=tilt;
-    centerYaw=null;pan=tilt=lookSpeed=0;
+    p.yaw+=pan;p.pitch+=tilt;
+    pan=tilt=lookSpeed=0;
   }
-  const right=horizontal+key('KeyD','ArrowRight')-key('KeyA','ArrowLeft');
-  const up=forward+key('KeyW','ArrowUp')-key('KeyS','ArrowDown');
-  const speed=.92*(key('ShiftLeft','ShiftRight')?6.6:3.35)/Math.max(1,Math.hypot(right,up));
-  const dx=dt*speed*(Math.cos(p.yaw)*right-Math.sin(p.yaw)*up);
-  const dz=dt*speed*(-Math.sin(p.yaw)*right-Math.cos(p.yaw)*up);
+  // Keep touch sensitivity and the held direction continuous at the arch.
+  const motion=link?.input.motion();
+  const right=motion?.right??(horizontal+key('KeyD','ArrowRight')-key('KeyA','ArrowLeft'));
+  const up=motion?.forward??(forward+key('KeyW','ArrowUp')-key('KeyS','ArrowDown'));
+  const stickHeld=motion?.stick??!!(horizontal||forward);
+  if(p.moveYaw!=null)p.moveYaw+=p.yaw-previousYaw;
+  const bearing=eye?p.yaw:Valley.walkBearing(p,right,up,dt,stickHeld);
+  const strength=Math.hypot(right,up);
+  const speed=strength<.04?0:.92*(key('ShiftLeft','ShiftRight')?6.6:3.35)/Math.max(1,strength);
+  const dx=dt*speed*(Math.cos(bearing)*right-Math.sin(bearing)*up);
+  const dz=dt*speed*(-Math.sin(bearing)*right-Math.cos(bearing)*up);
   const x=p.x,z=p.z;
   const count=Math.ceil(Math.hypot(dx,dz)/.052);
   for(let i=0;i<count;i++)walker.travel(dx/count,dz/count,open);
@@ -292,10 +290,6 @@ function move(dt) {
   avatar.dash=damp(avatar.dash,smoothstep(avatar.speed/.92,3.3,6.4),10,dt);
   avatar.stride+=distance*pi/(.79+.55*avatar.dash);
   audio.step(p,distance,avatar.dash);
-  if(distance>.08*dt){
-    const turn=Math.atan2(p.x-x,p.z-z)-avatar.facing;
-    avatar.facing+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-14*dt));
-  }
 }
 const walkingFov=aspect=>aspect<.85?77:aspect<1.3?65:60;
 function walkingLens(lens=camera){
@@ -437,8 +431,11 @@ function draw(now,frameTime) {
   if(ui.step||car.active)stopLooking();
   if(!ui.step) {
     time+=dt;if(!document.hidden)ValleyClock.advance(sky,dt);
-    if(car.active){car.tick(dt);avatar.facing=0}
+    if(car.active){p.moveYaw=null;car.tick(dt)}
     else if(dt>0)move(dt);
+    // Use one heading for both the back of the model and the camera arm,
+    // including the frame when the player stops or leaves the lift.
+    avatar.facing=p.yaw+pi;
   }
   const doorTarget=Number(nearDoors(p));
   plan.open=open=reduced.matches?doorTarget:T.MathUtils.damp(open,doorTarget,8,dt);

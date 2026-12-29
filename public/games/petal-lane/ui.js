@@ -45,6 +45,7 @@ function createUI(canvas, view, renderer) {
   function toggleBike() {
     if (s.tower || !s.running || s.stunt.launch || s.ride || s.swim) return;
     s.riding = !s.riding;
+    s.moveYaw = null;
     if (s.riding) {
       s.bike = Cycling.create(s.speed);
       if (s.speed > 0.25) s.facing = Math.atan2(s.vx, s.vz);
@@ -73,6 +74,7 @@ function createUI(canvas, view, renderer) {
   function toggleView() {
     if (s.tower || !s.running || s.ride || s.swim?.climb) return;
     s.firstPerson = !s.firstPerson;
+    s.moveYaw = null;
     if (!s.swim) s.yaw = view.rotation.y;
     tiltView(0);
     viewIcon();
@@ -525,7 +527,7 @@ function createUI(canvas, view, renderer) {
   }
   const input = {
     reset: clear,
-    keys, pad: () => [touchX, -touchZ],
+    keys,
     syncSound,
     driveRequested: false,
     jump: false,
@@ -547,9 +549,11 @@ function createUI(canvas, view, renderer) {
         x *= normalize;
         z *= normalize;
       }
+      const steering = forward > 0 && !s.inHouse && (s.riding || s.firstPerson || s.swim || s.tower || s.ride);
       return {
-        steer: forward > 0 ? side * gain : 0,
-        right: (forward > 0 ? 0 : side) + x,
+        stick: reach > 0,
+        steer: steering ? side * gain : 0,
+        right: (steering ? 0 : side) + x,
         forward: forward - z,
         vertical:
           Number(divePointer !== null || keys.has('KeyC') || keys.has('KeyQ')) -

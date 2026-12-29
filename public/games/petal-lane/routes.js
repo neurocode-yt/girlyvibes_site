@@ -503,5 +503,39 @@ const Valley = (() => {
     if (z > 38) return 'Picnic Way';
     return z > -0.5 ? 'Petal Lane' : z > -21 ? 'Rose Garden' : 'Lily Market';
   }
-  return { bounds, centerZ, house, roads, townRoads, trail, secrets, reward, district, destinations, ponds };
+  // The garden and house share the same walking controls. Keep the input
+  // axes fixed for a held direction, otherwise following the turn with the
+  // camera would turn the next movement sample again and walk in circles.
+  function walkBearing(s, right, forward, dt, stick) {
+    const moving = Math.hypot(right, forward) >= 0.04;
+    if (!moving || (!stick && right === 0 && forward > 0)) {
+      s.moveYaw = null;
+      s.walkRate = 0;
+      s.walkRemaining = 0;
+      return s.yaw;
+    }
+    if (s.moveYaw == null) {
+      s.moveYaw = s.yaw;
+      s.walkRate = 0;
+    }
+    const target = s.moveYaw - Math.atan2(right, forward);
+    const delta = target - s.yaw;
+    const angle = Math.atan2(Math.sin(delta), Math.cos(delta));
+    const limit = 4.2;
+    const speed = Math.max(-limit, Math.min(limit, angle * 12));
+    const change = 38 * dt;
+    s.walkRate ??= 0;
+    s.walkRate += Math.max(-change, Math.min(change, speed - s.walkRate));
+    const step = s.walkRate * dt;
+    if (Math.abs(angle) < 0.0001 || (step * angle > 0 && Math.abs(step) >= Math.abs(angle))) {
+      s.yaw += angle;
+      s.walkRate = 0;
+      s.walkRemaining = 0;
+    } else {
+      s.yaw += step;
+      s.walkRemaining = angle - step;
+    }
+    return s.moveYaw;
+  }
+  return { bounds, centerZ, house, roads, townRoads, trail, secrets, reward, district, destinations, ponds, walkBearing };
 })();

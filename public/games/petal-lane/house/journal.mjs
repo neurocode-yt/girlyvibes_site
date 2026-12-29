@@ -104,7 +104,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     $('lang').textContent=$('translate').textContent=tr('ع','EN');
     for(const [id,txt] of Object.entries({
       guide:tr('House guide','دليل البيت'),eyes:tr('Switch camera','تبديل الكاميرا'),
-      center:tr('Face the way I am walking','ضبط الكاميرا خلفي'),
+      center:tr('Level the camera','إعادة الكاميرا إلى مستواها'),
       close:tr('Close','إغلاق'),lang:tr('العربية','English'),translate:tr('العربية','English'),
       view:tr('Maryam House','بيت مريم'),
     })){
@@ -313,7 +313,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       }
       if(data.reading.length)button(tr('Saved ideas','أفكاري المحفوظة')+' · '+data.reading.length,()=>show('savedIdeas'));
       button(tr('Plan my visit','خطّطي لزيارتي'),()=>show('welcome'));
-      line('Move with WASD, arrows or the stick. Drag to look, or use Q and R to turn. E interacts. M opens the guide. C switches views. F centers the camera.','تحركي بالأسهم أو عصا التحكم واسحبي لتغيير اتجاه النظر. اضغطي E للتفاعل وM للدليل وC لتغيير المنظور وF لتوسيط الكاميرا.');
+      line('Move with WASD, arrows or the stick. The camera follows behind you. Drag or use Q and R to turn. E interacts. M opens the guide. C switches views. F levels the camera.','تحرّكي بالأسهم أو عصا التحكم. تبقى الكاميرا خلفكِ وأنتِ تتحرّكين. اسحبي أو استخدمي Q وR للالتفاف. اضغطي E للتفاعل وM للدليل وC لتغيير المنظور وF لإعادة الكاميرا إلى مستواها.');
       explain(trail?('Heading to '+title(trail)):'The bag is upstairs on the left. Find the brass lift behind the right staircase.',
         trail?('الوجهة هي '+title(trail)):'الحقيبة في الأعلى على اليسار. المصعد النحاسي خلف السلم الأيمن.');
       const actions=grid();
@@ -641,7 +641,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     return b;
   }
   return {editor,title,capture,breakfast,save,refresh:draw,map:()=>show('guide'),get draft(){return editor.draft},get step(){return step},interact,update,msg,tr,help(){
-    msg(tr('Walk with WASD or the stick · Drag to look · Find the letter on your left',
-      'تحرّكي بالعصا واسحبي لتغيير اتجاه النظر · الرسالة على يسارك'),7800);
+    msg(tr('Walk with WASD or the stick · The camera follows you · Find the letter on your left',
+      'تحرّكي بالعصا وستتبعكِ الكاميرا من الخلف · الرسالة على يساركِ'),7800);
   }};
 }

@@ -7,10 +7,10 @@ const folder=new URL('../public/games/petal-lane/',import.meta.url);
 function valley(search) {
   const ctx=vm.createContext({AbortController,location:{search},URLSearchParams,localStorage:{getItem:()=>null,setItem:()=>{}}});
   for(const file of ['vendor/three.min','routes','cavern-route','wave-rides','swimming',
-    'high-dive','shore','cycling','park','sky-clock','wardrobe','state']){
+    'high-dive','shore','cycling','park','sky-clock','wardrobe','state','cameras']){
     vm.runInContext(readFileSync(new URL(file+'.js',folder),'utf8'),ctx,{filename:file});
   }
-  return vm.runInContext('({Valley,Town,StarPark,Cavern})',ctx);
+  return vm.runInContext('({Valley,Town,StarPark,Cavern,createCamera})',ctx);
 }
 
 const {Valley,Town,StarPark,Cavern}=valley('');
@@ -72,6 +72,49 @@ for (const ride of [false,true]) {
   }
 }
 console.log('Both approaches, dismount, hall, exit, rails and unchanged pickup IDs passed.');
+
+// A held direction has a fixed world bearing even while the camera turns.
+// The next forward input must continue along the new heading.
+for(const fps of [30,60,120]){
+  const dt=1/fps;
+  for(const [right,forward] of [[1,0],[-1,0],[0,-1],[1,1],[-.6,.8]]){
+    const camera=connected.createCamera();
+    town.travel('house');
+    const stick=Math.abs(right)===.6;
+    const tick=(right,forward,stick)=>{
+      town.update(dt,{motion:()=>({right,forward,stick})},()=>{});
+      camera.follow(s,dt);
+      const {position,rotation}=camera.view;
+      const dx=position.x-s.x,dz=position.z-s.z;
+      assert(Math.abs(dx*Math.cos(s.facing)-dz*Math.sin(s.facing))<1e-6);
+      assert(dx*Math.sin(s.facing)+dz*Math.cos(s.facing)<0);
+      assert(Math.cos(rotation.y-s.facing)<-.999999);
+    };
+    const initial=s.yaw,expected=initial-Math.atan2(right,forward);
+    for(let i=0;i<2*fps;i++){
+      const last=s.yaw;
+      tick(right,forward,stick);
+      assert(Math.abs(s.yaw-last)<=4.2*dt+1e-8);
+    }
+    assert(Math.cos(s.yaw-expected)>.99999);
+    const x=s.x,z=s.z;
+    tick(0,0,false);
+    for(let i=0;i<fps/2;i++)tick(0,1,false);
+    const dx=s.x-x,dz=s.z-z;
+    assert(-dx*Math.sin(expected)-dz*Math.cos(expected)>1);
+    assert(Math.abs(dx*Math.cos(expected)-dz*Math.sin(expected))<.01);
+  }
+}
+const visitor={x,z:gate,y:0,pitch:0,yaw:.3,moveYaw:null};
+const {body:guest}=createWalker(makePlan(true));
+const startBearing=Valley.walkBearing(visitor,-.6,.8,.05,true);
+enterCourt(site,visitor,guest);
+assert.equal(guest.walkRemaining,visitor.walkRemaining);
+assert.equal(Valley.walkBearing(guest,-.6,.8,.05,true),startBearing);
+leaveCourt(site,guest,visitor);
+assert.equal(visitor.walkRemaining,guest.walkRemaining);
+assert.equal(Valley.walkBearing(visitor,-.6,.8,.05,true),startBearing);
+console.log('Rear camera, held turns and continuous stick bearing through both sides of the gate passed.');
 
 import {companion} from '../public/games/petal-lane/house/kitten.mjs';
 import {rise} from '../public/games/petal-lane/house/layout.mjs';

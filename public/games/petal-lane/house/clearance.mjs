@@ -167,7 +167,11 @@ export function followCamera(){
           const steps=Math.ceil((Math.abs(rate)+Math.abs(pan))*time/.13);
           for(let i=1;i<=steps;i++){
             const t=i*time/steps;
-            const ray=sightRay(p,grade,p.yaw+rate*t,p.pitch+pan*t);
+            // Don't zoom for a wall beyond the end of an automatic turn.
+            const turn=rate*t;
+            const stop=p.moveYaw!=null&&p.walkRemaining*turn>0&&
+              Math.abs(p.walkRemaining)<Math.abs(turn);
+            const ray=sightRay(p,grade,p.yaw+(stop?p.walkRemaining:turn),p.pitch+pan*t);
             const clear=orbit(p,ray.dx,ray.dy,ray.dz,open);
             if(clear<1)probe.goal=Math.min(probe.goal,clear*ray.length/length);
           }
