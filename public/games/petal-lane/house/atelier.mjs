@@ -20,6 +20,26 @@ export function atelier(scene) {
     pearl:new T.SphereGeometry(1,6,4),
   };
   const finishes=surfaceLibrary(T,Art);
+  // Keep a single instance buffer per batch. Only swap the shared unit
+  // shapes, so a quality change never rebuilds a room or its moving parts.
+  const simple={
+    pearl:()=>new T.SphereGeometry(1,6,3),
+    bud:()=>new T.SphereGeometry(1,6,4),
+    ring:()=>new T.TorusGeometry(1,.033,4,24),
+    post:()=>new T.CylinderGeometry(1,1,1,12),
+    pin:()=>new T.CylinderGeometry(1,1,1,5),
+    beam:()=>new T.CylinderGeometry(1,1,1,4,1,true),
+  };
+  const ornaments=[],reduced={};
+  let lowDetail=false;
+  function shape(type){
+    return lowDetail?(reduced[type]??=simple[type]()):geo[type];
+  }
+  function lighter(enabled){
+    if(enabled===lowDetail)return;
+    lowDetail=enabled;
+    for(const [m,type] of ornaments)m.geometry=shape(type);
+  }
   const o=new T.Object3D(), transform=new T.Matrix4(), batches=new Map(), up=new T.Vector3(0,1,0);
   let parent=scene;
   function group(x=0,y=0,z=0) {
@@ -67,7 +87,14 @@ export function atelier(scene) {
       const build=()=>{
         const m=new T.InstancedMesh(geo[type],finishes[material],instances.length);
         instances.forEach(([matrix,c],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,temp.set(c))});
-        m.computeBoundingSphere();parent.add(m);
+        // Use the original bounds for both settings, including batches
+        // first requested while a guest is already using lighter effects.
+        m.computeBoundingSphere();
+        if(simple[type]){
+          ornaments.push([m,type]);
+          m.geometry=shape(type);
+        }
+        parent.add(m);
       };
       if(stage)stage(parent,build);else build();
     }
@@ -150,5 +177,5 @@ export function atelier(scene) {
     use('drop',x,y-.45*s,z,.09*s,.15*s,.09*s,gold);
   }
   return {random,group,inGroup,local,use,box,ball,post,cone,hoop,heart,pearl,beam,path,mesh,
-    finishes,finish,contact,shade,glow,bloom,bouquet,spindle,rail,column,arch,bow,light};
+    finishes,finish,lighter,contact,shade,glow,bloom,bouquet,spindle,rail,column,arch,bow,light};
 }

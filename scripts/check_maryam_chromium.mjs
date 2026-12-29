@@ -17,6 +17,7 @@
 // Pass --alternate to walk from the signs to each activity and other exit.
 // Pass --rewards to earn all eight petals with a new guest.
 // Pass --recovery for reloads, graphics recovery and lighter effects.
+// Pass --detail to compare geometry at the same cameras in both settings.
 // Pass --directory or --nursery for the paper map or both kitten visits.
 // Pass --theatre or --cafe for the box office and screen or the terrace counter.
 // Pass --creative for the radio, set, miniature, editing desk and theatre.
@@ -175,6 +176,10 @@ try{
   }else if(process.argv.includes('--access')){
     const {checkAccess}=await import('./check_maryam_access.mjs');
     await checkAccess(ctx);
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--detail')){
+    const {checkDetail}=await import('./check_maryam_detail.mjs');
+    await checkDetail(ctx);
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
   }else if(process.argv.includes('--stream')){
     const {checkStream}=await import('./check_maryam_stream.mjs');

@@ -458,6 +458,7 @@ export function estate(scene,plan) {
         (p.y<=rise&&f===0)||(p.y>=0&&p.y<=rise&&f===1);
       slabs[i].visible=floors[i].visible||f===high+1||f===2&&p.y<=rise;
     }
+    kit.lighter(light);
     stream.update(p,floors,open);
     for(const {g,s} of stairGroups)g.visible=s.central?p.y<=rise:
       s.level>=low-1&&s.level<=high;
