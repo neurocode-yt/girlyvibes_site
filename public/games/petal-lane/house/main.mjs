@@ -123,7 +123,7 @@ const ui=journal(p,book,car,{
     const key=home.rooms.gallery.hits[v.id].touch(camera,e,v.actions);
     if(key)v.actions[key]();
   },
-  audio,get systemStill(){return systemMotion.matches},
+  audio,originals:trial?.originals,get systemStill(){return systemMotion.matches},
   touchArch:e=>home.rooms.arch.touch(camera,e,p),
   host:home.rooms.host,touchBell:e=>home.rooms.host.hits.touch(camera,e,{ring:true}),
   get hour(){return lightHour()},

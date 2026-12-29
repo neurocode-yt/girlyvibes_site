@@ -6,6 +6,7 @@ import {theatreSave,waypoint} from './outings-plan.mjs';
 import {openProgram} from './playbill.mjs';
 
 const preview={
+  originals:new Map(),
   attach({p,book,ui}){
     const [x,z]=waypoint('theatre');
     Object.assign(p,{x,z,y:-rise,floor:-1,yaw:Math.PI});

@@ -73,11 +73,15 @@ export async function checkScreening({page,tick,shot,walk,use,click,close,lift,s
     assert.equal(await page.locator('.file-notes li').count(),3);
     assert.equal(await page.locator('.watch-link').count(),0);
     assert.deepEqual(requests,[]);
+    const option=page.getByRole('checkbox',{name:'Show YouTube controls'});
+    assert(!await option.isChecked());
+    assert.equal(await page.locator('.cinema-file').count(),0);
     await click('Watch in theatre');
     await page.frameLocator('.cinema-screen iframe').getByText('Local player').waitFor();
     assert.equal(requests.length,1);
     const embed=requests.shift();
     assert.equal(new URL(embed.url).pathname,'/embed/fixture1234');
+    assert.equal(new URL(embed.url).searchParams.get('controls'),'0');
     assert.equal(embed.referrer,'http://127.0.0.1:4173/');
     await tick(130);
     assert.deepEqual((await stage()).at,seat.at);
@@ -87,6 +91,12 @@ export async function checkScreening({page,tick,shot,walk,use,click,close,lift,s
     assert.deepEqual((await stage()).lens,before.lens);
     assert((await stage()).sitting);
     assert(await page.locator('.cinema-start').evaluate(el=>document.activeElement===el));
+    await option.check();
+    await click('Watch in theatre');
+    await page.frameLocator('.cinema-screen iframe').getByText('Local player').waitFor();
+    assert.equal(new URL(requests.shift().url).searchParams.get('controls'),'1');
+    await click('Close player');
+    await option.uncheck();
     await click('Watch on YouTube');await click('Back to the card');
     await click('Back to the program');await click('Lost page · 1:33');
     assert.match(await page.locator('#page').textContent(),/unavailable/);

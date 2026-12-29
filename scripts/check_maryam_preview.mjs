@@ -108,6 +108,10 @@ try{
         const url=new URL(embeds.at(-1).url);
         assert.equal(url.pathname,'/embed/'+episodeIds[i]);
         assert.equal(url.searchParams.get('hl'),'ar');
+        assert.equal(url.searchParams.get('controls'),'0');
+        assert.equal(await box.locator('.cinema-bar, strong').count(),0);
+        assert(!(await box.innerText()).includes(d.ar0));
+        assert((await frame.getAttribute('title')).includes(d.ar0));
         assert.equal(embeds.at(-1).ref,'http://127.0.0.1/');
         assert.equal(await box.locator('a').getAttribute('href'),c.source);
         assert.equal(await box.evaluate(el=>el.classList.contains('vertical')),i>=9);

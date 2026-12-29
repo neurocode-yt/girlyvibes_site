@@ -27,7 +27,7 @@ export function playbill(ctx){
   const {v,button,tr,h,line,primary,draw,grid,explain,data}=ctx;
   const s=v.program;
   const back=()=>button(tr('Back to A03','العودة إلى A03'),()=>{v.program=null;draw()});
-  const bill=()=>{v.program={...openProgram(),index:s.index,filter:s.filter};draw()};
+  const bill=()=>{v.program={...openProgram(),index:s.index,filter:s.filter,showControls:s.showControls};draw()};
   if(['direct','run','finale'].includes(s.page))return directorPanel(ctx,back,bill);
   if(s.selected){
     readCard(ctx,s,()=>{

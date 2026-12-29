@@ -272,33 +272,28 @@ dialog.cookbook #page p{grid-area:2/1;padding:12px 22px;background:var(--paper);
 .cinema-filter select{flex:1 1 145px;min-width:0;min-height:44px;border-radius:14px;padding:5px 10px;border:1px solid #dbbba9;background:#fffbf4;color:var(--ink);font:inherit}
 #page .cinema-start{background:linear-gradient(115deg,#402144,#782349);color:#fff5df;border-color:#cb9d63}
 #page .cinema-start::before{content:'▶';color:#ffda91;margin-inline-end:.7em}
-.cinema-notice{color:#6c4055;letter-spacing:0;text-transform:none;font-size:.86rem}
+.cinema-notice{color:#6c4055;letter-spacing:0;text-transform:none;font-size:.86rem;overflow-wrap:anywhere}
+.cinema-options{display:flex;align-items:center;justify-content:center;min-height:44px;gap:9px;cursor:pointer;font-size:.94rem}
+.cinema-options input{margin:0;width:19px;height:19px;accent-color:#8a2856;cursor:pointer}
+#page button.cinema-file{font-size:.9rem;box-shadow:none;background:none;border:1px solid #d9ada8}
 #card.screen-behind{visibility:hidden}
 dialog.cinema-screen{
-  --wide:min(1120px,calc(100vw - 2 * var(--edge) - 26px),max(200px,calc((100dvh - 158px) * 16 / 9)));
-  width:calc(var(--wide) + 26px);max-width:calc(100vw - 8px);max-height:calc(100dvh - 8px);margin:auto;
-  border:3px double #dba363;padding:7px 10px 5px;border-radius:17px;
-  background:linear-gradient(120deg,#37172c,#220f22);color:#fff5e6;box-shadow:0 16px 100px #09000c,0 0 34px #eca24c36;
+  --space:max(200px,calc(100dvh - 82px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  --limit:max(200px,calc(100vw - 2 * var(--edge) - 20px));
+  --wide:min(1240px,var(--limit),calc(var(--space) * 16 / 9));
+  width:calc(var(--wide) + 20px);max-width:calc(100vw - 8px);max-height:calc(100dvh - 8px);
+  margin:auto;padding:9px 9px 2px;border-radius:14px;border:1px solid #bf925c;
+  background:#1e101e;color:#fff5e6;box-shadow:0 16px 100px #09000c;
 }
-dialog.cinema-screen::backdrop{background:#140817c9}
-.cinema-screen.vertical{--wide:min(calc(100vw - 2 * var(--edge) - 26px),max(300px,calc((100dvh - 158px) * 9 / 16)))}
-.cinema-bar,.cinema-foot{display:flex;align-items:center;gap:8px}
-.cinema-bar{justify-content:space-between;text-align:start;padding-bottom:7px}
-.cinema-bar div{min-width:0}
-.cinema-bar small{display:block;font:600 11px/1.5 system-ui;letter-spacing:.11em;color:#ffd69e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cinema-bar strong{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
-.cinema-bar button{flex:none;box-shadow:none;color:#42102e;background:#ffe4ba;font-size:.92rem}
-.cinema-screen iframe{display:block;width:100%;min-height:200px;aspect-ratio:16/9;border:0;background:#09050b}
-.cinema-screen.vertical iframe{aspect-ratio:9/16;max-height:max(200px,calc(100dvh - 148px))}
-.cinema-foot{justify-content:center;font-size:.9rem}
-.cinema-foot a{display:grid;align-items:center;min-height:44px;color:#ffda9b}
-@media(max-height:450px){
-  dialog.cinema-screen{--wide:min(calc(100vw - 2 * var(--edge) - 26px),max(200px,calc((100dvh - 128px) * 16 / 9)))}
-  .cinema-screen.vertical iframe{max-height:max(200px,calc(100dvh - 128px))}
-}
-@media(max-width:420px){.cinema-bar small{font-size:10px}.cinema-bar button{padding-inline:8px}}
-@media(max-height:500px),(max-width:420px){.cinema-foot span{display:none}}
-@media(max-height:350px){
-  dialog.cinema-screen{padding-block:2px}
-  .cinema-bar{padding-bottom:2px}
-}
+dialog.cinema-screen::backdrop{background:#100810e8}
+.cinema-screen.vertical{--wide:min(var(--limit),max(250px,calc(var(--space) * 9 / 16)))}
+.cinema-screen .cinema-film{display:block;width:100%;min-height:200px;aspect-ratio:16/9;border:0;background:#080408;object-fit:contain}
+.cinema-screen.vertical .cinema-film{aspect-ratio:9/16;max-height:var(--space)}
+.cinema-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:2px}
+.cinema-foot :is(a,button){display:grid;place-items:center;min-width:44px;min-height:44px;flex:none;
+  color:#ffe3b6;border:0;box-shadow:none;background:none;text-decoration:none;padding:0;
+  font:400 24px/1 system-ui;border-radius:50%}
+.cinema-foot :is(a,button):is(:focus-visible,:hover){background:#48243b;outline:1px solid #eabd82;outline-offset:-2px}
+.cinema-foot [hidden]{display:none}
+.cinema-foot input{min-width:0;flex:1;accent-color:#ffdeb0;height:44px;cursor:pointer}
+.cinema-foot span{font-size:.9rem}
