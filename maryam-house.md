@@ -72,9 +72,9 @@ Tap the room name or press **M** for **Ideas here**. Choose **Find the card draw
 
 ### Watch from the Lantern Theatre
 
-In a program with eligible videos, choose **Girly Vibes** and filter by topic, **Episodes** or **Shorts**. Read a card and choose **Watch in theatre**. An explicit tap opens the YouTube player over the dimmed auditorium and pauses the game audio. **Close player** returns to the same card at A03. **Try it** leads to the activity without requiring playback.
+In a program with eligible videos, choose **Girly Vibes** and filter by topic, **Episodes** or **Shorts**. Choose **Watch in theatre** to dim the auditorium and pause the game audio. The control bar starts hidden. Check **Show YouTube controls** on the card to access player settings. YouTube can still display its own titles and captions. Tap **×** below the screen to return to the same card at A03. **Try it** leads to the activity without requiring playback.
 
-اختاري موضوعًا أو **المقاطع القصيرة** من برنامج المسرح. افتحي البطاقة واختاري **شاهدي في المسرح**. اضغطي **أغلقي المشغّل** للعودة إلى البطاقة نفسها. يمكنكِ تجربة النشاط دون مشاهدة الفيديو.
+اختاري موضوعًا أو **المقاطع القصيرة** من برنامج المسرح. فعّلي **إظهار أدوات يوتيوب** إذا أردتِ ضبط الصوت أو الترجمة، ثم اختاري **شاهدي في المسرح**. اضغطي **×** أسفل الشاشة للعودة إلى البطاقة نفسها. يمكنكِ تجربة النشاط دون مشاهدة الفيديو.
 
 The [private theatre and upload monitor](scripts/maryam-episodes/README.md) support editorial review. New uploads appear in the private worksheet. They require review before joining the public selection.
 

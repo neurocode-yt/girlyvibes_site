@@ -76,7 +76,11 @@ node scripts/maryam-episodes/serve.mjs "$HOME/maryam-review/Theatre.html"
 
 The server reads only the generated HTML. It does not serve a directory. The offline copy can still open the activity cards. Use the HTTP address for video because YouTube needs to identify the embedding origin.
 
-Choose a topic or **Shorts**, then a card and **Watch in theatre**. The frame connects to YouTube’s privacy-enhanced player only on that choice. Closing it restores the card at A03. **Open YouTube** remains available when the provider declines playback. A positive embedding flag does not guarantee playback in every region or browser. No watch action grants rewards or unlocks the activity. The reviewer must check actual playback, captions and content separately.
+Choose a topic or **Shorts**, then a card and **Watch in theatre**. The frame connects to YouTube’s privacy-enhanced player only on that choice. The title stays on the card and the player requests hidden controls by default. Check **Show YouTube controls** before opening to get the normal caption, sound and seeking options. The [YouTube player](https://developers.google.com/youtube/player_parameters#controls) can still display its own titles, captions and channel information. The × below the picture restores the card at A03. The ↗ opens the original YouTube page.
+
+For a private screening without any YouTube interface, choose **Use original video file** and select a local video you own. The browser uses it for that card only, even if the card normally has only an external link. Open **Watch in theatre** and use the controls below the picture. **Detach local video** or reload to clear the choice. The file stays in the tab and is never included in drafts, guest saves or the website.
+
+A positive embedding flag does not guarantee playback in every region or browser. No watch action grants rewards or unlocks the activity. The reviewer must check actual playback, captions and content separately.
 
 When playback fails in testing, set **Playback** to **YouTube link only**. This keeps the card and its separate link while suppressing the player. V11 uses that setting after two failed player checks. A reviewer can retry it by switching back to **In theatre where allowed**. This choice cannot override a negative or missing permission in the inventory.
 

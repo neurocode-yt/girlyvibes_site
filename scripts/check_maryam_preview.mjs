@@ -140,6 +140,25 @@ try{
     await press('Back to the program');
     console.log('V'+String(i+1).padStart(2,'0')+' · English, Arabic, decline and intercepted return passed.');
   }
+  // A local selection works even on an external-only card. A bad file
+  // gets a local error without falling back to a network request.
+  await menu.selectOption('shorts');
+  await press(drafts[10].en0+' · 0:34');
+  const chooser=page.waitForEvent('filechooser');
+  await press('Use original video file');
+  await (await chooser).setFiles({name:'broken.webm',mimeType:'video/webm',buffer:Buffer.from('broken')});
+  const start=page.locator('.cinema-start');
+  await start.tap();
+  const film=page.locator('.cinema-screen video');
+  await page.locator('.cinema-screen [role=alert]').waitFor();
+  assert.equal(await page.locator('iframe').count(),0);
+  assert.equal(await film.evaluate(v=>v.controls),false);
+  assert.match(await film.getAttribute('src'),/^blob:/);
+  await press('Close player');
+  assert.equal(await film.count(),0);
+  await press('Detach local video');
+  assert.equal(await page.locator('input[type=file]').first().evaluate(el=>el.files.length),0);
+  await press('Back to the program');
   await press('Back to A03');
   await page.getByRole('button',{name:'Tonight’s program',exact:true}).waitFor();
   assert.deepEqual(requests,episodeIds.map(id=>({url:candidates[id].source,ref:undefined})));
