@@ -69,7 +69,7 @@ function projection(){
 export function lanternTheatre(k,parent,rise,hits){
   const {box,ball,post,group,mesh,pearl,hoop,bow,glow,shade,arch,inGroup,local}=k;
   const y=-rise,curtains=[],seats=[],maps=projection();
-  let stall,stub,stage,glass,knob,light,lantern;
+  let stall,stub,stage,glass,surround,knob,light,lantern;
   let room;
   inGroup(parent,()=>room=group());
   inGroup(room,()=>{
@@ -175,7 +175,8 @@ export function lanternTheatre(k,parent,rise,hits){
     box(0,2.36,-.272,10.78,4.73,.33,plum);
     box(0,.264,.269,10.72,.486,.868,wine);
     box(0,.526,.261,10.8,.083,.91,brass);
-    box(0,2.424,-.04,6.55,3.55,.145,brass);
+    surround=group();
+    inGroup(surround,()=>box(0,2.424,-.04,6.55,3.55,.145,brass));
     glass=mesh(new T.PlaneGeometry(6.3,3.15),new T.MeshBasicMaterial({map:maps[2]}),0,2.416,.056);
     lantern=group(-1,2.8,.106);
     inGroup(lantern,()=>{
@@ -232,7 +233,11 @@ export function lanternTheatre(k,parent,rise,hits){
     const u=ease(torn);
     stub.position.set(.742+.19*Math.sin(pi*u),2-.76*u*u,.038+.376*u);
     stub.rotation.set(-pi/2*u,0,-.59*u);
-    curtains.forEach(g=>g.scale.x=1-.739*ease(draw));
+    const film=v?.program?.projection;
+    if(!film){
+      glass.scale.x=surround.scale.x=1;
+      curtains.forEach(g=>g.scale.x=1-.739*ease(draw));
+    }
     seats.forEach((g,i)=>g.rotation.x=-1.33*(i===2?1-ease(down):.62));
     knob.rotation.z=(2-dial)*.556;
     glass.material.map=maps[Math.abs(s.focus-2)];
@@ -240,15 +245,32 @@ export function lanternTheatre(k,parent,rise,hits){
     const changed=running?advanceFlight(v.program,dt,reduced)||v.program.still!==reduced:advancePlay(v?.program,dt,reduced);
     lights.update(s.lights,!!v&&auditorium,dt,reduced);
     play.update(v?.program,dt,reduced);
-    lantern.visible=s.focus===2&&draw>.53&&!play.scene.visible;
+    lantern.visible=!film&&s.focus===2&&draw>.53&&!play.scene.visible;
     if(!reduced)time+=dt;
     lantern.position.set(1.594+(reduced?0:.153*Math.sin(time*.78)),2.12+(reduced?0:.27*Math.sin(time)),.139);
     light.visible=draw>.61;
     return changed;
   }
+  function project(camera,film){
+    // Look squarely at the castle screen. Match its four corners to the
+    // live player, including the space reserved below it for the controls.
+    const rect=film.getBoundingClientRect(),{width,height}=glass.geometry.parameters;
+    const scale=rect.height/height,span=rect.width/scale;
+    glass.scale.x=span/width;
+    surround.scale.x=(span+.25)/(width+.25);
+    curtains.forEach(g=>g.scale.x=(4.83-(span/2+.28)*.9)/4.86);
+    const x=stage.position.x,h=stage.position.y+glass.position.y,z=stage.position.z-glass.position.z;
+    camera.position.set(x,h,10.85);
+    camera.lookAt(x,h,z);
+    camera.zoom=1;
+    camera.fov=2*Math.atan(innerHeight/(2*(z-camera.position.z)*scale))*180/pi;
+    camera.setViewOffset(innerWidth,innerHeight,(innerWidth-rect.width)/2-rect.left,
+      (innerHeight-rect.height)/2-rect.top,innerWidth,innerHeight);
+  }
   function focus(camera,card,id,v){
     if(id==='tickets')frameCamera(camera,card,[-19.37,y+2.426,8.28],[-22.33,y+1.93,8.28],4.45,4.03);
     else if(v.view==='seat')frameCamera(camera,card,[-15.91,y+1.84,14.937],[-17.35,y+1.17,12.625],4.05,3.07);
+    else if(v.program?.projection)project(camera,v.program.projection);
     else if(v.program)frameCamera(camera,card,[-17.35,y+2.21,12.67],[-17.35,y+2.30,15.86],8.16,4.55);
     else if(v.view==='screen')frameCamera(camera,card,[-17.35,y+1.957,12.67],[-17.35,y+2.15,16.07],11.72,6.24);
     else frameCamera(camera,card,[-17.35,y+2.41,10.82],[-17.35,y+1.963,15.87],11.66,5.85);

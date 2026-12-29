@@ -138,6 +138,7 @@ function screen(ctx,s,src,start,file){
   function stop(){
     if(s.stopScreen!==stop)return;
     delete s.stopScreen;
+    delete s.projection;
     if(objectURL){
       frame.pause();frame.removeAttribute('src');frame.load();
       URL.revokeObjectURL(objectURL);
@@ -154,6 +155,7 @@ function screen(ctx,s,src,start,file){
   box.showModal();
   card.classList.add('screen-behind');
   s.stopScreen=stop;
+  s.projection=frame;
   controls.audio.pause();
   // The explicit play button above is the first contact with YouTube.
   if(file){

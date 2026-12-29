@@ -278,18 +278,23 @@ dialog.cookbook #page p{grid-area:2/1;padding:12px 22px;background:var(--paper);
 #page button.cinema-file{font-size:.9rem;box-shadow:none;background:none;border:1px solid #d9ada8}
 #card.screen-behind{visibility:hidden}
 dialog.cinema-screen{
-  --space:max(200px,calc(100dvh - 82px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
-  --limit:max(200px,calc(100vw - 2 * var(--edge) - 20px));
-  --wide:min(1240px,var(--limit),calc(var(--space) * 16 / 9));
-  width:calc(var(--wide) + 20px);max-width:calc(100vw - 8px);max-height:calc(100dvh - 8px);
-  margin:auto;padding:9px 9px 2px;border-radius:14px;border:1px solid #bf925c;
-  background:#1e101e;color:#fff5e6;box-shadow:0 16px 100px #09000c;
+  --available:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  --space:max(200px,min(61.5dvh,calc(var(--available) - 76px)));
+  --gap:max(10px,4.2dvh);
+  --limit:min(calc(100vw - 2 * var(--edge)),86vw,max(356px,71vw));
+  width:min(var(--limit),calc(var(--space) * 16 / 9));max-width:none;max-height:none;
+  margin:auto;padding:0;border-radius:0;border:0;
+  padding-top:clamp(0px,calc(var(--available) - var(--space) - 64px - var(--gap)),calc(46px + var(--gap)));
+  background:transparent;color:#fff5e6;box-shadow:none;
 }
-dialog.cinema-screen::backdrop{background:#100810e8}
-.cinema-screen.vertical{--wide:min(var(--limit),max(250px,calc(var(--space) * 9 / 16)))}
+dialog.cinema-screen::backdrop{background:transparent}
+.cinema-screen.vertical{width:min(var(--limit),max(200px,71vw),max(200px,calc(var(--space) * 9 / 16)))}
 .cinema-screen .cinema-film{display:block;width:100%;min-height:200px;aspect-ratio:16/9;border:0;background:#080408;object-fit:contain}
 .cinema-screen.vertical .cinema-film{aspect-ratio:9/16;max-height:var(--space)}
-.cinema-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:2px}
+.cinema-foot{display:flex;align-items:center;justify-content:center;gap:6px;
+  width:fit-content;max-width:100%;margin:var(--gap) auto 0;
+  border:1px solid #d99a56;border-radius:28px;background:#2d1025f5}
+.cinema-foot:has(input){width:min(100%,360px)}
 .cinema-foot :is(a,button){display:grid;place-items:center;min-width:44px;min-height:44px;flex:none;
   color:#ffe3b6;border:0;box-shadow:none;background:none;text-decoration:none;padding:0;
   font:400 24px/1 system-ui;border-radius:50%}

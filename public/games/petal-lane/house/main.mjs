@@ -290,7 +290,7 @@ function resize(){
 // Resize and render on the same frame. Updating the WebGL drawing buffer
 // between frames clears it, particularly during a phone rotation.
 let lastQuality,viewWidth=0,viewHeight=0,pixelRatio=0,lastPage=null;
-let frameBounds;
+let frameBounds,lastProjection;
 function indoorSky(){
   return (ui.step==='sight'||ui.step==='skyview')&&
     (ui.editor.indoor||indoorWeather(condition()));
@@ -385,17 +385,22 @@ function view(dt) {
 }
 function draw(now,frameTime) {
   if(life.blocked())return;
-  if(ui.step==='cookbook'||ui.editor.roomView?.program?.stopScreen||sample?.open||trial?.paused){
+  const projection=ui.editor.roomView?.program?.projection;
+  const needsResize=lastQuality!==book.data.lightEffects||viewWidth!==innerWidth||viewHeight!==innerHeight||pixelRatio!==devicePixelRatio;
+  // Paint the auditorium once when the film starts and again on rotation.
+  // The browser plays the film without running the whole house behind it.
+  if(ui.step==='cookbook'||(projection&&projection===lastProjection&&!needsResize)||sample?.open||trial?.paused){
     sample?.pause();
     // Keep the valley and WebGL scene still behind the full-screen book.
     last=0;return;
   }
-  if(lastQuality!==book.data.lightEffects||viewWidth!==innerWidth||viewHeight!==innerHeight||pixelRatio!==devicePixelRatio){
+  if(needsResize){
     if(!innerWidth||!innerHeight)return;
     lastQuality=book.data.lightEffects;
     viewWidth=innerWidth;viewHeight=innerHeight;pixelRatio=devicePixelRatio;
     resize();
   }
+  lastProjection=projection;
   const dt=frameTime??(last?clamp((now-last)/1000,.001,.086):.016);last=now;
   if(!ui.step) {
     time+=dt;if(!document.hidden)ValleyClock.advance(sky,dt);
