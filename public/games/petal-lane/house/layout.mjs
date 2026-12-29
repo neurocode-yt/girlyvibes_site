@@ -99,7 +99,7 @@ function sightLines(connected){
 }
 // Blend the grade through both landings, including when backing onto a
 // stair. The walker's floor number alone changes abruptly on the last step.
-function stairWeight(p,plan){
+export function stairWeight(p,plan){
   if(p.flight)return 1;
   let weight=0;
   for(const s of routes){

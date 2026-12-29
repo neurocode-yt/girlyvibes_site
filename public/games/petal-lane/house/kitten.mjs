@@ -1,14 +1,33 @@
 import {visitCot} from './nursery-plan.mjs';
-import {lift,spots,rise} from './layout.mjs';
+import {lift,spots,rise,stairWeight} from './layout.mjs';
+import {carryReach} from './clearance.mjs';
 
 // Follow points actually walked, including the height of each tread. A direct
 // line to the player would cut through the balustrades at the stairheads.
-export function companion(p,adopted=false){
+export function companion(p,adopted=false,plan=null){
   const [f,x,z]=spots.guest,at={x,y:f*rise,z};
   let following=adopted,queue=[],trail=0,phase=0,pace=0;
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
+  let offset=0,position=at;
   function reset(x,y,z){
-    Object.assign(at,{x,y,z});queue=[];trail=0;
+    Object.assign(at,{x,y,z});queue=[];trail=offset=0;
+  }
+  // Keep the walked trail intact. Step to the left of the player's boots
+  // where there is room, tucking back in at a wall, doorway or stair rail.
+  function beside(dt,riding,bed){
+    if(!plan||!following||bed||riding||visit){offset=0;return at}
+    const dx=-Math.cos(p.yaw),dz=Math.sin(p.yaw);
+    const x=at.x-p.x,z=at.z-p.z,side=x*dx+z*dz,behind=x*dz-z*dx;
+    const origin={...at,floor:p.floor};
+    const space=Math.min(1-stairWeight(origin,plan),17-Math.abs(at.z));
+    const target=behind>.16&&side>-.42?Math.min(.84,Math.max(0,.84-side)):0;
+    offset+=(target-offset)*(1-Math.exp(-10*dt));
+    if(offset<.002||space<=0||Math.abs(at.y-p.floor*rise)>.01){offset=0;return at}
+    // Bound the separation even while turning through a corner.
+    const room=Math.sqrt(Math.max(0,1.35**2-behind**2))-side;
+    offset=Math.max(0,Math.min(room,offset,space));
+    offset*=carryReach(plan,origin,dx*offset,dz*offset,.27,.27,at.y+.05,at.y+.96,false);
+    return {x:at.x+dx*offset,y:at.y,z:at.z+dz*offset};
   }
   if(adopted)reset(p.x+.68,p.y,p.z+.51);
   // Only the original bridge perch has a clear metre on every side.
@@ -39,7 +58,7 @@ export function companion(p,adopted=false){
     if(p.flight)return;
     greeting=false;following=!following;
     if(!following){
-      reset(at.x,at.y,at.z);
+      reset(position.x,position.y,position.z);
       spots.guest[0]=Math.round(at.y/rise);
       spots.guest[1]=at.x;spots.guest[2]=at.z;
     }
@@ -81,7 +100,9 @@ export function companion(p,adopted=false){
     pace+=(Math.min(1,step/Math.max(dt*2.7,.001))-pace)*(1-Math.exp(-14*dt));
     phase+=step*(8.2-2.6*pace);
     const aim=pace>.1&&queue.length?queue[0]:p;
-    return {at,pace,phase,yaw:Math.atan2(aim.x-at.x,aim.z-at.z)};
+    position=beside(dt,riding,bed);
+    const face=pace>.1?at:position;
+    return {at:position,pace,phase,yaw:Math.atan2(aim.x-face.x,aim.z-face.z)};
   }
   return {tick,toggle,get visiting(){return !!visit},get following(){return following}};
 }

@@ -151,11 +151,13 @@ Choose **Look closer** to stroke Coco. Tap the rabbit or crescent to change the 
 
 ### Walking camera checks
 
-Start on the garden path and walk through the arch in both directions. The camera keeps the same pitch, heading, field of view and distance across the gate. Walk sideways near the doors, turn beside a stair lamp, then climb and descend. The view should ease closer before an obstruction, clear the rails and recover behind the player. In very tight spaces the character fades so the view stays clear. The lift turns toward the exit once the player is inside.
+Start on the garden path and walk through the arch in both directions. The camera keeps the same pitch, heading, field of view and distance across the gate. On Rose Bridge, hold left, then release and walk forward. The camera should stay centered behind the player throughout the turn. Holding a direction takes her along a straight path. Forward continues in the new direction. Try the same turn with the joystick.
+
+Turn beside a stair lamp, then climb and descend. The view should ease closer before an obstruction, clear the rails and recover behind the player. In very tight spaces the character fades so the view stays clear. The lift turns toward the exit once the player is inside.
 
 Run `node scripts/verify_maryam_camera.mjs` for all eleven staircases, the thirty room thresholds, the court, turns and lift rides. It also checks both sides of each curved flight, mid-step reversals, the balcony rail and sprints past the doorway at 30, 60 and 120 simulated frames per second. Check that a wall never tilts the view and that looking across a flat landing in first person leaves the horizon level.
 
-With the game on port 4173, run `node scripts/check_maryam_connected.mjs --camera` for the gate, a swipe, recentering, a close pass by the stair lights and a sideways walk. Add `--rain` or `--rainFP` for the night approaches by bicycle. The connected checks run in Chromium and do not measure frame pacing on a physical phone.
+Run `node scripts/verify_maryam_approach.mjs` to check the camera against the player's heading during held turns, reversals and diagonal walks at 30, 60 and 120 frames per second. With the game on port 4173, run `node scripts/check_maryam_connected.mjs --camera` for the gate, a swipe, leveling the view, the stair lights and keyboard and joystick turns on Rose Bridge. Add `--rain` or `--rainFP` for the night approaches by bicycle. The connected checks run in Chromium and do not measure frame pacing on a physical phone.
 
 ### Lighter effects and recovery
 
@@ -173,7 +175,7 @@ The connected preview at [the normal valley start](https://girlyvibesyt-git-code
 
 ### Play the first route
 
-1. From the hall, approach the writing desk on the left. Open the invitation and choose **Show me around**. Walk with the stick or WASD. Drag to look, or turn with Q and R. Use E or the nearby action button. The eye or C switches camera view. The target or F centers the view behind you. The map picks another destination.
+1. From the hall, approach the writing desk on the left. Open the invitation and choose **Show me around**. Walk with the stick or WASD. The camera follows behind you automatically. Drag or use Q and R to turn in place. Use E or the nearby action button. The eye or C switches camera view. The target or F levels the view. The map picks another destination.
 2. Take either curved staircase. At the bridge you can invite the kitten to follow. Go through the left arcade to the violet bag. Try the timetable, pack a sketchbook, pencil and eraser, then zip the bag. The guided finish earns the same charm. Look for a lilac petal in the hall.
 3. Follow the arrow to the east lift. Choose **2 · My Suite**. Pick a quilt, collect the charm at the desk and try the balcony. Take the lift to **R · Observatory**, open the dome, aim the telescope, link the three stars and hang the charm beside the telescope. Come back for it whenever you like.
 4. Vercel may ask for team sign-in. For an independent check, switch to the [working branch](https://github.com/neurocode-yt/girlyvibes_site/tree/codex/maryam-house), run `python3 -m http.server 4173 --directory public` from the repository root and open [the local hall](http://localhost:4173/games/petal-lane/house/). Use the same browser and origin for a reload test. The prototype saves locally under `petal-lane.maryam-house.v1`. Its save does not transfer automatically to another domain or device.

@@ -23,7 +23,17 @@ try{
   // Keep this test offline. Suppress intermediate paints on software WebGL.
   await page.route(/^https:/,r=>r.abort());
   const patch=async(pattern,change)=>page.route(pattern,async route=>{
-    const src=await (await route.fetch()).text();
+    // The local server may briefly fill its accept queue when all the
+    // valley scripts start together. Retry only that connection failure.
+    let response;
+    for(let i=0;!response;i++){
+      try{response=await route.fetch()}
+      catch(error){
+        if(error.code!=='ECONNREFUSED'||i>=3)throw error;
+        await new Promise(resolve=>setTimeout(resolve,150*(i+1)));
+      }
+    }
+    const src=await response.text();
     const body=change(src);
     await route.fulfill({contentType:'text/javascript',body});
   });
@@ -40,6 +50,13 @@ try{
           const x=inside?site.x+hallTest.p.x:s.x,z=inside?site.z+hallTest.p.z:s.z;
           const pose=[lens.position.x-x,lens.position.y,lens.position.z-z,
             lens.rotation.x,Math.sin(lens.rotation.y),Math.cos(lens.rotation.y),lens.fov];
+          if(this.checkBack&&!s.firstPerson&&!s.riding){
+            const facing=inside?hallTest.avatar.facing:s.facing;
+            const cross=pose[0]*Math.cos(facing)-pose[2]*Math.sin(facing);
+            const along=pose[0]*Math.sin(facing)+pose[2]*Math.cos(facing);
+            if(Math.abs(cross)>.0001||along>.0001||Math.cos(facing-lens.rotation.y)>-.99999)
+              throw Error('Camera left the back of the player at '+[x,z,cross,along]);
+          }
           if(this.pose&&inside!==this.inside)this.seams.push(pose.map((v,i)=>Math.abs(v-this.pose[i])));
           this.pose=pose;this.inside=inside;
         },
@@ -99,6 +116,7 @@ try{
   assert(entry[0]&&Math.abs(entry[1])<.25&&entry[2]);assert.deepEqual(entry.slice(3),['lilac','flowers']);
   const host=page.locator('#house-controls');
   if(process.argv.includes('--camera')){
+    await page.evaluate(()=>{valleyTest.checkBack=true});
     await walk([0,12]);
     const yaw=await page.evaluate(()=>hallTest.p.yaw);
     await page.mouse.move(370,235);await page.mouse.down();
@@ -126,8 +144,8 @@ try{
       }
       return [peak,Math.cos(p.yaw-avatar.facing),p.pitch];
     });
-    assert(reset[0]<=.071&&reset[0]>.01&&reset[1]<-.99999&&Math.abs(reset[2]-.04)<.001,
-      'Recenter failed '+reset);
+    assert(reset[0]<.001&&reset[1]<-.99999&&Math.abs(reset[2]-.04)<.001,
+      'Leveling the camera changed the heading '+reset);
     if(!first){
       // Walk right beside the newel lights using the actual movement keys.
       await walk([7.42,12],[7.42,7.45]);await tick(16);
@@ -135,21 +153,54 @@ try{
         await page.keyboard.down(key);
         const edge=await page.evaluate(()=>{
           const {p,camera,avatar}=hallTest;
-          const last=camera.position.clone();
-          let peak=0;
+          let peak=0,angle=0;
           for(let i=0;i<191;i++){
+            const last=camera.position.clone(),yaw=p.yaw;
             valleyTest.tick(1/60);
+            const turn=p.yaw-yaw;
+            angle=Math.max(angle,Math.abs(turn));
+            // Remove the deliberate turn around the player before checking
+            // linear travel. A held S now turns her and the lens together.
+            const site=valleyTest.site,origin=new THREE.Vector3(p.x+site.x,0,p.z+site.z);
+            last.sub(origin).applyAxisAngle(new THREE.Vector3(0,1,0),turn).add(origin);
             peak=Math.max(peak,last.distanceTo(camera.position));
             if(avatar.firstPerson||avatar.cameraVisibility<.99)throw Error('Lost player at '+p.z);
             last.copy(camera.position);
           }
-          return [p.floor,peak];
+          return [p.floor,peak,angle];
         });
         await page.keyboard.up(key);
-        assert(edge[0]===(key==='w'?1:0)&&edge[1]<.22,'Stair edge '+edge);
+        assert(edge[0]===(key==='w'?1:0)&&edge[1]<.22&&edge[2]<.071,'Stair edge '+edge);
         console.log('Stair edge reached floor',edge[0],'peak step',edge[1]);
       }
-      await walk([7.42,12],[0,12]);
+      await walk([7.42,12],[6.25,12],[6.25,-4.31]);
+      await page.keyboard.down('a');await tick(22);await page.keyboard.up('a');await tick(2);
+      const bridge=()=>page.evaluate(()=>[hallTest.p.x,hallTest.p.z,hallTest.p.yaw,hallTest.p.floor]);
+      const left=await bridge();
+      assert(left[3]===1&&left[0]<3.1&&Math.abs(left[1]+4.31)<.05&&Math.sin(left[2])>.999,'Rose Bridge '+left);
+      const petSpace=await page.evaluate(()=>{
+        const {p,cat}=hallTest,q=cat.root.position;
+        return (q.z-p.z)*Math.sin(p.yaw)-(q.x-p.x)*Math.cos(p.yaw);
+      });
+      assert(petSpace>.73,'Kitten covered the player on the bridge '+petSpace);
+      await shot('bridge-back');
+      await page.setViewportSize({width:390,height:844});await tick(3);
+      await shot('bridge-phone');
+      await page.keyboard.down('w');await tick(4);await page.keyboard.up('w');await tick(2);
+      const ahead=await bridge();
+      assert(ahead[0]<left[0]-.5&&Math.abs(ahead[1]-left[1])<.01,'Forward lost heading '+ahead);
+      const stick=await page.getByLabel('Drag to move').boundingBox();
+      const finger=await page.context().newCDPSession(page);
+      const y=stick.y+stick.height*.5;
+      await finger.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:stick.x+stick.width*.5,y}]});
+      await finger.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:stick.x+stick.width*.66,y}]});
+      await tick(22);
+      await finger.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await finger.detach();await tick(2);
+      const touch=await bridge();
+      assert(Math.cos(touch[2])>.999&&Math.abs(touch[0]-ahead[0])<.05&&touch[1]<ahead[1]-1,'Stick turn '+touch);
+      await page.setViewportSize({width:900,height:540});await tick(3);
+      await walk([touch[0],-4.31],[6.25,-4.31],[6.25,12],[0,12]);
     }
     await walk([0,37.14]);
     await tick(3);
@@ -162,8 +213,9 @@ try{
     console.log('Camera offset, pitch, heading and FOV match on entry and return',seams);
     const heading=await page.evaluate(()=>valleyTest.state.yaw);
     await page.keyboard.down('a');await tick(14);await page.keyboard.up('a');
-    assert.equal(await page.evaluate(()=>valleyTest.state.yaw),heading);
-    console.log('Swipe and sideways walking passed.');
+    const angle=await page.evaluate(()=>valleyTest.state.yaw);
+    assert(first?angle===heading:Math.sin(angle-heading)>.99,'Outside walk '+[heading,angle]);
+    console.log(first?'First-person look and gate crossing passed.':'Swipe, Rose Bridge turn and rear walking camera passed.');
   }else if(rain){
     const {checkRain}=await import('./check_maryam_rain.mjs');
     await checkRain({page,tick,shot,walk,host,first,serve:process.argv.includes('--serve')});

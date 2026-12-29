@@ -66,7 +66,7 @@ const petSave=readSave('petal-lane.companion.v1',store);
 let petName=petSave.name;
 let adopted=typeof petSave.name==='string'&&!!petSave.name;
 if(adopted)cat.dress(petSave.worn);
-let friend=companion(p,adopted);
+let friend=companion(p,adopted,plan);
 let parkedFriend=null;
 const pathRibbon=new T.Group();scene.add(pathRibbon);pathRibbon.visible=false;
 const pointShape=new T.ConeGeometry(.117,.187,3);
@@ -111,7 +111,7 @@ const lightHour=()=>sunHour(sky.minute,condition());
 const ring=musicPins(link?.state??saved);
 const ui=journal(p,book,car,{
   guideKitten(on){
-    if(on&&!friend.following&&!parkedFriend){parkedFriend=friend;friend=companion(p,true)}
+    if(on&&!friend.following&&!parkedFriend){parkedFriend=friend;friend=companion(p,true,plan)}
     if(!on&&parkedFriend){friend=parkedFriend;parkedFriend=null}
   },
   ribbon(target,guide){
@@ -551,7 +551,7 @@ if(link){
       if(pet.name){
         adopted=true;petName=pet.name;cat.dress(pet.worn);
         parkedFriend=null;
-        friend=companion(p,true);
+        friend=companion(p,true,plan);
       }
       $('eyes').setAttribute('aria-pressed',eye);
       ui.msg(parked?ui.tr('Bicycle parked by the gate · Walk straight to the hall',
