@@ -796,7 +796,7 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 - [ ] V04. [A more organized school day](https://www.youtube.com/watch?v=nT5abavMktU) · 13:21 — Verify the full episode and record an editorial decision.
 - [ ] V05. [A realistic weekend](https://www.youtube.com/watch?v=tz60lloVNV4) · 08:44 — Verify the full episode and record an editorial decision.
 - [ ] V06. [Morning motivation](https://www.youtube.com/watch?v=pq8gHGtND9Q) · 22:54 — Verify the full episode and record an editorial decision.
-- [ ] V07. [15 screen-free holiday ideas](https://www.youtube.com/watch?v=GOss_2lU-0U) · 13:50 — Verify the full episode and record an editorial decision.
+- [ ] V07. [15 ideas for a school break](https://www.youtube.com/watch?v=GOss_2lU-0U) · 13:50 — Verify the full episode and record an editorial decision.
 - [ ] V08. [A practical confidence plan](https://www.youtube.com/watch?v=fd_-tLUinn0) · 14:16 — Verify the full episode and record an editorial decision.
 - [ ] V09. [Questions about the creator](https://www.youtube.com/watch?v=dE0xP_VtMLM) · 39:22 — Verify the full episode and record an editorial decision.
 - [ ] V10. [My evening routine](https://www.youtube.com/watch?v=XoOUb34-bAQ) · 01:01 — Verify the full episode and record an editorial decision.
@@ -1116,11 +1116,11 @@ Each source needs a full editorial viewing before its in-game explanation goes l
 
 Give each object a different purpose. Players can make something, rehearse a choice, leave a kind note or discover a piece of channel history.
 
-### [15 screen-free holiday ideas](https://www.youtube.com/watch?v=GOss_2lU-0U) · 13:50
+### [15 ideas for a school break](https://www.youtube.com/watch?v=GOss_2lU-0U) · 13:50
 
 *17 / Dream Atelier · Sketchbook*
 
-Ways to spend a holiday exploring interests, journaling and creative skills.
+Holiday ideas include hands-on hobbies, family time and digital skills.
 
 **Play** Spin a craft wheel. Make a paper flower, then pin it to the suite wall.
 
@@ -1144,7 +1144,7 @@ A creator Q&A about herself and the channel, drawn from viewer questions.
 
 *18 / Calm Room · Bedside lamp*
 
-A short evening routine. Its title suggests a quiet end-of-day scene.
+An illustrated evening routine moves from dinner to video editing and a quiet end to the day.
 
 **Play** Draw the curtains, settle Coco and choose a light for the night.
 
@@ -1152,7 +1152,7 @@ A short evening routine. Its title suggests a quiet end-of-day scene.
 
 *16 / Friend Post · Wax seal*
 
-A short message of encouragement, suggested by the title.
+An on-screen note encourages the viewer to recognize small steps.
 
 **Play** Compose a card from kind phrases. Send it to an in-game friend.
 
@@ -1160,11 +1160,11 @@ A short message of encouragement, suggested by the title.
 
 *21 / Wardrobe · Hanger*
 
-A style discovery short, suggested by the title.
+A fast visual quiz compares two sets of shoes, accessories and outfits.
 
 **Play** Combine a color, silhouette and accessory. Save a look with a new name.
 
-The last three shorts have titles but no descriptions in the feed. Treat these as candidates pending review. The creator and the fictional host Maryam have separate identities.
+V10–V12 are Shorts. The descriptions above reflect a muted visual pass. Audio, accessibility and the full editorial checks are still open. The creator and the fictional host Maryam have separate identities.
 
 <a name="roomplan-14"></a>
 

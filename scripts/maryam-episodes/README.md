@@ -45,6 +45,8 @@ Start with a private copy of `candidates.json`. Keep each source ID, title, dura
 
 ### Read transcripts privately
 
+Type time marks such as `01:31` or `٠١:٣١` into the private notes. Each distinct in-range time links to that point on YouTube. The marks stay with the draft even after the transcript is closed. They are excluded from decision exports.
+
 In the worksheet choose **Open transcripts**. Select one or more UTF-8 text, SRT or WebVTT files, named for the checklist or video ID, for example `V03.txt`. Keep files under 2 MB each. A timestamp opens that moment on the original YouTube page. Unrecognized or duplicate files for the same episode in one batch are skipped. Arabic and Western digits work. Text stays in the tab and is omitted from both exports. A transcript can help with translation and locating a passage. It cannot confirm on-screen content or a complete viewing.
 
 ### Try the drafts in the Lantern Theatre

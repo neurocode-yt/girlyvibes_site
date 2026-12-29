@@ -61,6 +61,13 @@ try{
   assert(await page.locator('#reference').isHidden());
   await page.locator('#episode').selectOption('0');
   assert.match(await page.locator('#captions').textContent(),/No captions listed/);
+  await input('reference').fill('٠٠:١٢ · 00:12 · 00:33–01:04 · 99:33 · 0:66');
+  assert.deepEqual(await page.locator('#marks a').evaluateAll(links=>links.map(a=>a.href)),
+    [12,33,64].map(s=>item.source+'&t='+s+'s'));
+  await page.locator('#episode').selectOption('1');
+  assert.equal(await page.locator('#marks a').count(),0);
+  await page.locator('#episode').selectOption('0');
+  assert.equal(await page.locator('#marks a').count(),3);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await input('state').selectOption('approved');
   await page.locator('#export').click();

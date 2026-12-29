@@ -15,6 +15,10 @@ input[type=checkbox]{display:inline-block;width:20px;height:20px;vertical-align:
 #status{display:block;color:#792141;font-weight:bold;padding:12px 0}small{color:#705462}.file input{position:absolute;opacity:0;width:1px}.file:focus-within{outline:3px solid}
 #transcript{white-space:pre-wrap;overflow-wrap:anywhere;max-height:20rem;overflow:auto;font:inherit}
 #transcript a{font-variant-numeric:tabular-nums;direction:ltr;display:inline-block;margin-inline:4px}
+#marks{display:flex;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+#marks a{background:#f8e5ed;border-radius:8px;padding:10px 14px;text-decoration:none}
+#marks a:hover,#marks a:focus{text-decoration:underline}
+textarea{resize:vertical}
 </style>
 <header><small>MARYAM’S HOUSE &nbsp; / &nbsp; PRIVATE WORKSHEET &nbsp; · &nbsp; مراجعة خاصة</small>
 <h1>Episode review</h1>
@@ -38,6 +42,7 @@ input[type=checkbox]{display:inline-block;width:20px;height:20px;vertical-align:
 </div>
 <label>Private reason if withheld · سبب الحجب<textarea name="reason" dir="auto"></textarea></label>
 <label>Private time marks and review notes · توقيتات وملاحظات خاصة<textarea name="reference" rows="3" dir="auto"></textarea></label>
+<nav id="marks" aria-label="Open a time on YouTube · افتحي التوقيت على يوتيوب"></nav>
 <label>Playable activity · النشاط<select name="activityId"></select></label>
 </section>
 <div class="row"><section lang="en" id="en"></section><section lang="ar" dir="rtl" id="ar"></section></div>
@@ -54,8 +59,10 @@ const checks={viewed:'Viewed in full · مشاهدة كاملة',source:'Verifie
   activity:'Activity works without video · النشاط يعمل دون الفيديو',takeaways:'Three takeaways checked · ثلاث فوائد',
   question:'Question checked or omitted · مراجعة السؤال أو حذفه'};
 function add(parent,name,title,type='text'){
-  const label=document.createElement('label'),input=document.createElement('input');
-  input.name=name;input.type=type;
+  const label=document.createElement('label'),input=document.createElement(type==='text'?'textarea':'input');
+  input.name=name;
+  if(type==='text')input.rows=name.endsWith('1')?4:2;
+  else input.type=type;
   if(type==='checkbox')label.append(input,' ',title);else label.append(title,input);
   byId(parent).append(label);
 }
@@ -67,6 +74,23 @@ for(const lang of languages){
 for(const [name,label] of Object.entries(checks))add('checks',name,label,'checkbox');
 const rows=proposal.records;
 const code=i=>'V'+String(i+1).padStart(2,'0');
+const western=line=>line.replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632));
+function timeLink(label,sec){
+  const a=document.createElement('a');
+  a.href=rows[current].source+'&t='+sec+'s';
+  a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';
+  return a;
+}
+function timeMarks(){
+  const nav=byId('marks'),seen=new Set();
+  nav.replaceChildren();
+  for(const m of western(field('reference').value).matchAll(/(?<![\d:])(?:(\d{1,2}):)?([0-5]?\d):([0-5]\d)(?![\d:])/g)){
+    const sec=Number(m[1]||0)*3600+Number(m[2])*60+Number(m[3]);
+    if(sec>=list[current].seconds||seen.has(sec))continue;
+    seen.add(sec);nav.append(timeLink(m[0]+' ↗',sec));
+  }
+}
+field('reference').oninput=timeMarks;
 const texts=new Map();
 function showTranscript(){
   const ref=byId('reference'),panel=byId('transcript'),source=texts.get(current);
@@ -75,14 +99,11 @@ function showTranscript(){
   byId('fileName').textContent=code(current)+' · '+source.name;
   const lines=document.createDocumentFragment();
   for(const line of source.text.split(/\r?\n/)){
-    const digits=line.replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632));
+    const digits=western(line);
     const stamp=digits.match(/^\s*\[?(?:(\d{1,2}):)?(\d{1,2}):([0-5]\d)(?:[.,]\d{1,3})?\]?(?=\s|$)/);
     const sec=stamp&&Number(stamp[1]||0)*3600+Number(stamp[2])*60+Number(stamp[3]);
     if(stamp&&sec<list[current].seconds&&Number(stamp[2])<60){
-      const anchor=document.createElement('a');
-      anchor.textContent=line.slice(0,stamp[0].length).trim();
-      anchor.href=rows[current].source+'&t='+sec+'s';
-      anchor.target='_blank';anchor.rel='noopener noreferrer';
+      const anchor=timeLink(line.slice(0,stamp[0].length).trim(),sec);
       lines.append(anchor,line.slice(stamp[0].length),'\n');
     }else lines.append(line,'\n');
   }
@@ -132,6 +153,7 @@ function openRow(i){
     const val=drafts[i][e.name];
     if(e.type==='checkbox')e.checked=val===true;else e.value=typeof val==='string'?val:'';
   }
+  timeMarks();
   note(drafts.filter(d=>['approved','withheld'].includes(d.state)).length+' of '+rows.length+' decisions entered');
 }
 form.oninput=()=>{dirty=true;note('Unsaved edits · تعديلات غير محفوظة')};
