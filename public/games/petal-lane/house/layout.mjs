@@ -106,8 +106,8 @@ function stairWeight(p,plan){
     const end=p.floor-s.level;
     if((end!==0&&end!==1)||(s.secret&&!plan.passage.passable))continue;
     const dz=p.z-(end?s.end:s.start);
-    const dx=Math.max(0,Math.abs(p.x-s.center(end))-s.width/2+.25);
-    const t=clamp(1-Math.hypot(dx*2,dz)/4,0,1);
+    const dx=Math.max(0,Math.abs(p.x-s.center(end))-s.width/2+.26);
+    const t=clamp(1-Math.hypot(dx*1.16,dz)/(end?3.65:4.2),0,1);
     weight=Math.max(weight,t*t*(3-2*t));
   }
   return weight;

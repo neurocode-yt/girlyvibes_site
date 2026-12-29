@@ -153,7 +153,9 @@ Choose **Look closer** to stroke Coco. Tap the rabbit or crescent to change the 
 
 Start on the garden path and walk through the arch in both directions. The camera keeps the same pitch, heading, field of view and distance across the gate. Walk sideways near the doors, turn beside a stair lamp, then climb and descend. The view should ease closer before an obstruction, clear the rails and recover behind the player. In very tight spaces the character fades so the view stays clear. The lift turns toward the exit once the player is inside.
 
-Run `node scripts/verify_maryam_camera.mjs` for all eleven staircases, the thirty room thresholds, the court, turns and lift rides. With the game on port 4173, run `node scripts/check_maryam_connected.mjs --camera` for the gate, a swipe and a sideways walk. Add `--rain` or `--rainFP` for the night approaches by bicycle. These checks run in Chromium and do not measure frame pacing on a physical phone.
+Run `node scripts/verify_maryam_camera.mjs` for all eleven staircases, the thirty room thresholds, the court, turns and lift rides. It also checks both sides of each curved flight, mid-step reversals, the balcony rail and sprints past the doorway at 30, 60 and 120 simulated frames per second. Check that a wall never tilts the view and that looking across a flat landing in first person leaves the horizon level.
+
+With the game on port 4173, run `node scripts/check_maryam_connected.mjs --camera` for the gate, a swipe, recentering, a close pass by the stair lights and a sideways walk. Add `--rain` or `--rainFP` for the night approaches by bicycle. The connected checks run in Chromium and do not measure frame pacing on a physical phone.
 
 ### Lighter effects and recovery
 

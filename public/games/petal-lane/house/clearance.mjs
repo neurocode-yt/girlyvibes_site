@@ -30,7 +30,7 @@ function leafReach(reach,p,eye,dx,dy,dz,open,pad,height,probe){
     const s=side*sin,x=p.x-side*2.8,z=p.z-17;
     const w={x:-side*1.4,z:0,w:2.78,d:.43,y:p.floor*4.8,h:4.3};
     if(probe){
-      const local={goal:probe.goal,x:c*probe.x-s*probe.z,z:s*probe.x+c*probe.z};
+      const local={goal:probe.goal,grade:probe.grade,x:c*probe.x-s*probe.z,z:s*probe.x+c*probe.z};
       reach=sightBox(reach,{x:c*x-s*z,z:s*x+c*z},eye,c*dx-s*dz,dy,s*dx+c*dz,w,local);
       probe.goal=local.goal;
     }else reach=clip(reach,c*x-s*z,eye,s*x+c*z,c*dx-s*dz,dy,s*dx+c*dz,w,pad,height,pad);
@@ -59,11 +59,14 @@ function sightBox(reach,p,eye,dx,dy,dz,w,probe){
   for(let i=1;i<samples*limit;i++){
     // Nearby balusters already follow the slope. Give them a small buffer
     // so that each new spindle doesn't pull a clear camera closer.
-    const t=i/samples,r=w.rail?.1:w.h>2.5?.17+Math.min(.91,2.4*t):.09+Math.min(.92,1.45*t);
+    const t=i/samples;
+    const r=w.rail ? .1+.59*(1-probe.grade) :
+      w.h>2.5 ? .17+Math.min(.91,2.4*t) : .09+Math.min(.92,1.45*t);
     const u=x+t*dx,v=y+t*dy,k=z+t*dz;
     const gx=Math.abs(u)-a,gy=Math.abs(v)-b,gz=Math.abs(k)-c;
     const gap=Math.max(gy*2.5,Math.min(Math.max(gx,gz),
-      Math.max(Math.abs(u+probe.x)-a,Math.abs(k+probe.z)-c)));
+      Math.max(Math.abs(u+probe.x)-a,Math.abs(k+probe.z)-c),
+      Math.max(Math.abs(u+probe.x*.5)-a,Math.abs(k+probe.z*.5)-c)));
     if(gap<r)probe.goal=Math.min(probe.goal,t+(1-t)*smooth(gap/r));
   }
   return reach;
@@ -113,27 +116,33 @@ export function trayOrigin(plan,p,rx,rz,low,high,riding){
 }
 function sightRay(p,grade,yaw,look){
   const forward=Math.cos(yaw);
-  const tilt=.17+.17*Math.max(0,-forward);
-  const pitch=Math.max(-.87,Math.min(.97,look+grade*forward*tilt));
+  const tilt=.13+.18*Math.max(0,-forward);
+  const pitch=Math.max(-.87,Math.min(.97,look+grade*Math.sqrt(grade)*forward*tilt));
   const length=(4.74-.82*grade)*Math.cos(pitch);
   const dx=Math.sin(yaw)*length,dz=forward*length;
-  const behind=Math.max((-dz*4.8/9+1.81)*grade,p.floor===0&&p.z>17?-p.y:0);
-  const dy=Math.min(2.8,Math.max(behind-.91,1.03-4.4*Math.sin(pitch)));
+  const behind=Math.max((-dz*4.8/9+1.63)*grade,p.floor===0&&p.z>17?-p.y:0);
+  // Keep the tail above desk height when backing off the last step.
+  const lift=.23*grade*Math.max(0,forward);
+  const dy=Math.min(2.8,Math.max(behind-.91,1.03+lift-4.4*Math.sin(pitch)));
   return {length,dx,dy,dz,pitch};
 }
 export function followCamera(){
-  let distance,last;
-  function reset(){distance=last=undefined}
+  let distance,last,velocity=0;
+  function reset(){distance=last=undefined;velocity=0}
   function sample(p,boom,open,dt,firstPerson,still,boarding=0){
     const grade=boom.stairs?.(p)??0;
     const eye=p.y+1.51;
     if(firstPerson){
       reset();
-      const pitch=Math.max(-.87,Math.min(.97,p.pitch+.24*grade*Math.cos(p.yaw)));
+      // Looking along the landing should keep a level horizon. Only tilt
+      // once the first-person player has actually started climbing.
+      const step=p.flight?smooth(Math.min(p.flight.start-p.z,p.z-p.flight.end)/3.6):0;
+      const pitch=Math.max(-.87,Math.min(.97,p.pitch+.2*step*Math.cos(p.yaw)));
       return {fp:true,x:p.x,y:eye,z:p.z,pitch};
     }
     const {length,dx,dy,dz,pitch}=sightRay(p,grade,p.yaw,p.pitch);
-    const probe={goal:1,x:0,z:0};
+    const probe={goal:1,grade,x:0,z:0};
+    let incline=pitch-p.pitch;
     let turning=false;
     if(last&&dt>0){
       const speed=Math.hypot(p.x-last.x,p.z-last.z)/dt;
@@ -145,6 +154,10 @@ export function followCamera(){
         probe.x=side*dz/length;probe.z=-side*dx/length;
         const yaw=p.yaw-last.yaw;
         const rate=Math.atan2(Math.sin(yaw),Math.cos(yaw))/dt,pan=(p.pitch-last.pitch)/dt;
+        // Limit only automatic pitch, leaving deliberate look input direct.
+        // The arm still follows the full grade to clear the next tread.
+        const limit=dt*(Math.max(.258,.083*speed)+.3*Math.abs(rate));
+        incline=last.incline+Math.max(-limit,Math.min(limit,incline-last.incline));
         if(Math.abs(rate)+Math.abs(pan)>.08&&Math.abs(rate)+Math.abs(pan)<7&&!boarding){
           // A straight prediction misses short lamps when the arc also
           // changes height. Sweep ahead along the actual orbit.
@@ -161,23 +174,30 @@ export function followCamera(){
         }
       }
     }
-    last={x:p.x,z:p.z,yaw:p.yaw,pitch:p.pitch};
+    last={x:p.x,z:p.z,yaw:p.yaw,pitch:p.pitch,incline};
     const allowed=length*Math.min(1-boarding,boom(p,dx,dy,dz,open,probe));
     const target=Math.min(allowed,length*probe.goal);
-    const goal=target*smooth((target-.48)/.32);
+    // When there is less than shoulder depth available, settle all the
+    // way into the eye view, including the carried tray and hands.
+    const goal=target*smooth((target-.56)/.26);
     if(distance===undefined)distance=goal;
     else{
-      const rate=goal<distance?12:still?3.5:4.5;
-      const delta=(goal-distance)*(1-Math.exp(-rate*dt));
-      const retract=turning?10:10-5*grade;
-      distance=Math.min(allowed,distance+Math.max(-retract*dt,Math.min(4.2*dt,delta)));
-      if(distance<.005)distance=0;
+      // Integrate a critically damped spring in metres. Limit its travel
+      // speed, then apply the exact sweep even if a frame took too long.
+      const omega=!goal?32:goal<distance?25:still?7:9;
+      const speed=turning?14:13-8*grade;
+      const offset=Math.max(-4.2*2/omega,Math.min(speed*2/omega,distance-goal));
+      const impulse=velocity+omega*offset,decay=Math.exp(-omega*dt);
+      const next=distance+(offset+impulse*dt)*decay-offset;
+      velocity=(velocity-omega*impulse*dt)*decay;
+      distance=Math.max(0,Math.min(next,allowed));
+      if(!goal&&distance<.045)distance=0;
+      if(distance!==next)velocity=0;
     }
-    // Close the last few centimetres continuously. Keep the user's heading
-    // and one framing angle all the way through a doorway.
     const scale=distance/length;
+    // Keep the horizon steady at obstacles and leave room below the feet.
     return {fp:distance===0,x:p.x+dx*scale,y:eye+dy*scale,z:p.z+dz*scale,
-      pitch:pitch-.122*smooth(distance/2.4),visibility:smooth((distance-.75)/1.18)};
+      pitch:p.pitch+incline-.22,visibility:smooth((distance-.75)/1.18)};
   }
   return {sample,reset};
 }

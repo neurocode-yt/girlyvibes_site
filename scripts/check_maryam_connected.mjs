@@ -114,6 +114,43 @@ try{
     },yaw);
     assert(Math.abs(swipe[0]-260*.0054*swipe[2]/100)<.001,'Lost swipe '+swipe);
     assert(swipe[1]<=.071,'Sudden pan '+swipe);
+    await page.keyboard.press('f');
+    const reset=await page.evaluate(()=>{
+      const {p,avatar}=hallTest;
+      let peak=0;
+      for(let i=0;i<65;i++){
+        const before=p.yaw;
+        valleyTest.tick(1/60);
+        const change=p.yaw-before;
+        peak=Math.max(peak,Math.abs(Math.atan2(Math.sin(change),Math.cos(change))));
+      }
+      return [peak,Math.cos(p.yaw-avatar.facing),p.pitch];
+    });
+    assert(reset[0]<=.071&&reset[0]>.01&&reset[1]<-.99999&&Math.abs(reset[2]-.04)<.001,
+      'Recenter failed '+reset);
+    if(!first){
+      // Walk right beside the newel lights using the actual movement keys.
+      await walk([7.42,12],[7.42,7.45]);await tick(16);
+      for(const key of ['w','s']){
+        await page.keyboard.down(key);
+        const edge=await page.evaluate(()=>{
+          const {p,camera,avatar}=hallTest;
+          const last=camera.position.clone();
+          let peak=0;
+          for(let i=0;i<191;i++){
+            valleyTest.tick(1/60);
+            peak=Math.max(peak,last.distanceTo(camera.position));
+            if(avatar.firstPerson||avatar.cameraVisibility<.99)throw Error('Lost player at '+p.z);
+            last.copy(camera.position);
+          }
+          return [p.floor,peak];
+        });
+        await page.keyboard.up(key);
+        assert(edge[0]===(key==='w'?1:0)&&edge[1]<.22,'Stair edge '+edge);
+        console.log('Stair edge reached floor',edge[0],'peak step',edge[1]);
+      }
+      await walk([7.42,12],[0,12]);
+    }
     await walk([0,37.14]);
     await tick(3);
     const seams=await page.evaluate(()=>valleyTest.seams);

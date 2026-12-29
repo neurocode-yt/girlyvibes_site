@@ -94,8 +94,8 @@ ribbon.position.set(0,rise*3+6.8,-16.86);
 const follow=followCamera();
 let eye=false,time=0,open=0,petUntil=0,last=0;
 let pad=null,drag=null,horizontal=0,forward=0;
-let pan=0,tilt=0;
-function stopLooking(){pan=tilt=0;drag=null}
+let pan=0,tilt=0,lookSpeed=0,centerYaw=null;
+function stopLooking(){pan=tilt=lookSpeed=0;centerYaw=drag=null}
 const pressed=link?.input.keys??new Set();
 function release(){
   if(link?.state.inHouse)link.input.reset();
@@ -167,7 +167,17 @@ function toggle(){
 $('eyes').onclick=toggle;
 function recenter(){
   if(car.active||ui.step)return;
-  stopLooking();p.yaw=avatar.facing-pi;p.pitch=.04;follow.reset();
+  stopLooking();
+  const target=avatar.facing-pi,angle=target-p.yaw;
+  if(reduced.matches){
+    p.yaw=target;p.pitch=.04;
+    return;
+  }
+  // Keep the current arm length. A fresh arm can jump through a corner
+  // before the player has even finished turning.
+  centerYaw=target;
+  pan=Math.atan2(Math.sin(angle),Math.cos(angle));
+  tilt=.04-p.pitch;
 }
 $('center').onclick=recenter;
 $('center').setAttribute('aria-keyshortcuts','F');
@@ -215,6 +225,7 @@ stick.onlostpointercapture=stick.onpointercancel=stick.onpointerup=e=>{
 };
 canvas.onpointerdown=e=>{
   if(drag||ui.step||car.active)return;
+  if(centerYaw!==null)stopLooking();
   canvas.setPointerCapture(e.pointerId);
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0};
 };
@@ -247,17 +258,25 @@ canvas.onpointerup=e=>{
 };
 function move(dt) {
   if(link)[horizontal,forward]=link.input.pad();
-  // Touchscreens can deliver an entire swipe in a single event. Consume
-  // the requested angle over rendered frames so the arm can sweep the turn.
+  const key=(...codes)=>Number(codes.some(code=>pressed.has(code)));
+  const turn=key('KeyQ')-key('KeyR'),look=key('PageUp')-key('PageDown');
+  if(turn||look){
+    if(centerYaw!==null)stopLooking();
+    pan+=turn*dt*2.35*sensitivity;
+    tilt=clamp(p.pitch+tilt+look*dt,-.87,.97)-p.pitch;
+  }
+  // A short acceleration ramp lets the camera pull clear of a nearby
+  // post before a large swipe, key turn or recenter reaches full speed.
   if(pan||tilt){
-    const amount=Math.min(1-Math.exp(-32*dt),4.2*dt/Math.max(Math.abs(pan),2*Math.abs(tilt)));
+    lookSpeed=Math.min(4.2,lookSpeed+42*dt);
+    const amount=Math.min(1-Math.exp(-40*dt),lookSpeed*dt/Math.max(Math.abs(pan),2*Math.abs(tilt)));
     p.yaw+=pan*amount;p.pitch+=tilt*amount;
     pan*=1-amount;tilt*=1-amount;
-    if(Math.abs(pan)+Math.abs(tilt)<.0001)pan=tilt=0;
   }
-  const key=(...codes)=>Number(codes.some(code=>pressed.has(code)));
-  p.yaw+=(key('KeyQ')-key('KeyR'))*dt*2.35*sensitivity;
-  p.pitch=clamp(p.pitch+(key('PageUp')-key('PageDown'))*dt,-.87,.97);
+  if(Math.abs(pan)+Math.abs(tilt)<.0001){
+    p.yaw=centerYaw??(p.yaw+pan);p.pitch+=tilt;
+    centerYaw=null;pan=tilt=lookSpeed=0;
+  }
   const right=horizontal+key('KeyD','ArrowRight')-key('KeyA','ArrowLeft');
   const up=forward+key('KeyW','ArrowUp')-key('KeyS','ArrowDown');
   const speed=.92*(key('ShiftLeft','ShiftRight')?6.6:3.35)/Math.max(1,Math.hypot(right,up));

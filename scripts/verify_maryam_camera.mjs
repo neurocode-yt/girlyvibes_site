@@ -40,6 +40,7 @@ function track(name,dt,first,still,minDistance=0,limit=13){
       }
     }
     last=a;count++;
+    return a;
   };
 }
 for(const s of [...flights,secretFlight])for(const dir of [1,-1]){
@@ -95,8 +96,38 @@ for(const dir of [1,-1]){
   }
   start(-dir*2.4,16,0,0,.04);
   const sidestep=track('sliding past jamb',1/60,false,false);
-  for(let i=0;i<106;i++){sidestep();travel(dir*.05,0,1)}
+  const horizon=sidestep().pitch;
+  for(let i=0;i<106;i++){
+    travel(dir*.05,0,1);
+    assert.equal(sidestep().pitch,horizon,'The wall tilted the camera');
+  }
+  for(const fps of [30,60,120]){
+    start(0,16,0,0,.04);
+    const sprint=track('sprint past doorpost',1/fps,false,false,0,17);
+    for(let i=0;i<fps;i++){
+      assert.equal(sprint().pitch,horizon);
+      const steps=Math.ceil(6.072/fps/.052);
+      for(let j=0;j<steps;j++)travel(dir*6.072/fps/steps,0,1);
+    }
+  }
+  start(3.25,8.95,0,dir===1?0:Math.PI,.105);
+  const pass=track('walking across the hall',1/60,false,false);
+  for(let i=0;i<117;i++){pass();travel(.051,0,1)}
+  start(3.25,-4.4,1,dir===1?0:Math.PI,.105);
+  const level=track('walking past the stair in first person',1/60,true,false);
+  for(let i=0;i<117;i++){assert.equal(level().pitch,p.pitch);travel(.051,0,1)}
 }
+// Check the low balcony rail at the steepest part of the upward look.
+start(0,20.9,2,Math.PI,.04);
+const balcony=followCamera();
+const look=()=>balcony.sample(p,boom,1,.05,false,true);
+assert(!look().fp);
+p.yaw=0;p.pitch=.87;
+for(let i=0;i<3;i++)look();
+assert(look().fp);
+p.pitch=.04;
+for(let i=0;i<30;i++)look();
+assert.equal(look().visibility,1);
 for(const [x,z,f] of [[6.25,7,0],[6.25,-3,1],[-2.15,16,0],[15,-5.45,0],[20.6,-14.7,2]]){
   for(const dir of [1,-1]){
     start(x,z,f,0,.105);
