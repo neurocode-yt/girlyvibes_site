@@ -46,7 +46,7 @@ function prepare(draft,scan){
       matches[0].originalTitle===row.originalTitle&&matches[0].duration===row.duration;
     // Construct only the fields displayed in the house. Never include
     // reviewer names, private notes, transcript files or decision flags.
-    cards.push({id:'video-'+row.id,room:a.room,target:a.target,theme:a.theme,subject:a.subject??null,
+    cards.push({id:'video-'+row.id,activity:a.id,room:a.room,target:a.target,theme:a.theme,subject:a.subject??null,
       original:row.originalTitle,seconds:catalog[row.id].seconds,title:pair(0),focus:pair(1),
       takeaways:[0,1].map(k=>[2,3,4].map(n=>pair(n)[k])),question,watch,
       ...screeningInfo(row,watch?matches[0]:null,d.playback)});

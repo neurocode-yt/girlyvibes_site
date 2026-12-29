@@ -1,9 +1,10 @@
 // Test the actual trip to A03. Only --links injects data, in a temporary
 // browser context. Catch the entire popup request before it leaves Chromium.
 import assert from 'node:assert/strict';
+import {activities} from '../public/games/petal-lane/house/house-cards.mjs';
 
 const stub={
-  id:'video-fixture1234',room:'desk',target:'desk',theme:6,seconds:93,
+  id:'video-fixture1234',activity:'house-guestbook',room:'desk',target:'desk',theme:6,seconds:93,
   original:'اختبار محلي للبطاقة',title:['A paper flower','زهرة ورقية'],
   focus:['Fold a page and press a flower.','اطوي صفحة واضغطي زهرة.'],
   takeaways:[['Fold','Press','Stamp'],['اطوي','اضغطي','اختمي']],
@@ -167,7 +168,10 @@ export async function checkScreening({page,tick,shot,walk,use,click,close,lift,s
     assert.deepEqual((await stage()).at,seat.at);
     await walk([-17.35,8.69],[0,8.69],[0,-3.6],[15.2,-3.6],[15.2,-5.45]);
     await lift('G · Grand Hall');await walk([15.2,-3.6],[0,-3.6],[0,12.2],[-3.7,12.2]);
-    await use();assert.equal(await page.locator('.file-tip').textContent(),stub.focus[0]);
+    await use();
+    const hint=activities.find(a=>a.id===stub.activity).focus;
+    assert.equal(await page.locator('.file-tip').textContent(),hint[0]);
+    await lang();assert.equal(await page.locator('.file-tip').textContent(),hint[1]);await lang();
     await click('Light the lamp');await close();assert((await saved()).lamp);
     // Remove the fixture from the feed entirely and reload. Only its obsolete
     // bookmark may go. The guest's lamp and seat are independent of viewing.

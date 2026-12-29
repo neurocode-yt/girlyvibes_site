@@ -7,6 +7,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {candidates} from './maryam-episodes/catalog.mjs';
 import {runtime} from '../public/games/petal-lane/house/reading-plan.mjs';
+import {activities} from '../public/games/petal-lane/house/house-cards.mjs';
 
 const root=realpathSync(fileURLToPath(new URL('../',import.meta.url)));
 function read(file){
@@ -86,10 +87,15 @@ try{
     assert((await status()).endsWith('Page '+(1+Math.floor(i/3))+' of 3'));
     await fit();
     const c=candidates[episodeIds[i]];
+    const activity=activities.find(a=>a.id===d.activityId);
+    assert(activity);
     await press(d.en0+' · '+runtime({original:true,seconds:c.seconds}));
     for(const lang of ['en','ar']){
       assert.equal(await page.locator('#heading').textContent(),d[lang+'0']);
       assert.equal(await page.locator('.file-tip').textContent(),d[lang+'1']);
+      const n=lang==='ar'?1:0;
+      assert.equal(await page.locator('.file-activity strong').textContent(),activity.title[n]);
+      assert.equal(await page.locator('.file-activity span').textContent(),activity.focus[n]);
       assert.deepEqual(await page.locator('.file-notes li').allTextContents(),[2,3,4].map(j=>d[lang+j]));
       assert((await page.locator('#page').textContent()).includes(d[lang+'5']));
       await fit();

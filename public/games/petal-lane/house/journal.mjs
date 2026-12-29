@@ -1,6 +1,6 @@
 import {turnSubject} from './subject-plan.mjs';
 import {bookmarkPanel} from './bookmark-panel.mjs';
-import {featured,reachedBookmark} from './reading-plan.mjs';
+import {featured,reachedBookmark,linkedActivity} from './reading-plan.mjs';
 import {ideasPanel} from './reading-panel.mjs';
 import {suitePanel} from './suite-panel.mjs';
 import {openRoutine} from './routine.mjs';
@@ -188,7 +188,8 @@ export function journal(p,book,car,controls,plan,root=document) {
     const stepBefore=step;
     guide=escort;controls.guideKitten(guide==='kitten');
     trail=id;tour=guided;leave();
-    suggestion=reading;
+    const activity=linkedActivity(reading);
+    suggestion=activity?{...reading,focus:activity.focus}:reading;
     if(id&&guide!=='ribbon')controls.audio.speak(tr('Follow the arrow. The east lift serves every floor.','اتبعي السهم. المصعد الشرقي يصل إلى كل الطوابق.'));
     if(id&&plan.passage.passable&&((stepBefore==='vaultShelf'&&id==='library')||(stepBefore==='storyShelf'&&id==='archive'))){
       msg(tr('Through the stars and along the pink runner.','مرّي بين النجمات واتبعي السجادة الوردية.'));
@@ -509,7 +510,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       if(trail===id)trail='';
       if(suggestion?.target===id){
         if(data.paper.subject!==suggestion.subject&&turnSubject(data.paper,suggestion.subject))save();
-        suggestion=null;
+        if(!suggestion.activity)suggestion=null;
       }
     }
     show(id);

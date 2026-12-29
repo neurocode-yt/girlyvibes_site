@@ -76,6 +76,10 @@ The Lantern Theatre shows full episodes only. Choose a topic under **Girly Vibes
 
 يعرض المسرح الحلقات الكاملة فقط. اختاري موضوعًا من برنامج المسرح ثم اختاري حلقة. فعّلي **إظهار أدوات يوتيوب** إذا أردتِ ضبط الصوت أو الترجمة، ثم اختاري **شاهدي في المسرح**. اضغطي **×** أسفل الشاشة للعودة إلى البطاقة نفسها. يمكنكِ تجربة النشاط دون مشاهدة الفيديو.
 
+Each episode card pairs its summary with a specific house activity. **Try it** takes you to the object and keeps the activity instructions in the guide and at the destination. Two episodes can point to the same desk and still give different tasks. Bookmarks keep the original episode.
+
+في كلّ بطاقة ملخّص للحلقة ونشاط داخل البيت. اختاري **جرّبي** واتّبعي السهم. ستجدين تعليمات النشاط في الدليل وعند الوصول، ويمكنكِ تنفيذها دون مشاهدة الفيديو.
+
 The [private theatre and upload monitor](scripts/maryam-episodes/README.md) support editorial review. New uploads appear in the private worksheet. They require review before joining the public selection.
 
 ### Replay a day in My Suite
@@ -457,7 +461,7 @@ The walk checks each signed entrance in both directions with the kitten. `script
 
 **This preview has 14 open checks.** The route and activity audit covers all 30 destinations. The [private theatre](scripts/maryam-episodes/README.md) contains nine regular episodes, V01–V09. The public selection is still empty. V10–V12 are outside the theatre scope and have been removed from the active checklist without recording an editorial decision.
 
-V01–V09 have draft text based on the supplied Arabic transcripts. Check audio and on-screen text as part of the full review. The upload metadata did not list captions even though the player offered automatic Arabic transcripts for V01 and V02. Keep transcripts, drafts, private notes and reviewer decisions outside the repository.
+V01–V09 have revised English and Arabic drafts. The nine supplied transcripts contain 2,900 timestamped lines. All 59 review marks match cue starts. Check the entire video, including material outside the excerpt, audio and on-screen text before any decision. The upload metadata did not list captions even though the player offered automatic Arabic transcripts for V01 and V02. Keep transcripts, drafts, private notes and reviewer decisions outside the repository.
 
 | Remaining work | Status | What completes it |
 | --- | --- | --- |

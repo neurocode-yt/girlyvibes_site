@@ -5,8 +5,15 @@ import {candidates,buildCatalog,watchLink} from './maryam-episodes/catalog.mjs';
 
 const snapshot=JSON.parse(readFileSync(new URL('./maryam-episodes/candidates.json',import.meta.url),'utf8'));
 const plan=readFileSync(new URL('../maryam-house.md',import.meta.url),'utf8');
-const proposals=[...plan.matchAll(/^### \[([^\]]+)\]\(https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})\) · (\d+):(\d+)\r?\n\r?\n\*(\d+) \/ (.+?) · (.+?)\*$/gm)];
+const proposals=[...plan.matchAll(/^####? \[([^\]]+)\]\(https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})\) · (\d+):(\d+)\r?\n\r?\n\*(\d+) \/ (.+?) · (.+?)\*$/gm)];
 assert.equal(proposals.length,12);
+const episodes=snapshot.records.filter(r=>r.format!=='short').map(r=>r.id);
+const archive=snapshot.records.filter(r=>r.format==='short').map(r=>r.id);
+assert.equal(episodes.length,9);assert.equal(archive.length,3);
+assert.deepEqual(proposals.filter(p=>p[0].startsWith('### ')).map(p=>p[2]),episodes);
+assert.deepEqual(proposals.filter(p=>p[0].startsWith('#### ')).map(p=>p[2]),archive);
+const checklist=[...plan.matchAll(/^- \[[ x]\] V\d\d\. \[.+?\]\(https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})\)/gm)];
+assert.deepEqual(checklist.map(m=>m[1]),episodes);
 assert.equal(Object.keys(candidates).length,snapshot.records.length);
 assert.equal(new Set(proposals.map(p=>p[2])).size,12);
 for(const [,title,id,m,s,number,room,item] of proposals){
@@ -44,4 +51,4 @@ for(const availability of ['listed','unknown','available','private','removed','u
 for(const check of Object.keys(checks)){
   assert.throws(()=>test({...reviewed,checks:{...checks,[check]:false}}));
 }
-console.log('All 12 episode proposals, room mappings, durations, bilingual fields, duplicate IDs, withheld decisions and unavailable links passed.');
+console.log('Nine active episodes, three archived Shorts, room mappings, durations, bilingual fields and decision gates passed.');

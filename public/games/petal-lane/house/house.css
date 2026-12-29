@@ -254,6 +254,9 @@ dialog.cookbook #page p{grid-area:2/1;padding:12px 22px;background:var(--paper);
 #page .file-tip{padding:11px 12px;background:#fff4d8;border-radius:7px;text-align:start;font-size:1rem;line-height:1.5}
 #page .file-meta{border-inline-start:7px solid;font-weight:bold;padding-inline:6px}
 .file-notes{padding-inline-start:23px;margin:4px 0;text-align:start;line-height:1.55}
+.file-activity{display:grid;gap:3px;text-align:start;padding:10px 12px;background:#edf5e6;
+  color:#345743;border-inline-start:4px solid #72986b;border-radius:9px;overflow-wrap:anywhere}
+.file-activity strong{font-size:1.05rem}
 .watch-link{background:#802849;color:white;display:grid;place-items:center;font-weight:bold}
 #page .grid[hidden]{display:none}
 #page .local-ideas{background:#fff0ce;color:#78354e;border-color:#e3bc84}

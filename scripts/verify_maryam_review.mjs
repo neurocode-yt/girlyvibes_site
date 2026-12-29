@@ -3,7 +3,7 @@ import {readFileSync,readdirSync} from 'node:fs';
 import {channel} from './maryam-episodes/catalog.mjs';
 import {reviewCards,publicModule} from './maryam-episodes/review.mjs';
 import {published} from '../public/games/petal-lane/house/published-episodes.mjs';
-import {videoLink} from '../public/games/petal-lane/house/reading-plan.mjs';
+import {videoLink,linkedActivity} from '../public/games/petal-lane/house/reading-plan.mjs';
 import {playerURL,screenings} from '../public/games/petal-lane/house/cinema.mjs';
 
 // All decisions here refer to a fictitious ID. Never approve the proposals.
@@ -42,8 +42,13 @@ for(const filter of [undefined,'all','school']){
 }
 assert.deepEqual(screenings([episode,short],'shorts'),[]);
 assert.equal(cards[0].subject,null);
+assert.equal(linkedActivity(cards[0]).id,decision.activityId);
+assert.equal(linkedActivity({...cards[0],activity:'house-case'}),undefined);
+assert.equal(linkedActivity({...cards[0],activity:'house-missing'}),undefined);
 const wheel=read({room:{id:7,name:'Story Library'},decision:{...decision,activityId:'house-spring'}});
 assert.equal(wheel.cards[0].target,'subjects');assert.equal(wheel.cards[0].subject,2);
+assert.equal(linkedActivity(wheel.cards[0]).id,'house-spring');
+assert.equal(linkedActivity({...wheel.cards[0],subject:0}),undefined);
 assert.deepEqual(cards[0].takeaways,[en.takeaways,ar.takeaways]);
 assert.equal(cards[0].target,'desk');assert.equal(cards[0].seconds,73);
 assert.doesNotMatch(publicModule(cards),/PRIVATE_|reviewState|decision|checks|captions|channelId/);

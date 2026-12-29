@@ -57,6 +57,13 @@ export function cardsOnStand(drawer,kept){
 // Bookmarks are an ordered walk. Entering a destination advances the
 // bookmark once. Merely walking past, browsing or stopping the arrow does not.
 const byID=new Map(collection.map(c=>[c.id,c]));
+// Several activities share a desk or a dial. Keep the specific instruction
+// selected by the editor, even when the video itself is unavailable.
+export function linkedActivity(card){
+  if(!card?.activity?.startsWith('house-'))return;
+  const a=byID.get(card.activity);
+  if(a&&a.room===card.room&&a.target===card.target&&(a.subject??null)===(card.subject??null))return a;
+}
 // Three entries per leaf of the open album. Filtering never renumbers the
 // walk or changes which card the guest will resume.
 export const spreadSize=6;

@@ -1,6 +1,6 @@
 import {destinations,byRoom} from './floorplan.mjs';
 import {themes,tint} from './petals.mjs';
-import {unmark,collection,featured,lengths,videoLink,runtime,cardsOnStand} from './reading-plan.mjs';
+import {unmark,collection,featured,lengths,videoLink,runtime,cardsOnStand,linkedActivity} from './reading-plan.mjs';
 
 const rooms=destinations.filter(d=>collection.some(c=>c.room===d.id));
 const number=d=>String(d.number).padStart(2,'0');
@@ -32,6 +32,12 @@ export function readCard(ctx,v,back,go,watchHere){
     if(c.question?.[i])element('p',c.question[i]);
   }
   if(link)watchHere?.();
+  const activity=linkedActivity(c);
+  if(activity&&go){
+    const idea=element('div','',page,'file-activity');
+    element('strong',activity.title[i],idea);
+    element('span',activity.focus[i],idea);
+  }
   if(go)primary('Try it · '+ctx.title(c.target),'جرّبي · '+ctx.title(c.target),()=>go(c));
   const kept=data.reading.includes(c.id);
   const mark=button(kept?tr('Remove bookmark','أزيلي العلامة'):tr('Save bookmark','احفظي علامة'),()=>{
