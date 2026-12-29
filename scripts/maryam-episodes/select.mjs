@@ -1,13 +1,15 @@
 // Local editor command. Nothing is sent to a service or pushed to a branch.
 import {readFileSync,realpathSync,writeFileSync} from 'node:fs';
-import {resolve,relative,sep} from 'node:path';
+import {resolve,relative,sep,isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {reviewCards,publicModule} from './review.mjs';
 
 const root=realpathSync(fileURLToPath(new URL('../../',import.meta.url)));
 function readPrivate(path){
   const file=realpathSync(path);
-  if(!relative(root,file).startsWith('..'+sep))throw Error();
+  const rel=relative(root,file);
+  // On Windows a file on a different drive has an absolute relative path.
+  if(!rel.startsWith('..'+sep)&&!isAbsolute(rel))throw Error();
   return JSON.parse(readFileSync(file,'utf8'));
 }
 try{

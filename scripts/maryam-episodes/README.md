@@ -22,6 +22,18 @@ An incomplete response stops the scan. A refresh retains older IDs outside the n
 
 ## Review a card
 
+For a private worksheet, start with the latest full inventory and choose a new file outside the repository.
+
+```sh
+node scripts/maryam-episodes/desk.mjs "$HOME/maryam-review/third.json" "$HOME/maryam-review/Maryam-Review.html"
+```
+
+Open the file locally. It lists the twelve proposals, the title and duration comparison, the source link and the playable activities for each room. The reviewer opens each video separately. Use **Save draft** before closing and **Resume draft** to continue. **Export decisions** creates a private JSON file. Keep the draft as well because pending notes are excluded from the decisions. Use the exported file in place of `decisions.json` below. The worksheet does not publish anything. A metadata match alone never approves a video.
+
+**للمراجعة الخاصة** · افتحي الملف محليًا وشاهدي كل حلقة كاملة قبل اتخاذ القرار. تحققي من الترجمة والنص باللغتين وجرّبي النشاط داخل البيت. احفظي المسودة قبل الإغلاق، واحتفظي بملف القرارات خارج مجلد المشروع.
+
+Run `node scripts/check_maryam_desk.mjs` with Playwright and Chromium to test draft recovery and export with a fictional episode.
+
 Start with a private copy of `candidates.json`. Keep each source ID, title, duration and room number accurate. Further uploads use the same schema. A bilingual reviewer watches the entire episode before deciding. Keep private information and unsuitable topics out of the selection.
 
 - Use `unreviewed` or `pending` for outstanding work.
