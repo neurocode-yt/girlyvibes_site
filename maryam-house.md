@@ -70,6 +70,14 @@ Continue from `codex/maryam-house`. The [optional welcome and north gallery](htt
 
 Tap the room name or press **M** for **Ideas here**. Choose **Find the card drawer** to search all 93 cards. For the theatre, search **A light in the sky** or **ضوء في السماء**. Follow the arrow, take a ticket at the box office, lower seat A03 and bring the screen into focus. See [the acceptance walk](#roomplan-23) for the longer route.
 
+### Watch from the Lantern Theatre
+
+In a program with eligible videos, choose **Girly Vibes** and filter by topic, **Episodes** or **Shorts**. Read a card and choose **Watch in theatre**. An explicit tap opens the YouTube player over the dimmed auditorium and pauses the game audio. **Close player** returns to the same card at A03. **Try it** leads to the activity without requiring playback.
+
+اختاري موضوعًا أو **المقاطع القصيرة** من برنامج المسرح. افتحي البطاقة واختاري **شاهدي في المسرح**. اضغطي **أغلقي المشغّل** للعودة إلى البطاقة نفسها. يمكنكِ تجربة النشاط دون مشاهدة الفيديو.
+
+The [private theatre and upload monitor](scripts/maryam-episodes/README.md) support editorial review. New uploads appear in the private worksheet. They require review before joining the public selection.
+
 ### Replay a day in My Suite
 
 On floor **2 · My Suite**, choose **Bedside planner** at the canopy bed or window nook. Choose a card for morning, afternoon and evening. Tap a time to change its card. **Replay my day** shows the chosen pictures on a clock and changes the room lighting. Pause or step through the three moments at your own pace. Reduced motion starts in manual mode. The valley clock stays put.
@@ -453,7 +461,7 @@ V01–V09 have draft text based on the supplied Arabic transcripts. V10’s tran
 
 | Remaining work | Status | What completes it |
 | --- | --- | --- |
-| R06b · 1 | Tried all 12 pending cards in A03. Declining or closing a locally intercepted YouTube tab preserved the session. | With an approved card, confirm real playback and return to the same seat. |
+| R06b · 1 | Tested all 12 private cards. Playback started on 11. V11 uses the external option after two unsuccessful player checks. | With an approved card, confirm playback and return to A03. |
 | E03 and V01–V12 · 13 | Both languages drafted with three takeaways, a question and a working activity per card. | Complete full viewing, audio, captions, audience fit and bilingual review. Record approvals or withholding privately. |
 | P07 and Q06 · 2 | [Device and first-visit checks](#device-and-first-visit-checks) | Record results on physical Android and iOS devices and observe a first-time player. |
 | Q09 · 1 | Production build checked locally, preview branch only | After the remaining checks, verify the final build and preview, publish and confirm the live route. |
@@ -529,7 +537,7 @@ V01–V09 have draft text based on the supplied Arabic transcripts. V10’s tran
 - The rooftop pass ran all 18 Node checks, the regular Chromium route, `--roof`, `--sundial`, `--lights` and `--clock`. In a connected Chromium walk at 752 × 468, entered from Rose Walk, opened the miniature, tried morning and moonlight downstairs, collected the wax seal and played the lantern show. Returned through the front gate with the same held 13:45, rain, sensitivity, muted sound, camera and working joystick. No physical device measurements were made.
 - The Friend Post Office passed all 19 Node checks and the `--post` and `--roof` Chromium walks. In the connected game at 752 × 468, entered on Rose Walk, climbed the east staircase, sent Poppy a card, read the reply and left by the side doorway. The same clock, rain, sound setting, sensitivity, camera and joystick returned outside. Phone sizes were emulated.
 - The Confidence Salon passed 20 Node scripts and eight Chromium walks on [the review build](https://github.com/neurocode-yt/girlyvibes_site/actions/runs/52149631857). Checked the default route, roof, lights, sundial, clock, post, salon and connected valley. Compared two outfits in the hall and a third outfit on the connected walk. Checked English and Arabic, 3D taps, keyboard, guest changes, reload, drawer stops and reduced motion. Phone sizes were emulated.
-- G04 and M02 passed the reward and camera checks above. Q05 passed in the later panel checks. P07 still needs Android and iOS devices. The 12 catalog proposals remain unpublished. No channel videos have been approved or embedded.
+- G04 and M02 passed the reward and camera checks above. Q05 passed in the later panel checks. P07 still needs Android and iOS devices. The 12 catalog proposals remain unpublished. Player testing used private drafts.
 
 ### Device and first-visit checks
 
@@ -674,6 +682,8 @@ With the local server running, use `node scripts/check_maryam_device.mjs` for a 
 | 29 Dec 2026 | `codex/maryam-house` · [Private Lantern Theatre](https://github.com/neurocode-yt/girlyvibes_site/commit/07b2fef65e875a47dff7f72f4a086d9a70cc640f) | Tested all 12 draft cards, both languages, four program pages, bookmarks, both link choices and the return to A03. The test intercepted all external destinations. | No public cards, approvals or stored guest changes. |
 | 29 Dec 2026 | `codex/maryam-house` · [Phone reports](https://github.com/neurocode-yt/girlyvibes_site/commit/cb00c2bca80d122b288b568b4bc860714095a4ed) | A desktop Chromium session recorded two complete minute samples. Checked the JSON download against the visible report. | P07 needs physical hardware. Q06 needs an unprompted first visit. |
 | 29 Dec 2026 | `codex/maryam-house` · [Bedside planner](https://github.com/neurocode-yt/girlyvibes_site/commit/f42db541fd5e2e1ffb282694da25c410d3acf3f2) | Verified eight plans, lights, pause, partial saves, Arabic touch, reduced motion, guest switching and 564 panel exits. The production build passed 10 pages and 3,221 files. All house files matched. | 121/138. The preview includes the new planner. Production release remains open. |
+| 29 Dec 2026 | `codex/maryam-house` · [YouTube in A03](https://github.com/neurocode-yt/girlyvibes_site/commit/8d26808313965548c859c20abe92f9f8cb4a3f06) | Checked real playback starts for V01–V10 and V12. V11 returned unavailable in both languages despite a positive embedding flag. Verified the same camera, chair and saves after closing a test player. Checked 58 scripts and a production build of 10 pages and 3,222 public files. | Playback samples do not complete full viewing or approve a source. |
+| 29 Dec 2026 | `codex/maryam-house` · [Private upload monitor](https://github.com/neurocode-yt/girlyvibes_site/commit/0dbcc970a44513fbbd0f6828c3905908f30ea228) | Compared 386 uploads. Tested a new upload, a hidden one, an editorial decision, withholding and draft recovery after a reorder using fictional inputs. | The hourly refresh runs while the local monitor is active. The public selection stays separate. |
 
 ### A · Prove the walk
 

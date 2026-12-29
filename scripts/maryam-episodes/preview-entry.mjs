@@ -15,6 +15,17 @@ const preview={
     if(ui.step!=='theatre')throw Error('The A03 approach changed');
     Object.assign(ui.editor.roomView,{view:'screen',sitting:true,program:openProgram()});
     ui.refresh();
+    // A file URL cannot send the origin YouTube requires. Keep the offline
+    // copy usable and offer the matching local web preview explicitly.
+    if(location.protocol==='file:'){
+      const link=document.createElement('a');
+      link.href='http://127.0.0.1:4186/';
+      link.textContent='Video theatre · مسرح الفيديو';
+      link.style.cssText='color:#842048;font-weight:700;text-align:center;padding:10px 3px';
+      const chapter=document.getElementById('chapter');
+      chapter.hidden=true;
+      chapter.after(link);
+    }
   },
   frame(){},
 };

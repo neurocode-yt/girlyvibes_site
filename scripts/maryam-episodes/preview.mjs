@@ -47,7 +47,7 @@ function prepare(draft,scan){
     cards.push({id:'video-'+row.id,room:a.room,target:a.target,theme:a.theme,subject:a.subject??null,
       original:row.originalTitle,seconds:catalog[row.id].seconds,title:pair(0),focus:pair(1),
       takeaways:[0,1].map(k=>[2,3,4].map(n=>pair(n)[k])),question,watch,
-      ...screeningInfo(row,watch?matches[0]:null)});
+      ...screeningInfo(row,watch?matches[0]:null,d.playback)});
   }
   if(!cards.length)throw Error();
   return cards;

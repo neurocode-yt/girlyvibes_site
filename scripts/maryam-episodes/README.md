@@ -66,6 +66,32 @@ To test all twelve pending cards with matching sources before editorial review, 
 node scripts/check_maryam_preview.mjs "$HOME/maryam-review/Theatre.html" "$HOME/maryam-review/maryam-draft.json" "$HOME/maryam-review/Prefilled.html"
 ```
 
+### Play inside A03
+
+Build the rehearsal with a fresh full inventory. Start the loopback server and open [the local cinema](http://127.0.0.1:4186/) on the same computer.
+
+```sh
+node scripts/maryam-episodes/serve.mjs "$HOME/maryam-review/Theatre.html"
+```
+
+The server reads only the generated HTML. It does not serve a directory. The offline copy can still open the activity cards. Use the HTTP address for video because YouTube needs to identify the embedding origin.
+
+Choose a topic or **Shorts**, then a card and **Watch in theatre**. The frame connects to YouTube’s privacy-enhanced player only on that choice. Closing it restores the card at A03. **Open YouTube** remains available when the provider declines playback. A positive embedding flag does not guarantee playback in every region or browser. No watch action grants rewards or unlocks the activity. The reviewer must check actual playback, captions and content separately.
+
+When playback fails in testing, set **Playback** to **YouTube link only**. This keeps the card and its separate link while suppressing the player. V11 uses that setting after two failed player checks. A reviewer can retry it by switching back to **In theatre where allowed**. This choice cannot override a negative or missing permission in the inventory.
+
+### Follow new uploads
+
+Use a fixed full inventory as the baseline. The local monitor checks the official uploads playlist on startup and once an hour while running. It needs the same server-side YouTube key as the inventory command. Add `--once` for a single check.
+
+```sh
+node scripts/maryam-episodes/watch.mjs "$HOME/maryam-review/third.json" "$HOME/maryam-review/maryam-draft.json"
+```
+
+Open `Channel-review/Review.html` beside the draft. The monitor replaces this generated file and `Channel-review/Inventory.json` on a successful refresh. Save edits with **Save draft** before reopening. Keep the download outside that generated folder. Resume matches records by video ID, original title and duration so a newer upload cannot inherit an earlier decision.
+
+New public uploads outside the baseline appear under **NEW**. Select the format, topic and playable activity for any addition you approve. Short duration alone does not identify a YouTube Short. A withheld video needs a reason and full viewing but can remain without an activity. Exported decisions still go through the selection check below. The monitor never edits the published list.
+
 ## Check the selection
 
 Run a fresh full inventory before exporting. Inspect the counts for changed and unavailable records. Revisit changed source metadata with the reviewer. Export replaces only the generated local module. Review the diff before committing it. Publishing is a separate release decision.

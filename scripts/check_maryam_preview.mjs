@@ -78,6 +78,7 @@ try{
   await press('عروض أخرى');
   assert.match(await status(),/صفحة 1 من 4/);
   await page.locator('#translate').tap();
+  let shown=0;
   for(const [i,d] of drafts.entries()){
     if(i===3)await page.setViewportSize({width:320,height:690});
     if(i===9)await page.setViewportSize({width:844,height:390});
@@ -94,18 +95,20 @@ try{
       assert((await page.locator('#page').textContent()).includes(d[lang+'5']));
       await fit();
       await press(lang==='en'?'Save bookmark':'أزيلي العلامة');
-      if(lang==='ar'){
-        assert.equal(embeds.length,i);
+      if((d.playback??c.playback)==='external'){
+        assert.equal(await page.locator('.cinema-start').count(),0);
+      }else if(lang==='ar'){
+        assert.equal(embeds.length,shown);
         const start=page.locator('.cinema-start');
         await start.tap();
         const box=page.locator('.cinema-screen');
         await page.frameLocator('.cinema-screen iframe').getByText('Player stand-in').waitFor();
         const frame=box.locator('iframe');
-        assert.equal(embeds.length,i+1);
-        const url=new URL(embeds[i].url);
+        assert.equal(embeds.length,++shown);
+        const url=new URL(embeds.at(-1).url);
         assert.equal(url.pathname,'/embed/'+episodeIds[i]);
         assert.equal(url.searchParams.get('hl'),'ar');
-        assert.equal(embeds[i].ref,'http://127.0.0.1/');
+        assert.equal(embeds.at(-1).ref,'http://127.0.0.1/');
         assert.equal(await box.locator('a').getAttribute('href'),c.source);
         assert.equal(await box.evaluate(el=>el.classList.contains('vertical')),i>=9);
         const bounds=await frame.boundingBox();
@@ -136,7 +139,8 @@ try{
   await press('Back to A03');
   await page.getByRole('button',{name:'Tonight’s program',exact:true}).waitFor();
   assert.deepEqual(requests,episodeIds.map(id=>({url:candidates[id].source,ref:undefined})));
-  assert.equal(embeds.length,12);
+  assert.equal(embeds.length,shown);
+  console.log(shown+' in-theatre players and '+(12-shown)+' external-only cards checked.');
   assert.equal(await page.evaluate(()=>localStorage.length),0);
   assert.deepEqual(errors,[]);
   console.log('All 12 draft cards returned to the same theatre session. No external requests sent or approvals recorded.');

@@ -24,6 +24,8 @@ assert.equal(videoLink(cards[0]),item.source);
 const origin='https://example.org';
 assert.equal(playerURL(cards[0],'en',origin),null);
 const short=read({format:'short'},{...snapshot,records:[{...video,embeddable:true}]}).cards[0];
+const external=read({playback:'external'},{...snapshot,records:[{...video,embeddable:true}]}).cards[0];
+assert.equal(playerURL(external,'en',origin),null);assert.equal(videoLink(external),item.source);
 assert.equal(new URL(playerURL(short,'en',origin)).hostname,'www.youtube-nocookie.com');
 assert.equal(playerURL({...short,watch:false},'en',origin),null);
 assert.equal(playerURL({...short,id:'video-invalid'},'en',origin),null);

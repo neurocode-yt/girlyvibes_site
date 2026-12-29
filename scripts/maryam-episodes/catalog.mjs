@@ -60,6 +60,7 @@ export function buildCatalog(snapshot){
       invalid(id,'Missing editorial checks');
     }
     catalog[id]={id,channelId:channel,source:row.source,originalTitle:row.originalTitle,
+      playback:row.playback==='external'?'external':'auto',
       duration:row.duration,seconds,room:unassigned?null:{id:row.room.id,name:row.room.name},object:row.object,
       languages:copy,tags:[...row.tags],reviewState:row.reviewState,availability:row.availability,
       unavailable:['private','removed','unavailable'].includes(row.availability)};

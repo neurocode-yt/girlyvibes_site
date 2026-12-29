@@ -49,6 +49,7 @@ textarea{resize:vertical}
 <label>Topic · الموضوع<select name="topic"><option value="">Choose a topic</option><option value="school">School · الدراسة</option><option value="routines">Daily routines · الروتين اليومي</option><option value="kindness">Encouragement · التشجيع</option><option value="creativity">Creative ideas · أفكار إبداعية</option><option value="channel">Behind the channel · خلف الكواليس</option></select></label>
 </div>
 <label>Playable activity · النشاط<select name="activityId"></select></label>
+<label>Playback · المشاهدة<select name="playback"><option value="auto">In theatre where allowed · في المسرح عند توفّر العرض</option><option value="external">YouTube link only · رابط يوتيوب فقط</option></select></label>
 </section>
 <div class="row"><section lang="en" id="en"></section><section lang="ar" dir="rtl" id="ar"></section></div>
 <section id="checks"><b>Review checks · قائمة المراجعة</b></section>
@@ -159,7 +160,7 @@ function openRow(i){
   field('activityId').replaceChildren(new Option('Choose an activity',''),...meta.options.map(o=>
     new Option((o.room?o.room.name+' · ':'')+o.title.join(' · '),o.id)));
   for(const e of form.elements){
-    const val=drafts[i][e.name];
+    const val=drafts[i][e.name]??(e.name==='playback'?r.playback||'auto':undefined);
     if(e.type==='checkbox')e.checked=val===true;else e.value=typeof val==='string'?val:'';
   }
   timeMarks();
@@ -211,6 +212,7 @@ function decision(r,i){
   }
   if(!Object.keys(checks).every(k=>d[k]===true))return fail('Complete every review check.');
   row.decision.activityId=d.activityId;row.availability='available';
+  row.playback=d.playback||r.playback||'auto';
   row.checks=Object.fromEntries(Object.keys(checks).map(k=>[k,true]));
   row.labels={};row.copy={};
   for(const lang of languages){
