@@ -43,6 +43,10 @@ Start with a private copy of `candidates.json`. Keep each source ID, title, dura
 - Supply both labels and both `copy.en` and `copy.ar`. Each needs a short `focus`, exactly three `takeaways`, a matching optional `question` or null, and `captions` set to `checked`.
 - In `checks`, record each completed check as true. These fields are `viewed`, `audience`, `source`, `bilingual`, `activity`, `takeaways` and `question`. Check that the real object can be used without watching.
 
+### Read transcripts privately
+
+In the worksheet choose **Open transcripts**. Select one or more UTF-8 text, SRT or WebVTT files, named for the checklist or video ID, for example `V03.txt`. Keep files under 2 MB each. A timestamp opens that moment on the original YouTube page. Unrecognized or duplicate files for the same episode in one batch are skipped. Arabic and Western digits work. Text stays in the tab and is omitted from both exports. A transcript can help with translation and locating a passage. It cannot confirm on-screen content or a complete viewing.
+
 ## Check the selection
 
 Run a fresh full inventory before exporting. Inspect the counts for changed and unavailable records. Revisit changed source metadata with the reviewer. Export replaces only the generated local module. Review the diff before committing it. Publishing is a separate release decision.

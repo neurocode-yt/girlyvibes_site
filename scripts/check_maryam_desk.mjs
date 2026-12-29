@@ -44,6 +44,22 @@ try{
     return (await promise).path();
   };
   await open();
+  const transcript=(name,raw)=>({name,mimeType:'text/plain',buffer:Buffer.from(raw)});
+  await page.locator('#files').setInputFiles([
+    transcript('V01.txt','٠:١٢ مثال\n99:00 invalid\n<script>unexpected</script>'),
+    transcript('V02.srt','1\n00:00:09,405 --> 00:00:13,103\nPrivate sentence'),
+    transcript('wrong.txt','0:10 unmatched'),transcript('V03.txt','first'),transcript('V03.vtt','second')
+  ]);
+  await page.locator('#reference').waitFor({state:'visible'});
+  assert.match(await page.locator('#fileStatus').textContent(),/2 opened · 3 skipped/);
+  assert.equal(await page.locator('#transcript script').count(),0);
+  assert.equal(await page.locator('#transcript a').count(),1);
+  assert.equal(await page.locator('#transcript a').getAttribute('href'),item.source+'&t=12s');
+  await page.locator('#episode').selectOption('1');
+  assert.equal(await page.locator('#transcript a').getAttribute('href'),proposal.records[1].source+'&t=9s');
+  await page.locator('#episode').selectOption('2');
+  assert(await page.locator('#reference').isHidden());
+  await page.locator('#episode').selectOption('0');
   assert.match(await page.locator('#captions').textContent(),/No captions listed/);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await input('state').selectOption('approved');
@@ -53,6 +69,7 @@ try{
   await input('reviewer').fill('Example');await input('date').fill('2026-12-29');await input('viewed').check();
   await input('state').selectOption('withheld');await input('reason').fill('Fixture');
   const draft=await download('save');
+  assert.doesNotMatch(await readFile(draft,'utf8'),/unexpected|Private sentence/);
   await page.reload();await page.locator('#resume').setInputFiles(draft);
   await page.waitForFunction(()=>document.querySelector('[name=reason]').value==='Fixture');
   const hold=JSON.parse(await readFile(await download('export'),'utf8'));
