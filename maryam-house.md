@@ -64,7 +64,7 @@ Pack a schoolbag, make a film with Maryam or climb to the observatory. Open the 
 
 ## Build checklist
 
-**121 of 138 checklist items verified in this preview** · [Play Maryam’s House](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/) · [ابدئي بالعربية](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?lang=ar) · [Walk from the garden](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/?house=1&start=path) · [Source](https://github.com/neurocode-yt/girlyvibes_site/tree/codex/maryam-house/public/games/petal-lane/house/)
+**121 of 135 active checklist items verified in this preview** · [Play Maryam’s House](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/) · [ابدئي بالعربية](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?lang=ar) · [Walk from the garden](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/?house=1&start=path) · [Source](https://github.com/neurocode-yt/girlyvibes_site/tree/codex/maryam-house/public/games/petal-lane/house/)
 
 Continue from `codex/maryam-house`. The [optional welcome and north gallery](https://github.com/neurocode-yt/girlyvibes_site/commit/c70cec999b86f1284734ea4f5e2a29b9aee85a95) finish the activities in all 30 rooms. [My walk](#find-an-idea-and-walk-to-it) keeps a guest’s saved stops in order. See [the room audit](#room-audit--q07) and [the remaining checks](#where-to-pick-up). Production remains separate.
 
@@ -72,9 +72,9 @@ Tap the room name or press **M** for **Ideas here**. Choose **Find the card draw
 
 ### Watch from the Lantern Theatre
 
-In a program with eligible videos, choose **Girly Vibes** and filter by topic, **Episodes** or **Shorts**. Choose **Watch in theatre** to play a video on the castle screen between the curtains. The frame narrows for Shorts. Game audio pauses and the program moves out of view. The control bar starts hidden. Check **Show YouTube controls** on the card to access player settings. YouTube can still display its own titles and captions. Tap **×** below the screen to return to the same card at A03. **Try it** leads to the activity without requiring playback.
+The Lantern Theatre shows full episodes only. Choose a topic under **Girly Vibes**, select an episode and tap **Watch in theatre**. The video replaces the castle between the curtains. Game audio pauses and the program moves out of view. The control bar starts hidden. Check **Show YouTube controls** on the card to access player settings. YouTube can still display its own titles and captions. Tap **×** below the screen to return to the same card at A03. **Try it** leads to the activity without requiring playback.
 
-اختاري موضوعًا أو **المقاطع القصيرة** من برنامج المسرح. فعّلي **إظهار أدوات يوتيوب** إذا أردتِ ضبط الصوت أو الترجمة، ثم اختاري **شاهدي في المسرح**. اضغطي **×** أسفل الشاشة للعودة إلى البطاقة نفسها. يمكنكِ تجربة النشاط دون مشاهدة الفيديو.
+يعرض المسرح الحلقات الكاملة فقط. اختاري موضوعًا من برنامج المسرح ثم اختاري حلقة. فعّلي **إظهار أدوات يوتيوب** إذا أردتِ ضبط الصوت أو الترجمة، ثم اختاري **شاهدي في المسرح**. اضغطي **×** أسفل الشاشة للعودة إلى البطاقة نفسها. يمكنكِ تجربة النشاط دون مشاهدة الفيديو.
 
 The [private theatre and upload monitor](scripts/maryam-episodes/README.md) support editorial review. New uploads appear in the private worksheet. They require review before joining the public selection.
 
@@ -455,14 +455,14 @@ The walk checks each signed entrance in both directions with the kitten. `script
 
 ### Where to pick up
 
-**This preview has 17 open checks.** The route and activity audit covers all 30 destinations. All 58 house and Petal Lane verification scripts passed. All twelve proposals matched the full channel inventory. The [private worksheet and theatre](scripts/maryam-episodes/README.md) can open the bilingual drafts without changing the public selection, which is still empty.
+**This preview has 14 open checks.** The route and activity audit covers all 30 destinations. The [private theatre](scripts/maryam-episodes/README.md) contains nine regular episodes, V01–V09. The public selection is still empty. V10–V12 are outside the theatre scope and have been removed from the active checklist without recording an editorial decision.
 
-V01–V09 have draft text based on the supplied Arabic transcripts. V10’s transcript follows the soundtrack. V10–V12 are Shorts, and their draft text is based on a muted visual pass. Check audio and on-screen text as part of the full review. The upload metadata did not list captions even though the player offered automatic Arabic transcripts for V01 and V02. Keep transcripts, drafts, private notes and reviewer decisions outside the repository.
+V01–V09 have draft text based on the supplied Arabic transcripts. Check audio and on-screen text as part of the full review. The upload metadata did not list captions even though the player offered automatic Arabic transcripts for V01 and V02. Keep transcripts, drafts, private notes and reviewer decisions outside the repository.
 
 | Remaining work | Status | What completes it |
 | --- | --- | --- |
-| R06b · 1 | Tested all 12 private cards. Playback started on 11. V11 uses the external option after two unsuccessful player checks. | With an approved card, confirm playback and return to A03. |
-| E03 and V01–V12 · 13 | Both languages drafted with three takeaways, a question and a working activity per card. | Complete full viewing, audio, captions, audience fit and bilingual review. Record approvals or withholding privately. |
+| R06b · 1 | Playback started on all nine regular episodes in private testing. The [theatre filter](https://github.com/neurocode-yt/girlyvibes_site/commit/e12e62761382573718a2f0e64b95bcec6d6b4d17) excludes Shorts from every topic and the player. | With an approved card, confirm playback and return to A03. |
+| E03 and V01–V09 · 10 | Both languages drafted with three takeaways, a question and a working activity per card. | Complete full viewing, audio, captions, audience fit and bilingual review. Record approvals or withholding privately. |
 | P07 and Q06 · 2 | [Device and first-visit checks](#device-and-first-visit-checks) | Record results on physical Android and iOS devices and observe a first-time player. |
 | Q09 · 1 | Production build checked locally, preview branch only | After the remaining checks, verify the final build and preview, publish and confirm the live route. |
 
@@ -823,9 +823,8 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 - [ ] V07. [15 ideas for a school break](https://www.youtube.com/watch?v=GOss_2lU-0U) · 13:50 — Verify the full episode and record an editorial decision.
 - [ ] V08. [A practical confidence plan](https://www.youtube.com/watch?v=fd_-tLUinn0) · 14:16 — Verify the full episode and record an editorial decision.
 - [ ] V09. [Questions about the creator](https://www.youtube.com/watch?v=dE0xP_VtMLM) · 39:22 — Verify the full episode and record an editorial decision.
-- [ ] V10. [My evening routine](https://www.youtube.com/watch?v=XoOUb34-bAQ) · 01:01 — Verify the full episode and record an editorial decision.
-- [ ] V11. [I’m proud of you](https://www.youtube.com/watch?v=podDtAt3a2s) · 00:34 — Verify the full episode and record an editorial decision.
-- [ ] V12. [Finding a clothing style](https://www.youtube.com/watch?v=6qO_iJsQ7Ms) · 00:16 — Verify the full episode and record an editorial decision.
+
+V10–V12 are archived worksheet entries. Keep these and any new Shorts out of the theatre.
 
 ### P · Art, sound and performance
 
@@ -1164,7 +1163,11 @@ A creator Q&A about herself and the channel, drawn from viewer questions.
 
 **Play** Choose a pre-approved question to reveal a verified answer or an excerpt link.
 
-### [My evening routine](https://www.youtube.com/watch?v=XoOUb34-bAQ) · 01:01
+### Archived Shorts outside the theatre program
+
+These three worksheet entries preserve earlier activity ideas. The theatre only shows full episodes.
+
+#### [My evening routine](https://www.youtube.com/watch?v=XoOUb34-bAQ) · 01:01
 
 *18 / Calm Room · Bedside lamp*
 
@@ -1172,7 +1175,7 @@ An illustrated evening routine moves from dinner to video editing and a quiet en
 
 **Play** Draw the curtains, settle Coco and choose a light for the night.
 
-### [I’m proud of you](https://www.youtube.com/watch?v=podDtAt3a2s) · 00:34
+#### [I’m proud of you](https://www.youtube.com/watch?v=podDtAt3a2s) · 00:34
 
 *16 / Friend Post · Wax seal*
 
@@ -1180,7 +1183,7 @@ An on-screen note encourages the viewer to recognize small steps.
 
 **Play** Compose a card from kind phrases. Send it to an in-game friend.
 
-### [Finding a clothing style](https://www.youtube.com/watch?v=6qO_iJsQ7Ms) · 00:16
+#### [Finding a clothing style](https://www.youtube.com/watch?v=6qO_iJsQ7Ms) · 00:16
 
 *21 / Wardrobe · Hanger*
 
@@ -1188,7 +1191,7 @@ A fast visual quiz compares two sets of shoes, accessories and outfits.
 
 **Play** Combine a color, silhouette and accessory. Save a look with a new name.
 
-V10–V12 are Shorts. The descriptions above reflect a muted visual pass. Audio, accessibility and the full editorial checks are still open. The creator and the fictional host Maryam have separate identities.
+The creator and the fictional host Maryam have separate identities.
 
 <a name="roomplan-14"></a>
 

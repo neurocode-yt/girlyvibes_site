@@ -60,7 +60,9 @@ node scripts/maryam-episodes/preview.mjs "$HOME/maryam-review/maryam-draft.json"
 
 Keep both files private. The worksheet contains the draft notes. The theatre bundles a temporary guest and displays only the game fields. It skips withheld and unreviewed entries. Every pending or approved entry needs both languages and a matching room activity. Changed or unavailable sources have no watch link. Opening a video requires a separate choice. Neither file writes to the game selection or records an approval.
 
-To test all twelve pending cards with matching sources before editorial review, use Playwright with Chromium. This checks the prefilled worksheet and intercepts every external tab locally. It cannot verify playback or the contents of a video.
+The worksheet retains twelve original records so existing drafts still match. Only the nine regular episodes belong in the theatre. The private builder skips V10–V12 entirely. The program also excludes future uploads marked as Shorts from every topic and from the player.
+
+Use Playwright with Chromium to check the worksheet and nine episode cards. This test intercepts every external tab locally. It cannot verify playback or the contents of a video.
 
 ```sh
 node scripts/check_maryam_preview.mjs "$HOME/maryam-review/Theatre.html" "$HOME/maryam-review/maryam-draft.json" "$HOME/maryam-review/Prefilled.html"
@@ -76,7 +78,7 @@ node scripts/maryam-episodes/serve.mjs "$HOME/maryam-review/Theatre.html"
 
 The server reads only the generated HTML. It does not serve a directory. The offline copy can still open the activity cards. Use the HTTP address for video because YouTube needs to identify the embedding origin.
 
-Choose a topic or **Shorts**, then a card and **Watch in theatre**. The video takes the place of the castle on the stage. The curtains and brass frame adjust for portrait Shorts and phone rotation. The × below the picture restores the card at A03. The ↗ opens the original YouTube page.
+Choose **All episodes** or a topic, then a card and **Watch in theatre**. The video takes the place of the castle on the stage. The curtains and brass frame adjust when the phone rotates. The × below the picture restores the card at A03. The ↗ opens the original YouTube page.
 
 The theatre connects to YouTube’s privacy-enhanced player only when you choose to watch. The title stays on the card and the player requests hidden controls by default. Check **Show YouTube controls** before opening to get the normal caption, sound and seeking options. The [YouTube player](https://developers.google.com/youtube/player_parameters#controls) can still display its own titles, captions and channel information.
 
@@ -84,7 +86,7 @@ For a private screening without any YouTube interface, choose **Use original vid
 
 A positive embedding flag does not guarantee playback in every region or browser. No watch action grants rewards or unlocks the activity. The reviewer must check actual playback, captions and content separately.
 
-When playback fails in testing, set **Playback** to **YouTube link only**. This keeps the card and its separate link while suppressing the player. V11 uses that setting after two failed player checks. A reviewer can retry it by switching back to **In theatre where allowed**. This choice cannot override a negative or missing permission in the inventory.
+When playback fails in testing, set **Playback** to **YouTube link only**. This keeps the episode card and its separate link while suppressing the player. Switching back to **In theatre where allowed** cannot override a negative or missing permission in the inventory or add a Short to the program.
 
 ### Follow new uploads
 
