@@ -1,6 +1,6 @@
 import {moments,advanceRoutine} from './routine.mjs';
 import {windows} from './gallery-plan.mjs';
-import {followCamera} from './clearance.mjs';
+import {followCamera,nearDoors} from './clearance.mjs';
 import {houseLifecycle} from './house-lifecycle.mjs';
 import {cinemaPose} from './lantern-theatre.mjs';
 import {slateClick} from './creative.mjs';
@@ -276,6 +276,7 @@ function walkingLens(lens=camera){
 }
 function walkView(lens,controller,dt,eyes,still){
   const pose=controller.sample(p,walker.boom,open,dt,eyes,still);
+  if(lens===camera)avatar.cameraVisibility=pose.visibility;
   lens.position.set(pose.x,pose.y,pose.z);
   lens.rotation.set(pose.pitch,p.yaw,0,'YXZ');
   return pose.fp;
@@ -407,8 +408,8 @@ function draw(now,frameTime) {
     if(car.active){car.tick(dt);avatar.facing=0}
     else if(dt>0)move(dt);
   }
-  const nearDoors=Math.abs(p.x)<7.94&&Math.abs(p.z-17)<5.42&&(p.floor===0||p.floor===2);
-  plan.open=open=reduced.matches?Number(nearDoors):T.MathUtils.damp(open,Number(nearDoors),8,dt);
+  const doorTarget=Number(nearDoors(p));
+  plan.open=open=reduced.matches?doorTarget:T.MathUtils.damp(open,doorTarget,8,dt);
   const state=book.data;
   const hall=ui.step==='hallPreview';
   const routine=ui.editor.routine;
@@ -473,6 +474,7 @@ function draw(now,frameTime) {
   home.rooms.arch.update(ui.step,dt,reduced.matches);
   if(home.rooms.season.update(state.season,ui.editor.season,dt,reduced.matches,state.lightEffects))ui.refresh();
   home.rooms.host.update(p,sky.minute,time,dt,reduced.matches,ui.step,ui.editor);
+  avatar.cameraVisibility=1;
   const firstPerson=view(dt);
   $('hud').classList.toggle('reading',!!ui.step);
   Object.assign(avatar,{x:p.x,y:p.y,z:p.z,ground:p.y,time,firstPerson});

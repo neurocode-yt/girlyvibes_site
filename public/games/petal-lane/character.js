@@ -533,7 +533,33 @@ function createCharacter(scene, tailor) {
   }
   // Only the house fitting mirror requests attachments on its private model.
   tailor?.({head, bow, curls, palette, ruby, petal, hair, chestnut, puff, heart, group});
+  // Fade the whole silhouette together when the lens has to pass the
+  // shoulders. Using the same screen pixels for every layer keeps the eyes,
+  // hair and dress from showing through each other. No material swaps on turns.
+  const coverage = { value: 1 };
+  const fabrics = new Set();
+  body.traverse((node) => {
+    if (node.isMesh) fabrics.add(node.material);
+  });
+  for (const material of fabrics) {
+    const compile = material.onBeforeCompile;
+    const key = material.customProgramCacheKey();
+    material.customProgramCacheKey = () => key + '-close-camera';
+    material.onBeforeCompile = function (shader, renderer) {
+      compile.call(this, shader, renderer);
+      shader.uniforms.avatarCoverage = coverage;
+      shader.fragmentShader = 'uniform float avatarCoverage;\n' + shader.fragmentShader.replace(
+        '#include <clipping_planes_fragment>',
+        `#include <clipping_planes_fragment>
+        if (avatarCoverage < 1.0) {
+          float pattern = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+          if (pattern >= avatarCoverage) discard;
+        }`,
+      );
+    };
+  }
   return function animate(s) {
+    coverage.value = s.cameraVisibility ?? 1;
     const inGear = !!s.swim || !!s.tower;
     styleOutfit(s.style, inGear);
     dress.visible = !inGear;

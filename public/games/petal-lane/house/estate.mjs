@@ -13,7 +13,7 @@ import {outingsRooms} from './outings.mjs';
 import {moonlitGrotto} from './moonlit-grotto.mjs';
 import {starProjector} from './star-projector.mjs';
 import {buildPassage} from './secret-stair.mjs';
-import {secretFlight,stairX} from './secret-plan.mjs';
+import {secretFlight} from './secret-plan.mjs';
 import {confidenceSalon} from './salon.mjs';
 import {postOffice} from './post-office.mjs';
 import {themes} from './petals.mjs';
@@ -26,7 +26,7 @@ import {atelier,ink} from './atelier.mjs';
 import {creativeRooms} from './creative.mjs';
 import {winterGarden} from './winter-garden.mjs';
 import {glass,surfaces} from './glass.mjs';
-import {rise,flights,spots,lift,clamp} from './layout.mjs';
+import {rise,flights,floorPanels,spots,lift,clamp} from './layout.mjs';
 import {rooftop} from './rooftop.mjs';
 import {furnish} from './rooms.mjs';
 
@@ -222,18 +222,8 @@ export function estate(scene,plan) {
     const y=f*rise;
     inGroup(floors[f+1],()=>{
       inGroup(slabs[f+1],()=>{
-      // Partition the slab around actual openings. The void, lift shaft and
-      // stair apertures share their dimensions with the walkable plan.
-      const xs=[-24,-22.4,-18.8,-10.3,10.3,lift.x-1.76,lift.x+1.76,18.8,22.4,24];
-      if(f===0)xs.splice(3,0,stairX-1.327,stairX+1.327);
-      for(let i=1;i<xs.length;i++){
-        const l=xs[i-1],r=xs[i],x=(l+r)/2;
-        function slab(from,to){floor(x,(from+to)/2,y,r-l,to-from,Math.abs(x)>10.3&&f!==3?'oak':'tile')}
-        if(f===0&&Math.abs(x-stairX)<.01){slab(-17,secretFlight.end);slab(secretFlight.start,17)}
-        else if (Math.abs(Math.abs(x)-20.6)<.01) {slab(-17,-13);slab(-4,17)}
-        else if(Math.abs(x-lift.x)<.01){slab(-17,-10.4);slab(-6.6,17)}
-        else if(f===1 && x===0)slab(-17,-2);
-        else slab(-17,17);
+      for(const {x,z,w,d} of floorPanels(f)){
+        floor(x,z,y,w,d,Math.abs(x)>10.3&&f!==3?'oak':'tile');
       }
       });
       if(f===3){

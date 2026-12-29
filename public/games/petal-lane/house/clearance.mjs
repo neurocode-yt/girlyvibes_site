@@ -19,32 +19,63 @@ function clip(limit,x,y,z,dx,dy,dz,b,rx,ry,rz){
 // Swing the pair flush against the returns so a guest can turn left for
 // the accessible ramp. A mid-swing leaf remains solid for hands and lenses.
 export const doorAngle=2.90;
-function leafReach(reach,p,eye,dx,dy,dz,open,pad,height){
+export function nearDoors(p){
+  // Wait until the trailing camera has cleared the full 2.8 m swing.
+  return Math.abs(p.x)<7.94&&Math.abs(p.z-17)<8.1&&(p.floor===0||p.floor===2);
+}
+function leafReach(reach,p,eye,dx,dy,dz,open,pad,height,probe){
   if((p.floor!==0&&p.floor!==2)||Math.abs(p.z-17)>8||Math.abs(p.x)>11)return reach;
   const c=Math.cos(open*doorAngle),sin=Math.sin(open*doorAngle);
   for(const side of [-1,1]){
     const s=side*sin,x=p.x-side*2.8,z=p.z-17;
-    reach=clip(reach,c*x-s*z,eye,s*x+c*z,c*dx-s*dz,dy,s*dx+c*dz,
-      {x:-side*1.4,z:0,w:2.78,d:.43,y:p.floor*4.8,h:4.3},pad,height,pad);
+    const w={x:-side*1.4,z:0,w:2.78,d:.43,y:p.floor*4.8,h:4.3};
+    if(probe){
+      const local={goal:probe.goal,x:c*probe.x-s*probe.z,z:s*probe.x+c*probe.z,
+        dx:c*probe.dx-s*probe.dz,dz:s*probe.dx+c*probe.dz};
+      reach=sightBox(reach,{x:c*x-s*z,z:s*x+c*z},eye,c*dx-s*dz,dy,s*dx+c*dz,w,local);
+      probe.goal=local.goal;
+    }else reach=clip(reach,c*x-s*z,eye,s*x+c*z,c*dx-s*dz,dy,s*dx+c*dz,w,pad,height,pad);
   }
   return reach;
 }
-export function cameraReach(plan,p,dx,dy,dz,open=0){
-  const eye=p.y+1.51;
-  let reach=1;
-  for(const w of plan.walls){
-    if(w.h<=0||w.y>eye+Math.max(0,dy)+.16||w.y+w.h<eye+Math.min(0,dy)-.16)continue;
-    // Include low furniture when looking up from a short arm.
-    const trim=w.w>=12||w.d>=12?.59:.16;
-    reach=clip(reach,p.x,eye,p.z,dx,dy,dz,w,trim,.14,trim);
-  }
-  reach=leafReach(reach,p,eye,dx,dy,dz,open,.16,.14);
-  // Keep the near plane above the treads on an uphill reverse view.
-  if(p.flight){
-    const gap=dy+dz*4.8/9;
-    if(gap<0)reach=Math.min(reach,1.17/-gap);
+function smooth(t){
+  t=Math.min(1,Math.max(0,t));
+  return t*t*(3-2*t);
+}
+// The exact sweep stops the lens. A wider, tapered sweep starts drawing it
+// in before a post or jamb crosses the sight line. Widen only in the
+// direction of travel so moving away from a wall doesn't pin the camera.
+function sightBox(reach,p,eye,dx,dy,dz,w,probe){
+  if(w.h<=0)return reach;
+  const x=p.x-w.x,y=eye-w.y-w.h/2,z=p.z-w.z;
+  const pad=w.rail?.10:.16,height=w.rail?.09:.14;
+  const a=w.w/2+pad,b=w.h/2+height,c=w.d/2+pad;
+  const margin=probe?3:0;
+  if(Math.abs(x)>a+Math.abs(dx)+margin||Math.abs(z)>c+Math.abs(dz)+margin||
+     Math.abs(y)>b+Math.abs(dy)+margin)return reach;
+  reach=clip(reach,p.x,eye,p.z,dx,dy,dz,w,pad,height,pad);
+  if(!probe)return reach;
+  const limit=Math.min(reach,probe.goal);
+  const samples=w.rail?48:24;
+  for(let i=1;i<samples*limit;i++){
+    // Nearby balusters already follow the slope. Give them a small buffer
+    // so that each new spindle doesn't pull a clear camera closer.
+    const t=i/samples,r=w.rail?.1:.09+Math.min(.92,1.45*t);
+    const u=x+t*dx,v=y+t*dy,k=z+t*dz;
+    const gx=Math.abs(u)-a,gy=Math.abs(v)-b,gz=Math.abs(k)-c;
+    const sx=probe.x+t*probe.dx,sz=probe.z+t*probe.dz;
+    const gap=Math.max(gy*2.5,Math.min(Math.max(gx,gz),
+      Math.max(Math.abs(u+sx)-a,Math.abs(k+sz)-c)));
+    if(gap<r)probe.goal=Math.min(probe.goal,t+(1-t)*smooth(gap/r));
   }
   return reach;
+}
+export function cameraReach(plan,p,dx,dy,dz,open=0,probe){
+  const eye=p.y+1.51;
+  let reach=1;
+  for(const w of plan.walls)reach=sightBox(reach,p,eye,dx,dy,dz,w,probe);
+  if(plan.sight)for(const w of plan.sight)reach=sightBox(reach,p,eye,dx,dy,dz,w,probe);
+  return leafReach(reach,p,eye,dx,dy,dz,open,.16,.14,probe);
 }
 // First person uses a foreshortened model. In third person, the hands and
 // the tray come back together as the leading edge reaches a jamb or rail.
@@ -83,25 +114,50 @@ export function trayOrigin(plan,p,rx,rz,low,high,riding){
   return x===p.x&&z===p.z?p:{x,y:p.y,z,floor:p.floor};
 }
 export function followCamera(){
-  let arm=1,nearEye=false,stairTilt=0;
-  function reset(){arm=1;nearEye=false;stairTilt=0}
+  let distance,last;
+  function reset(){distance=last=undefined}
   function sample(p,boom,open,dt,firstPerson,still){
-    const aim=p.flight?.secret ? .421*Math.cos(p.yaw):0;
-    stairTilt=still?aim:aim+(stairTilt-aim)*Math.exp(-8*dt);
-    const pitch=Math.max(-.87,Math.min(.97,p.pitch+stairTilt));
-    const length=(p.flight?2.94:4.74)*Math.cos(pitch);
-    const dx=Math.sin(p.yaw)*length,dz=Math.cos(p.yaw)*length;
-    const behind=p.flight?Math.max(0,-dz*4.8/9):p.floor===0&&p.z>17?-p.y:0;
-    const dy=Math.min(2.68,Math.max(behind-.91,1.03-4.4*Math.sin(pitch)));
-    const reach=boom(p,dx,dy,dz,open);
-    // Retract immediately, recover smoothly. Hysteresis at shoulder height
-    // prevents rapid view switching on the edge of a column.
-    arm=still||arm>reach?reach:reach+(arm-reach)*Math.exp(-10*dt);
-    nearEye=length*arm<(nearEye?1.17:.91);
-    const fp=firstPerson||nearEye,scale=fp?0:arm;
-    const t=Math.min(1,Math.max(0,(arm-.36)/.58));
-    const tilt=.122+.116*(1-t*t*(3-2*t));
-    return {fp,x:p.x+dx*scale,y:p.y+1.51+dy*scale,z:p.z+dz*scale,pitch:pitch-(fp?0:tilt)};
+    const grade=boom.stairs?.(p)??0,forward=Math.cos(p.yaw);
+    const tilt=firstPerson?.24:.17+.17*Math.max(0,-forward);
+    const pitch=Math.max(-.87,Math.min(.97,p.pitch+grade*forward*tilt));
+    const eye=p.y+1.51;
+    if(firstPerson){
+      reset();
+      return {fp:true,x:p.x,y:eye,z:p.z,pitch};
+    }
+    const length=(4.74-.82*grade)*Math.cos(pitch);
+    const dx=Math.sin(p.yaw)*length,dz=forward*length;
+    const behind=Math.max((-dz*4.8/9+1.81)*grade,p.floor===0&&p.z>17?-p.y:0);
+    const dy=Math.min(2.8,Math.max(behind-.91,1.03-4.4*Math.sin(pitch)));
+    const probe={goal:1,x:0,z:0,dx:0,dz:0};
+    if(last&&dt>0){
+      const speed=Math.hypot(p.x-last.x,p.z-last.z)/dt;
+      if(speed<10){
+        const k=Math.min(.36-.34*grade,1.8/speed)/dt;
+        // Predict sideways crossings only. Extrapolating the player into
+        // the wall ahead would pull the lens through her back as she stops.
+        const side=((p.x-last.x)*dz-(p.z-last.z)*dx)*k/length;
+        probe.x=side*dz/length;probe.z=-side*dx/length;
+        const turn=Math.max(-.5,Math.min(.5,Math.sin(p.yaw-last.yaw)*.23/dt));
+        probe.dx=turn*dz;probe.dz=-turn*dx;
+      }
+    }
+    last={x:p.x,y:p.y,z:p.z,yaw:p.yaw};
+    const allowed=length*boom(p,dx,dy,dz,open,probe);
+    const target=Math.min(allowed,length*probe.goal);
+    const goal=target*smooth((target-.48)/.32);
+    if(distance===undefined)distance=goal;
+    else{
+      const rate=goal<distance?12:still?3.5:4.5;
+      const delta=(goal-distance)*(1-Math.exp(-rate*dt));
+      distance=Math.min(allowed,distance+Math.max(-(10-5*grade)*dt,Math.min(4.2*dt,delta)));
+      if(distance<.005)distance=0;
+    }
+    // Close the last few centimetres continuously. Keep the user's heading
+    // and one framing angle all the way through a doorway.
+    const scale=distance/length;
+    return {fp:distance===0,x:p.x+dx*scale,y:eye+dy*scale,z:p.z+dz*scale,
+      pitch:pitch-.122*smooth(distance/2.4),visibility:smooth((distance-.75)/1.18)};
   }
   return {sample,reset};
 }

@@ -51,6 +51,64 @@ export function flight(side, central, level) {
 export const flights = [-1,1].flatMap(side => [
   flight(side,true,0), ...[-1,0,1,2].map(level => flight(side,false,level)),
 ]);
+const routes=flights.concat(secretFlight);
+// Both the builder and the camera need the exact edges of the open stairwells.
+export function floorPanels(f){
+  const panels=[],stairX=secretFlight.center(0);
+  const xs=[-24,-22.4,-18.8,-10.3,10.3,lift.x-1.76,lift.x+1.76,18.8,22.4,24];
+  if(f===0)xs.splice(3,0,stairX-1.327,stairX+1.327);
+  for(let i=1;i<xs.length;i++){
+    const l=xs[i-1],r=xs[i],x=(l+r)/2;
+    const slab=(from,to)=>panels.push({x,z:(from+to)/2,w:r-l,d:to-from,y:f*rise-.271,h:.274});
+    if(f===0&&Math.abs(x-stairX)<.01){slab(-17,secretFlight.end);slab(secretFlight.start,17)}
+    else if(Math.abs(Math.abs(x)-20.6)<.01){slab(-17,-13);slab(-4,17)}
+    else if(Math.abs(x-lift.x)<.01){slab(-17,-10.4);slab(-6.6,17)}
+    else if(f===1&&x===0)slab(-17,-2);
+    else slab(-17,17);
+  }
+  return panels;
+}
+// Camera-only solids. A tread is a step for the walker, but it can hide
+// the player when the lens is looking up from the landing below.
+function sightLines(connected){
+  const boxes=[-1,0,1,2,3].flatMap(floorPanels);
+  for(const [f,z] of [[0,17],[0,-17],[2,17],[-1,-17]]){
+    boxes.push({x:0,z,w:5.75,d:.78,y:f*rise+4.08,h:.72});
+    for(const side of [-1,1])boxes.push({x:side*3.15,z,w:.82,d:1.1,y:f*rise,h:4.3});
+  }
+  for(const s of routes){
+    for(let i=1;i<=30;i++){
+      const t=i/30,top=(s.level+t)*rise,h=s.central?t*rise+.06:.24;
+      boxes.push({x:s.center(t),z:s.start-9*t+.15,w:s.width+.07,d:.35,y:top+.05-h,h});
+      for(const side of [-1,1])boxes.push({x:s.center(t)+side*(s.width/2-.075),
+        z:s.start-9*t+.15,w:.24,d:.34,y:top-.08,h:1.21,rail:true});
+    }
+    for(const t of [0,1])for(const side of [-1,1]){
+      boxes.push({x:s.center(t)+side*(s.width/2-.075),z:s.start-9*t,
+        w:.39,d:.39,y:(s.level+t)*rise,h:1.68,rail:true});
+    }
+  }
+  if(connected){
+    for(const side of [-1,1])boxes.push({x:side*3.45,z:37,w:.68,d:.68,y:-.96,h:4.85});
+    boxes.push({x:0,z:37,w:4.56,d:.34,y:3.74,h:1.5});
+  }
+  return boxes;
+}
+// Blend the grade through both landings, including when backing onto a
+// stair. The walker's floor number alone changes abruptly on the last step.
+function stairWeight(p,plan){
+  if(p.flight)return 1;
+  let weight=0;
+  for(const s of routes){
+    const end=p.floor-s.level;
+    if((end!==0&&end!==1)||(s.secret&&!plan.passage.passable))continue;
+    const dz=p.z-(end?s.end:s.start);
+    const dx=Math.max(0,Math.abs(p.x-s.center(end))-s.width/2+.25);
+    const t=clamp(1-Math.hypot(dx*2,dz)/4,0,1);
+    weight=Math.max(weight,t*t*(3-2*t));
+  }
+  return weight;
+}
 export function makePlan(connected=false) {
   const walls = [];
   function block(x, z, w, d, y, h, camera = true) {
@@ -127,7 +185,7 @@ export function makePlan(connected=false) {
   }else block(0,37,48,.3,-1,1.3);
   const ball=festiveWalls(block,rise),passage=guardPassage(block,rise);
   guardFurnishings(block,rise);
-  return {walls,block,connected,ball,passage};
+  return {walls,block,connected,ball,passage,sight:sightLines(connected)};
 }
 export function ground(x,z) {
   if (z <= 19.2 && x>=-8.8 && x<=3.6) return 0;
@@ -138,7 +196,6 @@ export function ground(x,z) {
 export function createWalker(plan) {
   const body = {x:0, y:-.96, z:32.2, floor:0, flight:null, yaw:0, pitch:.12};
   const r = .36;
-  const routes=flights.concat(secretFlight);
   function travel(dx,dz,open=1) {
     const p = body;
     let x=p.x+dx, z=p.z+dz;
@@ -201,6 +258,7 @@ export function createWalker(plan) {
     p.z=clamp(z,f===0||f===-1?-23:-16.42,f===0?(plan.connected?37.6:36.45):f===2?20.92:f===3?28.3:16.42);
     p.y=f===0&&p.z>17?ground(p.x,p.z):f*rise;
   }
-  const boom=(p,dx,dy,dz,open)=>cameraReach(plan,p,dx,dy,dz,open);
+  const boom=(p,dx,dy,dz,open,probe)=>cameraReach(plan,p,dx,dy,dz,open,probe);
+  boom.stairs=p=>stairWeight(p,plan);
   return { body, travel, boom };
 }

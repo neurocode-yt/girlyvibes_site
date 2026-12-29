@@ -1,0 +1,84 @@
+// Walk continuous routes. An isolated still at either end of a doorway
+// won't catch a one-frame jump or a camera that crosses a wall in between.
+import assert from 'node:assert/strict';
+import {makePlan,createWalker,flights,rise,ground} from '../public/games/petal-lane/house/layout.mjs';
+import {secretFlight} from '../public/games/petal-lane/house/secret-plan.mjs';
+import {destinations} from '../public/games/petal-lane/house/floorplan.mjs';
+import {followCamera,nearDoors} from '../public/games/petal-lane/house/clearance.mjs';
+
+const plan=makePlan(true),{body:p,travel,boom}=createWalker(plan);
+plan.ball.update(true,null,null,1,true);
+plan.passage.update({open:true},null,null,1,true);
+let count=0,maxStep=0,maxTilt=0;
+function start(x,z,f,yaw,pitch){
+  Object.assign(p,{x,z,y:f===0&&z>17?ground(x,z):f*rise,floor:f,flight:null,yaw,pitch});
+}
+function track(name,dt,first,still,minDistance=0,limit=13){
+  const camera=followCamera();
+  let last;
+  return (open=1)=>{
+    const a=camera.sample(p,boom,open,dt,first,still);
+    const x=a.x-p.x,y=a.y-p.y-1.51,z=a.z-p.z;
+    const where=name+' at '+[p.x,p.y,p.z].map(n=>n.toFixed(2)).join(', ');
+    if(first)assert(a.fp&&Math.hypot(x,y,z)<1e-6,where);
+    else{
+      assert(Math.hypot(x,z)>=minDistance,where+' lost the player');
+      // Two landings back directly onto a room wall. By the time we
+      // clear that wall the player should be fully visible again.
+      if(p.flight&&p.z<p.flight.start-1.7)assert.equal(a.visibility,1,where);
+      // Sweep the actual final pose, including any easing, back to the eyes.
+      if(Math.hypot(x,y,z)>.001)assert.equal(boom(p,x,y,z,open),1,where+' blocked');
+    }
+    if(last){
+      const move=Math.hypot(a.x-last.x,a.y-last.y,a.z-last.z);
+      const tilt=Math.abs(a.pitch-last.pitch);
+      assert(move<=limit*dt,where+' moved '+move);
+      assert(tilt<=1.25*dt,where+' rotated '+tilt);
+      if(minDistance&&dt===1/60){
+        maxStep=Math.max(maxStep,move);maxTilt=Math.max(maxTilt,tilt);
+      }
+    }
+    last=a;count++;
+  };
+}
+for(const s of [...flights,secretFlight])for(const dir of [1,-1]){
+  for(const [dt,speed,first,still,pitch] of [
+    [1/60,3.082,false,false,.105],[1/60,3.082,false,true,.04],
+    [1/30,6.072,false,false,.049],[1/60,3.082,true,false,.105],
+  ]){
+    const upper=dir===1?0:1;
+    start(s.center(upper),upper?s.end-.85:s.start+.85,s.level+upper,upper?Math.PI:0,pitch);
+    const sample=track('stairs '+[s.side,s.level,dir,speed],dt,first,still,first?0:.75);
+    const steps=Math.ceil(speed*dt/.052);
+    sample();
+    for(let i=0;i<Math.ceil(10.7/(speed*dt));i++){
+      for(let j=0;j<steps;j++)travel(0,-dir*speed*dt/steps,1);
+      sample();
+    }
+    assert.equal(p.floor,s.level+1-upper);assert.equal(p.flight,null);
+  }
+}
+for(const dir of [1,-1]){
+  start(0,dir===1?36:10,0,dir===1?0:Math.PI,.105);
+  const sample=track('court and front steps',1/60,false,false,4.4,4);
+  let open=0;
+  for(let i=0;i<510;i++){
+    travel(0,-dir*.05,open);
+    open+=(Number(nearDoors(p))-open)*(1-Math.exp(-8/60));
+    sample(open);
+  }
+  assert(dir===1?p.z<11:p.z>35);
+  for(const {id,f,door:[x,z,dx,dz]} of destinations){
+    start(x-dir*.62*dx,z-dir*.62*dz,f,Math.atan2(-dir*dx,-dir*dz),.04);
+    const cross=track(id,1/60,false,false);
+    for(let i=0;i<25;i++){
+      cross();travel(dir*dx*.05,dir*dz*.05,1);
+    }
+    assert(Math.hypot(p.x-x-dir*.63*dx,p.z-z-dir*.63*dz)<.01,id+' blocked');
+  }
+  start(-dir*2.4,16,0,0,.04);
+  const sidestep=track('sliding past jamb',1/60,false,false);
+  for(let i=0;i<106;i++){sidestep();travel(dir*.05,0,1)}
+}
+console.log(count,'continuous camera samples on 11 staircases, 30 thresholds, court and door returns passed.');
+console.log('Largest 60 Hz step on stairs and front approach',maxStep.toFixed(3),'m, pitch',(maxTilt*180/Math.PI).toFixed(2),'degrees.');
