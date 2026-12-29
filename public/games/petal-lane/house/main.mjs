@@ -536,6 +536,16 @@ function draw(now,frameTime) {
   trial?.frame();
 }
 if(link){
+  // Initialise the visible window, mirror, nursery kitten and saved artwork
+  // during estate setup. The first step through Rose Walk must only animate
+  // existing models, even for a first visit with no saved guest.
+  const state=book.data;
+  home.rooms.nursery.update(state.nursery,null,0,true,false);
+  home.rooms.decor.update(state,null,0,true);
+  home.rooms.salon.update(0,state,'',null,true,p);
+  home.rooms.library.update(0,null,state,true);
+  home.rooms.post.update(0,state,'',null,true);
+  home.rooms.gallery.update(state,null,0,true);
   spots.garden=[0,0,35.9];
   $('hud').hidden=false;
   cat.root.visible=false;

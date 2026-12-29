@@ -42,6 +42,12 @@ try{
     .replace('function frame(now) {',`
       window.valleyTest={
         seams:[],
+        lightCount(){
+          let count=0;
+          scene.traverseVisible(o=>{if(o.isPointLight)count++});
+          return count;
+        },
+        programs:()=>renderer.info.programs.length,
         tick(dt=.05){
           const before=s.inHouse;
           frame(last+dt*1000);
@@ -107,11 +113,25 @@ try{
   }
   await shot('path');
   await page.keyboard.down('w');
-  const entry=await page.evaluate(()=>{
+  const entry=await page.evaluate(checkGate=>{
     const {state:s,site}=valleyTest;
-    for(let j=0;j<360&&!s.inHouse;j++)valleyTest.tick();
+    // Include real WebGL submissions on both sides of the threshold. A
+    // simulation-only step won't catch Three.js recompiling every material.
+    let outside;
+    for(let j=0;j<360&&!s.inHouse;j++){
+      const near=checkGate&&s.z-site.gate<.4;
+      window.paint=near;
+      valleyTest.tick();
+      window.paint=false;
+      if(near&&!s.inHouse)outside=[valleyTest.lightCount(),valleyTest.programs()];
+    }
+    if(checkGate){
+      const added=valleyTest.programs()-outside[1];
+      if(valleyTest.lightCount()!==outside[0]||added>2)throw Error('Lighting changed at Rose Walk, new programs '+added);
+      console.log('Rose Walk new programs',added);
+    }
     return [s.inHouse,s.z-site.gate,hallTest.sky===s.sky,hallTest.avatar.style.look,hallTest.avatar.style.hat];
-  });
+  },process.argv.includes('--camera')&&!rain);
   await page.keyboard.up('w');console.log('Gate',entry);
   assert(entry[0]&&Math.abs(entry[1])<.25&&entry[2]);assert.deepEqual(entry.slice(3),['lilac','flowers']);
   const host=page.locator('#house-controls');

@@ -26,6 +26,24 @@ async function mountControls(){
   return root;
 }
 
+// Three.js builds a different shader for every point light count. A lamp
+// going out in an upstairs room used to recompile the whole garden at the
+// gate. Reserve its slot at zero intensity while it or its floor is hidden.
+function reserveLamps(stage){
+  const lamps=[];
+  stage.traverse(o=>{
+    if(o.isPointLight&&o.parent!==stage)lamps.push({source:o,off:new THREE.PointLight(0,0,1)});
+  });
+  for(const {off} of lamps)stage.add(off);
+  return ()=>{
+    for(const {source,off} of lamps){
+      let node=source;
+      while(node!==stage&&node.visible)node=node.parent;
+      off.visible=node!==stage;
+    }
+  };
+}
+
 export async function connectGarden({scene,renderer,ui,sky,character,updateCat,updateDetail,street,meadow}){
   const site=Valley.house,s=Town.state,root=await mountControls();
   const stage=new THREE.Group();
@@ -56,9 +74,11 @@ export async function connectGarden({scene,renderer,ui,sky,character,updateCat,u
     street.visible=true;
     meadow.update(s.time,camera);
     updateDetail(camera.position);
+    syncLamps();
     renderer.render(scene,camera);
   }
   const game=startHouse({root,stage,renderer,animate,render,state:s,input:ui.input});
+  const syncLamps=reserveLamps(stage);
   // Both renderers sample the same arm near the arch. Blend by position,
   // so stopping or reversing halfway through the gate doesn't restart a pan.
   const guest={};
@@ -86,7 +106,10 @@ export async function connectGarden({scene,renderer,ui,sky,character,updateCat,u
     stage.visible=distance<137;
     garden.visible=distance<208;
     if(s.riding)bike.visible=false;
-    if(stage.visible)game.outside(s.time,1-sky.uniforms.night.value);
+    if(stage.visible){
+      game.outside(s.time,1-sky.uniforms.night.value);
+      syncLamps();
+    }
   }
   function approach(){
     const event=gateState(site,s);
