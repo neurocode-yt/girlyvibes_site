@@ -2,9 +2,7 @@ import {videoLink} from './reading-plan.mjs';
 import {published} from './published-episodes.mjs';
 
 const topics=[
-  ['all','All videos','كل الفيديوهات'],
-  ['episodes','Episodes','الحلقات'],
-  ['shorts','Shorts','المقاطع القصيرة'],
+  ['all','All episodes','كل الحلقات'],
   ['school','School','الدراسة'],
   ['routines','Daily routines','الروتين اليومي'],
   ['creativity','Creative ideas','أفكار إبداعية'],
@@ -12,13 +10,13 @@ const topics=[
   ['channel','Behind the channel','خلف الكواليس'],
 ];
 export function screenings(list,filter){
-  if(filter==='episodes')return list.filter(c=>!c.short);
-  if(filter==='shorts')return list.filter(c=>c.short);
-  return filter&&filter!=='all'?list.filter(c=>c.topic===filter):list;
+  return list.filter(c=>!c.short&&(!filter||filter==='all'||c.topic===filter));
 }
+const episodes=screenings(published);
 export function chooseScreenings(ctx,s){
   const {element,page,tr,draw}=ctx;
-  const choices=topics.filter(([key])=>screenings(published,key).length);
+  if(!episodes.length)return [];
+  const choices=topics.filter(([key])=>screenings(episodes,key).length);
   const group=element('div','',page,'cinema-filter');
   const label=element('label','Girly Vibes',group);
   if(choices.length>1){
@@ -29,13 +27,13 @@ export function chooseScreenings(ctx,s){
     menu.value=s.filter||'all';
     menu.onchange=()=>{s.filter=menu.value;s.index=0;draw()};
   }
-  return screenings(published,s.filter);
+  return screenings(episodes,s.filter);
 }
 
 // Never build a player from arbitrary URL text. A working external link
 // alone does not establish permission to embed it.
 export function playerURL(c,lang,origin,showControls=false){
-  if(c?.embed!==true||!videoLink(c)||!/^https?:\/\//.test(origin))return null;
+  if(c?.short||c?.embed!==true||!videoLink(c)||!/^https?:\/\//.test(origin))return null;
   const url=new URL('https://www.youtube-nocookie.com/embed/'+c.id.slice(6));
   // YouTube owns the title, avatar and branding. Its retired showinfo and
   // modestbranding flags have no effect. Keep the full frame unobstructed.
@@ -46,7 +44,7 @@ export function playerURL(c,lang,origin,showControls=false){
 export function cinemaChoice(ctx,s){
   const {button,page,element,tr,data,controls,draw}=ctx;
   const c=s.selected,files=controls.originals;
-  if(!videoLink(c)||!published.includes(c))return;
+  if(!videoLink(c)||!episodes.includes(c))return;
   const file=files?.get(c.id);
   const canEmbed=playerURL(c,data.lang,location.origin);
   if(file||canEmbed){
@@ -89,9 +87,9 @@ export function cinemaChoice(ctx,s){
 function screen(ctx,s,src,start,file){
   const {page,tr,element,controls,data,v}=ctx;
   const card=page.closest('dialog'),c=s.selected;
-  if(!start.isConnected||!card?.open||s!==v.program||!v.sitting||s.stopScreen||!published.includes(c))return;
+  if(!start.isConnected||!card?.open||s!==v.program||!v.sitting||s.stopScreen||!episodes.includes(c))return;
   // A second modal keeps the real seat, focus, scroll and program intact.
-  const box=element('dialog','',card.parentNode,'cinema-screen'+(c.short?' vertical':''));
+  const box=element('dialog','',card.parentNode,'cinema-screen');
   const name=c.title[data.lang==='ar'?1:0];
   box.setAttribute('aria-label',name);
   const frame=element(file?'video':'iframe','',box,'cinema-film');

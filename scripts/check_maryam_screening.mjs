@@ -72,7 +72,7 @@ export async function checkScreening({page,tick,shot,walk,use,click,close,lift,s
     const before=await stage();
     // Compare the live WebGL surface to the HTML player independently of
     // the camera math. Resizing must keep the same player and the same seat.
-    const checkProjection=async(short=false)=>{
+    const checkProjection=async()=>{
       const result=await page.evaluate(()=>{
         const {camera,home}=walkTest;
         const {glass,lantern}=home.rooms.outings.theatre;
@@ -93,7 +93,7 @@ export async function checkScreening({page,tick,shot,walk,use,click,close,lift,s
             foot.top>=rect.bottom&&foot.bottom<=innerHeight};
       });
       assert(result.error<1&&result.fits&&!result.lantern,JSON.stringify(result));
-      assert.equal(result.portrait,short);
+      assert.equal(result.portrait,false);
       assert.equal(result.card,'hidden');
       assert.equal(result.backdrop,'rgba(0, 0, 0, 0)');
     };
@@ -137,13 +137,14 @@ export async function checkScreening({page,tick,shot,walk,use,click,close,lift,s
     assert.equal(await page.getByRole('button',{name:'Watch on YouTube'}).count(),0);
     assert.equal(await page.locator('.cinema-start').count(),0);
     await click('Back to the program');assert.equal(requests.length,0);
-    await click('A small bow · 0:34');await click('Watch in theatre');
-    await page.frameLocator('.cinema-screen iframe').getByText('Local player').waitFor();
-    assert.equal(new URL(requests.shift().url).pathname,'/embed/fixture9012');
-    await checkProjection(true);
-    await size(390,844);await checkProjection(true);
-    await size(844,390);await checkProjection(true);
-    await close();await size(1120,720);await click('Back to the program');
+    const menu=page.locator('#cinema-topic');
+    assert.equal(await menu.locator('option[value="shorts"]').count(),0);
+    for(const filter of ['all','creativity']){
+      await menu.selectOption(filter);
+      assert.equal(await page.getByText('A small bow · 0:34',{exact:true}).count(),0);
+      assert.equal(await page.getByText('A paper flower · 1:33',{exact:true}).count(),1);
+    }
+    await menu.selectOption('all');
     assert.deepEqual(requests,[]);assert.deepEqual((await stage()).lens,before.lens);
     await click('A paper flower · 1:33');await click('Save bookmark');
     const marked=await saved();assert.deepEqual(marked.reading,[stub.id]);

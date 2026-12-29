@@ -1,7 +1,6 @@
 import {direct} from './flight-plan.mjs';
 import {directorPanel} from './flight-panel.mjs';
 import {readCard} from './reading-panel.mjs';
-import {published} from './published-episodes.mjs';
 import {runtime} from './reading-plan.mjs';
 import {chooseScreenings,cinemaChoice} from './cinema.mjs';
 
@@ -42,8 +41,8 @@ export function playbill(ctx){
     line('A paper play · A little swallow misses the last flock home. Can you light her way to the nest?','مسرحية ورقية · تخلّفت سنونوة صغيرة عن سربها. هل تضيئين لها الطريق إلى العشّ؟');
     primary('Start the paper play','ابدئي المسرحية',play);
     button(tr('Direct a flight','أخرجي رحلة'),()=>{direct(s,data.theatre.flight);draw()});
-    if(published.length){
-      const list=chooseScreenings(ctx,s);
+    const list=chooseScreenings(ctx,s);
+    if(list.length){
       const pages=Math.ceil(list.length/3),index=s.index||0,start=3*index;
       if(pages===1)line('From the library','من المكتبة');
       else explain('From the library · Page '+(index+1)+' of '+pages,'من المكتبة · صفحة '+(index+1)+' من '+pages);

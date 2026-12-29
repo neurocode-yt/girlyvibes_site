@@ -288,9 +288,7 @@ dialog.cinema-screen{
   background:transparent;color:#fff5e6;box-shadow:none;
 }
 dialog.cinema-screen::backdrop{background:transparent}
-.cinema-screen.vertical{width:min(var(--limit),max(200px,71vw),max(200px,calc(var(--space) * 9 / 16)))}
 .cinema-screen .cinema-film{display:block;width:100%;min-height:200px;aspect-ratio:16/9;border:0;background:#080408;object-fit:contain}
-.cinema-screen.vertical .cinema-film{aspect-ratio:9/16;max-height:var(--space)}
 .cinema-foot{display:flex;align-items:center;justify-content:center;gap:6px;
   width:fit-content;max-width:100%;margin:var(--gap) auto 0;
   border:1px solid #d99a56;border-radius:28px;background:#2d1025f5}

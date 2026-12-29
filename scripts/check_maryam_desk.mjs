@@ -116,7 +116,7 @@ try{
   const {cards}=reviewCards(await decisions(),inventory);
   assert.equal(cards.length,1);
   assert.deepEqual([cards[0].id,cards[0].topic,cards[0].room,cards[0].short,cards[0].embed],
-    ['video-test0000002','creativity','post',true,true]);
+    ['video-test0000002','creativity','post',true,false]);
   const resume=await download('save'),later=join(dir,'later.html');
   inventory.records.unshift({...fresh,id:'test0000004',duration:'PT37S'});
   await writeFile(scan,JSON.stringify(inventory));

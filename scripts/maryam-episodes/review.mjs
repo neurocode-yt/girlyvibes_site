@@ -9,7 +9,8 @@ const langs=['en','ar'];
 // Explicit format matters. A short runtime alone does not identify a Short.
 export function screeningInfo(input,source,playback=input.playback){
   const topic=['school','routines','creativity','kindness','channel'].find(tag=>input.tags.includes(tag))||'other';
-  return {topic,short:input.format==='short',embed:source?.embeddable===true&&playback!=='external'};
+  const short=input.format==='short';
+  return {topic,short,embed:!short&&source?.embeddable===true&&playback!=='external'};
 }
 const hasScript=(s,i)=>valid(s)&&(i?/\p{Script=Arabic}/u:/[A-Za-z]/).test(s);
 function check(ok,issue){

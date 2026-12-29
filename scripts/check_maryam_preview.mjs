@@ -16,11 +16,12 @@ function read(file){
 }
 const [html,draft,worksheet]=process.argv.slice(2);
 const raw=read(html),{drafts,version}=JSON.parse(read(draft));
-const episodeIds=Object.keys(candidates);
-assert.equal(drafts.length,episodeIds.length);
+const ids=Object.keys(candidates),episodeIds=ids.slice(0,9);
+assert.equal(drafts.length,ids.length);
 assert.equal(drafts.length,12);
 for(const [i,d] of drafts.entries()){
-  assert.equal(version[i][0],episodeIds[i]);
+  assert.equal(version[i][0],ids[i]);
+  if(i>=episodeIds.length)assert(!raw.includes(ids[i]),'Short in the theatre bundle');
   for(const key of ['reason','reviewer','reference'])if(d[key]?.length>6)assert(!raw.includes(d[key]),'Private field in game');
 }
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
@@ -56,9 +57,7 @@ try{
   await page.getByRole('button',{name:'More screenings'}).waitFor({timeout:60000});
   const status=()=>page.locator('#page [role=status]').first().textContent();
   const menu=page.locator('#cinema-topic');
-  await menu.selectOption('shorts');
-  assert.equal(await page.getByRole('button',{name:'More screenings'}).count(),0);
-  for(const d of drafts.slice(9))assert((await page.locator('#page').innerText()).includes(d.en0));
+  assert.equal(await menu.locator('option[value="shorts"]').count(),0);
   await menu.selectOption('school');
   assert.match(await status(),/Page 1 of 2/);
   await press('More screenings');
@@ -69,22 +68,22 @@ try{
   await menu.selectOption('all');
   assert.deepEqual(embeds,[]);
   await press('Previous screenings');
-  assert.match(await status(),/Page 4 of 4/);
+  assert.match(await status(),/Page 3 of 3/);
   await page.locator('#translate').tap();
-  assert.match(await status(),/صفحة 4 من 4/);
+  assert.match(await status(),/صفحة 3 من 3/);
   await press('العروض السابقة');
-  assert.match(await status(),/صفحة 3 من 4/);
+  assert.match(await status(),/صفحة 2 من 3/);
   await press('عروض أخرى');
   await press('عروض أخرى');
-  assert.match(await status(),/صفحة 1 من 4/);
+  assert.match(await status(),/صفحة 1 من 3/);
   await page.locator('#translate').tap();
   let shown=0;
-  for(const [i,d] of drafts.entries()){
+  for(const [i,d] of drafts.slice(0,episodeIds.length).entries()){
     if(i===3)await page.setViewportSize({width:320,height:690});
-    if(i===9)await page.setViewportSize({width:844,height:390});
-    if(i===10)await page.setViewportSize({width:375,height:740});
+    if(i===6)await page.setViewportSize({width:844,height:390});
+    if(i===7)await page.setViewportSize({width:375,height:740});
     if(i&&i%3===0)await press('More screenings');
-    assert((await status()).endsWith('Page '+(1+Math.floor(i/3))+' of 4'));
+    assert((await status()).endsWith('Page '+(1+Math.floor(i/3))+' of 3'));
     await fit();
     const c=candidates[episodeIds[i]];
     await press(d.en0+' · '+runtime({original:true,seconds:c.seconds}));
@@ -114,7 +113,7 @@ try{
         assert((await frame.getAttribute('title')).includes(d.ar0));
         assert.equal(embeds.at(-1).ref,'http://127.0.0.1/');
         assert.equal(await box.locator('a').getAttribute('href'),c.source);
-        assert.equal(await box.evaluate(el=>el.classList.contains('vertical')),i>=9);
+        assert.equal(await box.evaluate(el=>el.classList.contains('vertical')),false);
         const bounds=await frame.boundingBox();
         assert(bounds.width>=200&&bounds.height>=200);
         assert(await box.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1));
@@ -140,10 +139,9 @@ try{
     await press('Back to the program');
     console.log('V'+String(i+1).padStart(2,'0')+' · English, Arabic, decline and intercepted return passed.');
   }
-  // A local selection works even on an external-only card. A bad file
-  // gets a local error without falling back to a network request.
-  await menu.selectOption('shorts');
-  await press(drafts[10].en0+' · 0:34');
+  // A bad file gets a local error without falling back to a network request.
+  await menu.selectOption('school');
+  await press(drafts[0].en0+' · 11:09');
   const chooser=page.waitForEvent('filechooser');
   await press('Use original video file');
   await (await chooser).setFiles({name:'broken.webm',mimeType:'video/webm',buffer:Buffer.from('broken')});
@@ -163,8 +161,8 @@ try{
   await page.getByRole('button',{name:'Tonight’s program',exact:true}).waitFor();
   assert.deepEqual(requests,episodeIds.map(id=>({url:candidates[id].source,ref:undefined})));
   assert.equal(embeds.length,shown);
-  console.log(shown+' in-theatre players and '+(12-shown)+' external-only cards checked.');
+  console.log(shown+' in-theatre players and '+(episodeIds.length-shown)+' external-only cards checked.');
   assert.equal(await page.evaluate(()=>localStorage.length),0);
   assert.deepEqual(errors,[]);
-  console.log('All 12 draft cards returned to the same theatre session. No external requests sent or approvals recorded.');
+  console.log('All nine episodes returned to the same theatre session. No Shorts, external requests or approvals.');
 }finally{await browser.close()}

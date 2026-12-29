@@ -26,6 +26,8 @@ function prepare(draft,scan){
     scan.channelId!==channel||scan.mode!=='full'||scan.schemaVersion!==1)throw Error();
   const cards=[];
   for(const [i,row] of proposal.records.entries()){
+    // Keep worksheet indices stable, but never bundle a Short in the theatre.
+    if(row.format==='short')continue;
     const d=draft.drafts[i];
     if(d.state==='withheld'||d.state==='unreviewed')continue;
     if(!['pending','approved'].includes(d.state))throw Error();
