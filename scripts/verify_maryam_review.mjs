@@ -49,7 +49,9 @@ assert.throws(()=>read({},{...snapshot,mode:'recent'}));
 assert.throws(()=>read({},{...snapshot,records:[video,video]}));
 const proposals=JSON.parse(readFileSync(new URL('./maryam-episodes/candidates.json',import.meta.url),'utf8'));
 const root=new URL('../public/games/petal-lane/house/',import.meta.url);
-assert.equal(readFileSync(new URL('published-episodes.mjs',root),'utf8'),publicModule(published));
+// Git may check the generated module out with Windows line endings.
+const moduleText=readFileSync(new URL('published-episodes.mjs',root),'utf8');
+assert.equal(moduleText.replaceAll('\r\n','\n'),publicModule(published));
 for(const file of readdirSync(root).filter(n=>/\.(mjs|js|html)$/.test(n))){
   const code=readFileSync(new URL(file,root),'utf8');
   assert.doesNotMatch(code,/maryam-episodes|candidates\.json|YOUTUBE_API_KEY|api\/youtube|googleapis\.com\/youtube/);
