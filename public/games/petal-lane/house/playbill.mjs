@@ -42,12 +42,18 @@ export function playbill(ctx){
     primary('Start the paper play','ابدئي المسرحية',play);
     button(tr('Direct a flight','أخرجي رحلة'),()=>{direct(s,data.theatre.flight);draw()});
     if(published.length){
-      line('From the library','من المكتبة');
-      const pages=Math.ceil(published.length/3),start=3*(s.index||0);
+      const pages=Math.ceil(published.length/3),index=s.index||0,start=3*index;
+      if(pages===1)line('From the library','من المكتبة');
+      else explain('From the library · Page '+(index+1)+' of '+pages,'من المكتبة · صفحة '+(index+1)+' من '+pages);
       for(const card of published.slice(start,start+3)){
         button(tr(...card.title)+' · '+runtime(card,data.lang),()=>{s.selected=card;draw()});
       }
-      if(pages>1)button(tr('More screenings','عروض أخرى'),()=>{s.index=((s.index||0)+1)%pages;draw()});
+      if(pages>1){
+        const pair=grid();
+        const turn=delta=>{s.index=(index+delta+pages)%pages;draw()};
+        button(tr('Previous screenings','العروض السابقة'),()=>turn(-1),pair);
+        button(tr('More screenings','عروض أخرى'),()=>turn(1),pair);
+      }
     }
   }else if(s.page==='choose'){
     explain('Tap the flowers or the tower to light her way.','المسي الأزهار أو البرج لتضيئي لها الطريق.');

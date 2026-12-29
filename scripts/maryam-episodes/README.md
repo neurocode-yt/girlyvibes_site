@@ -47,6 +47,23 @@ Start with a private copy of `candidates.json`. Keep each source ID, title, dura
 
 In the worksheet choose **Open transcripts**. Select one or more UTF-8 text, SRT or WebVTT files, named for the checklist or video ID, for example `V03.txt`. Keep files under 2 MB each. A timestamp opens that moment on the original YouTube page. Unrecognized or duplicate files for the same episode in one batch are skipped. Arabic and Western digits work. Text stays in the tab and is omitted from both exports. A transcript can help with translation and locating a passage. It cannot confirm on-screen content or a complete viewing.
 
+### Try the drafts in the Lantern Theatre
+
+Use **Save draft** to create a private file. To reopen it in a standalone worksheet or try its cards in seat A03, run the following commands after installing the project dependencies. The theatre builder uses esbuild from the Vite installation. Choose fresh HTML filenames on each run.
+
+```sh
+node scripts/maryam-episodes/desk.mjs "$HOME/maryam-review/third.json" "$HOME/maryam-review/Prefilled.html" "$HOME/maryam-review/maryam-draft.json"
+node scripts/maryam-episodes/preview.mjs "$HOME/maryam-review/maryam-draft.json" "$HOME/maryam-review/third.json" "$HOME/maryam-review/Theatre.html"
+```
+
+Keep both files private. The worksheet contains the draft notes. The theatre bundles a temporary guest and displays only the game fields. It skips withheld and unreviewed entries. Every pending or approved entry needs both languages and a matching room activity. Changed or unavailable sources have no watch link. Opening a video requires a separate choice. Neither file writes to the game selection or records an approval.
+
+To test all twelve pending cards with matching sources before editorial review, use Playwright with Chromium. This checks the prefilled worksheet and intercepts every external tab locally. It cannot verify playback or the contents of a video.
+
+```sh
+node scripts/check_maryam_preview.mjs "$HOME/maryam-review/Theatre.html" "$HOME/maryam-review/maryam-draft.json" "$HOME/maryam-review/Prefilled.html"
+```
+
 ## Check the selection
 
 Run a fresh full inventory before exporting. Inspect the counts for changed and unavailable records. Revisit changed source metadata with the reviewer. Export replaces only the generated local module. Review the diff before committing it. Publishing is a separate release decision.

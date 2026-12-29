@@ -21,7 +21,7 @@ try{
   assert.throws(()=>command('desk',[scan,file]));
   assert.throws(()=>command('select',['--check','scripts/maryam-episodes/candidates.json',scan]));
   const html=await readFile(file,'utf8');
-  const prefix='const {proposal,list}=';
+  const prefix='const {proposal,list,initial}=';
   const json=html.split(prefix)[1].split(';\n')[0];
   const {proposal,list}=JSON.parse(json);
   assert(list.every(a=>!a.ok&&a.options.length>=3));
