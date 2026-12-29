@@ -18,7 +18,10 @@
 .test-readings dd{text-align:end;font-variant-numeric:tabular-nums;color:#832448}
 .test-body textarea{width:100%;padding:8px;background:#fffdf4;color:#4b2841;user-select:text;-webkit-user-select:text;font:16px monospace}
 .test-body .note[hidden]{display:none}
-#device-history summary{cursor:pointer;padding:12px 0;color:#832448}
+#device-history summary,#device-setup summary{cursor:pointer;padding:12px 0;color:#832448}
+#device-setup label{display:grid;gap:4px;margin-bottom:10px;font-size:.92rem}
+#device-setup :is(input,select){min-width:0;width:100%;min-height:44px;padding:7px;border-radius:12px;
+  border:1px solid #bd8994;background:#fffdf4;color:#4b2841;font:16px system-ui;user-select:text;-webkit-user-select:text}
 #device-history ol{direction:ltr;text-align:left;padding-left:2.6em;font-variant-numeric:tabular-nums}
 #device-history li{padding:5px 0}
 @media(max-height:430px){

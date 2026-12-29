@@ -6,7 +6,7 @@ import {saveReport} from './local-report.mjs';
 export function measure(renderer,release,isolated){
   const canvas=renderer.domElement,all=frameSample(),minutes=[];
   let minute=frameSample(),number=0,first=null,previous=null,losses=0,restores=0,pauses=0;
-  let maps,settings,initial,changed=false;
+  let maps,settings,initial,changed=false,peakBeforeLoss=0;
   try{maps=textureSample(renderer.getContext())}catch{/* Report counts alone when the context is read-only. */}
   const setCounters=()=>{renderer.info.autoReset=false;renderer.info.reset()};
   setCounters();
@@ -14,7 +14,11 @@ export function measure(renderer,release,isolated){
     if(previous!==null)pauses++;
     previous=null;
   }
-  canvas.addEventListener('webglcontextlost',()=>{losses++;pause();maps?.reset()});
+  canvas.addEventListener('webglcontextlost',()=>{
+    losses++;pause();
+    peakBeforeLoss=Math.max(peakBeforeLoss,maps?.report().peakEstimatedMiB??0);
+    maps?.reset();
+  });
   canvas.addEventListener('webglcontextrestored',()=>{restores++;setCounters();pause()});
   document.addEventListener('visibilitychange',pause);
   addEventListener('pagehide',pause);
@@ -38,6 +42,25 @@ export function measure(renderer,release,isolated){
   const samples=create(history,'ol');
   const detail=create(body,'p','device-detail');
   const changedNote=create(body,'p');changedNote.className='note';
+  // The tester describes the run. Do not infer hardware, actual cache state
+  // or the browser build from a user agent string.
+  const setup=create(body,'details','device-setup'),setupLabel=create(setup,'summary');
+  const fields=[
+    ['model','Device model','طراز الجهاز'],
+    ['os','Operating system and version','نظام التشغيل وإصداره'],
+    ['browser','Browser and version','المتصفح وإصداره'],
+    ['revision','Preview commit','معرّف نسخة المعاينة'],
+    ['start','First load or repeat visit','التحميل الأول أم زيارة متكررة'],
+  ].map(([key,en,ar])=>{
+    const group=create(setup,'label'),title=create(group,'span');
+    const input=create(group,key==='start'?'select':'input','device-'+key);
+    if(key==='start'){
+      for(const value of ['','cold','warm'])create(input,'option').value=value;
+    }else{
+      input.autocomplete='off';input.maxLength=60;input.spellcheck=false;input.dir='auto';
+    }
+    return {key,title,input,en,ar};
+  });
   const data=create(body,'textarea','device-text');
   data.dir='ltr';data.readOnly=true;data.rows=5;data.spellcheck=false;
   data.style.cssText='width:100%;user-select:text;-webkit-user-select:text;resize:none';
@@ -53,7 +76,9 @@ export function measure(renderer,release,isolated){
   panel.onclose=()=>{pause();canvas.focus()};
   function usage(){
     const {geometries,textures}=renderer.info.memory;
-    return {geometries,textures,storage:maps?.report()??null};
+    const storage=maps?.report()??null;
+    if(storage)storage.peakEstimatedMiB=Math.max(peakBeforeLoss,storage.peakEstimatedMiB);
+    return {geometries,textures,storage};
   }
   show.onclick=()=>{
     release();pause();
@@ -92,14 +117,29 @@ export function measure(renderer,release,isolated){
       const size=m.storage?.estimatedMiB??'—';
       item.textContent=m.fps+' fps · '+(m.p95Ms===60000?'≥60000':m.p95Ms)+' ms · '+size+' MiB';
     }
-    detail.textContent=label('The estimate covers measured textures only. Note the phone model and browser with this report. Nothing is sent.',
-      'يقتصر التقدير على الخامات التي تم قياسها. سجّلي طراز الهاتف والمتصفح مع التقرير. لن يُرسَل أي شيء.');
+    detail.textContent=label('The estimate covers measured textures only. Leave out names and device IDs. Nothing is sent.',
+      'يقتصر التقدير على الخامات المقاسة. لا تكتبي اسمكِ أو معرّف الجهاز. لن يُرسَل أي شيء.');
+    setupLabel.textContent=label('Add test details (optional)','أضيفي تفاصيل الاختبار (اختياري)');
+    for(const {key,title,input,en,ar} of fields){
+      title.textContent=label(en,ar);
+      if(key==='start'){
+        input.options[0].textContent=label('Unknown','غير معروف');
+        input.options[1].textContent=label('Cold load','تحميل أولي');
+        input.options[2].textContent=label('Warm load','تحميل متكرر');
+      }
+    }
     changedNote.hidden=!changed;
     changedNote.textContent=label('Settings or orientation changed during this run.','تغيّرت الإعدادات أو اتجاه الشاشة أثناء الاختبار.');
     data.setAttribute('aria-label',heading.textContent);
-    data.value=JSON.stringify({temporaryGuest:isolated,firstRenderSubmittedMs:first,session,memory,losses,restores,pauses,
+    const snapshot={temporaryGuest:isolated,firstRenderSubmittedMs:first,session,memory,losses,restores,pauses,
       initialSettings:initial,lastSettings:settings,settingsChanged:changed,completedMinutes:number,
-      recentMinutes:minutes,percentileCapMs:60000},null,2);
+      recentMinutes:minutes,percentileCapMs:60000};
+    function updateReport(){
+      const testerNotes=Object.fromEntries(fields.map(({key,input})=>[key,input.value.trim()||null]));
+      data.value=JSON.stringify({...snapshot,testerNotes},null,2);
+    }
+    setup.oninput=updateReport;
+    updateReport();
     select.textContent=label('Select report','حدّدي التقرير');
     download.textContent=label('Save report','احفظي التقرير');
     resume.textContent=label('Resume','متابعة');
