@@ -52,7 +52,7 @@ export async function collectUploads(api,mode='full'){
   for(let i=0;i<ids.length;i+=50){
     const batch=ids.slice(i,i+50),expected=new Set(batch);
     const details=await api('videos',{part:'snippet,contentDetails,status',id:batch.join(','),
-      fields:'items(id,snippet(channelId,title),contentDetails(duration,caption),status(privacyStatus,uploadStatus))'});
+      fields:'items(id,snippet(channelId,title),contentDetails(duration,caption),status(privacyStatus,uploadStatus,embeddable))'});
     ensure(Array.isArray(details.items),'Missing video response');
     for(const video of details.items){
       const {id,status,snippet,contentDetails}=video;
@@ -64,6 +64,7 @@ export async function collectUploads(api,mode='full'){
         typeof snippet.title==='string'&&snippet.title.trim()&&contentDetails?.duration){
         const caption=contentDetails.caption;
         Object.assign(row,{availability:'available',originalTitle:snippet.title,duration:contentDetails.duration,
+          embeddable:typeof status.embeddable==='boolean'?status.embeddable:null,
           captionsListed:caption==='true'||caption===true?true:caption==='false'||caption===false?false:null});
       }
     }
@@ -76,9 +77,10 @@ export function reconcile(previous,scan){
   ensure(scan.channelId===channel&&['full','recent'].includes(scan.mode),'Wrong channel or mode');
   const rows=new Map(),reported=new Set();
   for(const record of previous){
-    const {id,availability,originalTitle,duration,captionsListed}=record;
+    const {id,availability,originalTitle,duration,captionsListed,embeddable}=record;
     ensure(idOk(id)&&!rows.has(id)&&states.includes(availability),'Invalid previous snapshot');
     rows.set(id,{id,availability,...(availability==='available'?{originalTitle,duration,
+      embeddable:typeof embeddable==='boolean'?embeddable:null,
       captionsListed:typeof captionsListed==='boolean'?captionsListed:null}:{})});
   }
   for(const item of scan.records){

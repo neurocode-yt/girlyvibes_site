@@ -6,6 +6,11 @@ import {byRoom} from '../../public/games/petal-lane/house/floorplan.mjs';
 
 const valid=s=>typeof s==='string'&&s.trim().length>0;
 const langs=['en','ar'];
+// Explicit format matters. A short runtime alone does not identify a Short.
+export function screeningInfo(input,source){
+  const topic=['school','routines','creativity','kindness','channel'].find(tag=>input.tags.includes(tag))||'other';
+  return {topic,short:input.format==='short',embed:source?.embeddable===true};
+}
 const hasScript=(s,i)=>valid(s)&&(i?/\p{Script=Arabic}/u:/[A-Za-z]/).test(s);
 function check(ok,issue){
   if(!ok)throw new TypeError(issue);
@@ -46,7 +51,8 @@ export function reviewCards(review,inventory){
     check(inventory.mode==='full','A full inventory is needed to publish');
     cards.push({id:'video-'+row.id,room:action.room,target:action.target,theme:action.theme,subject:action.subject??null,
       original:row.originalTitle,seconds:row.seconds,title:views.map(v=>v.label),focus:views.map(v=>v.focus),
-      takeaways:views.map(v=>v.takeaways),question:views.map(v=>v.question),watch:true});
+      takeaways:views.map(v=>v.takeaways),question:views.map(v=>v.question),watch:true,
+      ...screeningInfo(input,source)});
   }
   return {cards,counts};
 }

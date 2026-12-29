@@ -126,6 +126,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     if(!target||root.activeElement!==target)$('view').focus({preventScroll:true});
   }
   function leave(){
+    editor.roomView?.program?.stopScreen?.();
     if(step==='cookbook'){
       controls.audio.start();
       stopVisit?.();stopVisit=null;page.replaceChildren();card.classList.remove('cookbook');
@@ -205,6 +206,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     b.onclick=fn;return b;
   }
   function draw() {
+    if(editor.roomView?.program?.stopScreen)return;
     const previous=root.activeElement,entering=rendered!==step;
     const focus=Array.from(page.querySelectorAll(fields)).indexOf(previous);
     const scroll=card.scrollTop;

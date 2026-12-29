@@ -3,6 +3,7 @@ import {directorPanel} from './flight-panel.mjs';
 import {readCard} from './reading-panel.mjs';
 import {published} from './published-episodes.mjs';
 import {runtime} from './reading-plan.mjs';
+import {chooseScreenings,cinemaChoice} from './cinema.mjs';
 
 // The paper play is an original, silent activity. No video, external script,
 // account, reward or editor-supplied data is needed to finish either ending.
@@ -26,13 +27,13 @@ export function playbill(ctx){
   const {v,button,tr,h,line,primary,draw,grid,explain,data}=ctx;
   const s=v.program;
   const back=()=>button(tr('Back to A03','العودة إلى A03'),()=>{v.program=null;draw()});
-  const bill=()=>{v.program={...openProgram(),index:s.index};draw()};
+  const bill=()=>{v.program={...openProgram(),index:s.index,filter:s.filter};draw()};
   if(['direct','run','finale'].includes(s.page))return directorPanel(ctx,back,bill);
   if(s.selected){
     readCard(ctx,s,()=>{
       button(tr('Back to the program','العودة إلى البرنامج'),bill);
       back();
-    },c=>ctx.select(c.target,false,c));
+    },c=>ctx.select(c.target,false,c),()=>cinemaChoice(ctx,s));
     return;
   }
   h('One little light','ضوء صغير');
@@ -42,10 +43,11 @@ export function playbill(ctx){
     primary('Start the paper play','ابدئي المسرحية',play);
     button(tr('Direct a flight','أخرجي رحلة'),()=>{direct(s,data.theatre.flight);draw()});
     if(published.length){
-      const pages=Math.ceil(published.length/3),index=s.index||0,start=3*index;
+      const list=chooseScreenings(ctx,s);
+      const pages=Math.ceil(list.length/3),index=s.index||0,start=3*index;
       if(pages===1)line('From the library','من المكتبة');
       else explain('From the library · Page '+(index+1)+' of '+pages,'من المكتبة · صفحة '+(index+1)+' من '+pages);
-      for(const card of published.slice(start,start+3)){
+      for(const card of list.slice(start,start+3)){
         button(tr(...card.title)+' · '+runtime(card,data.lang),()=>{s.selected=card;draw()});
       }
       if(pages>1){

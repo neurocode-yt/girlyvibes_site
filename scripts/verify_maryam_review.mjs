@@ -4,6 +4,7 @@ import {channel} from './maryam-episodes/catalog.mjs';
 import {reviewCards,publicModule} from './maryam-episodes/review.mjs';
 import {published} from '../public/games/petal-lane/house/published-episodes.mjs';
 import {videoLink} from '../public/games/petal-lane/house/reading-plan.mjs';
+import {playerURL,screenings} from '../public/games/petal-lane/house/cinema.mjs';
 
 // All decisions here refer to a fictitious ID. Never approve the proposals.
 const id='test0000001',originalTitle='وردة من ورق',duration='PT1M13S';
@@ -20,6 +21,15 @@ const snapshot={...envelope,mode:'full',records:[video]};
 const read=(patch={},inv=snapshot)=>reviewCards({...envelope,records:[{...item,...patch}]},inv);
 const {cards}=read();assert.equal(cards.length,1);
 assert.equal(videoLink(cards[0]),item.source);
+const origin='https://example.org';
+assert.equal(playerURL(cards[0],'en',origin),null);
+const short=read({format:'short'},{...snapshot,records:[{...video,embeddable:true}]}).cards[0];
+assert.equal(new URL(playerURL(short,'en',origin)).hostname,'www.youtube-nocookie.com');
+assert.equal(playerURL({...short,watch:false},'en',origin),null);
+assert.equal(playerURL({...short,id:'video-invalid'},'en',origin),null);
+assert.equal(playerURL(short,'en','null'),null);
+assert.deepEqual(screenings([...cards,short],'shorts'),[short]);
+assert.deepEqual(screenings([...cards,short],'episodes'),cards);
 assert.equal(cards[0].subject,null);
 const wheel=read({room:{id:7,name:'Story Library'},decision:{...decision,activityId:'house-spring'}});
 assert.equal(wheel.cards[0].target,'subjects');assert.equal(wheel.cards[0].subject,2);

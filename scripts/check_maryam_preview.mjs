@@ -27,7 +27,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
   args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 try{
   const page=await browser.newPage({viewport:{width:1060,height:720},hasTouch:true,reducedMotion:'reduce'});
-  const errors=[],requests=[];
+  const errors=[],requests=[],embeds=[];
   const app='http://127.0.0.1/preview.html';
   page.on('pageerror',e=>errors.push(e.name));
   await page.context().route('**/*',route=>{
@@ -35,6 +35,10 @@ try{
     if(url===app)return route.fulfill({contentType:'text/html',
       body:raw.replaceAll('renderer.setAnimationLoop((now) => draw(now));','renderer.setAnimationLoop(null);')});
     if(url===app+'?worksheet')return route.fulfill({contentType:'text/html',body:read(worksheet)});
+    if(url.startsWith('https://www.youtube-nocookie.com/embed/')){
+      embeds.push({url,ref:route.request().headers().referer});
+      return route.fulfill({contentType:'text/html',body:'<button>Player stand-in</button>'});
+    }
     requests.push({url,ref:route.request().headers().referer});
     return route.fulfill({contentType:'text/html',body:'<title>External link intercepted</title>'});
   });
@@ -51,6 +55,19 @@ try{
   const fit=async()=>assert(await page.locator('#card').evaluate(c=>c.scrollWidth<=c.clientWidth+1));
   await page.getByRole('button',{name:'More screenings'}).waitFor({timeout:60000});
   const status=()=>page.locator('#page [role=status]').first().textContent();
+  const menu=page.locator('#cinema-topic');
+  await menu.selectOption('shorts');
+  assert.equal(await page.getByRole('button',{name:'More screenings'}).count(),0);
+  for(const d of drafts.slice(9))assert((await page.locator('#page').innerText()).includes(d.en0));
+  await menu.selectOption('school');
+  assert.match(await status(),/Page 1 of 2/);
+  await press('More screenings');
+  await press(drafts[3].en0+' · 13:21');
+  await press('Back to the program');
+  assert.equal(await menu.inputValue(),'school');
+  assert.match(await status(),/Page 2 of 2/);
+  await menu.selectOption('all');
+  assert.deepEqual(embeds,[]);
   await press('Previous screenings');
   assert.match(await status(),/Page 4 of 4/);
   await page.locator('#translate').tap();
@@ -64,6 +81,7 @@ try{
   for(const [i,d] of drafts.entries()){
     if(i===3)await page.setViewportSize({width:320,height:690});
     if(i===9)await page.setViewportSize({width:844,height:390});
+    if(i===10)await page.setViewportSize({width:375,height:740});
     if(i&&i%3===0)await press('More screenings');
     assert((await status()).endsWith('Page '+(1+Math.floor(i/3))+' of 4'));
     await fit();
@@ -76,6 +94,28 @@ try{
       assert((await page.locator('#page').textContent()).includes(d[lang+'5']));
       await fit();
       await press(lang==='en'?'Save bookmark':'أزيلي العلامة');
+      if(lang==='ar'){
+        assert.equal(embeds.length,i);
+        const start=page.locator('.cinema-start');
+        await start.tap();
+        const box=page.locator('.cinema-screen');
+        await page.frameLocator('.cinema-screen iframe').getByText('Player stand-in').waitFor();
+        const frame=box.locator('iframe');
+        assert.equal(embeds.length,i+1);
+        const url=new URL(embeds[i].url);
+        assert.equal(url.pathname,'/embed/'+episodeIds[i]);
+        assert.equal(url.searchParams.get('hl'),'ar');
+        assert.equal(embeds[i].ref,'http://127.0.0.1/');
+        assert.equal(await box.locator('a').getAttribute('href'),c.source);
+        assert.equal(await box.evaluate(el=>el.classList.contains('vertical')),i>=9);
+        const bounds=await frame.boundingBox();
+        assert(bounds.width>=200&&bounds.height>=200);
+        assert(await box.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1));
+        if(i%2)await page.keyboard.press('Escape');
+        else await press('أغلقي المشغّل');
+        assert.equal(await frame.count(),0);
+        assert(await start.evaluate(el=>el===document.activeElement));
+      }
       await press(lang==='en'?'Watch on YouTube':'شاهدي على يوتيوب');
       const a=page.locator('.watch-link');
       assert.equal(await a.getAttribute('href'),c.source);
@@ -96,6 +136,7 @@ try{
   await press('Back to A03');
   await page.getByRole('button',{name:'Tonight’s program',exact:true}).waitFor();
   assert.deepEqual(requests,episodeIds.map(id=>({url:candidates[id].source,ref:undefined})));
+  assert.equal(embeds.length,12);
   assert.equal(await page.evaluate(()=>localStorage.length),0);
   assert.deepEqual(errors,[]);
   console.log('All 12 draft cards returned to the same theatre session. No external requests sent or approvals recorded.');

@@ -8,7 +8,7 @@ const name=(c,lang)=>number(byRoom[c.room])+' · '+byRoom[c.room][lang];
 
 // Both the projectionist and the library use the same reader. Never change
 // rooms, start playback, grant a petal or record viewing on opening a card.
-export function readCard(ctx,v,back,go){
+export function readCard(ctx,v,back,go,watchHere){
   const {data,tr,h,line,button,primary,element,page,save,draw}=ctx;
   const c=v.selected,link=videoLink(c),i=data.lang==='ar'?1:0;
   h(...c.title);
@@ -31,6 +31,7 @@ export function readCard(ctx,v,back,go){
     c.takeaways[i].forEach(t=>element('li',t,list));
     if(c.question?.[i])element('p',c.question[i]);
   }
+  if(link)watchHere?.();
   if(go)primary('Try it · '+ctx.title(c.target),'جرّبي · '+ctx.title(c.target),()=>go(c));
   const kept=data.reading.includes(c.id);
   const mark=button(kept?tr('Remove bookmark','أزيلي العلامة'):tr('Save bookmark','احفظي علامة'),()=>{

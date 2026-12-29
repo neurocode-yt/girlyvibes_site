@@ -52,7 +52,7 @@ const systemMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const reduced={get matches(){return systemMotion.matches||book.data.comfort.still}};
 const audio=soundscape(book.data,link?.state??saved);
 function enableSound(){
-  if((!link||link.state.inHouse)&&ui.step!=='cookbook')audio.start();
+  if((!link||link.state.inHouse)&&ui.step!=='cookbook'&&!ui.editor.roomView?.program?.stopScreen)audio.start();
 }
 addEventListener('pointerdown',enableSound,true);
 addEventListener('keydown',enableSound,true);
@@ -188,7 +188,7 @@ addEventListener('blur',release);
 const life=houseLifecycle({
   canvas:renderer.domElement,root,active:()=>!link||link.state.inHouse,
   reset(){if(!link||link.state.inHouse)release();last=0},
-  pause(){audio.pause();if(!link)renderer.setAnimationLoop(null)},
+  pause(){ui.editor.roomView?.program?.stopScreen?.();audio.pause();if(!link)renderer.setAnimationLoop(null)},
   resume(){if(!link)renderer.setAnimationLoop(now=>draw(now))},
   redraw(){
     home.rooms.creative.loft.invalidate();home.rooms.salon.invalidate();
@@ -385,7 +385,7 @@ function view(dt) {
 }
 function draw(now,frameTime) {
   if(life.blocked())return;
-  if(ui.step==='cookbook'||sample?.open||trial?.paused){
+  if(ui.step==='cookbook'||ui.editor.roomView?.program?.stopScreen||sample?.open||trial?.paused){
     sample?.pause();
     // Keep the valley and WebGL scene still behind the full-screen book.
     last=0;return;

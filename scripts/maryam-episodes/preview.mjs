@@ -5,6 +5,7 @@ import {basename,dirname,resolve,relative,sep,isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
 import {buildCatalog,channel} from './catalog.mjs';
+import {screeningInfo} from './review.mjs';
 import {byRoom} from '../../public/games/petal-lane/house/floorplan.mjs';
 import {activities} from '../../public/games/petal-lane/house/house-cards.mjs';
 
@@ -45,7 +46,8 @@ function prepare(draft,scan){
     // reviewer names, private notes, transcript files or decision flags.
     cards.push({id:'video-'+row.id,room:a.room,target:a.target,theme:a.theme,subject:a.subject??null,
       original:row.originalTitle,seconds:catalog[row.id].seconds,title:pair(0),focus:pair(1),
-      takeaways:[0,1].map(k=>[2,3,4].map(n=>pair(n)[k])),question,watch});
+      takeaways:[0,1].map(k=>[2,3,4].map(n=>pair(n)[k])),question,watch,
+      ...screeningInfo(row,watch?matches[0]:null)});
   }
   if(!cards.length)throw Error();
   return cards;
