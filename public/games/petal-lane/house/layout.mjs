@@ -260,5 +260,16 @@ export function createWalker(plan) {
   }
   const boom=(p,dx,dy,dz,open,probe)=>cameraReach(plan,p,dx,dy,dz,open,probe);
   boom.stairs=p=>stairWeight(p,plan);
+  // Several rays share one origin during a turn. Collect the boxes within
+  // a full arm's reach once, including thin rails and moving room dividers.
+  const nearby={walls:[]};
+  boom.orbit=p=>{
+    nearby.walls.length=0;
+    for(const boxes of [plan.walls,plan.sight])for(const w of boxes){
+      if(Math.abs(w.x-p.x)<=w.w/2+5&&Math.abs(w.z-p.z)<=w.d/2+5&&
+         w.y<=p.y+4.6&&w.y+w.h>=p.y+.4)nearby.walls.push(w);
+    }
+    return (p,dx,dy,dz,open)=>cameraReach(nearby,p,dx,dy,dz,open);
+  };
   return { body, travel, boom };
 }

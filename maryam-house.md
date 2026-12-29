@@ -149,6 +149,12 @@ Choose **Look closer** to stroke Coco. Tap the rabbit or crescent to change the 
 
 **غرفة كوكو** · خذي المصعد إلى الطابق الثاني واختاري لحافًا وغطّي كوكو. أديري الزينة المعلّقة وافتحي باب القطة وادعي قطتكِ لتنام بجانب كوكو. ناديها لتعود إليكِ. أول لحاف يضيء بتلة الرعاية.
 
+### Walking camera checks
+
+Start on the garden path and walk through the arch in both directions. The camera keeps the same pitch, heading, field of view and distance across the gate. Walk sideways near the doors, turn beside a stair lamp, then climb and descend. The view should ease closer before an obstruction, clear the rails and recover behind the player. In very tight spaces the character fades so the view stays clear. The lift turns toward the exit once the player is inside.
+
+Run `node scripts/verify_maryam_camera.mjs` for all eleven staircases, the thirty room thresholds, the court, turns and lift rides. With the game on port 4173, run `node scripts/check_maryam_connected.mjs --camera` for the gate, a swipe and a sideways walk. Add `--rain` or `--rainFP` for the night approaches by bicycle. These checks run in Chromium and do not measure frame pacing on a physical phone.
+
 ### Lighter effects and recovery
 
 The lighter setting uses simpler shapes for window bars, flowers, railings, columns and brass rings. You can switch back in the guide without leaving the room. Run `node scripts/check_maryam_chromium.mjs --detail` to compare the same cameras with both sets of shapes.

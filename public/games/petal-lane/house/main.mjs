@@ -94,10 +94,12 @@ ribbon.position.set(0,rise*3+6.8,-16.86);
 const follow=followCamera();
 let eye=false,time=0,open=0,petUntil=0,last=0;
 let pad=null,drag=null,horizontal=0,forward=0;
+let pan=0,tilt=0;
+function stopLooking(){pan=tilt=0;drag=null}
 const pressed=link?.input.keys??new Set();
 function release(){
   if(link?.state.inHouse)link.input.reset();
-  pressed.clear();horizontal=forward=0;drag=pad=null;stick.firstElementChild.style.transform='';
+  pressed.clear();horizontal=forward=0;stopLooking();pad=null;stick.firstElementChild.style.transform='';
 }
 let lastTile=-1;
 function flash(i){
@@ -165,7 +167,7 @@ function toggle(){
 $('eyes').onclick=toggle;
 function recenter(){
   if(car.active||ui.step)return;
-  drag=null;p.yaw=avatar.facing-pi;p.pitch=.04;follow.reset();
+  stopLooking();p.yaw=avatar.facing-pi;p.pitch=.04;follow.reset();
 }
 $('center').onclick=recenter;
 $('center').setAttribute('aria-keyshortcuts','F');
@@ -220,7 +222,8 @@ canvas.onpointermove=e=>{
   if(!drag||e.pointerId!==drag.id)return;
   const x=e.clientX-drag.x,y=e.clientY-drag.y;
   drag.moved+=Math.hypot(x,y);drag.x=e.clientX;drag.y=e.clientY;
-  p.yaw-=x*.0054*sensitivity;p.pitch=clamp(p.pitch-y*.0042*sensitivity,-.87,.97);
+  pan-=x*.0054*sensitivity;
+  tilt=clamp(p.pitch+tilt-y*.0042*sensitivity,-.87,.97)-p.pitch;
 };
 canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(drag?.id===e.pointerId)drag=null};
 canvas.onpointerup=e=>{
@@ -244,6 +247,14 @@ canvas.onpointerup=e=>{
 };
 function move(dt) {
   if(link)[horizontal,forward]=link.input.pad();
+  // Touchscreens can deliver an entire swipe in a single event. Consume
+  // the requested angle over rendered frames so the arm can sweep the turn.
+  if(pan||tilt){
+    const amount=Math.min(1-Math.exp(-32*dt),4.2*dt/Math.max(Math.abs(pan),2*Math.abs(tilt)));
+    p.yaw+=pan*amount;p.pitch+=tilt*amount;
+    pan*=1-amount;tilt*=1-amount;
+    if(Math.abs(pan)+Math.abs(tilt)<.0001)pan=tilt=0;
+  }
   const key=(...codes)=>Number(codes.some(code=>pressed.has(code)));
   p.yaw+=(key('KeyQ')-key('KeyR'))*dt*2.35*sensitivity;
   p.pitch=clamp(p.pitch+(key('PageUp')-key('PageDown'))*dt,-.87,.97);
@@ -404,6 +415,7 @@ function draw(now,frameTime) {
   }
   lastProjection=projection;
   const dt=frameTime??(last?clamp((now-last)/1000,.001,.086):.016);last=now;
+  if(ui.step||car.active)stopLooking();
   if(!ui.step) {
     time+=dt;if(!document.hidden)ValleyClock.advance(sky,dt);
     if(car.active){car.tick(dt);avatar.facing=0}
@@ -517,7 +529,7 @@ if(link){
       return {...follow.sample(guest,walker.boom,open,dt,eyes,reduced.matches),fov:walkingFov(aspect)};
     },
     enter(s,pet,parked){
-      time=s.time;eye=s.firstPerson;drag=null;
+      time=s.time;eye=s.firstPerson;stopLooking();
       sensitivity=s.sensitivity/100;
       Object.assign(avatar,{style:s.style,facing:s.facing,gait:s.gait,stride:s.stride,speed:s.speed});
       if(pet.name){
@@ -532,7 +544,7 @@ if(link){
     },
     exit(s){
       audio.pause();skyChoice='auto';home.rooms.weather.paws.trail.clear();
-      drag=null;cat.root.visible=false;
+      stopLooking();cat.root.visible=false;
       Object.assign(s,{firstPerson:eye,facing:avatar.facing,stride:avatar.stride,time});
     },
     outside(t,day){

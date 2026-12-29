@@ -149,12 +149,13 @@ export function followCamera(){
           // A straight prediction misses short lamps when the arc also
           // changes height. Sweep ahead along the actual orbit.
           turning=true;
+          const orbit=boom.orbit?.(p)??boom;
           const time=Math.min(.39,1.05/Math.max(.01,Math.abs(rate)));
           const steps=Math.ceil((Math.abs(rate)+Math.abs(pan))*time/.13);
           for(let i=1;i<=steps;i++){
             const t=i*time/steps;
             const ray=sightRay(p,grade,p.yaw+rate*t,p.pitch+pan*t);
-            const clear=boom(p,ray.dx,ray.dy,ray.dz,open);
+            const clear=orbit(p,ray.dx,ray.dy,ray.dz,open);
             if(clear<1)probe.goal=Math.min(probe.goal,clear*ray.length/length);
           }
         }

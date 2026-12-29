@@ -99,7 +99,22 @@ try{
   assert(entry[0]&&Math.abs(entry[1])<.25&&entry[2]);assert.deepEqual(entry.slice(3),['lilac','flowers']);
   const host=page.locator('#house-controls');
   if(process.argv.includes('--camera')){
-    await walk([0,12],[0,37.14]);
+    await walk([0,12]);
+    const yaw=await page.evaluate(()=>hallTest.p.yaw);
+    await page.mouse.move(370,235);await page.mouse.down();
+    await page.mouse.move(630,245);await page.mouse.up();
+    const swipe=await page.evaluate(start=>{
+      let peak=0,last=start;
+      for(let i=0;i<60;i++){
+        valleyTest.tick(1/60);
+        peak=Math.max(peak,Math.abs(hallTest.p.yaw-last));
+        last=hallTest.p.yaw;
+      }
+      return [start-last,peak,valleyTest.state.sensitivity];
+    },yaw);
+    assert(Math.abs(swipe[0]-260*.0054*swipe[2]/100)<.001,'Lost swipe '+swipe);
+    assert(swipe[1]<=.071,'Sudden pan '+swipe);
+    await walk([0,37.14]);
     await tick(3);
     const seams=await page.evaluate(()=>valleyTest.seams);
     assert.equal(seams.length,2);
@@ -108,6 +123,10 @@ try{
       assert(Math.max(...change.slice(3))<.001,'Lens changed at gate '+change);
     }
     console.log('Camera offset, pitch, heading and FOV match on entry and return',seams);
+    const heading=await page.evaluate(()=>valleyTest.state.yaw);
+    await page.keyboard.down('a');await tick(14);await page.keyboard.up('a');
+    assert.equal(await page.evaluate(()=>valleyTest.state.yaw),heading);
+    console.log('Swipe and sideways walking passed.');
   }else if(rain){
     const {checkRain}=await import('./check_maryam_rain.mjs');
     await checkRain({page,tick,shot,walk,host,first,serve:process.argv.includes('--serve')});
