@@ -380,12 +380,14 @@ function createCamera() {
     const speed = smoothstep(s.speed, 0.2, 10);
     if (reset || s.looking) following = false;
     if (!s.looking && (s.moveYaw !== null || s.speed > 0.2)) following = true;
-    if (following) {
-      const delta = s.facing - Math.PI - s.yaw;
+    if (following && (s.riding || s.moveYaw !== null)) {
+      // Steering sets the walking bearing. Side steps, backing up and
+      // glancing around should never turn the whole view to face her feet.
+      const delta = (s.riding ? s.facing - Math.PI : s.moveYaw) - s.yaw;
       const error = Math.atan2(Math.sin(delta), Math.cos(delta));
       const turnTime = dt * (s.sensitivity / 100);
       const step = damp(0, error, s.riding ? 10 : 12, turnTime);
-      const limit = (s.riding ? 5.8 : 7.2) * turnTime;
+      const limit = (s.riding ? 5.8 : 3.2) * turnTime;
       s.yaw += clamp(step, -limit, limit) * smoothstep(s.time - s.lastLook, 0.16, 0.56);
     }
     pace = reset ? speed : damp(pace, speed, 4, dt);

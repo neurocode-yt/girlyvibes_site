@@ -1,7 +1,8 @@
 // Walk continuous routes. An isolated still at either end of a doorway
 // won't catch a one-frame jump or a camera that crosses a wall in between.
 import assert from 'node:assert/strict';
-import {makePlan,createWalker,flights,rise,ground} from '../public/games/petal-lane/house/layout.mjs';
+import {makePlan,createWalker,flights,rise,ground,lift} from '../public/games/petal-lane/house/layout.mjs';
+import {elevator} from '../public/games/petal-lane/house/journey.mjs';
 import {secretFlight} from '../public/games/petal-lane/house/secret-plan.mjs';
 import {destinations} from '../public/games/petal-lane/house/floorplan.mjs';
 import {followCamera,nearDoors} from '../public/games/petal-lane/house/clearance.mjs';
@@ -80,5 +81,30 @@ for(const dir of [1,-1]){
   const sidestep=track('sliding past jamb',1/60,false,false);
   for(let i=0;i<106;i++){sidestep();travel(dir*.05,0,1)}
 }
-console.log(count,'continuous camera samples on 11 staircases, 30 thresholds, court and door returns passed.');
+for(const [x,z,f] of [[6.25,7,0],[6.25,-3,1],[-2.15,16,0],[15,-5.45,0],[20.6,-14.7,2]]){
+  for(const dir of [1,-1]){
+    start(x,z,f,0,.105);
+    const turn=track('orbit',1/60,false,false,0,18);
+    for(let i=0;i<=162;i++){turn();p.yaw+=dir*2.35/60}
+  }
+}
+for(const yaw of [0,-1.1,Math.PI,7.85]){
+  start(lift.x,lift.stop,0,yaw,.105);
+  const car=elevator(p,{cab:{position:{y:0}},gates:[]}),lens=followCamera();
+  const sample=()=>lens.sample(p,boom,0,1/60,false,false,car.boarding);
+  let a=sample();
+  assert(car.go(2));
+  while(car.active){
+    const heading=p.yaw;
+    car.tick(1/60);
+    const b=sample();
+    assert(Math.abs(p.yaw-heading)<.05,'Lift turn snapped');
+    assert(Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)<.22,'Lift camera jumped');
+    if(p.z< -6.5)assert(b.fp,'Camera outside cabin');
+    a=b;count++;
+  }
+  assert.equal(p.floor,2);
+  assert(Math.abs(Math.cos(p.yaw)+1)<1e-6);
+}
+console.log(count,'continuous camera samples on 11 staircases, 30 thresholds, court, turns and lift rides passed.');
 console.log('Largest 60 Hz step on stairs and front approach',maxStep.toFixed(3),'m, pitch',(maxTilt*180/Math.PI).toFixed(2),'degrees.');

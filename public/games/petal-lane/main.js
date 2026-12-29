@@ -102,10 +102,12 @@ async function startGame() {
     needsRender = true;
     contextLost = false;
   });
+  let visit=null;
   function pose(dt, hasKitten = false, returning = false) {
+    camera.follow(s, dt);
+    visit?.alignCamera(camera.view,dt);
     character(s);
     watercraft(s);
-    camera.follow(s, dt);
     pip.update(s, camera.view, dt, hasKitten);
     sky.update(s.sky, camera.view.position, dt, returning);
     cavern(s, camera.view.position);
@@ -194,7 +196,6 @@ async function startGame() {
   let directDrive = direct;
   const driveRoad = createOpenRoad(renderer, canvas, ui.input, sky.uniforms.clouds.value);
   const updateCat = createCompanion(scene, exterior, camera.view, canvas, ui.input);
-  let visit=null;
   if (Valley.house) {
     const {connectGarden}=await import('./house/visit.mjs');
     visit=await connectGarden({scene,renderer,ui,sky,character,updateCat,updateDetail,street,meadow});

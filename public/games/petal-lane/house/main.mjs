@@ -267,15 +267,16 @@ function move(dt) {
     avatar.facing+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-14*dt));
   }
 }
+const walkingFov=aspect=>aspect<.85?77:aspect<1.3?65:60;
 function walkingLens(lens=camera){
   if(lens.view?.enabled)lens.clearViewOffset();
   lens.zoom=1; lens.rotation.order='YXZ';
   lens.aspect=innerWidth/innerHeight;
-  lens.fov=lens.aspect<.85?77:lens.aspect<1.3?65:60;
+  lens.fov=walkingFov(lens.aspect);
   lens.updateProjectionMatrix();
 }
 function walkView(lens,controller,dt,eyes,still){
-  const pose=controller.sample(p,walker.boom,open,dt,eyes,still);
+  const pose=controller.sample(p,walker.boom,open,dt,eyes,still,car.boarding);
   if(lens===camera)avatar.cameraVisibility=pose.visibility;
   lens.position.set(pose.x,pose.y,pose.z);
   lens.rotation.set(pose.pitch,p.yaw,0,'YXZ');
@@ -382,7 +383,7 @@ function view(dt) {
       rise+(innerWidth<=620&&innerHeight>480?.22:1.56),2);
     return true;
   }
-  return walkView(camera,follow,dt,eye||car.active,reduced.matches);
+  return walkView(camera,follow,dt,eye,reduced.matches);
 }
 function draw(now,frameTime) {
   if(life.blocked())return;
@@ -512,8 +513,11 @@ if(link){
   cat.root.visible=false;
   return {
     p,draw,
+    gateView(guest,dt,eyes,aspect){
+      return {...follow.sample(guest,walker.boom,open,dt,eyes,reduced.matches),fov:walkingFov(aspect)};
+    },
     enter(s,pet,parked){
-      time=s.time;eye=s.firstPerson;follow.reset();drag=null;
+      time=s.time;eye=s.firstPerson;drag=null;
       sensitivity=s.sensitivity/100;
       Object.assign(avatar,{style:s.style,facing:s.facing,gait:s.gait,stride:s.stride,speed:s.speed});
       if(pet.name){

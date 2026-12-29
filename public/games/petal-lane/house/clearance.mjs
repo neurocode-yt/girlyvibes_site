@@ -30,8 +30,7 @@ function leafReach(reach,p,eye,dx,dy,dz,open,pad,height,probe){
     const s=side*sin,x=p.x-side*2.8,z=p.z-17;
     const w={x:-side*1.4,z:0,w:2.78,d:.43,y:p.floor*4.8,h:4.3};
     if(probe){
-      const local={goal:probe.goal,x:c*probe.x-s*probe.z,z:s*probe.x+c*probe.z,
-        dx:c*probe.dx-s*probe.dz,dz:s*probe.dx+c*probe.dz};
+      const local={goal:probe.goal,x:c*probe.x-s*probe.z,z:s*probe.x+c*probe.z};
       reach=sightBox(reach,{x:c*x-s*z,z:s*x+c*z},eye,c*dx-s*dz,dy,s*dx+c*dz,w,local);
       probe.goal=local.goal;
     }else reach=clip(reach,c*x-s*z,eye,s*x+c*z,c*dx-s*dz,dy,s*dx+c*dz,w,pad,height,pad);
@@ -60,12 +59,11 @@ function sightBox(reach,p,eye,dx,dy,dz,w,probe){
   for(let i=1;i<samples*limit;i++){
     // Nearby balusters already follow the slope. Give them a small buffer
     // so that each new spindle doesn't pull a clear camera closer.
-    const t=i/samples,r=w.rail?.1:.09+Math.min(.92,1.45*t);
+    const t=i/samples,r=w.rail?.1:w.h>2.5?.17+Math.min(.91,2.4*t):.09+Math.min(.92,1.45*t);
     const u=x+t*dx,v=y+t*dy,k=z+t*dz;
     const gx=Math.abs(u)-a,gy=Math.abs(v)-b,gz=Math.abs(k)-c;
-    const sx=probe.x+t*probe.dx,sz=probe.z+t*probe.dz;
     const gap=Math.max(gy*2.5,Math.min(Math.max(gx,gz),
-      Math.max(Math.abs(u+sx)-a,Math.abs(k+sz)-c)));
+      Math.max(Math.abs(u+probe.x)-a,Math.abs(k+probe.z)-c)));
     if(gap<r)probe.goal=Math.min(probe.goal,t+(1-t)*smooth(gap/r));
   }
   return reach;
@@ -113,23 +111,30 @@ export function trayOrigin(plan,p,rx,rz,low,high,riding){
   }
   return x===p.x&&z===p.z?p:{x,y:p.y,z,floor:p.floor};
 }
+function sightRay(p,grade,yaw,look){
+  const forward=Math.cos(yaw);
+  const tilt=.17+.17*Math.max(0,-forward);
+  const pitch=Math.max(-.87,Math.min(.97,look+grade*forward*tilt));
+  const length=(4.74-.82*grade)*Math.cos(pitch);
+  const dx=Math.sin(yaw)*length,dz=forward*length;
+  const behind=Math.max((-dz*4.8/9+1.81)*grade,p.floor===0&&p.z>17?-p.y:0);
+  const dy=Math.min(2.8,Math.max(behind-.91,1.03-4.4*Math.sin(pitch)));
+  return {length,dx,dy,dz,pitch};
+}
 export function followCamera(){
   let distance,last;
   function reset(){distance=last=undefined}
-  function sample(p,boom,open,dt,firstPerson,still){
-    const grade=boom.stairs?.(p)??0,forward=Math.cos(p.yaw);
-    const tilt=firstPerson?.24:.17+.17*Math.max(0,-forward);
-    const pitch=Math.max(-.87,Math.min(.97,p.pitch+grade*forward*tilt));
+  function sample(p,boom,open,dt,firstPerson,still,boarding=0){
+    const grade=boom.stairs?.(p)??0;
     const eye=p.y+1.51;
     if(firstPerson){
       reset();
+      const pitch=Math.max(-.87,Math.min(.97,p.pitch+.24*grade*Math.cos(p.yaw)));
       return {fp:true,x:p.x,y:eye,z:p.z,pitch};
     }
-    const length=(4.74-.82*grade)*Math.cos(pitch);
-    const dx=Math.sin(p.yaw)*length,dz=forward*length;
-    const behind=Math.max((-dz*4.8/9+1.81)*grade,p.floor===0&&p.z>17?-p.y:0);
-    const dy=Math.min(2.8,Math.max(behind-.91,1.03-4.4*Math.sin(pitch)));
-    const probe={goal:1,x:0,z:0,dx:0,dz:0};
+    const {length,dx,dy,dz,pitch}=sightRay(p,grade,p.yaw,p.pitch);
+    const probe={goal:1,x:0,z:0};
+    let turning=false;
     if(last&&dt>0){
       const speed=Math.hypot(p.x-last.x,p.z-last.z)/dt;
       if(speed<10){
@@ -138,19 +143,33 @@ export function followCamera(){
         // the wall ahead would pull the lens through her back as she stops.
         const side=((p.x-last.x)*dz-(p.z-last.z)*dx)*k/length;
         probe.x=side*dz/length;probe.z=-side*dx/length;
-        const turn=Math.max(-.5,Math.min(.5,Math.sin(p.yaw-last.yaw)*.23/dt));
-        probe.dx=turn*dz;probe.dz=-turn*dx;
+        const yaw=p.yaw-last.yaw;
+        const rate=Math.atan2(Math.sin(yaw),Math.cos(yaw))/dt,pan=(p.pitch-last.pitch)/dt;
+        if(Math.abs(rate)+Math.abs(pan)>.08&&Math.abs(rate)+Math.abs(pan)<7&&!boarding){
+          // A straight prediction misses short lamps when the arc also
+          // changes height. Sweep ahead along the actual orbit.
+          turning=true;
+          const time=Math.min(.39,1.05/Math.max(.01,Math.abs(rate)));
+          const steps=Math.ceil((Math.abs(rate)+Math.abs(pan))*time/.13);
+          for(let i=1;i<=steps;i++){
+            const t=i*time/steps;
+            const ray=sightRay(p,grade,p.yaw+rate*t,p.pitch+pan*t);
+            const clear=boom(p,ray.dx,ray.dy,ray.dz,open);
+            if(clear<1)probe.goal=Math.min(probe.goal,clear*ray.length/length);
+          }
+        }
       }
     }
-    last={x:p.x,y:p.y,z:p.z,yaw:p.yaw};
-    const allowed=length*boom(p,dx,dy,dz,open,probe);
+    last={x:p.x,z:p.z,yaw:p.yaw,pitch:p.pitch};
+    const allowed=length*Math.min(1-boarding,boom(p,dx,dy,dz,open,probe));
     const target=Math.min(allowed,length*probe.goal);
     const goal=target*smooth((target-.48)/.32);
     if(distance===undefined)distance=goal;
     else{
       const rate=goal<distance?12:still?3.5:4.5;
       const delta=(goal-distance)*(1-Math.exp(-rate*dt));
-      distance=Math.min(allowed,distance+Math.max(-(10-5*grade)*dt,Math.min(4.2*dt,delta)));
+      const retract=turning?10:10-5*grade;
+      distance=Math.min(allowed,distance+Math.max(-retract*dt,Math.min(4.2*dt,delta)));
       if(distance<.005)distance=0;
     }
     // Close the last few centimetres continuously. Keep the user's heading

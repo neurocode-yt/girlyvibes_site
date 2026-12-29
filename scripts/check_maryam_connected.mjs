@@ -31,7 +31,18 @@ try{
     .replaceAll('requestAnimationFrame(frame);','')
     .replace('function frame(now) {',`
       window.valleyTest={
-        tick(dt=.05){frame(last+dt*1000)},
+        seams:[],
+        tick(dt=.05){
+          const before=s.inHouse;
+          frame(last+dt*1000);
+          const inside=before||s.inHouse;
+          const lens=inside?hallTest.camera:camera.view,site=Valley.house;
+          const x=inside?site.x+hallTest.p.x:s.x,z=inside?site.z+hallTest.p.z:s.z;
+          const pose=[lens.position.x-x,lens.position.y,lens.position.z-z,
+            lens.rotation.x,Math.sin(lens.rotation.y),Math.cos(lens.rotation.y),lens.fov];
+          if(this.pose&&inside!==this.inside)this.seams.push(pose.map((v,i)=>Math.abs(v-this.pose[i])));
+          this.pose=pose;this.inside=inside;
+        },
         render(){window.paint=true;this.tick(.016);window.paint=false},
         state:s,site:Valley.house
       };
@@ -87,7 +98,17 @@ try{
   await page.keyboard.up('w');console.log('Gate',entry);
   assert(entry[0]&&Math.abs(entry[1])<.25&&entry[2]);assert.deepEqual(entry.slice(3),['lilac','flowers']);
   const host=page.locator('#house-controls');
-  if(rain){
+  if(process.argv.includes('--camera')){
+    await walk([0,12],[0,37.14]);
+    await tick(3);
+    const seams=await page.evaluate(()=>valleyTest.seams);
+    assert.equal(seams.length,2);
+    for(const change of seams){
+      assert(Math.hypot(...change.slice(0,3))<.025,'Position changed at gate '+change);
+      assert(Math.max(...change.slice(3))<.001,'Lens changed at gate '+change);
+    }
+    console.log('Camera offset, pitch, heading and FOV match on entry and return',seams);
+  }else if(rain){
     const {checkRain}=await import('./check_maryam_rain.mjs');
     await checkRain({page,tick,shot,walk,host,first,serve:process.argv.includes('--serve')});
   }else if(process.argv.includes('--reading')){
@@ -170,5 +191,5 @@ try{
   const player=await page.evaluate(()=>JSON.parse(localStorage.getItem('petal-lane.street.v1')));
   assert.equal(player.style.hat,'flowers');assert([1,3,5].every(id=>player.coins.includes(id)));
   await shot('backOutside');assert.deepEqual(errors,[]);
-  if(!rain&&!process.argv.includes('--reading'))console.log('Petal Lane gate, connected avatar and sky, Winter Garden, boba delivery, salon visit, garden return and existing coin IDs passed.');
+  if(!rain&&!process.argv.includes('--reading')&&!process.argv.includes('--camera'))console.log('Petal Lane gate, connected avatar and sky, Winter Garden, boba delivery, salon visit, garden return and existing coin IDs passed.');
 }finally{await browser.close()}

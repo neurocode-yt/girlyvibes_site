@@ -59,6 +59,28 @@ export async function connectGarden({scene,renderer,ui,sky,character,updateCat,u
     renderer.render(scene,camera);
   }
   const game=startHouse({root,stage,renderer,animate,render,state:s,input:ui.input});
+  // Both renderers sample the same arm near the arch. Blend by position,
+  // so stopping or reversing halfway through the gate doesn't restart a pan.
+  const guest={};
+  function alignCamera(view,dt){
+    s.cameraVisibility=1;
+    const dx=Math.max(0,Math.abs(s.x-site.x)-site.halfGate);
+    const distance=Math.hypot(dx*2,s.z-site.gate);
+    if(distance>=10||s.z<site.gate-1||s.ride||s.swim||s.tower)return;
+    const {lerp,smoothstep}=THREE.MathUtils;
+    const weight=1-smoothstep(distance,1,10);
+    enterCourt(site,s,guest);
+    guest.y+=s.y-s.ground;
+    const pose=game.gateView(guest,dt,s.firstPerson,view.aspect);
+    const v=view.position;
+    v.set(lerp(v.x,site.x+pose.x,weight),lerp(v.y,site.y+pose.y,weight),lerp(v.z,site.z+pose.z,weight));
+    const r=view.rotation,delta=s.yaw-r.y;
+    r.set(lerp(r.x,pose.pitch,weight),r.y+Math.atan2(Math.sin(delta),Math.cos(delta))*weight,
+      r.z*(1-weight),'YXZ');
+    view.fov=lerp(view.fov,pose.fov,weight);
+    view.updateProjectionMatrix();
+    s.cameraVisibility=lerp(1,pose.visibility??0,weight);
+  }
   function outside(){
     const distance=Math.hypot(s.x-site.x,s.z-site.gate);
     stage.visible=distance<137;
@@ -94,5 +116,5 @@ export async function connectGarden({scene,renderer,ui,sky,character,updateCat,u
       Town.save();
     }
   }
-  return {outside,approach,frame};
+  return {outside,approach,frame,alignCamera};
 }

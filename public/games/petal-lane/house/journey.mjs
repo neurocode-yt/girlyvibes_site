@@ -79,7 +79,8 @@ export function elevator(p,home) {
   function go(to){
     if(ride||near(p)!=='lift'||to===p.floor||!Number.isInteger(to)||to< -1||to>3)return false;
     home.stream?.preload(to);
-    ride={from:p.floor,to,t:0,x:p.x,z:p.z,car:home.cab.position.y};
+    ride={from:p.floor,to,t:0,x:p.x,z:p.z,car:home.cab.position.y,
+      yaw:p.yaw,pitch:p.pitch,boarding:0};
     return true;
   }
   function tick(dt) {
@@ -105,10 +106,15 @@ export function elevator(p,home) {
     home.cab.position.y=call&&t<call?car+(from*rise-car)*ease(0,call):y;
     p.y=y;
     p.floor=Math.round(y/rise);
-    p.pitch=.04;
-    p.yaw=Math.PI;
+    // Draw in the trailing camera before the threshold. Turn in place
+    // inside the car instead of flipping the view as the button is pressed.
+    ride.boarding=ease(call,.82);
+    const turn=ease(call+1.89,1.64);
+    const angle=Math.PI-ride.yaw;
+    p.pitch=ride.pitch+(.04-ride.pitch)*turn;
+    p.yaw=ride.yaw+Math.atan2(Math.sin(angle),Math.cos(angle))*turn;
     if(t>=arrival+2.45)ride=null;
   }
-  return {go,tick,get active(){return !!ride}};
+  return {go,tick,get active(){return !!ride},get boarding(){return ride?.boarding??0}};
 }
 
