@@ -50,6 +50,9 @@ try{
     await page.locator('#episode').selectOption(String(i));
     for(const k of ['en0','ar0','en1','ar1','activityId','reference','state'])
       assert.equal(await field(k).inputValue(),d[k]);
+    for(const key of ['viewed','source','activity','bilingual','takeaways','question','audience','en6','ar6']){
+      assert.equal(await field(key).isChecked(),d[key]===true);
+    }
     assert(!await field('viewed').isChecked());
   }
   await page.goto(app);

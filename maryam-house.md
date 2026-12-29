@@ -465,8 +465,8 @@ V01–V09 have revised English and Arabic drafts. The nine supplied transcripts 
 
 | Remaining work | Status | What completes it |
 | --- | --- | --- |
-| R06b · 1 | Playback started on all nine regular episodes in private testing. The [theatre filter](https://github.com/neurocode-yt/girlyvibes_site/commit/e12e62761382573718a2f0e64b95bcec6d6b4d17) excludes Shorts from every topic and the player. | With an approved card, confirm playback and return to A03. |
-| E03 and V01–V09 · 10 | Both languages drafted with three takeaways, a question and a working activity per card. | Complete full viewing, audio, captions, audience fit and bilingual review. Record approvals or withholding privately. |
+| R06b · 1 | All nine live player samples matched the source ID and runtime. Closing each player restored the same card and keyboard focus. V03, V04 and V07 needed retries. All nine activity routes worked from A03. | Repeat with an approved card before release. |
+| E03 and V01–V09 · 10 | Source, bilingual card text, three takeaways, question and activity checked for each episode. The worksheet records this as a partial AI review. | Review the full picture and audio, verify caption quality and audience fit, then record bilingual editorial decisions privately. |
 | P07 and Q06 · 2 | [Device and first-visit checks](#device-and-first-visit-checks) | Record results on physical Android and iOS devices and observe a first-time player. |
 | Q09 · 1 | Production build checked locally, preview branch only | After the remaining checks, verify the final build and preview, publish and confirm the live route. |
 
