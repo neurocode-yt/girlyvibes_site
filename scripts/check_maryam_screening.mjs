@@ -7,11 +7,15 @@ const stub={
   original:'اختبار محلي للبطاقة',title:['A paper flower','زهرة ورقية'],
   focus:['Fold a page and press a flower.','اطوي صفحة واضغطي زهرة.'],
   takeaways:[['Fold','Press','Stamp'],['اطوي','اضغطي','اختمي']],
-  question:['Which color?','أي لون؟'],watch:true,
+  question:['Which color?','أي لون؟'],watch:true,embed:true,topic:'creativity',
 };
 export async function mockLinks(page){
   const requests=[];
   const context=page.context();
+  await context.route('https://www.youtube-nocookie.com/**',async route=>{
+    requests.push({url:route.request().url(),referrer:route.request().headers().referer});
+    await route.fulfill({status:200,contentType:'text/html',body:'<button>Local player</button>'});
+  });
   await context.route('https://www.youtube.com/**',async route=>{
     requests.push({url:route.request().url(),referrer:route.request().headers().referer});
     await route.fulfill({status:200,contentType:'text/html',body:'<title>Local stand-in</title>'});
@@ -68,10 +72,26 @@ export async function checkScreening({page,tick,shot,walk,use,click,close,lift,s
     await click('A paper flower · 1:33');
     assert.equal(await page.locator('.file-notes li').count(),3);
     assert.equal(await page.locator('.watch-link').count(),0);
+    assert.deepEqual(requests,[]);
+    await click('Watch in theatre');
+    await page.frameLocator('.cinema-screen iframe').getByText('Local player').waitFor();
+    assert.equal(requests.length,1);
+    const embed=requests.shift();
+    assert.equal(new URL(embed.url).pathname,'/embed/fixture1234');
+    assert.equal(embed.referrer,'http://127.0.0.1:4173/');
+    await tick(130);
+    assert.deepEqual((await stage()).at,seat.at);
+    await click('Close player');await tick(5);
+    assert.equal(await page.locator('.cinema-screen').count(),0);
+    assert.deepEqual(await saved(),prior);
+    assert.deepEqual((await stage()).lens,before.lens);
+    assert((await stage()).sitting);
+    assert(await page.locator('.cinema-start').evaluate(el=>document.activeElement===el));
     await click('Watch on YouTube');await click('Back to the card');
     await click('Back to the program');await click('Lost page · 1:33');
     assert.match(await page.locator('#page').textContent(),/unavailable/);
     assert.equal(await page.getByRole('button',{name:'Watch on YouTube'}).count(),0);
+    assert.equal(await page.locator('.cinema-start').count(),0);
     await click('Back to the program');assert.equal(requests.length,0);
     await click('A paper flower · 1:33');await click('Save bookmark');
     const marked=await saved();assert.deepEqual(marked.reading,[stub.id]);

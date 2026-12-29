@@ -44,8 +44,11 @@ export function buildCatalog(snapshot){
     if(row.source!=='https://www.youtube.com/watch?v='+id)invalid(id,'Source mismatch');
     const seconds=durationSeconds(row.duration);
     if(!Number.isSafeInteger(seconds)||seconds<1)invalid(id,'Missing or invalid runtime');
-    if(!text(row.originalTitle)||!text(row.room?.name)||!text(row.object)||
-      !Number.isInteger(row.room.id)||row.room.id<1||row.room.id>30)invalid(id,'Missing room or source metadata');
+    // New arrivals can be declined before they have an activity. An approved
+    // item must always point at a real room, including after draft recovery.
+    const unassigned=row.reviewState!=='approved'&&row.tags?.[0]==='incoming'&&row.room===null&&row.object===null;
+    if(!text(row.originalTitle)||!unassigned&&(!text(row.room?.name)||!text(row.object)||
+      !Number.isInteger(row.room.id)||row.room.id<1||row.room.id>30))invalid(id,'Missing room or source metadata');
     if(!Array.isArray(row.tags)||!row.tags.length||!row.tags.every(text)||
       new Set(row.tags).size!==row.tags.length)invalid(id,'Invalid tags');
     if(!reviews.includes(row.reviewState)||!statuses.includes(row.availability))invalid(id,'Unknown review or availability state');
@@ -57,7 +60,7 @@ export function buildCatalog(snapshot){
       invalid(id,'Missing editorial checks');
     }
     catalog[id]={id,channelId:channel,source:row.source,originalTitle:row.originalTitle,
-      duration:row.duration,seconds,room:{id:row.room.id,name:row.room.name},object:row.object,
+      duration:row.duration,seconds,room:unassigned?null:{id:row.room.id,name:row.room.name},object:row.object,
       languages:copy,tags:[...row.tags],reviewState:row.reviewState,availability:row.availability,
       unavailable:['private','removed','unavailable'].includes(row.availability)};
   }

@@ -90,6 +90,44 @@ try{
   await writeFile(output,JSON.stringify(checked));
   assert.match(command('select',['--check',output,scan]),/"eligible":1/);
   assert.equal(reviewCards(checked,inventory).cards[0].id,'video-test0000001');
+  // An upload after the baseline should appear only in the worksheet. It
+  // needs its own activity, format, translation and decision to be playable.
+  const baseline=join(dir,'baseline.json'),queue=join(dir,'incoming.html');
+  await writeFile(baseline,JSON.stringify(inventory));
+  const fresh={id:'test0000002',originalTitle:'نجمة ورقية',duration:'PT35S',availability:'available',embeddable:true};
+  inventory.records.push(fresh,{...fresh,id:'test0000003',availability:'private'});
+  await writeFile(scan,JSON.stringify(inventory));
+  command('desk',[scan,queue,'-',baseline]);
+  await page.goto(pathToFileURL(queue).href);
+  assert.equal(await page.locator('#episode option').count(),13);
+  await page.locator('#episode').selectOption('12');
+  assert.equal(await input('state').inputValue(),'unreviewed');
+  const decisions=async()=>JSON.parse(await readFile(await download('export'),'utf8'));
+  assert.deepEqual(reviewCards(await decisions(),inventory).cards,[]);
+  await input('reviewer').fill('Example');await input('date').fill('2026-12-29');
+  await input('viewed').check();await input('state').selectOption('withheld');
+  await input('reason').fill('Fixture');assert.equal(reviewCards(await decisions(),inventory).counts.withheld,1);
+  await input('state').selectOption('approved');await input('activityId').selectOption('house-fold');
+  await page.locator('#export').click();
+  assert.match(await page.locator('#status').textContent(),/format and topic/);
+  await input('format').selectOption('short');await input('topic').selectOption('creativity');
+  for(const lang of ['en','ar'])for(let i=0;i<=4;i++)await input(lang+i).fill(lang==='en'?'Paper star':'نجمة ورقية');
+  for(const box of await page.locator('[type=checkbox]').all())await box.check();
+  const {cards}=reviewCards(await decisions(),inventory);
+  assert.equal(cards.length,1);
+  assert.deepEqual([cards[0].id,cards[0].topic,cards[0].room,cards[0].short,cards[0].embed],
+    ['video-test0000002','creativity','post',true,true]);
+  const resume=await download('save'),later=join(dir,'later.html');
+  inventory.records.unshift({...fresh,id:'test0000004',duration:'PT37S'});
+  await writeFile(scan,JSON.stringify(inventory));
+  command('desk',[scan,later,resume,baseline]);
+  await page.goto(pathToFileURL(later).href);
+  await page.locator('#episode').selectOption('12');
+  assert.equal(await input('state').inputValue(),'unreviewed');
+  await page.locator('#episode').selectOption('13');
+  assert.equal(await input('en0').inputValue(),'Paper star');
+  assert.equal(await input('state').inputValue(),'approved');
+  assert.equal(await input('activityId').inputValue(),'house-fold');
   assert.deepEqual(errors,[]);
   console.log('Private worksheet, draft recovery, full-view guard, withholding and bilingual fixture export passed.');
 }finally{

@@ -43,6 +43,11 @@ textarea{resize:vertical}
 <label>Private reason if withheld · سبب الحجب<textarea name="reason" dir="auto"></textarea></label>
 <label>Private time marks and review notes · توقيتات وملاحظات خاصة<textarea name="reference" rows="3" dir="auto"></textarea></label>
 <nav id="marks" aria-label="Open a time on YouTube · افتحي التوقيت على يوتيوب"></nav>
+<div id="arrival" hidden>
+<p>New channel upload · فيديو جديد على القناة</p>
+<label>Format · النوع<select name="format"><option value="">Choose a format</option><option value="episode">Episode · حلقة</option><option value="short">Short · مقطع قصير</option></select></label>
+<label>Topic · الموضوع<select name="topic"><option value="">Choose a topic</option><option value="school">School · الدراسة</option><option value="routines">Daily routines · الروتين اليومي</option><option value="kindness">Encouragement · التشجيع</option><option value="creativity">Creative ideas · أفكار إبداعية</option><option value="channel">Behind the channel · خلف الكواليس</option></select></label>
+</div>
 <label>Playable activity · النشاط<select name="activityId"></select></label>
 </section>
 <div class="row"><section lang="en" id="en"></section><section lang="ar" dir="rtl" id="ar"></section></div>
@@ -73,7 +78,7 @@ for(const lang of languages){
 }
 for(const [name,label] of Object.entries(checks))add('checks',name,label,'checkbox');
 const rows=proposal.records;
-const code=i=>'V'+String(i+1).padStart(2,'0');
+const code=i=>rows[i].room?'V'+String(i+1).padStart(2,'0'):'NEW · '+rows[i].id;
 const western=line=>line.replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632));
 function timeLink(label,sec){
   const a=document.createElement('a');
@@ -143,18 +148,23 @@ function openRow(i){
   pick.value=String(i);
   showTranscript();
   byId('original').textContent=r.originalTitle;byId('source').href=r.source;
-  byId('info').textContent=Math.floor(meta.seconds/60)+':'+String(meta.seconds%60).padStart(2,'0')+' · '+r.room.name+
-    ' · '+r.object+' · '+(meta.ok?'Title and runtime matched':'Source changed or unavailable');
+  byId('arrival').hidden=!!r.room;
+  byId('info').textContent=Math.floor(meta.seconds/60)+':'+String(meta.seconds%60).padStart(2,'0')+' · '+
+    (r.room?r.room.name+' · '+r.object:'Choose a room through its activity')+' · '+
+    (meta.ok?'Title and runtime matched':'Source changed or unavailable')+' · '+
+    (meta.embeddable?'Embedding allowed by YouTube':'External link only');
   byId('captions').textContent=(meta.captionsListed===true?'Captions listed':meta.captionsListed===false?
     'No captions listed in upload metadata':'Caption status unknown')+
     '. Check both languages in the player, including auto-captions. تحققي من الترجمة باللغتين في المشغّل، بما فيها الترجمة التلقائية.';
-  field('activityId').replaceChildren(new Option('Choose an activity',''),...meta.options.map(o=>new Option(o.title.join(' · '),o.id)));
+  field('activityId').replaceChildren(new Option('Choose an activity',''),...meta.options.map(o=>
+    new Option((o.room?o.room.name+' · ':'')+o.title.join(' · '),o.id)));
   for(const e of form.elements){
     const val=drafts[i][e.name];
     if(e.type==='checkbox')e.checked=val===true;else e.value=typeof val==='string'?val:'';
   }
   timeMarks();
-  note(drafts.filter(d=>['approved','withheld'].includes(d.state)).length+' of '+rows.length+' decisions entered');
+  note(drafts.filter(d=>['approved','withheld'].includes(d.state)).length+' of '+rows.length+' decisions entered · '+
+    rows.filter(r=>!r.room).length+' new uploads');
 }
 form.oninput=()=>{dirty=true;note('Unsaved edits · تعديلات غير محفوظة')};
 form.onsubmit=e=>e.preventDefault();
@@ -173,10 +183,13 @@ byId('resume').onchange=async e=>{
   if(dirty&&!confirm('Replace unsaved edits?'))return;
   try{
     const data=JSON.parse(await file.text());
-    if(JSON.stringify(data.version)!==JSON.stringify(version)||!Array.isArray(data.drafts)||data.drafts.length!==rows.length||
+    if(!Array.isArray(data.version)||!Array.isArray(data.drafts)||data.drafts.length!==data.version.length||
       !data.drafts.every(d=>d&&['unreviewed','pending','approved','withheld'].includes(d.state)&&
         Object.values(d).every(v=>typeof v==='string'||typeof v==='boolean')))throw Error();
-    drafts=data.drafts;dirty=false;openRow(0);
+    const old=new Map(data.version.map((v,i)=>[JSON.stringify(v),data.drafts[i]]));
+    if(old.size!==data.drafts.length||version.filter(v=>old.has(JSON.stringify(v))).length!==old.size||
+      rows.some((r,i)=>r.room&&!old.has(JSON.stringify(version[i]))))throw Error();
+    drafts=version.map((v,i)=>old.get(JSON.stringify(v))||structuredClone(seed[i]));dirty=false;openRow(0);
   }catch{note('Choose a matching Maryam draft file.')}
 };
 function decision(r,i){
@@ -190,6 +203,12 @@ function decision(r,i){
     row.decision.reason=d.reason;row.checks={viewed:true};return row;
   }
   if(!list[i].ok||!list[i].options.some(o=>o.id===d.activityId))return fail('Verify metadata and choose a playable activity.');
+  if(!r.room){
+    if(!['short','episode'].includes(d.format)||!['school','routines','kindness','creativity','channel'].includes(d.topic))
+      return fail('Choose the format and topic for this upload.');
+    const choice=list[i].options.find(o=>o.id===d.activityId);
+    row.room=choice.room;row.object=choice.title[0];row.tags=[d.topic];row.format=d.format;
+  }
   if(!Object.keys(checks).every(k=>d[k]===true))return fail('Complete every review check.');
   row.decision.activityId=d.activityId;row.availability='available';
   row.checks=Object.fromEntries(Object.keys(checks).map(k=>[k,true]));
