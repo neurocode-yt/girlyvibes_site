@@ -45,6 +45,8 @@ for(const patch of [{decision:null},{decision:{...decision,date:'2026-02-29'}},{
   assert.throws(()=>read(patch),TypeError);
 }
 for(const k of Object.keys(checks))assert.throws(()=>read({checks:{...checks,[k]:false}}));
+assert.throws(()=>read({reviewState:'withheld',checks:{viewed:false}}),/Missing full viewing/);
+assert.throws(()=>read({reviewState:'withheld',checks:null}),/Missing full viewing/);
 assert.throws(()=>read({},{...snapshot,mode:'recent'}));
 assert.throws(()=>read({},{...snapshot,records:[video,video]}));
 const proposals=JSON.parse(readFileSync(new URL('./maryam-episodes/candidates.json',import.meta.url),'utf8'));

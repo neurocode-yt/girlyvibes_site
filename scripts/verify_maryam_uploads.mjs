@@ -20,7 +20,8 @@ function source({list=ids,privacy={},upload={},missing=[],channelId=channel,alte
     const group=params.id.split(',');
     assert(group.length&&group.length<=50);
     return {items:group.filter(v=>!missing.includes(v)).reverse().map(id=>({
-      id,snippet:{title:'Example '+id,channelId},contentDetails:{duration:'PT1M31S'},
+      id,snippet:{title:'Example '+id,channelId},contentDetails:{duration:'PT1M31S',
+        caption:['true','false',undefined][Number(id.slice(-2))%3]},
       status:{privacyStatus:privacy[id]||'public',uploadStatus:upload[id]||'processed'},
     }))};
   };
@@ -28,6 +29,7 @@ function source({list=ids,privacy={},upload={},missing=[],channelId=channel,alte
 const full=await collectUploads(source()),recent=await collectUploads(source(),'recent');
 assert.deepEqual(full.listed,ids);
 assert.equal(full.pages,3);assert.equal(recent.pages,1);
+assert.deepEqual(full.records.slice(0,3).map(r=>r.captionsListed),[true,false,null]);
 assert.deepEqual(full.records.slice(0,50),recent.records);
 assert.equal(summary(full,ids).matched,123);
 assert.equal(summary(full,ids.slice(0,3)).available,123);

@@ -23,7 +23,7 @@ input[type=checkbox]{display:inline-block;width:20px;height:20px;vertical-align:
 <form id="sheet" autocomplete="off">
 <section><h2 dir="auto" id="original"></h2>
 <a id="source" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
-<p id="info"></p><div class="row">
+<p id="info"></p><p id="captions"></p><div class="row">
 <label>Reviewer · المراجع<input name="reviewer"></label>
 <label>Date · التاريخ<input name="date" type="date"></label>
 <label>Decision · القرار<select name="state">
@@ -73,6 +73,9 @@ function openRow(i){
   byId('original').textContent=r.originalTitle;byId('source').href=r.source;
   byId('info').textContent=Math.floor(meta.seconds/60)+':'+String(meta.seconds%60).padStart(2,'0')+' · '+r.room.name+
     ' · '+r.object+' · '+(meta.ok?'Title and runtime matched':'Source changed or unavailable');
+  byId('captions').textContent=(meta.captionsListed===true?'Captions listed':meta.captionsListed===false?
+    'No captions listed by YouTube':'Caption status unknown')+
+    '. Check both languages in the player. تحققي من الترجمة باللغتين في المشغّل.';
   field('activityId').replaceChildren(new Option('Choose an activity',''),...meta.options.map(o=>new Option(o.title.join(' · '),o.id)));
   for(const e of form.elements){
     const val=drafts[i][e.name];
@@ -111,7 +114,7 @@ function decision(r,i){
   row.decision={reviewer:d.reviewer,date:d.date};
   if(d.state==='withheld'){
     if(!d.reason)return fail('Record a private reason.');
-    row.decision.reason=d.reason;return row;
+    row.decision.reason=d.reason;row.checks={viewed:true};return row;
   }
   if(!list[i].ok||!list[i].options.some(o=>o.id===d.activityId))return fail('Verify metadata and choose a playable activity.');
   if(!Object.keys(checks).every(k=>d[k]===true))return fail('Complete every review check.');

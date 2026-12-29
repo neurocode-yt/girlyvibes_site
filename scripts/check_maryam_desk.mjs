@@ -29,7 +29,7 @@ try{
   item.id='test0000001';item.source='https://www.youtube.com/watch?v='+item.id;
   item.originalTitle='ورد من ورق';item.labels={en:'Paper garden',ar:'ورد من ورق'};
   inventory.records.push({...item,availability:'available'});
-  list[0].ok=true;
+  list[0].ok=true;list[0].captionsListed=false;
   await writeFile(scan,JSON.stringify(inventory));
   await writeFile(file,html.replace(json,()=>JSON.stringify({proposal,list})));
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
@@ -44,6 +44,7 @@ try{
     return (await promise).path();
   };
   await open();
+  assert.match(await page.locator('#captions').textContent(),/No captions listed/);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await input('state').selectOption('approved');
   await page.locator('#export').click();
@@ -56,6 +57,7 @@ try{
   await page.waitForFunction(()=>document.querySelector('[name=reason]').value==='Fixture');
   const hold=JSON.parse(await readFile(await download('export'),'utf8'));
   assert.equal(reviewCards(hold,inventory).counts.withheld,1);
+  assert.deepEqual(hold.records[0].checks,{viewed:true});
   await input('state').selectOption('approved');await input('activityId').selectOption({index:1});
   for(const lang of ['en','ar'])for(let i=1;i<=4;i++)await input(lang+i).fill(lang==='en'?'Paper rose':'وردة ورقية');
   for(const box of await page.locator('[type=checkbox]').all())await box.check();

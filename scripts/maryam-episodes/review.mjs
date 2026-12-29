@@ -25,6 +25,7 @@ export function reviewCards(review,inventory){
     check(valid(decision?.reviewer)&&typeof decision.date==='string'&&/^\d{4}-\d\d-\d\d$/.test(decision.date)&&
       Number.isFinite(Date.parse(decision.date))&&new Date(decision.date).toISOString().startsWith(decision.date),'Record the reviewer and date privately');
     if(row.reviewState==='withheld'){
+      check(input.checks?.viewed===true,'Missing full viewing for withheld episode');
       check(valid(decision.reason),'Missing reason for withholding');continue;
     }
     check(['activity','takeaways','question'].every(k=>input.checks?.[k]===true),'Missing checks on the activity or copy');

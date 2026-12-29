@@ -24,7 +24,7 @@ try{
   // Syntax errors can include private input. Only emit our fixed validation
   // messages, and never pass a reviewer name, note or title through to logs.
   if(error instanceof TypeError&&!error.message.startsWith('Episode ')&&
-    /^(Record the|Choose an|Missing checks|Incomplete bilingual|A full inventory|Missing reason|Invalid or duplicate|Expected a channel)/.test(error.message)){
+    /^(Record the|Choose an|Missing checks|Incomplete bilingual|A full inventory|Missing reason|Missing full viewing|Invalid or duplicate|Expected a channel)/.test(error.message)){
     console.error(error.message);
   }else console.error('Check the private review and inventory files. Use --check or --export followed by both filenames.');
   process.exitCode=1;

@@ -27,7 +27,7 @@ try{
     const ok=matches.length===1&&matches[0].availability==='available'&&
       matches[0].originalTitle===row.originalTitle&&matches[0].duration===row.duration;
     const options=activities.filter(c=>byRoom[c.room].number===row.room.id).map(({id,title})=>({id,title}));
-    return {ok,seconds,options};
+    return {ok,seconds,options,captionsListed:ok?matches[0].captionsListed??null:null};
   });
   const data=JSON.stringify({proposal,list}).replaceAll('<','\\u003c');
   const html=readFileSync(new URL('./desk.html',import.meta.url),'utf8').replace('/*INPUT*/null',()=>data);

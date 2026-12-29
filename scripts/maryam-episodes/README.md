@@ -37,7 +37,8 @@ Run `node scripts/check_maryam_desk.mjs` with Playwright and Chromium to test dr
 Start with a private copy of `candidates.json`. Keep each source ID, title, duration and room number accurate. Further uploads use the same schema. A bilingual reviewer watches the entire episode before deciding. Keep private information and unsuitable topics out of the selection.
 
 - Use `unreviewed` or `pending` for outstanding work.
-- For a withheld episode set `reviewState` to `withheld`. Record `decision.reviewer`, `decision.date` in YYYY-MM-DD format and a private `decision.reason`.
+- For a withheld episode set `reviewState` to `withheld`. Record `checks.viewed` after the full viewing, `decision.reviewer`, `decision.date` in YYYY-MM-DD format and a private `decision.reason`. Use `pending` if viewing is incomplete.
+- The worksheet reports whether the upload metadata lists captions. A positive, negative or unknown flag never fills in the two language checks. Inspect the actual player and leave incomplete checks open.
 - For an approved episode set `reviewState` to `approved` and `availability` to `available` after checking the source. Record the reviewer, date and `decision.activityId`. Use an existing `house-` ID from the same room in `house-cards.mjs`.
 - Supply both labels and both `copy.en` and `copy.ar`. Each needs a short `focus`, exactly three `takeaways`, a matching optional `question` or null, and `captions` set to `checked`.
 - In `checks`, record each completed check as true. These fields are `viewed`, `audience`, `source`, `bilingual`, `activity`, `takeaways` and `question`. Check that the real object can be used without watching.

@@ -52,7 +52,7 @@ export async function collectUploads(api,mode='full'){
   for(let i=0;i<ids.length;i+=50){
     const batch=ids.slice(i,i+50),expected=new Set(batch);
     const details=await api('videos',{part:'snippet,contentDetails,status',id:batch.join(','),
-      fields:'items(id,snippet(channelId,title),contentDetails(duration),status(privacyStatus,uploadStatus))'});
+      fields:'items(id,snippet(channelId,title),contentDetails(duration,caption),status(privacyStatus,uploadStatus))'});
     ensure(Array.isArray(details.items),'Missing video response');
     for(const video of details.items){
       const {id,status,snippet,contentDetails}=video;
@@ -62,7 +62,9 @@ export async function collectUploads(api,mode='full'){
       else if(status?.privacyStatus!=='public'||row.availability==='private')row.availability='private';
       else if(status.uploadStatus==='processed'&&snippet?.channelId===channel&&
         typeof snippet.title==='string'&&snippet.title.trim()&&contentDetails?.duration){
-        Object.assign(row,{availability:'available',originalTitle:snippet.title,duration:contentDetails.duration});
+        const caption=contentDetails.caption;
+        Object.assign(row,{availability:'available',originalTitle:snippet.title,duration:contentDetails.duration,
+          captionsListed:caption==='true'||caption===true?true:caption==='false'||caption===false?false:null});
       }
     }
   }
@@ -74,9 +76,10 @@ export function reconcile(previous,scan){
   ensure(scan.channelId===channel&&['full','recent'].includes(scan.mode),'Wrong channel or mode');
   const rows=new Map(),reported=new Set();
   for(const record of previous){
-    const {id,availability,originalTitle,duration}=record;
+    const {id,availability,originalTitle,duration,captionsListed}=record;
     ensure(idOk(id)&&!rows.has(id)&&states.includes(availability),'Invalid previous snapshot');
-    rows.set(id,{id,availability,...(availability==='available'?{originalTitle,duration}:{})});
+    rows.set(id,{id,availability,...(availability==='available'?{originalTitle,duration,
+      captionsListed:typeof captionsListed==='boolean'?captionsListed:null}:{})});
   }
   for(const item of scan.records){
     ensure(idOk(item.id)&&!reported.has(item.id)&&states.includes(item.availability),'Invalid scan row');
