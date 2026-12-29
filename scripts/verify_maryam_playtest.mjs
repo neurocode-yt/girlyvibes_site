@@ -19,15 +19,25 @@ for(const take of [
 ]){
   const trial=tasks(),book=memories(temporaryStore());
   const visit=(floor,id='',ride=false,flight=false)=>trial.observe({floor,flight},ride,id,book);
-  visit(0);take(book.data);visit(1); // Picking something up after the climb is not a delivery.
-  visit(0);visit(1,'guest',true);visit(1,'telescope',false,true);
-  assert.deepEqual(trial.complete,[false,false,false]);
-  visit(1,'guest');assert.deepEqual(trial.complete,[true,true,false]);
-  visit(3,'telescope');assert(trial.complete.every(Boolean));
+  assert.equal(trial.finish('alone'),false);
+  visit(0);take(book.data);visit(1,'telescope');
+  assert(trial.results.every(t=>!t.reached));
+  visit(1,'guest',true);visit(1,'guest',false,true);assert(!trial.current.reached);
+  visit(1,'guest');assert(trial.current.reached);
+  assert(!trial.finish('unfinished'));assert(trial.finish('alone'));
+  visit(2,'telescope');assert(!trial.current.reached);
+  visit(3,'telescope');assert(trial.current.reached);
+  assert(trial.finish('helped'));assert(!trial.current.reached);
+  visit(3,'telescope');assert(trial.finish('alone'));assert(!trial.current);
+  assert(!trial.finish('alone'));
+  assert.deepEqual(trial.results.map(t=>t.outcome),['alone','helped','alone']);
 }
 const other=tasks(),book=memories(temporaryStore());
+other.observe({floor:0},false,'',book,'guide');
+assert(other.finish('unfinished'));assert(!other.current.guideOpened);
 book.data.items.tray.held=true;other.observe({floor:0},false,'',book);
 book.data.items.tray.held=false;book.data.items.flower.held=true;other.observe({floor:1},false,'',book);
-book.choose('moon');book.data.items.flower.held=true;other.observe({floor:2},false,'',book);
-assert.deepEqual(other.complete,[false,false,false]);
-console.log('Isolated guests, six carry choices, guest changes and floor transitions passed.');
+book.choose('moon');book.data.items.flower.held=true;other.observe({floor:2},false,'guest',book);
+assert(other.results.every(t=>!t.reached));
+assert.deepEqual(other.results.map(t=>t.guideOpened),[true,false,false]);
+console.log('One goal at a time, six carry choices, help, guide use, skipped goals and guest changes passed.');

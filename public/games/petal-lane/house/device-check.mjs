@@ -1,4 +1,5 @@
 import {frameSample,textureSample} from './device-sample.mjs';
+import {saveReport} from './local-report.mjs';
 
 // One optional button, outside the normal play area. No data leaves the page.
 // The user can select the text on an iPhone even when file downloads are off.
@@ -46,18 +47,7 @@ export function measure(renderer,release,isolated){
   const resume=create(body,'button','device-resume');
   resume.className='primary';
   select.onclick=()=>{data.focus();data.select()};
-  download.onclick=()=>{
-    // Export exactly the snapshot shown in the dialog. The text area remains
-    // available in browsers without support for local file downloads.
-    const url=URL.createObjectURL(new Blob([data.value],{type:'application/json'}));
-    const link=create(body,'a');
-    link.href=url;
-    link.download='maryam-'+(initial.light?'light':'standard')+'-'+number+'min.json';
-    try{link.click()}finally{
-      link.remove();
-      setTimeout(()=>URL.revokeObjectURL(url),60000);
-    }
-  };
+  download.onclick=()=>saveReport(data.value,'maryam-'+(initial.light?'light':'standard')+'-'+number+'min.json');
   resume.onclick=()=>panel.close();
   panel.onkeydown=event=>event.stopPropagation();
   panel.onclose=()=>{pause();canvas.focus()};
