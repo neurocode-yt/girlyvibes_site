@@ -179,6 +179,9 @@ const Town = (() => {
       lastLook: -Infinity,
       looking: false,
       moveYaw: null,
+      tapTurn: 0,
+      walkRate: 0,
+      walkRemaining: 0,
       vx: 0,
       vz: 0,
       y: level,
@@ -352,21 +355,19 @@ const Town = (() => {
     const speed = strength < 0.04 ? 0 : pace / Math.max(1, strength);
     const turnRate = s.riding && s.y > s.ground ? 0 : -steer * (s.riding ? 1.95 : 2.45);
     const walking = !s.riding && !s.firstPerson;
-    let bearing;
+    let motion;
     if (walking) {
-      bearing = Valley.walkBearing(s, right, forward, dt, stick);
+      motion = Valley.walkDirection(s, right, forward, dt, stick);
       s.facing = s.yaw + Math.PI;
     } else {
       if (!speed || s.firstPerson) s.moveYaw = null;
       else s.moveYaw ??= s.yaw;
       if (s.firstPerson) s.yaw += turnRate * dt;
       else if (s.moveYaw !== null) s.moveYaw += turnRate * dt;
-      bearing = s.moveYaw ?? s.yaw;
+      motion = Valley.direction(s.moveYaw ?? s.yaw, right, forward);
     }
-    const sin = Math.sin(bearing),
-      cos = Math.cos(bearing);
-    const targetX = (right * cos - forward * sin) * speed;
-    const targetZ = (-right * sin - forward * cos) * speed;
+    const targetX = motion.x * speed;
+    const targetZ = motion.z * speed;
     if (s.riding) {
       Cycling.drive(s, dt, targetX, targetZ, turnRate);
     } else {

@@ -167,6 +167,21 @@ try{
     assert(reset[0]<.001&&reset[1]<-.99999&&Math.abs(reset[2]-.04)<.001,
       'Leveling the camera changed the heading '+reset);
     if(!first){
+      // Even a press fully between frames should turn in place. Holding
+      // forward while steering should trace an arc beyond 45 degrees.
+      await page.keyboard.press('ArrowLeft');await tick(17);
+      const turn=()=>page.evaluate(()=>[hallTest.p.x,hallTest.p.z,hallTest.p.yaw]);
+      const tapped=await turn();
+      assert(Math.hypot(tapped[0],tapped[1]-12)<.02&&Math.abs(tapped[2]-(yaw-swipe[0])-.36)<.001,
+        'Quick turn lost '+tapped);
+      await page.keyboard.down('ArrowUp');await page.keyboard.down('ArrowRight');
+      await tick(6);const middle=await turn();await tick(7);const end=await turn();
+      await page.keyboard.up('ArrowRight');await tick(4);await page.keyboard.up('ArrowUp');
+      const straight=await turn();
+      assert(tapped[2]-middle[2]>.55&&middle[2]-end[2]>.7&&Math.abs(straight[2]-end[2])<.001,
+        'Steering stopped or drifted '+[tapped,middle,end,straight]);
+      assert(Math.hypot(straight[0]-end[0],straight[1]-end[1])>.55);
+      await walk([0,12]);
       // Walk right beside the newel lights using the actual movement keys.
       await walk([7.42,12],[7.42,7.45]);await tick(16);
       for(const key of ['w','s']){
@@ -193,11 +208,11 @@ try{
         assert(edge[0]===(key==='w'?1:0)&&edge[1]<.22&&edge[2]<.071,'Stair edge '+edge);
         console.log('Stair edge reached floor',edge[0],'peak step',edge[1]);
       }
-      await walk([7.42,12],[6.25,12],[6.25,-4.31]);
-      await page.keyboard.down('a');await tick(22);await page.keyboard.up('a');await tick(2);
+      await walk([7.42,12],[6.25,12],[6.25,-4]);
+      await page.keyboard.down('a');await tick(27);await page.keyboard.up('a');await tick(2);
       const bridge=()=>page.evaluate(()=>[hallTest.p.x,hallTest.p.z,hallTest.p.yaw,hallTest.p.floor]);
       const left=await bridge();
-      assert(left[3]===1&&left[0]<3.1&&Math.abs(left[1]+4.31)<.05&&Math.sin(left[2])>.999,'Rose Bridge '+left);
+      assert(left[3]===1&&left[0]<3.1&&left[1]<-4.2&&left[1]>-4.5&&Math.sin(left[2])>.999,'Rose Bridge '+left);
       const petSpace=await page.evaluate(()=>{
         const {p,cat}=hallTest,q=cat.root.position;
         return (q.z-p.z)*Math.sin(p.yaw)-(q.x-p.x)*Math.cos(p.yaw);
@@ -232,6 +247,12 @@ try{
     }
     console.log('Camera offset, pitch, heading and FOV match on entry and return',seams);
     const heading=await page.evaluate(()=>valleyTest.state.yaw);
+    if(!first){
+      await page.keyboard.press('d');await tick(18);
+      const tapped=await page.evaluate(()=>valleyTest.state.yaw);
+      assert(Math.abs(tapped-heading+.36)<.001,'Outside tap '+[heading,tapped]);
+      await page.keyboard.press('a');await tick(18);
+    }
     await page.keyboard.down('a');await tick(14);await page.keyboard.up('a');
     const angle=await page.evaluate(()=>valleyTest.state.yaw);
     assert(first?angle===heading:Math.sin(angle-heading)>.99,'Outside walk '+[heading,angle]);

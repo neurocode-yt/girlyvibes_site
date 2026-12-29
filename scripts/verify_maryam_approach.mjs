@@ -73,11 +73,11 @@ for (const ride of [false,true]) {
 }
 console.log('Both approaches, dismount, hall, exit, rails and unchanged pickup IDs passed.');
 
-// A held direction has a fixed world bearing even while the camera turns.
+// Single directions and stick gestures settle onto one world bearing.
 // The next forward input must continue along the new heading.
 for(const fps of [30,60,120]){
   const dt=1/fps;
-  for(const [right,forward] of [[1,0],[-1,0],[0,-1],[1,1],[-.6,.8]]){
+  for(const [right,forward] of [[1,0],[-1,0],[0,-1],[-.6,.8]]){
     const camera=connected.createCamera();
     town.travel('house');
     const stick=Math.abs(right)===.6;
@@ -104,16 +104,34 @@ for(const fps of [30,60,120]){
     assert(-dx*Math.sin(expected)-dz*Math.cos(expected)>1);
     assert(Math.abs(dx*Math.cos(expected)-dz*Math.sin(expected))<.01);
   }
+  for(const side of [-1,1]){
+    town.travel('house');
+    const step=(right,forward)=>town.update(dt,{motion:()=>({right,forward})},()=>{});
+    const x=s.x,z=s.z;
+    connected.Valley.turnKey(s,side>0?'ArrowRight':'KeyA');
+    for(let i=0;i<fps;i++)step(0,0);
+    assert(Math.abs(s.yaw+side*.36)<.001&&s.x===x&&s.z===z);
+    const initial=s.yaw;
+    for(let i=0;i<fps;i++){
+      const yaw=s.yaw;
+      step(side,1);
+      assert((s.yaw-yaw)*side<0&&Math.abs(s.yaw-yaw)<2.41*dt);
+    }
+    assert((initial-s.yaw)*side>2.25&&Math.hypot(s.x-x,s.z-z)>2);
+    const heading=s.yaw;
+    for(let i=0;i<fps;i++)step(0,1);
+    assert.equal(s.yaw,heading);
+  }
 }
 const visitor={x,z:gate,y:0,pitch:0,yaw:.3,moveYaw:null};
 const {body:guest}=createWalker(makePlan(true));
-const startBearing=Valley.walkBearing(visitor,-.6,.8,.05,true);
+const startBearing=Valley.walkDirection(visitor,-.6,.8,.05,true);
 enterCourt(site,visitor,guest);
 assert.equal(guest.walkRemaining,visitor.walkRemaining);
-assert.equal(Valley.walkBearing(guest,-.6,.8,.05,true),startBearing);
+assert.deepEqual(Valley.walkDirection(guest,-.6,.8,.05,true),startBearing);
 leaveCourt(site,guest,visitor);
 assert.equal(visitor.walkRemaining,guest.walkRemaining);
-assert.equal(Valley.walkBearing(visitor,-.6,.8,.05,true),startBearing);
+assert.deepEqual(Valley.walkDirection(visitor,-.6,.8,.05,true),startBearing);
 console.log('Rear camera, held turns and continuous stick bearing through both sides of the gate passed.');
 
 import {companion} from '../public/games/petal-lane/house/kitten.mjs';

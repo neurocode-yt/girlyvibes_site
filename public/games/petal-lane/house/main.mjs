@@ -99,7 +99,7 @@ function stopLooking(){pan=tilt=lookSpeed=0;drag=null}
 const pressed=link?.input.keys??new Set();
 function release(){
   if(link?.state.inHouse)link.input.reset();
-  p.moveYaw=null;
+  p.moveYaw=null;p.tapTurn=p.walkRate=0;
   pressed.clear();horizontal=forward=0;stopLooking();pad=null;stick.firstElementChild.style.transform='';
 }
 let lastTile=-1;
@@ -162,7 +162,7 @@ const ui=journal(p,book,car,{
 },plan,root);
 function toggle(){
   if(car.active||ui.step)return;
-  eye=!eye;p.moveYaw=null;follow.reset();
+  eye=!eye;p.moveYaw=null;p.tapTurn=p.walkRate=0;follow.reset();
   $('eyes').setAttribute('aria-pressed',eye);
 }
 $('eyes').onclick=toggle;
@@ -182,6 +182,7 @@ addEventListener('keydown',e=>{
   if(life.blocked()||sample?.open||trial?.paused||link&&!link.state.inHouse)return;
   if(e.altKey||e.ctrlKey||e.metaKey||ui.step||car.active||!keys.includes(e.code))return;
   e.preventDefault();
+  if(!eye&&!e.repeat)Valley.turnKey(p,e.code);
   if(!e.repeat&&e.code==='KeyE')ui.interact();
   else if(!e.repeat&&e.code==='KeyM')ui.map();
   else if(!e.repeat&&e.code==='KeyH')$('talkHost').click();
@@ -275,11 +276,10 @@ function move(dt) {
   const up=motion?.forward??(forward+key('KeyW','ArrowUp')-key('KeyS','ArrowDown'));
   const stickHeld=motion?.stick??!!(horizontal||forward);
   if(p.moveYaw!=null)p.moveYaw+=p.yaw-previousYaw;
-  const bearing=eye?p.yaw:Valley.walkBearing(p,right,up,dt,stickHeld);
+  const direction=eye?Valley.direction(p.yaw,right,up):Valley.walkDirection(p,right,up,dt,stickHeld);
   const strength=Math.hypot(right,up);
   const speed=strength<.04?0:.92*(key('ShiftLeft','ShiftRight')?6.6:3.35)/Math.max(1,strength);
-  const dx=dt*speed*(Math.cos(bearing)*right-Math.sin(bearing)*up);
-  const dz=dt*speed*(-Math.sin(bearing)*right-Math.cos(bearing)*up);
+  const dx=dt*speed*direction.x,dz=dt*speed*direction.z;
   const x=p.x,z=p.z;
   const count=Math.ceil(Math.hypot(dx,dz)/.052);
   for(let i=0;i<count;i++)walker.travel(dx/count,dz/count,open);

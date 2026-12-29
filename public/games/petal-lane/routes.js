@@ -503,24 +503,33 @@ const Valley = (() => {
     if (z > 38) return 'Picnic Way';
     return z > -0.5 ? 'Petal Lane' : z > -21 ? 'Rose Garden' : 'Lily Market';
   }
-  // The garden and house share the same walking controls. Keep the input
-  // axes fixed for a held direction, otherwise following the turn with the
-  // camera would turn the next movement sample again and walk in circles.
-  function walkBearing(s, right, forward, dt, stick) {
-    const moving = Math.hypot(right, forward) >= 0.04;
-    if (!moving || (!stick && right === 0 && forward > 0)) {
+  // A quick tap can begin and end between two frames. Remember a short
+  // turn, never a queued walk that could push the player past a doorway.
+  function turnKey(s, code) {
+    if (code === 'KeyA' || code === 'ArrowLeft') s.tapTurn = 0.36;
+    if (code === 'KeyD' || code === 'ArrowRight') s.tapTurn = -0.36;
+  }
+  function direction(yaw, right, forward) {
+    const sin = Math.sin(yaw), cos = Math.cos(yaw);
+    return { x: right * cos - forward * sin, z: -right * sin - forward * cos };
+  }
+  function walkDirection(s, right, forward, dt, stick) {
+    const strength = Math.hypot(right, forward);
+    const steering = !stick && forward > 0 && right !== 0;
+    let angle;
+    if (strength < 0.04 || (!stick && forward > 0)) {
+      // Holding forward + left/right steers continuously. Releasing the
+      // turn keeps walking on the resulting heading.
       s.moveYaw = null;
-      s.walkRate = 0;
-      s.walkRemaining = 0;
-      return s.yaw;
+      angle = steering ? -right * 0.2 : s.tapTurn || 0;
+    } else {
+      // Anchor a held stick or a single direction in world space so that
+      // following the turn doesn't send her around in circles.
+      s.moveYaw ??= s.yaw;
+      const delta = s.moveYaw - Math.atan2(right, forward) - s.yaw;
+      angle = Math.atan2(Math.sin(delta), Math.cos(delta));
+      if (stick || forward < 0) s.tapTurn = 0;
     }
-    if (s.moveYaw == null) {
-      s.moveYaw = s.yaw;
-      s.walkRate = 0;
-    }
-    const target = s.moveYaw - Math.atan2(right, forward);
-    const delta = target - s.yaw;
-    const angle = Math.atan2(Math.sin(delta), Math.cos(delta));
     const limit = 4.2;
     const speed = Math.max(-limit, Math.min(limit, angle * 12));
     const change = 38 * dt;
@@ -535,7 +544,19 @@ const Valley = (() => {
       s.yaw += step;
       s.walkRemaining = angle - step;
     }
-    return s.moveYaw;
+    if (s.tapTurn) {
+      const turned = angle - s.walkRemaining;
+      const sign = Math.sign(s.tapTurn);
+      s.tapTurn = sign * Math.max(0, sign * (s.tapTurn - turned));
+    }
+    if (!stick && forward >= 0) {
+      // Plant the turning foot and accelerate along the new facing. Avoid
+      // sliding sideways at full walking speed while she is still turning.
+      const alignment = Math.max(0, Math.cos(s.walkRemaining));
+      const stride = forward ? 1 : 0.12 + 0.88 * alignment * alignment;
+      return direction(s.yaw, 0, strength * stride);
+    }
+    return direction(s.moveYaw ?? s.yaw, right, forward);
   }
-  return { bounds, centerZ, house, roads, townRoads, trail, secrets, reward, district, destinations, ponds, walkBearing };
+  return { bounds, centerZ, house, roads, townRoads, trail, secrets, reward, district, destinations, ponds, turnKey, direction, walkDirection };
 })();

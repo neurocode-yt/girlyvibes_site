@@ -16,11 +16,11 @@ export function parkBike(s) {
 export function enterCourt(site,s,p) {
   Object.assign(p,{x:s.x-site.x,y:-.96,z:s.z-site.z,yaw:s.yaw,
     pitch:-s.pitch,floor:0,flight:null,moveYaw:s.moveYaw??null,
-    walkRate:s.walkRate??0,walkRemaining:s.walkRemaining??0});
+    walkRate:s.walkRate??0,walkRemaining:s.walkRemaining??0,tapTurn:s.tapTurn??0});
 }
 export function leaveCourt(site,p,s) {
   Object.assign(s,{x:p.x+site.x,z:p.z+site.z,y:0,ground:0,vy:0,vx:0,vz:0,
-    moveYaw:p.moveYaw??null,walkRate:p.walkRate??0,walkRemaining:p.walkRemaining??0,
+    moveYaw:p.moveYaw??null,walkRate:p.walkRate??0,walkRemaining:p.walkRemaining??0,tapTurn:p.tapTurn??0,
     looking:false,pitch:-p.pitch,yaw:p.yaw,lastLook:s.time});
 }
 export function gardenBarriers(site,barrier) {

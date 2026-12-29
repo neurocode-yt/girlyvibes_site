@@ -313,7 +313,7 @@ export function journal(p,book,car,controls,plan,root=document) {
       }
       if(data.reading.length)button(tr('Saved ideas','أفكاري المحفوظة')+' · '+data.reading.length,()=>show('savedIdeas'));
       button(tr('Plan my visit','خطّطي لزيارتي'),()=>show('welcome'));
-      line('Move with WASD, arrows or the stick. The camera follows behind you. Drag or use Q and R to turn. E interacts. M opens the guide. C switches views. F levels the camera.','تحرّكي بالأسهم أو عصا التحكم. تبقى الكاميرا خلفكِ وأنتِ تتحرّكين. اسحبي أو استخدمي Q وR للالتفاف. اضغطي E للتفاعل وM للدليل وC لتغيير المنظور وF لإعادة الكاميرا إلى مستواها.');
+      line('Move with WASD, arrows or the stick. Tap left or right to turn a little. Hold forward and steer to follow a curve. The camera follows behind you. Drag or use Q and R to turn in place. E interacts. M opens the guide. C switches views. F levels the camera.','تحرّكي بالأسهم أو عصا التحكم. اضغطي يمينًا أو يسارًا ضغطة قصيرة للالتفات قليلًا. اضغطي باستمرار على سهم الأمام ووجّهي حركتكِ يمينًا أو يسارًا للسير في منحنى. تبقى الكاميرا خلفكِ. اسحبي أو استخدمي Q وR للالتفاف في مكانكِ. اضغطي E للتفاعل وM للدليل وC لتغيير المنظور وF لإعادة الكاميرا إلى مستواها.');
       explain(trail?('Heading to '+title(trail)):'The bag is upstairs on the left. Find the brass lift behind the right staircase.',
         trail?('الوجهة هي '+title(trail)):'الحقيبة في الأعلى على اليسار. المصعد النحاسي خلف السلم الأيمن.');
       const actions=grid();

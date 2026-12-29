@@ -151,7 +151,9 @@ Choose **Look closer** to stroke Coco. Tap the rabbit or crescent to change the 
 
 ### Walking camera checks
 
-Start on the garden path and walk through the arch in both directions. The camera keeps the same pitch, heading, field of view and distance across the gate. On Rose Bridge, hold left, then release and walk forward. The camera should stay centered behind the player throughout the turn. Holding a direction takes her along a straight path. Forward continues in the new direction. Try the same turn with the joystick.
+Start on the garden path and walk through the arch in both directions. The camera keeps the same pitch, heading, field of view and distance across the gate. At Rose Walk the game prepares the nursery during startup and keeps the number of lights stable while rooms change. The connected camera check draws both sides of the gate to catch a burst of new shader programs.
+
+Tap left or right for a small turn. Hold left or right on its own to turn a quarter circle and keep walking in that direction. Hold forward and steer left or right for a continuous curve. Release the turn key and keep walking straight. On Rose Bridge, repeat the turn with the joystick. The camera should stay centered behind the player throughout.
 
 Turn beside a stair lamp, then climb and descend. The view should ease closer before an obstruction, clear the rails and recover behind the player. In very tight spaces the character fades so the view stays clear. The lift turns toward the exit once the player is inside.
 
