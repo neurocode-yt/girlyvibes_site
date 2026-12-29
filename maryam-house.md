@@ -64,21 +64,21 @@ Pack a schoolbag, make a film with Maryam or climb to the observatory. Open the 
 
 ## Build checklist
 
-**114 of 138 checklist items verified in this preview** · [Play Maryam’s House](https://girlyvibesyt-git-house-reading-04760e-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/) · [ابدئي بالعربية](https://girlyvibesyt-git-house-reading-04760e-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?lang=ar) · [Walk from the garden](https://girlyvibesyt-git-house-reading-04760e-azeems-projects-717f63b4.vercel.app/games/petal-lane/?house=1&start=path) · [Source](https://github.com/neurocode-yt/girlyvibes_site/tree/house/reading-259ebf45/public/games/petal-lane/house/)
+**114 of 138 checklist items verified in this preview** · [Play Maryam’s House](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/) · [ابدئي بالعربية](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?lang=ar) · [Walk from the garden](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/?house=1&start=path) · [Source](https://github.com/neurocode-yt/girlyvibes_site/tree/codex/maryam-house/public/games/petal-lane/house/)
 
-This preview combines the [castle and café build](https://github.com/neurocode-yt/girlyvibes_site/commit/5a6c51f46ee606114113cde4ab259aa86de61efd) with the [activity drawer and paper theatre](https://github.com/neurocode-yt/girlyvibes_site/commit/23a40e77b9eec44316d84f60dd4dbb9a1bd513df) on `house/reading-259ebf45`. It includes E02 and E05. Use the [shared checklist](https://github.com/neurocode-yt/girlyvibes_site/blob/codex/maryam-house/maryam-house.md) for the count on `codex/maryam-house`. Production remains separate.
+Continue from `codex/maryam-house`. This preview combines the [castle and café](https://github.com/neurocode-yt/girlyvibes_site/commit/5a6c51f46ee606114113cde4ab259aa86de61efd) with the [activity drawer and paper theatre](https://github.com/neurocode-yt/girlyvibes_site/commit/23a40e77b9eec44316d84f60dd4dbb9a1bd513df), including E02 and E05. The latest changes add [My walk](#find-an-idea-and-walk-to-it) and [lighter ornaments](#lighter-effects-and-recovery). See [where to pick up](#where-to-pick-up) for the remaining work. Production remains separate.
 
 Tap the room name or press **M** for **Ideas here**. Choose **Find the card drawer** to search all 87 cards. For the theatre, search **A light in the sky** or **ضوء في السماء**. Follow the arrow, take a ticket at the box office, lower seat A03 and bring the screen into focus. See [the acceptance walk](#roomplan-23) for the longer route.
 
 ### Walk in from Petal Lane
 
-[Start on Rose Walk](https://girlyvibesyt-git-house-reading-04760e-azeems-projects-717f63b4.vercel.app/games/petal-lane/?house=1&start=path) · [Start in the Grand Rose Garden](https://girlyvibesyt-git-house-reading-04760e-azeems-projects-717f63b4.vercel.app/games/petal-lane/?house=1&start=garden) · [ابدئي من طريق الورد](https://girlyvibesyt-git-house-reading-04760e-azeems-projects-717f63b4.vercel.app/games/petal-lane/?house=1&start=path&lang=ar)
+[Start on Rose Walk](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/?house=1&start=path) · [Start in the Grand Rose Garden](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/?house=1&start=garden) · [ابدئي من طريق الورد](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/?house=1&start=path&lang=ar)
 
 Use `/games/petal-lane/?house=1&start=path` for the connected preview. Walk forward or ride the last stretch. The bicycle parks on the right before the rose arch. Keep walking through the doors. To leave, select **Walk back to the valley** on the house guide and walk out through the same arch. Press B or tap Ride outside to pick up the bike. To follow the longer path, enter the Grand Rose Garden, turn toward the western fork and follow the berry signs. The map also has a Maryam pin. No map selection is required for entry.
 
 ### Play at the gate
 
-From [the court](https://girlyvibesyt-git-house-reading-04760e-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court), open **G · Rose Walk** at the arch. Pull the latch and look through the heart. Turn the bronze bow or ring the bell. At the bike stand, lower the stand, open the saddle pouch and take the ribbon. Pick a lantern. Watch the upstairs curtains and then choose **See the ribbon**. You can untie it and choose the other side. In the connected valley, ride up to the gate, walk through and remount on the way out.
+From [the court](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court), open **G · Rose Walk** at the arch. Pull the latch and look through the heart. Turn the bronze bow or ring the bell. At the bike stand, lower the stand, open the saddle pouch and take the ribbon. Pick a lantern. Watch the upstairs curtains and then choose **See the ribbon**. You can untie it and choose the other side. In the connected valley, ride up to the gate, walk through and remount on the way out.
 
 **طريق الورد** · اسحبي المزلاج وانظري من ثقب القلب. أديري الفيونكة ورنّي الجرس. أنزلي حامل الدراجة وافتحي الحقيبة وخذي الشريط. اربطيه بأحد الفانوسين وراقبي ستارة الطابق العلوي. يمكنكِ فكّه واختيار الفانوس الآخر.
 
@@ -120,7 +120,9 @@ Choose **Look closer** to stroke Coco. Tap the rabbit or crescent to change the 
 
 ### Lighter effects and recovery
 
-Try [the lighter hall](https://girlyvibesyt-git-house-reading-04760e-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?detail=low) or switch **Lighter effects** on in the guide. The setting belongs to the active guest. It keeps the valve, stream, leaf boat, mirror and weather controls usable. Use the regular link to follow the saved preference on startup. If a load stalls, choose **Retry**. When graphics return, the room resumes. Reloading during a lift ride starts you on solid ground in the hall.
+The lighter setting uses simpler shapes for window bars, flowers, railings, columns and brass rings. You can switch back in the guide without leaving the room. Run `node scripts/check_maryam_chromium.mjs --detail` to compare the same cameras with both sets of shapes.
+
+Try [the lighter hall](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?detail=low) or switch **Lighter effects** on in the guide. The setting belongs to the active guest. It keeps the valve, stream, leaf boat, mirror and weather controls usable. Use the regular link to follow the saved preference on startup. If a load stalls, choose **Retry**. When graphics return, the room resumes. Reloading during a lift ride starts you on solid ground in the hall.
 
 **مؤثرات أخف** · افتحي الدليل وفعّلي «مؤثرات أخف». إذا تعذّر تحميل اللعبة، اختاري «حاولي مجددًا». إعادة تحميل الصفحة أثناء ركوب المصعد تعيدكِ إلى البهو.
 
@@ -128,7 +130,7 @@ Try [the lighter hall](https://girlyvibesyt-git-house-reading-04760e-azeems-proj
 
 From the rooftop, cross the Skybridge to the east tower. Walk down four flights to B. Walk through the center of the archive and out the rear arch. Turn right on the terrace and walk through the arch at the east end. Follow the lamp posts up the rose-colored ramp, turn back through the west arch, then cross the terrace to the middle door. The Grand Hall leads back to the fountain and Petal Lane. The ramp and arches also work in reverse.
 
-The connected preview at [the normal valley start](https://girlyvibesyt-git-house-reading-04760e-azeems-projects-717f63b4.vercel.app/games/petal-lane/?house=1) is the route for Q02. The short Rose Walk link above saves the trip across town.
+The connected preview at [the normal valley start](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/?house=1) is the route for Q02. The short Rose Walk link above saves the trip across town.
 
 ### Play the first route
 
@@ -233,6 +235,12 @@ From the hall, press **M** or tap the room name. **Ideas here** shows three sugg
 Choose **Find the card drawer** to reach the Story Library. Tap the brass pull under the book stand. Pick a card from the three that rise up, or use the matching buttons. Search in either language, filter by room, theme or length, and try **Bookmarks**. Search for **A light in the sky** to walk to the theatre. All 87 original activity cards work offline once the house has loaded.
 
 **بطاقات الأنشطة** · افتحي الدليل واختاري «أفكار هنا» لرؤية ثلاث بطاقات للغرفة. اذهبي إلى مكتبة القصص وافتحي الدرج تحت حامل الكتب. ابحثي بالعربية أو الإنجليزية، احفظي علامة أو اختاري «جرّبي» واتبعي السهم. لكل ضيفة علاماتها الخاصة.
+
+#### My walk
+
+Save two or more ideas. Open **Saved ideas** from the guide or the music box on Rose Bridge, then choose **View my walk**. Search by title, room or theme in either language. Each number stays with its place in your walk while you search. Tap a numbered entry on either album page or choose it in the list. Tap the brass map pin or **Try it** to start guiding. Opening the object advances your place. Stopping the arrow keeps your place.
+
+**جولتي** · احفظي فكرتين أو أكثر. افتحي «أفكاري المحفوظة» من الدليل أو من صندوق الموسيقى على جسر الورد، ثم اختاري «اعرضي جولتي». ابحثي باسم الفكرة أو الغرفة أو الموضوع بالعربية أو الإنجليزية. المسِي الفكرة في الألبوم أو القائمة، ثم اضغطي على دبوس الخريطة أو «جرّبي». عندما تفتحين النشاط ينتقل دوركِ إلى الفكرة التالية.
 
 ### Unfold a lesson on the book cart
 
@@ -359,7 +367,7 @@ The Chromium walks `--landings` and `--passage` cover both directions on all ten
 
 ### Try the weather
 
-[Snow at the court](https://girlyvibesyt-git-house-reading-04760e-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court&weather=snow) · [Rain in the house](https://girlyvibesyt-git-house-reading-04760e-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?weather=rain) · [الثلج في الساحة](https://girlyvibesyt-git-house-reading-04760e-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court&lang=ar&weather=snow)
+[Snow at the court](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court&weather=snow) · [Rain in the house](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?weather=rain) · [الثلج في الساحة](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court&lang=ar&weather=snow)
 
 Press **M** or tap the guide and cycle **Weather**. Watch the moving kitchen windows during rain. Walk beside the kitten in snow. Follow the covered ramp on the left, take the brass lift to the roof, then roll up the awning on the swing to brush off the snow. Choose **Valley sky** to follow the shared weather again. A house forecast lasts for the visit. It leaves the saved clock alone.
 
@@ -375,7 +383,7 @@ Press **M** and open **Sound and motion**. Set the ambience to soft, full or off
 
 ### See the castle from Rose Walk
 
-[Start in Fountain Court](https://girlyvibesyt-git-house-reading-04760e-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court). At the garden gate open **Rose Walk**, choose **See the castle**, then **Closer to the doors**. Tap the bow to light the heart. Turn it back at the gate or above the doors. The gate and crest remember the same setting for this guest. Walking through the front doors never depends on the bow.
+[Start in Fountain Court](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court). At the garden gate open **Rose Walk**, choose **See the castle**, then **Closer to the doors**. Tap the bow to light the heart. Turn it back at the gate or above the doors. The gate and crest remember the same setting for this guest. Walking through the front doors never depends on the bow.
 
 **من طريق الورد** · عند بوابة الحديقة اختاري «شاهدي القصر» ثم اقتربي من الأبواب. المسِي الفيونكة ليضيء القلب. يمكنكِ إعادتها إلى مكانها من عند البوابة أو من فوق الأبواب. لا تحتاجين إلى تشغيلها للدخول.
 
@@ -448,6 +456,8 @@ The walk checks each signed entrance in both directions with the kitten. `script
 
 ### Verified and still open
 
+- 29 Dec 2026 · [My walk](https://github.com/neurocode-yt/girlyvibes_site/commit/83b7d8dc77cedd05eca0ebb4abf6d59ec5d5f6cc) and [lighter geometry](https://github.com/neurocode-yt/girlyvibes_site/commit/d752942ff0d51bcd345ec15bc5c1de6cfcef8f87). All 52 house and four Petal Lane Node scripts passed. Chromium passed `--bookmarks`, `--reading`, `--passage`, `--access` (534 exits), `--first-visit`, `--detail`, `--stream` and `--recovery`. The connected `--reading` route returned from the theatre to Petal Lane. Run the walks with a local server on port 4173. The browser measurements below do not establish frame rates on phones.
+
 - 29 Dec 2026 · [Combined walk](https://github.com/neurocode-yt/girlyvibes_site/commit/d2f13cd6d1057818f296e2d65cee862ee52fb0a5) and [Story Library cart](https://github.com/neurocode-yt/girlyvibes_site/commit/44731ae53acac9736bb90bf69e95c599a489d09c). Both routes passed for all 30 destinations. The tray and kitten came too. The library test used the cart, all three models, incorrect choices, a saved unfinished task, guest changes and the arrow from a search result. The door and accessibility checks covered 534 ways out of the panels. These were browser runs.
 - [Director’s seat](https://github.com/neurocode-yt/girlyvibes_site/commit/6d823a6ffea55e0d03d202d2ef4d06558f092b15) and [One lost star](https://github.com/neurocode-yt/girlyvibes_site/commit/4d52e66edb8d65ab43ceab05db16b359bf0f6f44). Checked all 20 directed pairs at four frame rates and all 6,820 permitted orders of two to six stops. A third visit to a location now gets its own text. A browser walk bound a six-page story, went upstairs, opened its actual cover, read offline, restored a flower in Arabic, followed the ribbon and replaced the book. Checked both room resets. These additions leave E04 and R06b open.
 - Run `node scripts/verify_maryam_subjects.mjs`, `node scripts/verify_maryam_flights.mjs` and `node scripts/verify_maryam_storybook.mjs`. With the game on port 4173, use `node scripts/check_maryam_chromium.mjs --subjects`, then repeat with `--direct` and `--storybook`.
@@ -504,11 +514,11 @@ The walk checks each signed entrance in both directions with the kitten. `script
 
 ### Device and first-visit checks
 
-The [temporary phone check](https://girlyvibesyt-git-house-reading-04760e-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?check=phone) and [lighter run](https://girlyvibesyt-git-house-reading-04760e-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?check=phone&detail=low) use the same measurements as the saved visit below. A temporary visit starts with a fresh guest. House saves and the Petal Lane companion stay separate. Reloading clears the test. Tap **Stats** to pause, read the results and select the local report. [ابدئي اختبار الأداء](https://girlyvibesyt-git-house-reading-04760e-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?check=phone&lang=ar)
+The [temporary phone check](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?check=phone) and [lighter run](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?check=phone&detail=low) use the same measurements as the saved visit below. A temporary visit starts with a fresh guest. House saves and the Petal Lane companion stay separate. Reloading clears the test. Tap **Stats** to pause, read the results and select the local report. [ابدئي اختبار الأداء](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?check=phone&lang=ar)
 
-The [three-goal rehearsal](https://girlyvibesyt-git-house-reading-04760e-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?check=walk) lets a tester try all three goals in any order. Tap the counter to reopen them, mark a confusing location or undo a mark. The task marks stay on this screen until reload. For the independent observation below, give each goal separately in a fresh normal visit. [جرّبي المهمات الثلاث](https://girlyvibesyt-git-house-reading-04760e-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?check=walk&lang=ar)
+The [three-goal rehearsal](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?check=walk) lets a tester try all three goals in any order. Tap the counter to reopen them, mark a confusing location or undo a mark. The task marks stay on this screen until reload. For the independent observation below, give each goal separately in a fresh normal visit. [جرّبي المهمات الثلاث](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?check=walk&lang=ar)
 
-For P07, use the [standalone device check](https://girlyvibesyt-git-house-reading-04760e-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?measure=1) on actual Android and iOS devices. Use **Stats** or **الأداء** to pause and select a local report. No report is transmitted or saved automatically. Ordinary visits do not import the measurement code.
+For P07, use the [standalone device check](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?measure=1) on actual Android and iOS devices. Use **Stats** or **الأداء** to pause and select a local report. No report is transmitted or saved automatically. Ordinary visits do not import the measurement code.
 
 Record the preview commit, model, OS, browser, cold or warm load and graphics settings. Compare the same route on a fresh load with and without lighter effects. Walk through doors, open the salon mirror, visit the roof, turn the phone and return. Repeat during an extended session. Check pauses and any graphics loss or restoration alongside the minute samples. The first render time ends at submission, before display. The frame intervals include all passes and exclude time spent away or reading the report. Texture MiB estimates WebGL 2 storage from allocated dimensions and mip levels. Unmeasured images are counted separately. It does not measure total GPU memory.
 
@@ -634,6 +644,8 @@ With the local server running, use `node scripts/check_maryam_device.mjs` for a 
 | 29 Dec 2026 | `house/reading-259ebf45` · Bookmark follow-up | Connect the saved activity cards to the house guide and the illustrated Rose Bridge album. Leave the original album, hidden stair and mechanical controls available. | Check map positions, ordering, keyboard and touch, guest changes, language and object trails. |
 | 29 Dec 2026 | `house/reading-259ebf45` · [Rose Bridge bookmarks](https://github.com/neurocode-yt/girlyvibes_site/commit/62f2c3fc6e691826a7fb990d219ed284947f81ea) | Checked 87 map pins at 35 objects. In offline Chromium, reordered four bookmarks, turned the album, tapped the brass pin and walked to the invitation. Checked Arabic, reduced motion, cancellation, reload, separate guests and removal. The original key and album still worked. | 114/138. Bookmark walk verified. |
 | 29 Dec 2026 | `house/reading-259ebf45` · Preview follow-up | Continue the lighter effects comparison in `atelier.mjs` and `estate.mjs` against this combined build. Add a way to find a saved stop without turning through every page in the pocket guide and bridge album. | Compare fixed WebGL cameras and streamed floors, guest changes and graphics recovery. Exercise short and long bookmark lists with keyboard, touch and both languages. Keep P07 and the reserved rooms open. |
+| 29 Dec 2026 | `house/reading-259ebf45` · [Lighter ornaments](https://github.com/neurocode-yt/girlyvibes_site/commit/d752942ff0d51bcd345ec15bc5c1de6cfcef8f87) | With a fixed camera and only the shapes changed, submitted triangles fell from 987,353 to 663,307 in the hall, 768,517 to 527,291 in the vaults and 1,106,173 to 723,711 on the roof. All seven comparisons kept the same draw counts and restored the original pixels. Verified two guest settings, reload, eight visibility comparisons and WebGL recovery. | Lighter effects follow-up closed. P07 still needs real Android and iOS hardware. |
+| 29 Dec 2026 | `house/reading-259ebf45` · [My walk](https://github.com/neurocode-yt/girlyvibes_site/commit/83b7d8dc77cedd05eca0ebb4abf6d59ec5d5f6cc) | Searched in both languages, selected printed entries on both leaves in both reading directions, checked a blank row and browsed a full 87-card list at 320 px. Search and paging kept the saved order. Checked the original album, guest changes and hidden stairs. | 114/138. Continue on `codex/maryam-house`. E04 needs activities in rooms 17 and 18. Preserve the welcome and gallery reservation. |
 
 ### A · Prove the walk
 
