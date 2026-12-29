@@ -4,7 +4,8 @@ import {timeGroup,lengths,featured,bookmarks,collection,newDrawer,videoLink,matc
 import {makePlan,createWalker,lift,rise,spots} from '../public/games/petal-lane/house/layout.mjs';
 import {byRoom} from '../public/games/petal-lane/house/floorplan.mjs';
 import {directions} from '../public/games/petal-lane/house/directions.mjs';
-import {near,key,memories} from '../public/games/petal-lane/house/journey.mjs';
+import {near,key,memories,elevator} from '../public/games/petal-lane/house/journey.mjs';
+import {waypoint} from '../public/games/petal-lane/house/outings-plan.mjs';
 import {petalMask} from '../public/games/petal-lane/house/petals.mjs';
 
 import {openProgram,startPlay,advancePlay,chooseLight} from '../public/games/petal-lane/house/playbill.mjs';
@@ -76,17 +77,28 @@ assert.equal(petalMask(book.data),mask);
 const targets=new Set(collection.map(c=>c.target)),failed=[];
 for(const linked of [false,true]){
   const plan=makePlan(linked),guide=directions(plan),{body:p,travel}=createWalker(plan);
-  for(const id of targets){
+  const [seatX,seatZ]=waypoint('theatre');
+  for(const id of targets)for(const fromSeat of [false,true]){
     const [floor]=spots[id];
-    // Begin on the reading-room side for G, or at the actual lift landing.
-    Object.assign(p,{x:floor?lift.x:-15.9,z:floor?lift.stop:-13.5,floor,y:floor*rise,flight:null,withKitten:true});
-    for(let n=0;n<1900&&near(p)!==id;n++){
+    // The same action can start in the library or at A03. Exercise the
+    // complete walk out of the auditorium, including boarding the lift.
+    const start=fromSeat?{x:seatX,z:seatZ,floor:-1,y:-rise}:
+      {x:floor?lift.x:-15.9,z:floor?lift.stop:-13.5,floor,y:floor*rise};
+    Object.assign(p,start,{flight:null,withKitten:true});
+    const car=elevator(p,{cab:{position:{y:0}},gates:[]});
+    for(let n=0;n<(fromSeat?2500:1900)&&near(p)!==id;n++){
+      if(near(p)==='lift'&&floor!==p.floor){
+        assert(car.go(floor));
+        for(let t=0;t<300&&car.active;t++)car.tick(.05);
+        assert(!car.active&&p.floor===floor);
+        continue;
+      }
       const [x,z]=guide(p,id),d=Math.hypot(x-p.x,z-p.z);
       if(d<.001)break;
       travel(.05*(x-p.x)/d,.05*(z-p.z)/d);
     }
-    if(near(p)!==id)failed.push([id,linked,p.x,p.z]);
+    if(near(p)!==id)failed.push({id,linked,fromSeat,x:p.x,z:p.z});
   }
 }
 assert.deepEqual(failed,[]);
-console.log(activities.length+' original cards, '+rooms.size+' rooms, '+targets.size*2+' object approaches, guest bookmarks, searches and reset passed.');
+console.log(activities.length+' original cards, '+rooms.size+' rooms, '+targets.size*4+' approaches including A03, guest bookmarks, searches and reset passed.');
