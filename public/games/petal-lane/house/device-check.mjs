@@ -32,6 +32,9 @@ export function measure(renderer,release,isolated){
   panel.setAttribute('aria-labelledby',heading.id);
   const summary=create(body,'p','device-summary');
   const grid=create(body,'dl');grid.className='test-readings';
+  const history=create(body,'details','device-history');
+  const historyLabel=create(history,'summary');
+  const samples=create(history,'ol');
   const detail=create(body,'p','device-detail');
   const changedNote=create(body,'p');changedNote.className='note';
   const data=create(body,'textarea','device-text');
@@ -39,9 +42,22 @@ export function measure(renderer,release,isolated){
   data.style.cssText='width:100%;user-select:text;-webkit-user-select:text;resize:none';
   const buttons=create(body,'div','device-actions');
   buttons.className='grid';
-  const select=create(buttons,'button','device-select'),resume=create(buttons,'button','device-resume');
+  const select=create(buttons,'button','device-select'),download=create(buttons,'button','device-download');
+  const resume=create(body,'button','device-resume');
   resume.className='primary';
   select.onclick=()=>{data.focus();data.select()};
+  download.onclick=()=>{
+    // Export exactly the snapshot shown in the dialog. The text area remains
+    // available in browsers without support for local file downloads.
+    const url=URL.createObjectURL(new Blob([data.value],{type:'application/json'}));
+    const link=create(body,'a');
+    link.href=url;
+    link.download='maryam-'+(initial.light?'light':'standard')+'-'+number+'min.json';
+    try{link.click()}finally{
+      link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }
+  };
   resume.onclick=()=>panel.close();
   panel.onkeydown=event=>event.stopPropagation();
   panel.onclose=()=>{pause();canvas.focus()};
@@ -77,6 +93,15 @@ export function measure(renderer,release,isolated){
     row('Losses / restores','الانقطاعات / الاستعادة',losses+' / '+restores);
     row('Drawing buffer','دقة الرسم',canvas.width+' × '+canvas.height);
     row('Lighter effects','مؤثرات أخف',settings.light?label('On','مفعّلة'):label('Off','متوقفة'));
+    history.hidden=!minutes.length;
+    historyLabel.textContent=label('Recent minutes · frame rate, p95 and texture size',
+      'الدقائق الأخيرة · معدل الإطارات والمئين ٩٥ وحجم الخامات');
+    samples.replaceChildren();
+    for(const m of minutes){
+      const item=create(samples,'li');item.value=m.minute;item.dir='ltr';
+      const size=m.storage?.estimatedMiB??'—';
+      item.textContent=m.fps+' fps · '+(m.p95Ms===60000?'≥60000':m.p95Ms)+' ms · '+size+' MiB';
+    }
     detail.textContent=label('The estimate covers measured textures only. Note the phone model and browser with this report. Nothing is sent.',
       'يقتصر التقدير على الخامات التي تم قياسها. سجّلي طراز الهاتف والمتصفح مع التقرير. لن يُرسَل أي شيء.');
     changedNote.hidden=!changed;
@@ -86,6 +111,7 @@ export function measure(renderer,release,isolated){
       initialSettings:initial,lastSettings:settings,settingsChanged:changed,completedMinutes:number,
       recentMinutes:minutes,percentileCapMs:60000},null,2);
     select.textContent=label('Select report','حدّدي التقرير');
+    download.textContent=label('Save report','احفظي التقرير');
     resume.textContent=label('Resume','متابعة');
     panel.showModal();panel.scrollTop=0;close.focus({preventScroll:true});
   };

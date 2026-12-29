@@ -1,7 +1,7 @@
 // Serve public/ at localhost:4173. Keep native RAF, WebGL and the house
 // lifecycle intact. This is a smoke test, never a physical-device result.
 import {chromium} from 'playwright';
-import {mkdir} from 'node:fs/promises';
+import {mkdir,readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const out=process.env.HOUSE_PICTURES||'test-results/maryam';
 await mkdir(out,{recursive:true});
@@ -29,6 +29,11 @@ try{
     assert(await field.evaluate(el=>el.closest('dialog').scrollWidth<=el.closest('dialog').clientWidth+1));
     await page.locator('#device-select').tap();
     assert(await field.evaluate(el=>el.selectionEnd-el.selectionStart===el.value.length));
+    const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#device-download').tap()]);
+    assert.match(download.suggestedFilename(),/^maryam-light-\d+min\.json$/);
+    assert.deepEqual(JSON.parse(await readFile(await download.path(),'utf8')),result);
+    assert.equal(await page.locator('#device-history li').count(),result.recentMinutes.length);
+    assert.equal(await page.locator('#device-history').isVisible(),result.completedMinutes>0);
     await page.screenshot({path:out+'/'+name+'.jpg',quality:80});
     await page.locator('#device-resume').tap();
     // HTMLDialogElement queues the close event. A completed tap can precede
@@ -44,6 +49,15 @@ try{
   assert(start.firstRenderSubmittedMs>0&&start.session.frames>1&&start.session.p95Ms>0);
   assert(start.session.peakCalls>0&&start.session.peakTriangles>0&&start.memory.textures>0);
   assert(start.memory.storage.texturesMeasured>0&&start.memory.storage.estimatedMiB>0);
+  if(process.argv.includes('--minutes')){
+    // Keep the browser clock and WebGL loop intact for the history check.
+    await page.waitForTimeout(125000);
+    const ongoing=await read('minute-samples');
+    assert(ongoing.completedMinutes>=2);
+    assert(ongoing.recentMinutes.every(m=>m.activeSeconds>=60&&m.frames>0));
+    assert.deepEqual(ongoing.recentMinutes.map(m=>m.minute),
+      Array.from({length:ongoing.completedMinutes},(_,i)=>i+1));
+  }
   await page.locator('#lang').tap();await page.setViewportSize({width:812,height:375});
   await page.getByRole('button',{name:'Stats',exact:true}).waitFor();
   await page.evaluate(()=>{
@@ -62,5 +76,5 @@ try{
   requests.length=0;await enter('');
   assert.equal(await page.locator('#device-readout').count(),0);
   assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);
-  console.log('Normal startup, native frame metrics, orientation, Arabic and graphics restoration passed.');
+  console.log('Normal startup, native frame metrics, report downloads, orientation, Arabic and graphics restoration passed.');
 }finally{await browser.close()}
