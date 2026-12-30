@@ -108,6 +108,11 @@ export function Footer() {
                 <a href="/#faq">{t("nav.faq")}</a>
               </li>
               <li>
+                <Link to="/guides" className="font-semibold underline-offset-4 hover:underline">
+                  {lang === "ar" ? "أدلّة فيديوهات جيرلي فايبس" : "Arabic video guides"}
+                </Link>
+              </li>
+              <li>
                 <Link
                   to="/products"
                   activeOptions={{ exact: true, includeSearch: false }}

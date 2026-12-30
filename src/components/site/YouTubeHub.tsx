@@ -1,5 +1,6 @@
 import { type ComponentProps, useMemo, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
+import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useI18n } from "@/lib/i18n";
 import { Section } from "./Decor";
@@ -167,6 +168,26 @@ export function YouTubeHub() {
           {t("youtube.title")}
         </h2>
         <p className="mt-3 text-[color:var(--mauve)]/70">{t("youtube.lead")}</p>
+        <div className="mx-auto mt-5 max-w-xl">
+          <Link to="/guides" className="satin-button rose">
+            {isAr ? "اقرئي أدلّة الفيديوهات بالعربي" : "Read the video guides in Arabic"}
+          </Link>
+          <p
+            className="mt-3 flex flex-wrap items-center justify-center gap-x-4 text-sm font-bold underline underline-offset-4"
+            dir="rtl"
+            lang="ar"
+          >
+            <Link to="/guides/$slug" params={{ slug: "school-bag" }}>
+              تجهيز حقيبة المدرسة
+            </Link>
+            <Link to="/guides/$slug" params={{ slug: "study-methods" }}>
+              طرق المذاكرة
+            </Link>
+            <Link to="/guides/$slug" params={{ slug: "holiday-ideas" }}>
+              أفكار للإجازة
+            </Link>
+          </p>
+        </div>
 
         {channel && (
           <div className="mt-6 inline-flex max-w-full flex-wrap items-center justify-center gap-3 rounded-3xl border border-[color:var(--border)] bg-[color:var(--card)] p-3 shadow-sm sm:rounded-full sm:px-5">

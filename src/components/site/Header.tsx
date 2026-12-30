@@ -60,7 +60,7 @@ function NavigationLinks({
       document.removeEventListener("keydown", close);
     };
   }, []);
-  const extra = sectionLinks.map((item) => (
+  const sections = sectionLinks.map((item) => (
     <a
       key={item.id}
       href={home + "#" + item.id}
@@ -88,6 +88,20 @@ function NavigationLinks({
               : t(item.label)}
     </a>
   ));
+  const extra = (
+    <>
+      <Link
+        to="/guides"
+        onClick={(event) => {
+          if (drop.current) drop.current.open = false;
+          onNavigate?.(event);
+        }}
+      >
+        {ar ? "أدلّة الفيديوهات" : "Arabic video guides"}
+      </Link>
+      {sections}
+    </>
+  );
   return (
     <>
       <a href={home + "#features"} onClick={onNavigate}>
