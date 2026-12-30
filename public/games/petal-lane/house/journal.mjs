@@ -586,7 +586,26 @@ export function journal(p,book,car,controls,plan,root=document) {
     }
   }};
   function label(id,s){if($(id).textContent!==s)$(id).textContent=s}
-  const route=$('route'),arrow=$('arrow');
+  // Older Petal Lane tabs can provide just a div with a text arrow. Upgrade
+  // that shell once, before a guide can run inside the walking frame.
+  function mountRoute(){
+    const old=$('route');
+    if(old?.matches('button')&&['arrow','routeFloor','target','nextStep','waypoint','routeAction'].every(id=>$(id)))return old;
+    const button=document.createElement('button');
+    button.id='route';button.type='button';button.hidden=true;
+    button.innerHTML=`
+      <span id="routeBadge" aria-hidden="true"><svg viewBox="0 0 32 32"><path id="arrow"/></svg></span>
+      <span id="routeCopy">
+        <span id="routeMeta"><span id="routeFloor"></span><span id="target"></span></span>
+        <span id="nextStep" aria-live="polite" aria-atomic="true"></span>
+        <span id="waypoint"></span>
+      </span>
+      <span id="routeAction"></span>`;
+    if(old)old.replaceWith(button);
+    else $('stick').before(button);
+    return button;
+  }
+  const route=mountRoute(),arrow=$('arrow');
   const symbols={
     face:'M16 27V5M6 15 16 5l10 10',
     back:'M25 26V13a9 9 0 0 0-18 0v9M2 17l5 6 6-6',

@@ -8,6 +8,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 const first=process.argv.includes('--rainFP'),rain=first||process.argv.includes('--rain');
+const invitation=process.argv.includes('--invitation');
 const out=process.env.HOUSE_PICTURES||'test-results/maryam';
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
@@ -22,6 +23,14 @@ try{
   }});
   // Keep this test offline. Suppress intermediate paints on software WebGL.
   await page.route(/^https:/,r=>r.abort());
+  // Older tabs can reuse the first version of the hall's HTML while loading
+  // the latest JS. The original arrow had no instructions or actions.
+  if(invitation)await page.route(/\/house\/index\.html(?:\?.*)?$/,async route=>{
+    const response=await route.fetch();
+    const body=(await response.text()).replace(/<\/header>[\s\S]*?<div id="stick"/,
+      '</header><div id="route" hidden><span id="arrow">↑</span><span id="target"></span></div><div id="stick"');
+    await route.fulfill({response,body});
+  });
   const patch=async(pattern,change)=>page.route(pattern,async route=>{
     // The local server may briefly fill its accept queue when all the
     // valley scripts start together. Retry only that connection failure.
@@ -37,7 +46,7 @@ try{
     const body=change(src);
     await route.fulfill({contentType:'text/javascript',body});
   });
-  await patch('**/petal-lane/main.js',src=>src
+  await patch(/\/petal-lane\/main\.js(?:\?.*)?$/,src=>src
     .replaceAll('requestAnimationFrame(frame);','')
     .replace('function frame(now) {',`
       window.valleyTest={
@@ -73,11 +82,11 @@ try{
     .replace('dive.render(s);','if(window.paint)dive.render(s);'));
   if(rain)await patch('**/petal-lane/sky.js',src=>src.replace('particles.visible = cover',
     'window.rainCount=particles.geometry.instanceCount;particles.visible = cover'));
-  await patch('**/house/main.mjs',src=>src
+  await patch(/\/house\/main\.mjs(?:\?.*)?$/,src=>src
     .replace('friend.tick(!ui.step','friend.tick(window.holdPet?0:!ui.step')
     .replace('home.rooms.salon.reflect({','if(window.paint)home.rooms.salon.reflect({')
     .replace('spots.garden=[0,0,35.9];','window.hallTest={p,avatar,sky,ui,book,home,car,cat,camera,renderer,audio,get friend(){return friend}};spots.garden=[0,0,35.9];'));
-  await patch('**/house/visit.mjs',src=>src
+  await patch(/\/house\/visit\.mjs(?:\?.*)?$/,src=>src
     .replace('renderer.render(scene,camera);','if(window.paint)renderer.render(scene,camera);'));
   await page.addInitScript(rain=>{
     if(window.top!==window)return;
@@ -257,6 +266,26 @@ try{
     const angle=await page.evaluate(()=>valleyTest.state.yaw);
     assert(first?angle===heading:Math.sin(angle-heading)>.99,'Outside walk '+[heading,angle]);
     console.log(first?'First-person look and gate crossing passed.':'Swipe, Rose Bridge turn and rear walking camera passed.');
+  }else if(invitation){
+    await walk([0,13.5],[-3.69,13.5],[-3.69,12]);
+    await host.locator('#use').tap();await tick();
+    await host.getByRole('button',{name:'Show me around',exact:true}).tap();await tick(2);
+    const route=host.locator('#route');
+    assert.match(await route.innerText(),/Turn left/);
+    assert.match(await route.innerText(),/stairs to Rose Bridge/);
+    await shot('invitation');
+    await route.tap();await tick(25);
+    const position=()=>page.evaluate(()=>[hallTest.p.x,hallTest.p.z,hallTest.p.floor]);
+    await page.keyboard.down('ArrowUp');await tick(16);await page.keyboard.up('ArrowUp');await tick(2);
+    const [x,z]=await position();
+    assert(x< -6&&z>11.75,'Could not leave the desk '+[x,z]);
+    await route.tap();await tick(25);
+    await page.keyboard.down('w');await tick(107);await page.keyboard.up('w');await tick(2);
+    assert.equal((await position())[2],1,'Could not walk from the desk to Rose Bridge');
+    await shot('invitationBridge');
+    await walk([-6.25,-4.31],[-6.25,12],[0,12],[0,37.14]);
+    assert(await page.evaluate(()=>!valleyTest.state.inHouse));
+    console.log('Legacy controls, invitation, turn away from the desk, walk upstairs and exit passed.');
   }else if(process.argv.includes('--guidance')){
     const select=async name=>{
       await page.keyboard.press('m');await tick();
@@ -364,5 +393,5 @@ try{
   const player=await page.evaluate(()=>JSON.parse(localStorage.getItem('petal-lane.street.v1')));
   assert.equal(player.style.hat,'flowers');assert([1,3,5].every(id=>player.coins.includes(id)));
   await shot('backOutside');assert.deepEqual(errors,[]);
-  if(!rain&&!process.argv.includes('--reading')&&!process.argv.includes('--camera')&&!process.argv.includes('--guidance'))console.log('Petal Lane gate, connected avatar and sky, Winter Garden, boba delivery, salon visit, garden return and existing coin IDs passed.');
+  if(!rain&&!invitation&&!process.argv.includes('--reading')&&!process.argv.includes('--camera')&&!process.argv.includes('--guidance'))console.log('Petal Lane gate, connected avatar and sky, Winter Garden, boba delivery, salon visit, garden return and existing coin IDs passed.');
 }finally{await browser.close()}
