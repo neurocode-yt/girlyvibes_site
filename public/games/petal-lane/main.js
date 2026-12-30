@@ -91,13 +91,16 @@ async function startGame() {
     ui.collected(id >= Town.coins.length, rewards);
   }
   let contextLost = false;
+  let clearInput;
   canvas.addEventListener('webglcontextlost', (event) => {
     event.preventDefault();
     contextLost = true;
+    clearInput?.();
     canvas.style.visibility = 'hidden';
     loading.hidden = false;
   });
   canvas.addEventListener('webglcontextrestored', () => {
+    clearInput?.();
     renderer.shadowMap.needsUpdate = true;
     needsRender = true;
     contextLost = false;
@@ -163,9 +166,8 @@ async function startGame() {
       }
     }
   }
-  await renderer.compileAsync(scene, camera.view);
-  renderer.render(scene, camera.view);
   const ui = createUI(canvas, camera.view, renderer);
+  clearInput=ui.input.reset;
   // A separate lookout above the lane keeps the time slider useful even
   // inside a cave. Never teleport the player or overwrite their chase camera.
   const lookout = new THREE.PerspectiveCamera(50, 1, .1, 190);
@@ -196,12 +198,18 @@ async function startGame() {
   let directDrive = direct;
   const driveRoad = createOpenRoad(renderer, canvas, ui.input, sky.uniforms.clouds.value);
   const updateCat = createCompanion(scene, exterior, camera.view, canvas, ui.input);
+  // Include the kitten, basket and selected clothes in the first valley pass.
+  // Otherwise the first map return can compile them during a live walk.
+  updateCat(0);
+  await renderer.compileAsync(scene, camera.view);
+  renderer.render(scene, camera.view);
   if (Valley.house) {
-    const {connectGarden}=await import('./house/visit.mjs?guide=2');
+    const {connectGarden}=await import('./house/visit.mjs?rev=3');
     visit=await connectGarden({scene,renderer,ui,sky,character,updateCat,updateDetail,street,meadow});
     if(params.get('start')==='garden') Town.travel('garden');
     if(params.get('start')==='path') Town.travel('house');
   }
+  last=performance.now();
   // Limit fill cost on slower devices. Use long samples and separate thresholds
   // so one long frame or a single camera turn can't cause repeated resizes.
   function adjustResolution(dt) {
@@ -271,7 +279,7 @@ async function startGame() {
       }
       const hasKitten = updateCat(dt);
       pose(dt, hasKitten, wasDriving);
-      visit?.outside();
+      visit?.outside(camera.view.position);
       ui.updatePlace();
     }
     if (ui.boutique.dialog.open) ui.boutique.render(dt);

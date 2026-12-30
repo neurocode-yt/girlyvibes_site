@@ -35,7 +35,7 @@ try{
       };
       function frame(now) {`)
     .replace('dive.render(s);','if(window.paint)dive.render(s);'));
-  await patch('**/petal-lane/open-road.js',src=>src.replace('renderer.render(world,cam);','if(window.paint)renderer.render(world,cam);'));
+  await patch(/\/petal-lane\/open-road\.js(?:\?.*)?$/,src=>src.replace('renderer.render(world,cam);','if(window.paint)renderer.render(world,cam);'));
   await page.addInitScript(()=>{
     if(sessionStorage.valleyFixture)return;
     sessionStorage.valleyFixture='1';

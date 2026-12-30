@@ -39,7 +39,9 @@ export function routeField(plan,f,x,z,preview=3){
     for(const step of steps){
       const next=at+step;
       if(d[next]!==0||!allowed(at,step))continue;
-      if(f===0&&pz(at)>16&&Math.abs(ground(px(at),pz(at))-ground(px(next),pz(next)))>.16)continue;
+      // A 40 cm grid step on the front stairs rises exactly 16 cm.
+      // Rounding must not turn a tread into a wall and send walkers west.
+      if(f===0&&pz(at)>16&&Math.abs(ground(px(at),pz(at))-ground(px(next),pz(next)))>.160001)continue;
       d[next]=d[at]+1;queue.push(next);
     }
   }

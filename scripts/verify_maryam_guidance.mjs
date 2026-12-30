@@ -42,6 +42,11 @@ for(const side of [-1,1]){
   place(0,side*6.25,7.6);check('dream');
 }
 const [,deskX,deskZ]=spots.desk;
+for(const z of [12,15,17,18.57,19.5,20,21,23,32,36]){
+  place(0,0,z);
+  const aim=guide(p,'garden',near(p),en).point;
+  assert(aim[1]>z&&Math.abs(aim[0])<.01,'Garden exit detoured at '+z+' toward '+aim);
+}
 for(const offset of [-1.6,0,1.6,2.6])for(const depth of [1.035,1.12,1.5]){
   place(0,deskX+offset,deskZ+depth);
   const cue=guide(p,'school',near(p),en);

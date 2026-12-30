@@ -51,7 +51,7 @@ import {roseStrip,rosePanel} from './petal-panel.mjs';
 import {petalMask} from './petals.mjs';
 import {nearestPot} from './lantern-show.mjs';
 import {roofPanel,roofPages} from './roof-panel.mjs';
-import {houseGuide} from './guidance.mjs?guide=2';
+import {houseGuide} from './guidance.mjs?rev=3';
 import {levels,spots} from './layout.mjs';
 import {schoolRound,supplies,near} from './journey.mjs';
 export function journal(p,book,car,controls,plan,root=document) {

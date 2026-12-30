@@ -86,6 +86,8 @@ export function atelier(scene) {
     for(const {instances,type,material,parent} of batches.values()) {
       const build=()=>{
         const m=new T.InstancedMesh(geo[type],finishes[material],instances.length);
+        // Only the parent room or hinge moves. The instance transforms are baked.
+        m.matrixAutoUpdate=false;
         instances.forEach(([matrix,c],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,temp.set(c))});
         // Use the original bounds for both settings, including batches
         // first requested while a guest is already using lighter effects.

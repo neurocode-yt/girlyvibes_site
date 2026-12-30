@@ -1,5 +1,5 @@
 import {nightView} from './lantern-show.mjs';
-import {startHouse} from './main.mjs?guide=2';
+import {startHouse} from './main.mjs?rev=3';
 import {gateState,parkBike,enterCourt,leaveCourt} from './approach.mjs';
 import {roseWalk} from './rose-walk.mjs';
 
@@ -44,6 +44,29 @@ function reserveLamps(stage){
   };
 }
 
+// From the front walk the shut doors and the two lower storeys form a
+// solid wall. Skip indoor draws completely behind that wall, while keeping
+// the furnished suite window, roof, lights and every moving outdoor prop.
+function frontWall(stage,site){
+  const behind=[],box=new THREE.Box3();
+  stage.updateMatrixWorld(true);
+  stage.traverse(o=>{
+    if(!o.isMesh||!o.frustumCulled||o.layers.mask!==1)return;
+    const source=o.isInstancedMesh?o:o.geometry;
+    if(!source.boundingBox)source.computeBoundingBox();
+    box.copy(source.boundingBox).applyMatrix4(o.matrixWorld);
+    if(box.max.z<site.z+16.4&&box.min.x>site.x-23.7&&box.max.x<site.x+23.7&&
+       box.max.y<site.y+9.45)behind.push(o);
+  });
+  let closed=false;
+  return eye=>{
+    const hide=!!eye&&eye.z>site.z+29&&Math.abs(eye.x-site.x)<20&&eye.y>=site.y&&eye.y<site.y+8;
+    if(hide===closed)return;
+    closed=hide;
+    for(const o of behind)o.layers.mask=closed?0:1;
+  };
+}
+
 export async function connectGarden({scene,renderer,ui,sky,character,updateCat,updateDetail,street,meadow}){
   const site=Valley.house,s=Town.state,root=await mountControls();
   const stage=new THREE.Group();
@@ -79,6 +102,27 @@ export async function connectGarden({scene,renderer,ui,sky,character,updateCat,u
   }
   const game=startHouse({root,stage,renderer,animate,render,state:s,input:ui.input});
   const syncLamps=reserveLamps(stage);
+  // Instancing furniture does not upload its maps or link the shader variants
+  // that first appear when the doors open. Use the real scene and lamp count,
+  // but shade just one pixel under the loading screen, without moving anyone.
+  function prepareEntrance(){
+    const lens=new THREE.PerspectiveCamera(75,2,.05,76);
+    lens.position.copy(stage.position).add(new THREE.Vector3(0,2.1,26));
+    const day=1-sky.uniforms.night.value;
+    game.outside(s.time,day,23);
+    syncLamps();
+    const scissor=renderer.getScissor(new THREE.Vector4()),test=renderer.getScissorTest();
+    try{
+      renderer.setScissor(0,0,1,1);renderer.setScissorTest(true);
+      renderer.render(scene,lens);
+    }finally{
+      renderer.setScissor(scissor);renderer.setScissorTest(test);
+      game.outside(s.time,day);
+      syncLamps();
+    }
+  }
+  prepareEntrance();
+  const cull=frontWall(stage,site);
   // Both renderers sample the same arm near the arch. Blend by position,
   // so stopping or reversing halfway through the gate doesn't restart a pan.
   const guest={};
@@ -101,15 +145,20 @@ export async function connectGarden({scene,renderer,ui,sky,character,updateCat,u
     view.updateProjectionMatrix();
     s.cameraVisibility=lerp(1,pose.visibility??0,weight);
   }
-  function outside(){
+  let distant=false;
+  function outside(outsideEye){
     const distance=Math.hypot(s.x-site.x,s.z-site.gate);
     stage.visible=distance<137;
     garden.visible=distance<208;
     if(s.riding)bike.visible=false;
     if(stage.visible){
-      game.outside(s.time,1-sky.uniforms.night.value);
+      // Reuse the house's lighter ornament shapes in distant views. Restore
+      // full shapes before the arch and leave the guest's preferences alone.
+      distant=distance>(distant?9:14);
+      game.outside(s.time,1-sky.uniforms.night.value,38,distant);
       syncLamps();
     }
+    cull(stage.visible&&outsideEye);
   }
   function approach(){
     const event=gateState(site,s);
@@ -117,6 +166,7 @@ export async function connectGarden({scene,renderer,ui,sky,character,updateCat,u
       parkBike(s);bike.visible=true;ui.bikeIcon();
     }
     if(event!=='enter')return;
+    cull(null);
     enterCourt(site,s,game.p);
     s.inHouse=true;
     s.looking=false;s.moveYaw=null;

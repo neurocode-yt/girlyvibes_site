@@ -33,7 +33,11 @@ export async function checkComfort({page,tick,shot,walk,use,click,close,size,rea
   assert((await levels())[2]>closed+500);await click('Close window');await tick(14);
   assert.equal((await levels())[2],closed);await close();
   await walk([19,0],[19,13.5],[0,13.5],[0,16.6]);await tick(8);
-  assert((await levels())[2]>closed+800);await walk([0,10]);await tick(10);
+  const doorway=(await levels())[2];assert(doorway>closed+800);
+  // Seven metres into the hall the trailing camera still holds the doors.
+  await walk([0,10]);await tick(10);
+  const fading=(await levels())[2];assert(fading>closed&&fading<doorway);
+  await walk([0,8]);await tick(10);
   assert.equal((await levels())[2],closed);
   await settings();await click('Ambience · Full');
   assert.equal((await levels())[1],0);await click('Try a hint');

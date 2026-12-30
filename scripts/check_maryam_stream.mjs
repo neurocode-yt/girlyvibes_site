@@ -75,8 +75,8 @@ export async function checkStream({page,tick,shot,walk,ready,use,click,close}){
   await look(-.38,.53);await compare('east trim');
   await look(0,.04);await compare('ground');
   await look(0,.79);await compare('uppers');
-  await walk([0,24.1]);await look(0,.12);await compare('before');
-  await walk([0,23.5]);const ahead=await sample();
+  await walk([0,26.7]);await look(0,.12);await compare('before');
+  await walk([0,26]);const ahead=await sample();
   assert(!ahead.door&&ahead.visible[1]&&ahead.ready);
   await walk([0,20.7]);await tick(10);const entry=await sample();
   assert(entry.door&&entry.ready);await compare('open');await shot('door');

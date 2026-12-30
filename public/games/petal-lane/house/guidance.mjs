@@ -1,4 +1,4 @@
-import {directions} from './directions.mjs?guide=2';
+import {directions} from './directions.mjs?rev=3';
 import {levels,spots} from './layout.mjs';
 import {byRoom,roomAt} from './floorplan.mjs';
 

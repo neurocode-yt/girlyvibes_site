@@ -22,12 +22,12 @@ import {tileAt} from './roof-plan.mjs';
 import {roofPages} from './roof-panel.mjs';
 import {roofCamera} from './roof-view.mjs';
 import {makePlan,createWalker,clamp,spots,rise} from './layout.mjs';
-import {estate} from './estate.mjs';
+import {estate} from './estate.mjs?rev=3';
 import {memories,readSave,near,elevator} from './journey.mjs';
 import {companion} from './kitten.mjs';
 import {soundscape} from './soundscape.mjs';
 import {forecast} from './weather-plan.mjs';
-import {journal} from './journal.mjs?guide=2';
+import {journal} from './journal.mjs?rev=3';
 
 // Both the direct hall URL and the garden use this controller. In the valley
 // the caller owns the renderer, clock, input state, avatar and animation loop.
@@ -596,14 +596,14 @@ if(link){
       stopLooking();cat.root.visible=false;
       Object.assign(s,{firstPerson:eye,facing:avatar.facing,stride:avatar.stride,time});
     },
-    outside(t,day){
+    outside(t,day,z=38,distant=false){
       home.rooms.weather.update({p:{x:0,y:-.96,z:38},at:null,weather:condition(),dt:0,reduced:true,light:book.data.lightEffects,open:book.data.awning});
       home.rooms.gate.update(book.data.gate,null,0,true);
       home.rooms.projector.star.visible=false;
       home.rooms.outings.update(book.data,{z:38,y:-.96},null,'',0,true);
       home.rooms.winter.update(book.data.winter,null,0,true,condition()==='rain',day,{z:38});
       home.rooms.court.update(book.data,0,null,reduced.matches,null,t,book.data.lightEffects);
-      home.update({x:0,y:-.96,z:38,floor:0},reduced.matches?0:t,0,petalMask(book.data),day,-1,null,sky.minute,condition(),book.data.lightEffects);
+      home.update({x:0,y:-.96,z,floor:0},reduced.matches?0:t,0,petalMask(book.data),day,-1,null,sky.minute,condition(),book.data.lightEffects||distant);
       home.rooms.host.root.visible=false;
     },
   };

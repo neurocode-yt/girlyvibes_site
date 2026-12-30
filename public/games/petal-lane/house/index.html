@@ -71,7 +71,7 @@
       style.rel='stylesheet';style.href='./playtest.css';document.head.append(style);
     }
     Promise.all([
-      import('./main.mjs?guide=2'),
+      import('./main.mjs?rev=3'),
       stats?import('./device-check.mjs'):null,
       isolated?import('./playtest-plan.mjs'):null,
       mode==='walk'?import('./playtest.mjs'):null,

@@ -3,7 +3,7 @@
 // sheet to check both exits, direction, focus containment and target sizes.
 import assert from 'node:assert/strict';
 export function installPanelChecks(page){
-  return page.route('**/house/journal.mjs',async route=>{
+  return page.route(/\/house\/journal\.mjs(?:\?.*)?$/,async route=>{
     const src=await (await route.fetch()).text();
     const body=src.replace('  function interact(){',`
   window.auditSheets=[...new Set([

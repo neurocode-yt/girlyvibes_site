@@ -18,7 +18,7 @@ import {confidenceSalon} from './salon.mjs';
 import {postOffice} from './post-office.mjs';
 import {themes} from './petals.mjs';
 import {seasonalGarland} from './season-garland.mjs';
-import {roomStream} from './room-stream.mjs';
+import {roomStream} from './room-stream.mjs?rev=3';
 import {castle} from './castle.mjs';
 import {houseWeather} from './house-weather.mjs';
 import {makePantry} from './pantry.mjs';

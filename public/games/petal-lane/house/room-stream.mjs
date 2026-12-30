@@ -24,9 +24,10 @@ export function roomStream(interiors){
   }
   function update(p,floors,open){
     // Beyond the closed front wall, keep the real suite window and roof
-    // furnished. The hall and gallery wake before the door trigger at 22.42.
+    // furnished. The hall and gallery wake before the camera-aware doors
+    // start opening at 25.1, even on a sprint from the garden.
     // The rear terrace has a ballroom opening and both walk-out levels.
-    const court=p.z>23.9&&p.y<=0&&open<.001;
+    const court=p.z>26.4&&p.y<=0&&open<.001;
     for(let i=0;i<interiors.length;i++){
       const visible=floors[i].visible&&(!court||i===3||i===4)&&!(i===0&&p.z>17.2);
       if(visible&&work[i].length)prepare(i,Infinity);
@@ -35,13 +36,19 @@ export function roomStream(interiors){
     // Arriving from the valley can cross the arch at running speed.
     // Spread the next floor over multiple frames, with synchronous fallback
     // for an instant preview, fast lift or restored page at the threshold.
-    if(p.z>=23.9&&p.z<35){preload(0);preload(1)}
+    if(p.z>=26.4&&p.z<35){preload(0);preload(1)}
     if(Math.abs(p.x)>15&&p.z<1&&p.z> -17){
       preload(p.floor+1);preload(p.floor-1);
     }
     if(p.x< -10&&p.z< -8)preload(-1);
     if(p.z< -11&&p.floor<=0)preload(p.floor===0?-1:0);
+    // At low frame rates a fixed batch count leaves hundreds of jobs on
+    // the last frame. Budget for a full-speed approach at 20 fps.
     let budget=8;
+    if(court&&p.z<35){
+      const frames=Math.max(1,Math.floor((p.z-26.4)/.31));
+      budget=Math.max(budget,Math.ceil((work[1].length+work[2].length)/frames));
+    }
     for(const i of pending){
       budget-=prepare(i,budget);
       if(!budget)break;

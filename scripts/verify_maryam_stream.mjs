@@ -10,9 +10,13 @@ assert.equal(shell,1);assert.equal(stream.built,0);
 for(let z=38;z>22.42;z-=.209){
   stream.update({x:0,y:-.96,z,floor:0},floors,0);
   assert(rooms[3].visible&&rooms[4].visible);
-  if(z<26)assert(stream.ready(0)&&stream.ready(1));
+  if(z<26.7)assert(stream.ready(0)&&stream.ready(1));
 }
 assert.deepEqual(counts,[0,60,60,60,60]);
+const sprint=roomStream(rooms);
+for(const i of [1,2])for(let j=0;j<330;j++)sprint.stage(rooms[i],()=>{});
+for(let z=32.2;z>26.4;z-=.31)sprint.update({x:0,y:-.96,z,floor:0},floors,0);
+assert(sprint.ready(0)&&sprint.ready(1),'Both floors must be ready before the door animation');
 for(const x of [-21,0,21])for(const z of [-19,17,28]){
   stream.update({x,y:0,z,floor:0},floors,1);assert(rooms.slice(1).every(g=>g.visible));
 }
