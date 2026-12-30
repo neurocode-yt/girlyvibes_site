@@ -43,7 +43,22 @@ export function routeField(plan,f,x,z,preview=3){
       d[next]=d[at]+1;queue.push(next);
     }
   }
-  return p=>{
+  // Look ahead along the field while the whole line is walkable. Aiming
+  // at the third cell unconditionally cuts corners and alternates between
+  // diagonals in a straight corridor. Keep one-cell probes for route audits.
+  function visible(p,to){
+    const dx=px(to)-p.x,dz=pz(to)-p.z;
+    const count=Math.ceil(Math.hypot(dx,dz)/.12);
+    let prev=index(p.x,p.z),clear=d[prev]>0;
+    for(let i=1;i<=count;i++){
+      const next=index(p.x+dx*i/count,p.z+dz*i/count);
+      if(clear&&(d[next]<=0||!allowed(prev,next-prev)))return false;
+      if(d[next]>0)clear=true;
+      prev=next;
+    }
+    return clear;
+  }
+  return (p,info)=>{
     let at=index(p.x,p.z);
     if(d[at]<=0){
       let dist=Infinity;
@@ -52,7 +67,8 @@ export function routeField(plan,f,x,z,preview=3){
         if(v<dist){dist=v;at=n}
       }
     }
-    for(let j=0;j<preview&&d[at]>1;j++){
+    let aim=at;
+    for(let j=0;j<(info?10:preview)&&d[at]>1;j++){
       let next=at,best=Infinity;
       for(const s of steps){
         const n=at+s;
@@ -60,16 +76,20 @@ export function routeField(plan,f,x,z,preview=3){
         const score=(px(n)-x)**2+(pz(n)-z)**2;
         if(score<best){next=n;best=score}
       }
-      at=next;
+      if(info&&j>0&&!visible(p,next))break;
+      aim=at=next;
     }
-    return [px(at),pz(at)];
+    return [px(aim),pz(aim)];
   };
 }
 export function directions(plan){
-  let key='',seek;
-  return (p,id)=>{
+  let key='',seek,side=0,lastId='';
+  return (p,id,info)=>{
     const [f,x,z]=spots[id];
+    if(lastId!==id){lastId=id;side=0}
+    if(info)info.leg='room';
     if(p.z< -22.37){
+      if(info)info.leg='terrace';
       // The path rises to the west, with both exits facing the castle.
       const x=f===-1?22:-22;
       if(Math.abs(p.x-x)<1.15)return [x,-20];
@@ -78,14 +98,19 @@ export function directions(plan){
     }
     if(p.flight){
       const s=p.flight,up=f>s.level;
+      if(info)info.leg=up?'up':'down';
       return [s.center(clamp((s.start-p.z)/9,0,1)),up?s.end-.78:s.start+.78];
     }
     // Once unlatched, walk straight through the aperture at the selected
     // shelf. Other guides continue to use the existing lift and stairheads.
     if(plan.passage.passable&&Math.abs(p.x-stairX)<1.36){
       const z=p.z;
-      if(p.floor===0&&z>=-13.24&&z<=-9&&f===-1)return [stairX,-8.4];
-      if(p.floor===-1&&z>=0&&z<=4.14&&f===0)return [stairX,-.6];
+      if(p.floor===0&&z>=-13.24&&z<=-9&&f===-1){
+        if(info)info.leg='secret';return [stairX,-8.4];
+      }
+      if(p.floor===-1&&z>=0&&z<=4.14&&f===0){
+        if(info)info.leg='secret';return [stairX,-.6];
+      }
       if(p.floor===0&&z>=-11.41&&z<=-9)return [stairX,-12.31];
       if(p.floor===-1&&z>=0&&z<=2.41)return [stairX,3.21];
     }
@@ -94,13 +119,22 @@ export function directions(plan){
     if(Object.hasOwn(outings,id))goal=waypoint(id);
     if(id==='pantry')goal=[21.4,0];
     if(id==='fountain')goal=[x-3.52,z];
+    if(id==='garden'&&p.floor===0&&p.z>34&&Math.abs(p.x)<2.7){
+      if(info)info.leg='exit';
+      return [0,38];
+    }
     if(p.floor===0&&f===1){
-      const sx=p.x>0?6.25:-6.25;
+      if(!side||Math.abs(p.x)>1.2)side=Math.sign(p.x)||Math.sign(x)||-1;
+      const sx=side*6.25;
+      if(info)info.leg='stairs';
       if(p.z<8.8&&p.z>=7&&Math.abs(p.x-sx)<.73)return [sx,6.52];
       goal=[sx,7.77];
-    } else if(p.floor!==f)goal=[lift.x,lift.stop];
+    } else if(p.floor!==f){
+      if(info)info.leg='lift';
+      goal=[lift.x,lift.stop];
+    }
     const next=[p.floor,plan.passage.passable,plan.ball.passable,...goal].join('/');
     if(key!==next){key=next;seek=routeField(plan,p.floor,...goal)}
-    return seek(p);
+    return seek(p,info);
   };
 }
