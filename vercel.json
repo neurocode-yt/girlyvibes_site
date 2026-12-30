@@ -9,6 +9,12 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "www.girly-vibes.com" }],
+      "destination": "https://girly-vibes.com/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "www.girly-vibes.com" }],
       "destination": "https://girly-vibes.com/:path*",
