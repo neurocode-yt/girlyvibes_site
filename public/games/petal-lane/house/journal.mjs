@@ -51,13 +51,13 @@ import {roseStrip,rosePanel} from './petal-panel.mjs';
 import {petalMask} from './petals.mjs';
 import {nearestPot} from './lantern-show.mjs';
 import {roofPanel,roofPages} from './roof-panel.mjs';
-import {directions} from "./directions.mjs";
+import {houseGuide} from './guidance.mjs';
 import {levels,spots} from './layout.mjs';
 import {schoolRound,supplies,near} from './journey.mjs';
 export function journal(p,book,car,controls,plan,root=document) {
   const $=id=>root.getElementById(id);
   const localeRoot=root.host?$('shell'):document.documentElement;
-  const guideTo=directions(plan);
+  const guideTo=houseGuide(plan);
   const {data}=book,editor={pot:0};
   const card=$('card'),page=$('page');
   editor.frame=element('div','',card);
@@ -190,13 +190,14 @@ export function journal(p,book,car,controls,plan,root=document) {
     trail=id;tour=guided;leave();
     const activity=linkedActivity(reading);
     suggestion=activity?{...reading,focus:activity.focus}:reading;
-    if(id&&guide!=='ribbon')controls.audio.speak(tr('Follow the arrow. The east lift serves every floor.','اتبعي السهم. المصعد الشرقي يصل إلى كل الطوابق.'));
+    promptUntil=0;
+    if(id&&guide!=='ribbon'){
+      const cue=guideTo(p,id,near(p),tr);
+      controls.audio.speak([title(id),cue.headline,cue.hint].join('. '));
+    }
     if(id&&plan.passage.passable&&((stepBefore==='vaultShelf'&&id==='library')||(stepBefore==='storyShelf'&&id==='archive'))){
       msg(tr('Through the stars and along the pink runner.','مرّي بين النجمات واتبعي السجادة الوردية.'));
-    }else if(guide==='maryam')msg(p.floor===0?
-      tr('Maryam · Take either staircase to the first floor.','مريم · اصعدي أيًا من السلّمين إلى الطابق الأول.'):
-      tr('Maryam · Follow the golden arrows.','مريم · اتبعي الأسهم الذهبية.'));
-    else if(id)msg(tr('Follow the arrow. The east lift serves every floor.','اتبعي السهم. المصعد الشرقي لكل الطوابق.'));
+    }
   }
   function element(tag,text,parent=page,cls=''){
     const el=document.createElement(tag);
@@ -316,6 +317,8 @@ export function journal(p,book,car,controls,plan,root=document) {
       line('Move with WASD, arrows or the stick. Tap left or right to turn a little. Hold forward and steer to follow a curve. The camera follows behind you. Drag or use Q and R to turn in place. E interacts. M opens the guide. C switches views. F levels the camera.','تحرّكي بالأسهم أو عصا التحكم. اضغطي يمينًا أو يسارًا ضغطة قصيرة للالتفات قليلًا. اضغطي باستمرار على سهم الأمام ووجّهي حركتكِ يمينًا أو يسارًا للسير في منحنى. تبقى الكاميرا خلفكِ. اسحبي أو استخدمي Q وR للالتفاف في مكانكِ. اضغطي E للتفاعل وM للدليل وC لتغيير المنظور وF لإعادة الكاميرا إلى مستواها.');
       explain(trail?('Heading to '+title(trail)):'The bag is upstairs on the left. Find the brass lift behind the right staircase.',
         trail?('الوجهة هي '+title(trail)):'الحقيبة في الأعلى على اليسار. المصعد النحاسي خلف السلم الأيمن.');
+      line('Pick a stop below. Tap Face path to turn toward the next stretch, then walk forward. Match the sign number on the floor. Tap Open when you arrive.',
+        'اختاري وجهتكِ أدناه. اضغطي على «اتّجهي للمسار» للالتفات نحو الطريق ثم تقدّمي. ابحثي عن الرقم على اللوحة الأرضية، واضغطي على «افتحي» عند الوصول.');
       const actions=grid();
       if(data.cafe.carry)primary('Deliver to '+title(delivery(data.cafe)),'التوصيل إلى '+title(delivery(data.cafe)),()=>select(delivery(data.cafe)));
       button(tr('Tray & flowers','الصينية والورد'),()=>show('belongings'),actions);
@@ -364,9 +367,14 @@ export function journal(p,book,car,controls,plan,root=document) {
       });
     } else if(step==='lift'){
       h('Which floor?','أي طابق؟');
+      const destination=trail&&spots[trail][0]!==p.floor?spots[trail][0]:null;
+      if(destination!==null){
+        const stop=levels[destination+1][0]+' · '+floor(destination);
+        explain('For '+title(trail)+', choose '+stop,'للوصول إلى '+title(trail)+'، اختاري '+stop);
+      }
       for(let f=3;f>=-1;f--){
         const b=button(levels[f+1][0]+' · '+floor(f),()=>{if(car.go(f))leave()},page,
-          f===p.floor?'chosen':'');
+          f===(destination??p.floor)?'chosen':'');
         b.disabled=f===p.floor;
       }
     } else if(step==='tools'){
@@ -502,7 +510,7 @@ export function journal(p,book,car,controls,plan,root=document) {
   function interact(){
     if(step||car.active)return;
     const id=near(p);if(!id)return;
-    if(guide&&trail===id){guide='';trail='';controls.guideKitten(false)}
+    if(trail===id){guide='';trail='';controls.guideKitten(false)}
     if(reachedBookmark(data,suggestion,id))save();
     if(id==='school')round=schoolRound(data);
     if(id==='lanterns')editor.pot=nearestPot(p.x);
@@ -578,6 +586,37 @@ export function journal(p,book,car,controls,plan,root=document) {
     }
   }};
   function label(id,s){if($(id).textContent!==s)$(id).textContent=s}
+  const route=$('route'),arrow=$('arrow');
+  const symbols={
+    face:'M16 27V5M6 15 16 5l10 10',
+    back:'M25 26V13a9 9 0 0 0-18 0v9M2 17l5 6 6-6',
+    open:'M5 16l7 7L27 8',
+    lift:'M9 26V6M3 12l6-6 6 6M23 6v20m-6-6 6 6 6-6'
+  };
+  route.onclick=()=>{
+    if(!trail||step||car.active)return;
+    const cue=guideTo(p,trail,near(p),tr);
+    if(cue.action==='face')controls.faceRoute(cue.angle);
+    else interact();
+  };
+  function showRoute(n){
+    route.hidden=!trail||car.active||!!step;
+    if(route.hidden){controls.ribbon(null);return}
+    const cue=guideTo(p,trail,n,tr);
+    const {action,turn}=cue;
+    const symbol=turn===4?'back':action;
+    const rotation=action==='face'&&turn!==4?turn*45:0;
+    if(arrow.getAttribute('d')!==symbols[symbol])arrow.setAttribute('d',symbols[symbol]);
+    const transform='rotate('+rotation+' 16 16)';
+    if(arrow.getAttribute('transform')!==transform)arrow.setAttribute('transform',transform);
+    if(route.dataset.guide!==guide)route.dataset.guide=guide;
+    label('routeFloor',tr('Floor ','الطابق '));
+    label('target',levels[spots[trail][0]+1][0]+' · '+title(trail));
+    label('nextStep',cue.headline);
+    label('waypoint',cue.hint);
+    label('routeAction',action==='face'?tr('Face path','اتّجهي للمسار'):tr('Open','افتحي'));
+    controls.ribbon(cue,guide);
+  }
   function update(){
     const n=near(p);
     label('level',levels[p.floor+1][0]);
@@ -607,17 +646,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     if(controls.host.near)label('talkHost',tr('Talk to Maryam','تحدّثي مع مريم'));
     $('use').hidden=!n||car.active;
     if(n)label('use',title(n));
-    $('route').hidden=!trail||car.active||trail===n;
-    controls.ribbon(null);
-    if(!$('route').hidden){
-      const [x,z]=guideTo(p,trail);
-      if(guide&&!step)controls.ribbon([x,z],guide);
-      $('arrow').style.transform='rotate('+(Math.atan2(x-p.x,p.z-z)+p.yaw)+'rad)';
-      const byLift=n==='lift'&&p.floor!==spots[trail][0];
-      $('arrow').hidden=byLift;
-      const who=guide==='maryam'?tr('Maryam · ','مريم · '):guide==='kitten'?tr('Kitten · ','القطة · '):'';
-      label('target',(byLift?tr('Ride to ','اختاري الطابق '):who)+levels[spots[trail][0]+1][0]+' · '+title(trail));
-    }
+    showRoute(n);
     if(courtOnly&&(p.floor!==0||p.z<=17))promptUntil=0;
     label('tip',performance.now()<promptUntil?tip:'');
   }
@@ -640,7 +669,7 @@ export function journal(p,book,car,controls,plan,root=document) {
     }
     return b;
   }
-  return {editor,title,capture,breakfast,save,refresh:draw,map:()=>show('guide'),get draft(){return editor.draft},get step(){return step},interact,update,msg,tr,help(){
+  return {editor,title,capture,breakfast,save,refresh:draw,map:()=>show('guide'),exit(){if(trail==='garden')clearRoute()},get draft(){return editor.draft},get step(){return step},interact,update,msg,tr,help(){
     msg(tr('Walk with WASD or the stick · The camera follows you · Find the letter on your left',
       'تحرّكي بالعصا وستتبعكِ الكاميرا من الخلف · الرسالة على يساركِ'),7800);
   }};

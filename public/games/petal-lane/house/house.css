@@ -29,8 +29,17 @@ small{font-size:11px;color:#9c4962;letter-spacing:.15em;text-transform:uppercase
 [dir=rtl] :is(#tip,#route,#use){translate:50% 0}
 [dir=rtl] :is(small,strong,h1){font-family:system-ui;letter-spacing:normal}
 #tip{bottom:max(23px,env(safe-area-inset-bottom));background:var(--paper);padding:10px 19px;font-size:.92rem}
-#route{top:max(87px,calc(env(safe-area-inset-top) + 68px));background:#563450ec;color:#fff4d8;padding:6px 17px}
-#arrow{font-size:22px;color:#ffd899}
+#route{--accent:#ffdd97;top:max(87px,calc(env(safe-area-inset-top) + 68px));background:linear-gradient(145deg,#552842f7,#372039fa);color:#fff9ef;padding:9px 13px;gap:12px;text-align:start;border:1px solid #f8d6a3;box-shadow:0 4px 14px #28122142,inset 0 1px 0 #ffffff24;max-width:min(94%,405px);border-radius:21px}
+#route[data-guide=kitten]{--accent:#94f2da}
+#route[data-guide=ribbon]{--accent:#ffbecf}
+#routeBadge{display:grid;place-items:center;flex:none;background:var(--accent);width:48px;height:48px;border-radius:50%;color:#3f2037;box-shadow:inset 0 0 0 2px #fff8df80}
+#routeBadge svg{width:32px;height:32px;stroke-width:3.7}
+#routeCopy{display:grid;gap:1px;min-width:0;flex:1}
+#routeMeta{font-size:12px;color:var(--accent);font-weight:750}
+#nextStep{font-size:19px;font-weight:800;line-height:1.22}
+#waypoint{font-size:13px;color:#ffeedc;font-weight:550}
+#routeAction{font-size:12px;font-weight:700;color:var(--accent);padding:7px 9px;border:1px solid #ffffff57;border-radius:12px;max-width:84px;flex:none;text-align:center}
+#route:hover #routeAction{background:#ffffff1f}
 #use,button.primary,button.chosen{background:#982b58;color:white;border:2px solid #ffdba4}
 #use{bottom:max(80px,calc(env(safe-area-inset-bottom) + 63px));font-size:17px;min-height:53px;padding-inline:22px}
 #stick{position:absolute;bottom:max(23px,env(safe-area-inset-bottom));left:calc(var(--edge) + 8px);width:114px;aspect-ratio:1;background:#562f502e;box-shadow:0 3px 12px #562f5022,inset 0 1px 5px #68324736;border:2px solid #fff5decc;border-radius:50%;display:grid;place-items:center;touch-action:none}
@@ -237,6 +246,47 @@ dialog.cookbook #page p{grid-area:2/1;padding:12px 22px;background:var(--paper);
 @media(max-height:480px) and (max-width:620px){
  #hud:has(#use:not([hidden])) #tip{display:none}
  #card:not(.cookbook)>header small{font-size:10px}
+}
+@media(min-width:910px){
+ #route{top:max(9px,var(--safe-top));max-width:min(400px,calc(100% - 504px))}
+ #hud:has(#route:not([hidden])) #place{max-width:calc(50% - 210px)}
+}
+@media(max-width:440px),(max-height:480px){
+ #route{gap:8px;padding:7px 9px;border-radius:18px}
+ #routeBadge{width:40px;height:40px}
+ #routeBadge svg{width:27px;height:27px}
+ #nextStep{font-size:16px}
+ #target,#waypoint,#routeAction{font-size:12px}
+ #routeAction{padding:6px;max-width:69px}
+}
+@media(min-width:780px) and (max-width:909px){
+ #route{top:max(6px,var(--safe-top));max-width:calc(100% - 430px - 2 * var(--edge))}
+ #hud:has(#route:not([hidden])) #place{max-width:206px}
+ #hud:has(#route:not([hidden])) #place strong{font-size:15px}
+ #hud:has(#route:not([hidden])) #petal{display:none}
+}
+@media(min-width:550px) and (max-width:779px) and (orientation:landscape){
+ #hud:has(#route:not([hidden])) #place{max-width:106px;padding:5px 7px}
+ #hud:has(#route:not([hidden])) #place strong{font-size:13px}
+ #hud:has(#route:not([hidden])) :is(#petal,#place b,#place small){display:none}
+ #route{top:max(6px,var(--safe-top));inset-inline-start:calc(50% - 48px);max-width:calc(100% - 330px - 2 * var(--edge));padding:5px 7px;gap:6px}
+ #routeBadge{width:34px;height:34px}
+ #routeAction{max-width:54px;padding:5px}
+ #nextStep{font-size:15px}
+ #waypoint,#target{font-size:12px}
+}
+@media(max-width:360px){
+ #routeBadge{width:34px;height:34px}
+ #route{gap:6px}
+ #routeAction{max-width:55px}
+}
+@media(min-width:550px) and (max-width:650px) and (orientation:landscape){
+ #routeFloor{display:none}
+ #route{gap:4px;padding:4px 6px}
+ #routeBadge{width:30px;height:30px}
+ #routeBadge svg{width:24px;height:24px}
+ #routeAction{max-width:46px;padding:4px}
+ #nextStep{font-size:14px}
 }
 
 #page .season-choice[aria-pressed=true]{background:#7b2851;color:white;border-color:#7b2851}

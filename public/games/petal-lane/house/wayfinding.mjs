@@ -5,7 +5,7 @@ import {destinations,partitions,arches,gardenArches} from './floorplan.mjs';
 const {cream,shell,brass,berry,blush,lilac,mint,gold}=ink;
 const pi=Math.PI;
 export function signRooms(k,floors,rise){
-  const {inGroup,local,box,beam,arch,bow,mesh,post,bloom,light,shade}=k;
+  const {inGroup,local,box,arch,bow,mesh,post,bloom,light,shade}=k;
   for(const [f,x,z,w,d] of partitions)inGroup(floors[f+1],()=>{
     local(x,f*rise,z,d>w?pi/2:0,()=>{
       const span=Math.max(w,d),panels=Math.ceil(span/1.8);
@@ -20,9 +20,14 @@ export function signRooms(k,floors,rise){
       }
     });
   });
-  // An arrow is part of the stonework. It reads in both languages and
-  // points into the room even when approached from a different corridor.
+  // Keep the numbered plaques readable when a walk is active. Their
+  // decorative chevrons can then yield to the single live direction.
   const signs=[];
+  const chevron=new THREE.Shape();
+  chevron.moveTo(0,.26);
+  for(const [x,y] of [[.45,-.04],[.39,-.14],[0,.11],[-.39,-.14],[-.45,-.04]])chevron.lineTo(x,y);
+  const inlay=new THREE.ShapeGeometry(chevron);
+  const finish=new THREE.MeshBasicMaterial({color:gold});
   for(const {id,f,en,ar,number,door:[x,z,dx,dz,w]} of destinations){
     const y=f===0&&z>20?-.96:f*rise;
     inGroup(floors[f+1],()=>local(x,y,z,Math.atan2(-dx,-dz),()=>{
@@ -39,10 +44,10 @@ export function signRooms(k,floors,rise){
       const mat=new THREE.MeshBasicMaterial({map:texture});
       const plaqueMesh=mesh(new THREE.PlaneGeometry(width,length),mat,0,.044,.17+length/2,-pi/2);
       plaqueMesh.name='threshold-'+id;signs.push(plaqueMesh);
-      for(const s of [-1,1]){
-        beam(0,.042,-.32,s*.48,.042,-.04,.044,brass);
-        beam(0,.047,-.16,s*.325,.047,.024,.023,gold);
-      }
+      const marker=new THREE.Mesh(inlay,finish);
+      marker.position.y=length/2+.35;
+      plaqueMesh.add(marker);
+      plaqueMesh.marker=marker;
       const garden=gardenArches.includes(id);
       if(!garden&&!arches.includes(id))return;
       const top=garden?3.48:3.64;

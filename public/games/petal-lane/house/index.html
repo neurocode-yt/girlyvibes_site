@@ -21,7 +21,17 @@
         <button id="lang"></button>
       </nav>
     </header>
-    <div id="route" hidden><span id="arrow">↑</span><span id="target"></span></div>
+    <button id="route" type="button" hidden>
+      <span id="routeBadge" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path id="arrow" d="M16 27V5M6 15 16 5l10 10"/></svg>
+      </span>
+      <span id="routeCopy">
+        <span id="routeMeta"><span id="routeFloor"></span><span id="target"></span></span>
+        <span id="nextStep" aria-live="polite" aria-atomic="true"></span>
+        <span id="waypoint"></span>
+      </span>
+      <span id="routeAction"></span>
+    </button>
     <div id="stick" aria-hidden="true"><div></div></div>
     <button id="talkHost" aria-keyshortcuts="H" aria-haspopup="dialog" hidden></button>
     <button id="use" aria-keyshortcuts="E" aria-haspopup="dialog" hidden></button>

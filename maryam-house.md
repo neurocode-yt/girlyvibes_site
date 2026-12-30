@@ -129,7 +129,7 @@ Watch the two pairs of café shutters open between 5:35 and 6:15 am. The rose wi
 
 ### Stamp a route in the Grand Hall
 
-At **G · Invitation** on the left, select **Unroll the directory**. Pick a floor. Numbers 01–30 match the brass arrows at the physical entrances. Letters mark individual objects. Tap a stop and press **Stamp destination**. Wait for the seal to touch the paper. **Follow my stamp** shows the way from where you stand. Tap any of the eight symbols to check the guest’s petals. The two bookcase stops appear once you discover the passage.
+At **G · Invitation** on the left, select **Unroll the directory**. Pick a floor. Numbers 01–30 match the bilingual floor signs at the entrances. Letters mark individual objects. Tap a stop and press **Stamp destination**. Wait for the seal to touch the paper. **Follow my stamp** shows the way from where you stand. Tap any of the eight symbols to check the guest’s petals. The two bookcase stops appear once you discover the passage.
 
 **دليل الطوابق** · افتحي الخريطة عند مكتب الدعوة واختاري الطابق والمكان. اضغطي «اختمي الوجهة» وانتظري حتى يلامس الختم الورقة. اتبعي السهم أو المسِي أحد الرموز الثمانية لتعرفي أيّ البتلات أضاءت.
 
@@ -148,6 +148,16 @@ Choose **2 · Coco’s Nursery** in the guide and take the east lift to **2 · M
 Choose **Look closer** to stroke Coco. Tap the rabbit or crescent to change the light. Each quilt has its own tune. Ring the moon, heart and star in the order shown under **Bedtime bells**. The next bell glows, and you can try again without losing a note. The picture above the bells stays with that guest and reappears when you select its quilt. Resetting the nursery clears the pictures and keeps the first Care square.
 
 **غرفة كوكو** · خذي المصعد إلى الطابق الثاني واختاري لحافًا وغطّي كوكو. أديري الزينة المعلّقة وافتحي باب القطة وادعي قطتكِ لتنام بجانب كوكو. ناديها لتعود إليكِ. أول لحاف يضيء بتلة الرعاية.
+
+### Follow a route
+
+Press **M** or tap the map and pick a destination. The top line shows your destination and floor. The large instruction tells you which way to turn from your current view. The line below names the next landmark. Tap **Face path** to turn in place, then walk forward with **W**, the up arrow or the stick. Repeat at a turn. A U-turn means the path is behind you. On stairs, read the floor name below the arrow. At the lift, tap **Open** and choose the highlighted floor.
+
+For **1 · Dream Atelier**, take the curved stairs from the Grand Hall to Rose Bridge. Find the lilac arch with floor sign **17**, enter and approach the art table. When you see **You’re here**, tap **Open** or press **E**. To cancel a walk, open the map and choose **Stop guiding me**.
+
+**اتباع المسار** · اختاري وجهتكِ من الخريطة. يوضّح السطر الأول الوجهة والطابق، ويخبركِ السهم أين تنعطفين. السهم المنحني يعني أن الطريق خلفكِ. اضغطي على «اتّجهي للمسار» ثم تقدّمي. للوصول إلى مرسم الأحلام، اصعدي من البهو الكبير إلى جسر الورد في الطابق الأول. اعبرِي القوس البنفسجي عند اللوحة الأرضية رقم 17 واقتربي من طاولة الرسم. عند ظهور «وصلتِ»، اضغطي على «افتحي» أو على E.
+
+Run `node scripts/verify_maryam_guidance.mjs` for route and heading checks. On port 4173, use `node scripts/check_maryam_chromium.mjs --guidance` for the kitten walk and the lift, and `node scripts/check_maryam_connected.mjs --guidance` for the round trip from Petal Lane.
 
 ### Walking camera checks
 

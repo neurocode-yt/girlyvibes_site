@@ -69,12 +69,16 @@ if(adopted)cat.dress(petSave.worn);
 let friend=companion(p,adopted,plan);
 let parkedFriend=null;
 const pathRibbon=new T.Group();scene.add(pathRibbon);pathRibbon.visible=false;
-const pointShape=new T.ConeGeometry(.117,.187,3);
+const shape=new T.Shape();
+shape.moveTo(0,.39);
+for(const [x,y] of [[.39,-.05],[.28,-.15],[.09,.06],[.09,-.33],[-.09,-.33],[-.09,.06],[-.28,-.15],[-.39,-.05]])shape.lineTo(x,y);
+const pointShape=new T.ShapeGeometry(shape);
 const pointFinish=new T.MeshBasicMaterial({color:0xffdf84});
-for(let i=0;i<5;i++){
-  const mark=new T.Mesh(pointShape,pointFinish);
-  mark.rotation.x=pi/2;mark.position.z=.37+i*.32;pathRibbon.add(mark);
-}
+const outline=new T.Mesh(pointShape,new T.MeshBasicMaterial({color:0x4c203e}));
+const mark=new T.Mesh(pointShape,pointFinish);
+outline.scale.setScalar(1.24);mark.position.z=.02;
+pathRibbon.add(outline,mark);
+let guiding=false;
 const avatar={style:Wardrobe.restore(saved.style,0,0),gait:0,dash:0,landing:0,turn:0,
   speed:0,stride:0,facing:pi,bike:{},riding:false};
 const lamp=new T.PointLight(0xffb166,3.1,4.3,1.6);
@@ -114,13 +118,29 @@ const ui=journal(p,book,car,{
     if(on&&!friend.following&&!parkedFriend){parkedFriend=friend;friend=companion(p,true,plan)}
     if(!on&&parkedFriend){friend=parkedFriend;parkedFriend=null}
   },
-  ribbon(target,guide){
-    pathRibbon.visible=!!target&&!p.flight;
-    if(!pathRibbon.visible)return;
-    const dx=target[0]-p.x,dz=target[1]-p.z;
-    pathRibbon.position.set(p.x,p.y+.13,p.z);pathRibbon.rotation.y=Math.atan2(dx,dz);
-    pointFinish.color.set(guide==='ribbon'?0xe8649a:guide==='maryam'?0xffd16a:0x70dbcc);
-    for(const node of pathRibbon.children)node.visible=node.position.z<=Math.hypot(dx,dz);
+  faceRoute(angle){
+    stopLooking();p.moveYaw=null;p.tapTurn=p.walkRate=0;
+    pan=-angle;
+  },
+  ribbon(cue,guide){
+    if(guiding!==!!cue){
+      guiding=!!cue;
+      for(const sign of home.rooms.signs)sign.marker.visible=!guiding;
+    }
+    pathRibbon.visible=false;
+    // Use one depth-tested marker at the next walkable point. Raise it
+    // above her bow in rear view and keep it below eye level in first person.
+    if(!cue?.point||p.flight||Math.abs(cue.angle)>1.05||cue.leg==='terrace')return;
+    const dx=cue.point[0]-p.x,dz=cue.point[1]-p.z,d=Math.hypot(dx,dz);
+    if(d<1.2)return;
+    const t=Math.min(3.3,d-.35)/d;
+    const first=avatar.firstPerson;
+    pathRibbon.position.set(p.x+dx*t,p.y+(first?1.02:3.02),p.z+dz*t);
+    pathRibbon.quaternion.copy(camera.quaternion);
+    pathRibbon.rotateZ(-cue.turn*pi/4);
+    pathRibbon.scale.setScalar(first?Math.min(.46,d*.14):.82);
+    pointFinish.color.set(guide==='ribbon'?0xffb6cf:guide==='kitten'?0x94f2da:0xffdd97);
+    pathRibbon.visible=true;
   },
   touchGallery(e,v){
     const key=home.rooms.gallery.hits[v.id].touch(camera,e,v.actions);
@@ -569,6 +589,9 @@ if(link){
         'البهو أمامك · المنحدر على اليسار'),4200,true);
     },
     exit(s){
+      ui.exit();
+      pathRibbon.visible=guiding=false;
+      for(const sign of home.rooms.signs)sign.marker.visible=true;
       audio.pause();skyChoice='auto';home.rooms.weather.paws.trail.clear();
       stopLooking();cat.root.visible=false;
       Object.assign(s,{firstPerson:eye,facing:avatar.facing,stride:avatar.stride,time});

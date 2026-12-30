@@ -257,6 +257,30 @@ try{
     const angle=await page.evaluate(()=>valleyTest.state.yaw);
     assert(first?angle===heading:Math.sin(angle-heading)>.99,'Outside walk '+[heading,angle]);
     console.log(first?'First-person look and gate crossing passed.':'Swipe, Rose Bridge turn and rear walking camera passed.');
+  }else if(process.argv.includes('--guidance')){
+    const select=async name=>{
+      await page.keyboard.press('m');await tick();
+      await host.getByRole('button',{name,exact:true}).tap();await tick(2);
+    };
+    await select('1 · Dream Atelier');
+    assert.equal(await host.locator('#waypoint').textContent(),'Enter the Grand Hall');
+    await walk([0,12],[-6.25,12],[-6.25,-4.6],[-6.25,-4.31]);
+    assert.equal(await host.locator('#nextStep').textContent(),'Turn around');
+    await host.locator('#route').tap();await tick(32);
+    assert.equal(await host.locator('#nextStep').textContent(),'Straight ahead');
+    await shot('linkedDirection');
+    await page.keyboard.down('w');await tick(47);await page.keyboard.up('w');
+    assert.equal(await host.locator('#nextStep').textContent(),'You’re here');
+    await host.locator('#route').tap();await tick();
+    assert.equal(await page.evaluate(()=>hallTest.ui.step),'dream');
+    await page.keyboard.press('Escape');await tick();
+    await select('Walk back to the valley');
+    await walk([-6.25,-4.31],[-6.25,12],[0,12],[0,35.9]);
+    assert.equal(await host.locator('#waypoint').textContent(),'Walk through the garden gate');
+    await host.locator('#route').tap();await tick(32);
+    await page.keyboard.down('w');await tick(12);await page.keyboard.up('w');
+    assert(await page.evaluate(()=>!valleyTest.state.inHouse&&hallTest.home.rooms.signs.every(s=>s.marker.visible)));
+    console.log('Connected directions from Rose Walk to Dream Atelier and through the garden exit passed.');
   }else if(rain){
     const {checkRain}=await import('./check_maryam_rain.mjs');
     await checkRain({page,tick,shot,walk,host,first,serve:process.argv.includes('--serve')});
@@ -340,5 +364,5 @@ try{
   const player=await page.evaluate(()=>JSON.parse(localStorage.getItem('petal-lane.street.v1')));
   assert.equal(player.style.hat,'flowers');assert([1,3,5].every(id=>player.coins.includes(id)));
   await shot('backOutside');assert.deepEqual(errors,[]);
-  if(!rain&&!process.argv.includes('--reading')&&!process.argv.includes('--camera'))console.log('Petal Lane gate, connected avatar and sky, Winter Garden, boba delivery, salon visit, garden return and existing coin IDs passed.');
+  if(!rain&&!process.argv.includes('--reading')&&!process.argv.includes('--camera')&&!process.argv.includes('--guidance'))console.log('Petal Lane gate, connected avatar and sky, Winter Garden, boba delivery, salon visit, garden return and existing coin IDs passed.');
 }finally{await browser.close()}

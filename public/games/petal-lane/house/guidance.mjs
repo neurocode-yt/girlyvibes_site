@@ -51,7 +51,7 @@ function hint(p,id,leg,tr){
     const number=String(room.number).padStart(2,'0');
     const [x,z]=room.door;
     return Math.hypot(p.x-x,p.z-z)<4&&['dream','calm','archive','kitchen','nursery'].includes(id)?
-      tr('Go through doorway ','اعبري المدخل رقم ')+number:tr('Head for floor sign ','توجّهي إلى اللوحة الأرضية ')+number;
+      tr('Enter doorway ','اعبري المدخل رقم ')+number:tr('Find floor sign ','ابحثي عن اللوحة الأرضية ')+number;
   }
   if(id==='dream')return tr('Walk to the art table','توجّهي إلى طاولة الرسم');
   if(id==='calm')return tr('Walk to the aquarium','توجّهي إلى حوض السمك');

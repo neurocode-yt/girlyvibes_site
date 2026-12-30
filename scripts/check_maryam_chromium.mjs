@@ -150,7 +150,11 @@ try{
   const original=await shared();
   if(!firstVisit)assert.equal(await page.evaluate(()=>walkTest.book.data.bedding),1);
   const ctx={page,tick,shot,walk,use,click,close,lift,size,ready,saved};
-  if(process.argv.includes('--routine')){
+  if(process.argv.includes('--guidance')){
+    const {checkGuidance}=await import('./check_maryam_guidance.mjs');
+    await checkGuidance(ctx);
+    assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
+  }else if(process.argv.includes('--routine')){
     const {checkRoutine}=await import('./check_maryam_routine.mjs');
     await checkRoutine(ctx);
     assert.deepEqual(await shared(),original);assert.deepEqual(errors,[]);
