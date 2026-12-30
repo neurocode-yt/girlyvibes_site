@@ -34,13 +34,14 @@ const Pocket = lazy(() => import("@/components/site/pocket/Pocket"));
 
 export const Route = createFileRoute("/games")({
   component: GamesPage,
-  head: () => pageHead(
-    "/games",
-    "ألعاب بنات أونلاين | تلبيس وطبخ وألغاز | Girly Games",
-    "العبي مع مريم وكوكو من المتصفح. نسّقي الملابس في استوديو الأزياء، وحضّري مشروبات البوبا، وحلّي الألغاز، واستكشفي وادي الكنوز.",
-    "/games/petal-lane/cover.jpg",
-    [stylesheet, roomStyles, cafeStyles, "/games/pookies/closet.css"],
-  ),
+  head: () =>
+    pageHead(
+      "/games",
+      "ألعاب بنات أونلاين | تلبيس وطبخ وألغاز | Girly Games",
+      "العبي مع مريم وكوكو من المتصفح. نسّقي الملابس في استوديو الأزياء، وحضّري مشروبات البوبا، وحلّي الألغاز، واستكشفي وادي الكنوز.",
+      "/games/petal-lane/cover.jpg",
+      [stylesheet, roomStyles, cafeStyles, "/games/pookies/closet.css"],
+    ),
 });
 
 let gameAudio: AudioContext | undefined;
@@ -330,15 +331,22 @@ function GamesPage() {
               {isArabic
                 ? "اختاري لعبة من الصور، أو افتحي استوديو الأزياء بحجم الشاشة لتجربة تسريحات الشعر والملابس والإكسسوارات."
                 : "Pick a game below, or open the studio on its own to try hairstyles, outfits and accessories."}{" "}
-              <a className="font-bold underline underline-offset-4" href={"/games/dress-up/studio" + (isArabic ? "?lang=ar" : "")}>
+              <a
+                className="font-bold underline underline-offset-4"
+                href={"/games/dress-up/studio" + (isArabic ? "?lang=ar" : "")}
+              >
                 {isArabic ? "افتحي استوديو الأزياء" : "Open Dress-Up Studio"}
               </a>
             </p>
-            <nav className="mb-5 flex flex-wrap justify-center gap-x-5 gap-y-2 font-bold underline underline-offset-4"
-              aria-label={isArabic ? "بيت مريم" : "Maryam House"}>
+            <nav
+              className="mb-5 flex flex-wrap justify-center gap-x-5 gap-y-2 font-bold underline underline-offset-4"
+              aria-label={isArabic ? "بيت مريم" : "Maryam House"}
+            >
               <a href="/games/petal-lane/house">{isArabic ? "بيت مريم" : "Maryam House"}</a>
               <a href={`/games/petal-lane/house?start=theatre&lang=${lang}`}>
-                {isArabic ? "شاهدي فيديوهات مريم في المسرح" : "Watch Maryam’s videos in the theatre"}
+                {isArabic
+                  ? "شاهدي فيديوهات مريم في المسرح"
+                  : "Watch Maryam’s videos in the theatre"}
               </a>
               <a href={`/games/petal-lane?house=1&start=path&lang=${lang}`}>
                 {isArabic ? "طريق الورد إلى البيت" : "Walk to the house in Petal Lane"}
