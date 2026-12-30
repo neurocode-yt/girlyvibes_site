@@ -14,7 +14,6 @@ import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as GamesRouteImport } from './routes/games'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProductsRouteImport } from './routes/products'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VisionBoardRouteImport } from './routes/vision-board'
 
@@ -43,11 +42,6 @@ const ProductsRoute = ProductsRouteImport.update({
   path: '/products',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -65,7 +59,6 @@ export interface FileRoutesByFullPath {
   '/games': typeof GamesRoute
   '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/vision-board': typeof VisionBoardRoute
 }
@@ -75,7 +68,6 @@ export interface FileRoutesByTo {
   '/games': typeof GamesRoute
   '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/vision-board': typeof VisionBoardRoute
 }
@@ -86,7 +78,6 @@ export interface FileRoutesById {
   '/games': typeof GamesRoute
   '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/vision-board': typeof VisionBoardRoute
 }
@@ -98,7 +89,6 @@ export interface FileRouteTypes {
     | '/games'
     | '/privacy'
     | '/products'
-    | '/sitemap.xml'
     | '/terms'
     | '/vision-board'
   fileRoutesByTo: FileRoutesByTo
@@ -108,7 +98,6 @@ export interface FileRouteTypes {
     | '/games'
     | '/privacy'
     | '/products'
-    | '/sitemap.xml'
     | '/terms'
     | '/vision-board'
   id:
@@ -118,7 +107,6 @@ export interface FileRouteTypes {
     | '/games'
     | '/privacy'
     | '/products'
-    | '/sitemap.xml'
     | '/terms'
     | '/vision-board'
   fileRoutesById: FileRoutesById
@@ -129,7 +117,6 @@ export interface RootRouteChildren {
   GamesRoute: typeof GamesRoute
   PrivacyRoute: typeof PrivacyRoute
   ProductsRoute: typeof ProductsRoute
-  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   VisionBoardRoute: typeof VisionBoardRoute
 }
@@ -171,13 +158,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -201,7 +181,6 @@ const rootRouteChildren: RootRouteChildren = {
   GamesRoute: GamesRoute,
   PrivacyRoute: PrivacyRoute,
   ProductsRoute: ProductsRoute,
-  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   VisionBoardRoute: VisionBoardRoute,
 }

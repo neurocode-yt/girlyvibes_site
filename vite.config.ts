@@ -10,11 +10,32 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 // @cloudflare/vite-plugin builds from this — wrangler.jsonc main alone is insufficient.
 export default defineConfig({
   cloudflare: false,
+  vite: {
+    plugins: [
+      {
+        name: "local-game-urls",
+        configureServer(server) {
+          // Match the clean public game URLs served by Vercel.
+          const files = new Map([
+            ["/games/dress-up/studio", "/games/dress-up/studio.html"],
+            ["/games/dressing-room", "/games/dressing-room.html"],
+            ["/games/petal-lane", "/games/petal-lane/index.html"],
+          ]);
+          server.middlewares.use((req, _, next) => {
+            const [path, ...query] = (req.url || "").split("?");
+            const html = files.get(path);
+            if (html) req.url = [html, ...query].join("?");
+            next();
+          });
+        },
+      },
+    ],
+  },
   tanstackStart: {
     server: { entry: "server" },
     prerender: {
       enabled: true,
-      crawlLinks: true,
+      crawlLinks: false,
     },
   },
 });

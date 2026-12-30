@@ -10,29 +10,19 @@ import {
   Trash2,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { pageHead } from "@/lib/pageHead";
 import { Pookies } from "@/components/site/Pookies";
-import { PRIVACY_CONTACT_EMAIL, PRIVACY_UPDATED, PUBLIC_SITE_URL } from "@/lib/legal";
+import { PRIVACY_CONTACT_EMAIL, PRIVACY_UPDATED } from "@/lib/legal";
 
 const CONTACT_EMAIL = PRIVACY_CONTACT_EMAIL;
 
 export const Route = createFileRoute("/delete-account")({
   component: DeleteAccountPage,
-  head: () => ({
-    meta: [
-      { title: "Delete Your Account | Girly Vibes" },
-      {
-        name: "description",
-        content: "Request deletion of your Girly Vibes account and associated personal data.",
-      },
-      { property: "og:title", content: "Delete Your Girly Vibes Account" },
-      {
-        property: "og:description",
-        content: "Instructions for permanently deleting a Girly Vibes account and associated data.",
-      },
-      { property: "og:type", content: "website" },
-    ],
-    links: [{ rel: "canonical", href: `${PUBLIC_SITE_URL}/delete-account` }],
-  }),
+  head: () => pageHead(
+    "/delete-account",
+    "حذف حساب جيرلي فايبس وبياناته | Delete Your Account",
+    "خطوات طلب حذف حسابكِ في جيرلي فايبس والبيانات المرتبطة به، وما يُحذف وما قد يُحتفظ به، وكيفية التواصل مع فريق الخصوصية.",
+  ),
 });
 
 function DeleteAccountPage() {

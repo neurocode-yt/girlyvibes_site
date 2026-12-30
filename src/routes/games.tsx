@@ -27,34 +27,20 @@ import {
   type ScrapbookEntry,
 } from "@/components/site/dress-up/look";
 import stylesheet from "./-games.css?url";
+import { pageHead } from "@/lib/pageHead";
 
 const Kitchen = lazy(() => import("@/components/site/kitchen/Kitchen"));
 const Pocket = lazy(() => import("@/components/site/pocket/Pocket"));
 
 export const Route = createFileRoute("/games")({
   component: GamesPage,
-  head: () => ({
-    meta: [
-      { title: "Dress-Up Studio & Girly Games | Girly Vibes" },
-      {
-        name: "description",
-        content:
-          "Dress up, play picture puzzles and number games, cook with Maryam, mix boba and care for Coco in English or Arabic.",
-      },
-      { property: "og:title", content: "The Dress-Up Studio | Girly Vibes" },
-      {
-        property: "og:description",
-        content: "Style the Girly Vibes doll with original clothes and five skin tones.",
-      },
-    ],
-    links: [
-      { rel: "canonical", href: "https://girly-vibes.com/games" },
-      { rel: "stylesheet", href: stylesheet },
-      { rel: "stylesheet", href: roomStyles },
-      { rel: "stylesheet", href: cafeStyles },
-      { rel: "stylesheet", href: "/games/pookies/closet.css" },
-    ],
-  }),
+  head: () => pageHead(
+    "/games",
+    "ألعاب بنات أونلاين | تلبيس وطبخ وألغاز | Girly Games",
+    "العبي مع مريم وكوكو من المتصفح. نسّقي الملابس في استوديو الأزياء، وحضّري مشروبات البوبا، وحلّي الألغاز، واستكشفي وادي الكنوز.",
+    "/games/petal-lane/cover.jpg",
+    [stylesheet, roomStyles, cafeStyles, "/games/pookies/closet.css"],
+  ),
 });
 
 let gameAudio: AudioContext | undefined;
@@ -340,6 +326,14 @@ function GamesPage() {
               <Ribbon />
             </div>
             <h1>{isArabic ? "ركن الألعاب" : "The Girly Arcade"}</h1>
+            <p className="mx-auto mb-4 max-w-2xl px-2 text-base leading-7">
+              {isArabic
+                ? "اختاري لعبة من الصور، أو افتحي استوديو الأزياء بحجم الشاشة لتجربة تسريحات الشعر والملابس والإكسسوارات."
+                : "Pick a game below, or open the studio on its own to try hairstyles, outfits and accessories."}{" "}
+              <a className="font-bold underline underline-offset-4" href={"/games/dress-up/studio" + (isArabic ? "?lang=ar" : "")}>
+                {isArabic ? "افتحي استوديو الأزياء" : "Open Dress-Up Studio"}
+              </a>
+            </p>
             <Explore arcade active={activeTab} select={openGame} />
             <div className="game-caption" id="now-playing" data-game={activeTab}>
               <h2>{destinations.find((game) => game.id === activeTab)?.[lang]}</h2>

@@ -84,7 +84,7 @@ export function PlayCorner() {
               <Gamepad2 aria-hidden />
               {ar ? "هيا نلعب" : "Play games"}
             </a>
-            <a className="satin-button pearl" href={"/games/dressing-room.html?lang=" + lang}>
+            <a className="satin-button pearl" href={"/games/dressing-room?lang=" + lang}>
               <Shirt aria-hidden />
               {ar ? "غرفة الأزياء" : "Dressing Room"}
             </a>

@@ -46,7 +46,7 @@ export function LayeredDressUp({
       <iframe
         ref={frame}
         title={lang === "ar" ? "استوديو تنسيق الأزياء" : "Girly Vibes Dress-Up Studio"}
-        src={`/games/dress-up/studio.html?embed=1&lang=${lang}`}
+        src={`/games/dress-up/studio?embed=1&lang=${lang}`}
         className="block w-full border-0"
         style={{ height: 770 }}
         onLoad={fitToContent}

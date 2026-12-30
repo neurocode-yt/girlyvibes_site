@@ -1,29 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Globe, Heart, Mail, ShieldCheck } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { pageHead } from "@/lib/pageHead";
 import { Pookies } from "@/components/site/Pookies";
-import { PRIVACY_CONTACT_EMAIL, PRIVACY_UPDATED, PUBLIC_SITE_URL } from "@/lib/legal";
+import { PRIVACY_CONTACT_EMAIL, PRIVACY_UPDATED } from "@/lib/legal";
 
 const CONTACT_EMAIL = PRIVACY_CONTACT_EMAIL;
 
 export const Route = createFileRoute("/privacy")({
   component: PrivacyPolicy,
-  head: () => ({
-    meta: [
-      { title: "Privacy Policy | Girly Vibes" },
-      {
-        name: "description",
-        content: "Learn how Girly Vibes collects, uses, stores, protects, and deletes information.",
-      },
-      { property: "og:title", content: "Girly Vibes Privacy Policy" },
-      {
-        property: "og:description",
-        content: "Privacy information for the Girly Vibes mobile app and services.",
-      },
-      { property: "og:type", content: "website" },
-    ],
-    links: [{ rel: "canonical", href: `${PUBLIC_SITE_URL}/privacy` }],
-  }),
+  head: () => pageHead(
+    "/privacy",
+    "سياسة الخصوصية | Girly Vibes Privacy Policy",
+    "تعرّفي على البيانات التي يجمعها تطبيق جيرلي فايبس، وكيف نستخدمها ونحميها، وخياراتكِ لطلب حذف المعلومات والتواصل معنا.",
+  ),
 });
 
 function PrivacyPolicy() {

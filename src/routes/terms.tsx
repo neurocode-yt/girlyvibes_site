@@ -1,14 +1,14 @@
+import { pageHead } from "@/lib/pageHead";
 import { createFileRoute } from "@tanstack/react-router";
-import { LegalPage, legalHead } from "@/components/site/LegalPage";
+import { LegalPage } from "@/components/site/LegalPage";
 
 export const Route = createFileRoute("/terms")({
   component: TermsPage,
-  head: () =>
-    legalHead(
-      "/terms",
-      "Terms of Use",
-      "The simple, friendly terms for using the Girly Vibes app and website.",
-    ),
+  head: () => pageHead(
+    "/terms",
+    "شروط استخدام جيرلي فايبس | Terms of Use",
+    "اقرئي شروط استخدام تطبيق وموقع جيرلي فايبس، وقواعد الحسابات واستخدام المحتوى والخدمات والتواصل مع الفريق.",
+  ),
 });
 
 function TermsPage() {

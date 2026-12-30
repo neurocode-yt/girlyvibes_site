@@ -72,14 +72,3 @@ export function LegalPage({
 }
 
 export type { LegalSection };
-export function legalHead(path: string, titleEn: string, description: string) {
-  return {
-    meta: [
-      { title: `${titleEn} | Girly Vibes` },
-      { name: "description", content: description },
-      { property: "og:title", content: `${titleEn} | Girly Vibes` },
-      { property: "og:description", content: description },
-    ],
-    links: [{ rel: "canonical", href: `https://girly-vibes.com${path}` }],
-  };
-}

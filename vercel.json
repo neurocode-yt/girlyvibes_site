@@ -7,10 +7,12 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     }
   ],
-  "rewrites": [
+  "redirects": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.girly-vibes.com" }],
+      "destination": "https://girly-vibes.com/:path*",
+      "permanent": true
     }
   ]
 }

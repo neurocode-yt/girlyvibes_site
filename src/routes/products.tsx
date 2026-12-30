@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/pageHead";
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { BookHeart, Heart, Lamp, Ribbon, ShoppingBag } from "lucide-react";
@@ -8,32 +9,16 @@ import { useI18n, type Lang } from "@/lib/i18n";
 import { productCategories, products, type ProductCategory } from "@/lib/products";
 import stylesheet from "./-products.css?url";
 
-const canonical = "https://girly-vibes.com/products";
-const title = "Products | The Girly Vibes Edit";
-const description =
-  "Explore the Girly Vibes collections for journals, cozy rooms, and everyday accessories.";
-const shareImage = "https://girly-vibes.com/products/cover.webp";
-
 export const Route = createFileRoute("/products")({
   component: ProductsPage,
-  head: () => ({
-    meta: [
-      { title },
-      { name: "description", content: description },
-      { property: "og:title", content: title },
-      { property: "og:description", content: description },
-      { property: "og:url", content: canonical },
-      { property: "og:image", content: shareImage },
-      { property: "og:image:alt", content: "A pink journal tied with a satin ribbon" },
-      { name: "twitter:title", content: title },
-      { name: "twitter:description", content: description },
-      { name: "twitter:image", content: shareImage },
-    ],
-    links: [
-      { rel: "canonical", href: canonical },
-      { rel: "stylesheet", href: stylesheet },
-    ],
-  }),
+  head: () =>
+    pageHead(
+      "/products",
+      "مختارات جيرلي فايبس للقرطاسية وديكور الغرفة | Products",
+      "تصفّحي مختارات جيرلي فايبس من الدفاتر وأدوات المكتب وديكور الغرفة والإكسسوارات اليومية، واختاري ما يناسب ذوقكِ.",
+      "/products/cover.webp",
+      [stylesheet],
+    ),
 });
 
 const copy = {

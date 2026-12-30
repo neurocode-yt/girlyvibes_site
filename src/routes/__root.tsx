@@ -92,7 +92,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Girly Vibes 🩷" },
       { name: "description", content: "Girly Vibes — your soft little glow-up space." },
       { name: "theme-color", content: "#FBE4EC" },
-      { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Girly Vibes" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
