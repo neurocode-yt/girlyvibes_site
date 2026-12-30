@@ -42,7 +42,7 @@ for(const side of [-1,1]){
   place(0,side*6.25,7.6);check('dream');
 }
 const [,deskX,deskZ]=spots.desk;
-for(const offset of [-1.6,0,1.6])for(const depth of [1.035,1.12,1.5]){
+for(const offset of [-1.6,0,1.6,2.6])for(const depth of [1.035,1.12,1.5]){
   place(0,deskX+offset,deskZ+depth);
   const cue=guide(p,'school',near(p),en);
   assert.equal(cue.turn,6);

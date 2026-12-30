@@ -129,9 +129,10 @@ export function directions(plan){
       if(info)info.leg='stairs';
       // At the invitation the player can stand flush against the desk,
       // inside the field's padded margin. Aim along its front until the
-      // player clears the corner, even when the nearest grid cell is blocked.
+      // player clears the corner. Include the right edge where the letter
+      // first becomes readable so the hint doesn't switch sides mid-step.
       const [,deskX,deskZ]=spots.desk;
-      if(side<0&&Math.abs(p.x-deskX)<2.1&&p.z>=deskZ+1&&p.z<=deskZ+2)
+      if(side<0&&p.x>deskX-2.1&&p.z>=deskZ+1.035&&Math.hypot(p.x-deskX,p.z-deskZ)<3.04)
         return [sx,p.z];
       if(p.z<8.8&&p.z>=7&&Math.abs(p.x-sx)<.73)return [sx,6.52];
       goal=[sx,7.77];
