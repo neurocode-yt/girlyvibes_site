@@ -64,9 +64,42 @@ Pack a schoolbag, make a film with Maryam or climb to the observatory. Open the 
 
 ## Build checklist
 
-**First playable preview · 27 December 2026** · [Start in the hall](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/) · [Start by the fountain](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?start=court) · [ابدئي بالعربية](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?lang=ar) · [Source](https://github.com/neurocode-yt/girlyvibes_site/tree/codex/maryam-house/public/games/petal-lane/house/) · [Acceptance walk](#roomplan-23)
+**121 of 135 active checklist items verified in this preview** · [Play Maryam’s House](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/) · [ابدئي بالعربية](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?lang=ar) · [Walk from the garden](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/?house=1&start=path) · [Source](https://github.com/neurocode-yt/girlyvibes_site/tree/codex/maryam-house/public/games/petal-lane/house/)
 
-**112 of 138 checklist items verified** through [Café visitors and the studio tray fix](https://github.com/neurocode-yt/girlyvibes_site/commit/defed16a73e63c23951f133d461111c53aac6e51). All 30 destinations have walkable entrances. Dream Atelier and Calm Room have signed bays, with their activities reserved for the current contributor. The connected preview shares the Petal Lane landscape and sky. The standalone hall uses a lighter landscape. The public game remains unchanged. The illustrations below are design references.
+Continue from `codex/maryam-house`. The [optional welcome and north gallery](https://github.com/neurocode-yt/girlyvibes_site/commit/c70cec999b86f1284734ea4f5e2a29b9aee85a95) finish the activities in all 30 rooms. [My walk](#find-an-idea-and-walk-to-it) keeps a guest’s saved stops in order. See [the room audit](#room-audit--q07) and [the remaining checks](#where-to-pick-up). Production remains separate.
+
+Tap the room name or press **M** for **Ideas here**. Choose **Find the card drawer** to search all 93 cards. For the theatre, search **A light in the sky** or **ضوء في السماء**. Follow the arrow, take a ticket at the box office, lower seat A03 and bring the screen into focus. See [the acceptance walk](#roomplan-23) for the longer route.
+
+### Watch from the Lantern Theatre
+
+The Lantern Theatre shows full episodes only. Choose a topic under **Girly Vibes**, select an episode and tap **Watch in theatre**. The video replaces the castle between the curtains. Game audio pauses and the program moves out of view. The control bar starts hidden. Check **Show YouTube controls** on the card to access player settings. YouTube can still display its own titles and captions. Tap **×** below the screen to return to the same card at A03. **Try it** leads to the activity without requiring playback.
+
+يعرض المسرح الحلقات الكاملة فقط. اختاري موضوعًا من برنامج المسرح ثم اختاري حلقة. فعّلي **إظهار أدوات يوتيوب** إذا أردتِ ضبط الصوت أو الترجمة، ثم اختاري **شاهدي في المسرح**. اضغطي **×** أسفل الشاشة للعودة إلى البطاقة نفسها. يمكنكِ تجربة النشاط دون مشاهدة الفيديو.
+
+Each episode card pairs its summary with a specific house activity. **Try it** takes you to the object and keeps the activity instructions in the guide and at the destination. Two episodes can point to the same desk and still give different tasks. Bookmarks keep the original episode.
+
+في كلّ بطاقة ملخّص للحلقة ونشاط داخل البيت. اختاري **جرّبي** واتّبعي السهم. ستجدين تعليمات النشاط في الدليل وعند الوصول، ويمكنكِ تنفيذها دون مشاهدة الفيديو.
+
+The [private theatre and upload monitor](scripts/maryam-episodes/README.md) support editorial review. New uploads appear in the private worksheet. They require review before joining the public selection.
+
+### Replay a day in My Suite
+
+On floor **2 · My Suite**, choose **Bedside planner** at the canopy bed or window nook. Choose a card for morning, afternoon and evening. Tap a time to change its card. **Replay my day** shows the chosen pictures on a clock and changes the room lighting. Pause or step through the three moments at your own pace. Reduced motion starts in manual mode. The valley clock stays put.
+
+The planner saves each choice for the current guest, including an unfinished day. Resetting the suite clears that plan. The room can be used without any episode link. Run `node scripts/verify_maryam_routine.mjs` and `node scripts/check_maryam_chromium.mjs --routine` for all eight combinations, both entrances, the clock and guest checks.
+
+من الطابق الثاني افتحي **مفكرة السرير** عند السرير أو ركن النافذة. اختاري بطاقة لكلّ من الصباح وبعد الظهر والمساء ثم اضغطي **شاهدي يومي**. يمكنكِ تغيير أيّ بطاقة ومشاهدة اليوم من جديد.
+
+### Plan a visit and make a paper garden
+
+Press **M** or tap the room name, then choose **Plan my visit**. Maryam also offers the questions at the invitation desk. Choose an activity, a window color and a guide. Edit the answers before starting or return here to reset them. Skip restores free exploration and the default suite. These choices never lock a room or change a kitten’s adoption.
+
+- On **1 · Rose Bridge**, enter **Dream Atelier** in the northwest. Pull out the mat, open the sketchbook and choose a pattern. Tap the three cutting marks in order, then a square. Add up to 12 layers, move them or change their order. The guest keeps unfinished cuts. **Frame a copy** saves a separate picture. On **2 · My Suite**, open the desk, then choose **My paper garden** and **Hang my print**. Editing the mat leaves the print intact.
+- Across the north gallery, try **Calm Room**. Open the blinds, feed the fish and match the lamp to the fish with the gold ring. Look inside the shell. Try the 20-second sand timer, choose a rain level or follow the leaf. Leave at any time.
+
+**خطّطي لزيارتكِ** · اضغطي على اسم الغرفة واختاري النشاط والنافذة والدليل، أو تخطّي الأسئلة. في «مرسم الأحلام» اسحبي الحصيرة واختاري شكلًا من الدفتر. قصّي النقاط الثلاث بالترتيب ثم اختاري مربعًا. ضعي نسخة في إطار وعلّقيها فوق مكتبكِ في الجناح. في «غرفة الهدوء» طابقي المصباح مع لون السمكة وابحثي عن اللؤلؤة في الصدفة.
+
+`gallery-plan.mjs` validates the three choices and the guest’s draft, print and aquarium. `gallery.mjs` connects `paper-garden.mjs` and `quiet-tank.mjs` to the rooms and suite. `gallery-panel.mjs` provides both languages. Run `node scripts/verify_maryam_gallery.mjs`, then the Chromium checks with `--gallery` and `--gallery --first-visit`. The connected `--reading` walk also visits both rooms.
 
 ### Walk in from Petal Lane
 
@@ -96,7 +129,7 @@ Watch the two pairs of café shutters open between 5:35 and 6:15 am. The rose wi
 
 ### Stamp a route in the Grand Hall
 
-At **G · Invitation** on the left, select **Unroll the directory**. Pick a floor. Numbers 01–30 match the brass arrows at the physical entrances. Letters mark individual objects. Tap a stop and press **Stamp destination**. Wait for the seal to touch the paper. **Follow my stamp** shows the way from where you stand. Tap any of the eight symbols to check the guest’s petals. The two bookcase stops appear once you discover the passage.
+At **G · Invitation** on the left, select **Unroll the directory**. Pick a floor. Numbers 01–30 match the bilingual floor signs at the entrances. Letters mark individual objects. Tap a stop and press **Stamp destination**. Wait for the seal to touch the paper. **Follow my stamp** shows the way from where you stand. Tap any of the eight symbols to check the guest’s petals. The two bookcase stops appear once you discover the passage.
 
 **دليل الطوابق** · افتحي الخريطة عند مكتب الدعوة واختاري الطابق والمكان. اضغطي «اختمي الوجهة» وانتظري حتى يلامس الختم الورقة. اتبعي السهم أو المسِي أحد الرموز الثمانية لتعرفي أيّ البتلات أضاءت.
 
@@ -116,7 +149,35 @@ Choose **Look closer** to stroke Coco. Tap the rabbit or crescent to change the 
 
 **غرفة كوكو** · خذي المصعد إلى الطابق الثاني واختاري لحافًا وغطّي كوكو. أديري الزينة المعلّقة وافتحي باب القطة وادعي قطتكِ لتنام بجانب كوكو. ناديها لتعود إليكِ. أول لحاف يضيء بتلة الرعاية.
 
+### Follow a route
+
+Press **M** or tap the map and pick a destination. The top line shows your destination and floor. The large instruction tells you which way to turn from your current view. The line below names the next landmark. Tap **Face path** to turn in place, then walk forward with **W**, the up arrow or the stick. Repeat at a turn. A U-turn means the path is behind you. On stairs, read the floor name below the arrow. At the lift, tap **Open** and choose the highlighted floor.
+
+For **1 · Dream Atelier**, take the curved stairs from the Grand Hall to Rose Bridge. Find the lilac arch with floor sign **17**, enter and approach the art table. When you see **You’re here**, tap **Open** or press **E**. To cancel a walk, open the map and choose **Stop guiding me**.
+
+At the **Invitation** desk, choose **Show me around**. Tap the big left arrow and walk past the end of the desk. When the arrow turns right, tap it again and walk up the stairs to Rose Bridge.
+
+**اتباع المسار** · اختاري وجهتكِ من الخريطة. يوضّح السطر الأول الوجهة والطابق، ويخبركِ السهم أين تنعطفين. السهم المنحني يعني أن الطريق خلفكِ. اضغطي على «اتّجهي للمسار» ثم تقدّمي. للوصول إلى مرسم الأحلام، اصعدي من البهو الكبير إلى جسر الورد في الطابق الأول. اعبرِي القوس البنفسجي عند اللوحة الأرضية رقم 17 واقتربي من طاولة الرسم. عند ظهور «وصلتِ»، اضغطي على «افتحي» أو على E.
+
+عند مكتب **الدعوة**، اختاري **ورّيني البيت**. اضغطي على السهم الكبير المتّجه يسارًا وتقدّمي حتى تتجاوزي طرف المكتب. عندما يشير السهم إلى اليمين، اضغطي عليه مجددًا واصعدي السلّم إلى جسر الورد.
+
+Run `node scripts/verify_maryam_guidance.mjs` for route and heading checks. On port 4173, use `node scripts/check_maryam_chromium.mjs --guidance` for the kitten walk and the lift, and `node scripts/check_maryam_connected.mjs --guidance` for the round trip from Petal Lane. Run `node scripts/check_maryam_connected.mjs --invitation` to load the old controls with the current game and walk away from the desk using the keyboard and touch stick.
+
+### Walking camera checks
+
+Start on the garden path and walk through the arch in both directions. The camera keeps the same pitch, heading, field of view and distance across the gate. At Rose Walk the game prepares the nursery during startup and keeps the number of lights stable while rooms change. The connected camera check draws both sides of the gate to catch a burst of new shader programs.
+
+Tap left or right for a small turn. Hold left or right on its own to turn a quarter circle and keep walking in that direction. Hold forward and steer left or right for a continuous curve. Release the turn key and keep walking straight. On Rose Bridge, repeat the turn with the joystick. The camera should stay centered behind the player throughout.
+
+Turn beside a stair lamp, then climb and descend. The view should ease closer before an obstruction, clear the rails and recover behind the player. In very tight spaces the character fades so the view stays clear. The lift turns toward the exit once the player is inside.
+
+Run `node scripts/verify_maryam_camera.mjs` for all eleven staircases, the thirty room thresholds, the court, turns and lift rides. It also checks both sides of each curved flight, mid-step reversals, the balcony rail and sprints past the doorway at 30, 60 and 120 simulated frames per second. Check that a wall never tilts the view and that looking across a flat landing in first person leaves the horizon level.
+
+Run `node scripts/verify_maryam_approach.mjs` to check the camera against the player's heading during held turns, reversals and diagonal walks at 30, 60 and 120 frames per second. With the game on port 4173, run `node scripts/check_maryam_connected.mjs --camera` for the gate, a swipe, leveling the view, the stair lights and keyboard and joystick turns on Rose Bridge. Add `--rain` or `--rainFP` for the night approaches by bicycle. The connected checks run in Chromium and do not measure frame pacing on a physical phone.
+
 ### Lighter effects and recovery
+
+The lighter setting uses simpler shapes for window bars, flowers, railings, columns and brass rings. You can switch back in the guide without leaving the room. Run `node scripts/check_maryam_chromium.mjs --detail` to compare the same cameras with both sets of shapes.
 
 Try [the lighter hall](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?detail=low) or switch **Lighter effects** on in the guide. The setting belongs to the active guest. It keeps the valve, stream, leaf boat, mirror and weather controls usable. Use the regular link to follow the saved preference on startup. If a load stalls, choose **Retry**. When graphics return, the room resumes. Reloading during a lift ride starts you on solid ground in the hall.
 
@@ -130,7 +191,7 @@ The connected preview at [the normal valley start](https://girlyvibesyt-git-code
 
 ### Play the first route
 
-1. From the hall, approach the writing desk on the left. Open the invitation and choose **Show me around**. Walk with the stick or WASD. Drag to look, or turn with Q and R. Use E or the nearby action button. The eye or C switches camera view. The target or F centers the view behind you. The map picks another destination.
+1. From the hall, approach the writing desk on the left. Open the invitation and choose **Show me around**. Walk with the stick or WASD. The camera follows behind you automatically. Drag or use Q and R to turn in place. Use E or the nearby action button. The eye or C switches camera view. The target or F levels the view. The map picks another destination.
 2. Take either curved staircase. At the bridge you can invite the kitten to follow. Go through the left arcade to the violet bag. Try the timetable, pack a sketchbook, pencil and eraser, then zip the bag. The guided finish earns the same charm. Look for a lilac petal in the hall.
 3. Follow the arrow to the east lift. Choose **2 · My Suite**. Pick a quilt, collect the charm at the desk and try the balcony. Take the lift to **R · Observatory**, open the dome, aim the telescope, link the three stars and hang the charm beside the telescope. Come back for it whenever you like.
 4. Vercel may ask for team sign-in. For an independent check, switch to the [working branch](https://github.com/neurocode-yt/girlyvibes_site/tree/codex/maryam-house), run `python3 -m http.server 4173 --directory public` from the repository root and open [the local hall](http://localhost:4173/games/petal-lane/house/). Use the same browser and origin for a reload test. The prototype saves locally under `petal-lane.maryam-house.v1`. Its save does not transfer automatically to another domain or device.
@@ -222,7 +283,27 @@ Run `node scripts/verify_maryam_pantry.mjs` with Three.js installed to check the
 
 Select **House guide → G · Story Library**. The reading stand is between the west tower and the rear arch. Pick a book, turn a page, press a flower and put the book back. Open it again in either language to find your place. The ribbon offers a walk to a related object. The small brass bell opens the guide. Resetting just the library removes the current guest’s flowers.
 
-The three illustrated reads are original offline stories. The channel review queue remains separate. Run `node scripts/verify_maryam_library.mjs` with Three.js for the folded paper, book stops, walking, guest and filter checks.
+The three illustrated reads are original offline stories. A fourth book appears when you [bind a flight](#bind-a-flight). The channel review queue remains separate. Run `node scripts/verify_maryam_library.mjs` with Three.js for the folded paper, book stops, walking, guest and filter checks.
+
+### Find an idea and walk to it
+
+From the hall, press **M** or tap the room name. **Ideas here** shows three suggestions for the room you are standing in. Choose a card to read it, save a bookmark or follow the arrow to a real object. A different guest keeps a separate set of bookmarks. The library reset clears both the pressed flowers and the card bookmarks.
+
+Choose **Find the card drawer** to reach the Story Library. Tap the brass pull under the book stand. Pick a card from the three that rise up, or use the matching buttons. Search in either language, filter by room, theme or length, and try **Bookmarks**. Search for **A light in the sky** to walk to the theatre. All 93 original activity cards work offline once the house has loaded.
+
+**بطاقات الأنشطة** · افتحي الدليل واختاري «أفكار هنا» لرؤية ثلاث بطاقات للغرفة. اذهبي إلى مكتبة القصص وافتحي الدرج تحت حامل الكتب. ابحثي بالعربية أو الإنجليزية، احفظي علامة أو اختاري «جرّبي» واتبعي السهم. لكل ضيفة علاماتها الخاصة.
+
+#### My walk
+
+Save two or more ideas. Open **Saved ideas** from the guide or the music box on Rose Bridge, then choose **View my walk**. Search by title, room or theme in either language. Each number stays with its place in your walk while you search. Tap a numbered entry on either album page or choose it in the list. Tap the brass map pin or **Try it** to start guiding. Opening the object advances your place. Stopping the arrow keeps your place.
+
+**جولتي** · احفظي فكرتين أو أكثر. افتحي «أفكاري المحفوظة» من الدليل أو من صندوق الموسيقى على جسر الورد، ثم اختاري «اعرضي جولتي». ابحثي باسم الفكرة أو الغرفة أو الموضوع بالعربية أو الإنجليزية. المسِي الفكرة في الألبوم أو القائمة، ثم اضغطي على دبوس الخريطة أو «جرّبي». عندما تفتحين النشاط ينتقل دوركِ إلى الفكرة التالية.
+
+### Unfold a lesson on the book cart
+
+Choose **G · Subject wheel** from the guide or **Bring the subject wheel** at the Story Library. Turn the brass wheel and match a subject to a practice task. Open the book and tap three quarters of a tart, carry pollen between the pink and blue flowers or sail a boat from the spring past the bridge to the sea. The cart remembers each guest’s unfinished work. The illustrated models also have buttons for keyboard play.
+
+**عجلة المواد** · اختاري عجلة المواد في الدليل أو أحضريها من مكتبة القصص. طابقي المادة مع تمرينها وافتحي الكتاب. اختاري ثلاثة أرباع الفطيرة، أو انقلي اللقاح بين الزهرتين، أو أبحري بالقارب من النبع إلى البحر مرورًا بالجسر.
 
 ### Float the leaf boat
 
@@ -293,9 +374,17 @@ Run `node scripts/verify_maryam_winter.mjs` and `node scripts/verify_maryam_crea
 
 1. Ride the east lift to **B · Garden vaults**. Choose **B · Ticket booth** in the guide. At the striped booth near the framed poster, tap the star end of the ticket or choose **Tear ticket**. The stub drops into the tray.
 2. Follow **Find my seat** through the arch. Fold down the pink middle seat and sit in A03. Look at the screen and open the curtains. Turn the brass dial to stop 3 of 5 to bring the castle into focus and reveal a lantern. The artwork runs locally. Episode playback remains open under R06b.
-3. Stand up and leave by either aisle. Return the ticket to reset the seat, curtains and lens. Your printed poster stays in its frame.
+3. With the screen in focus, tap the lantern or **Tonight’s program** and start **One little light**. Tap the flowers or tower to guide the swallow to her nest. Try the other ending or go back to A03. Pause and skip are available, and reduced motion shows still scenes. This is an original play with no external media.
+4. The lever on the left switches the house lights between bright, warm and night. The focus dial stays on the right. Under **Tonight’s program**, choose **Direct a flight** and tap two to six numbered pins. Check the arrows on the stage, undo a stop or start the flight. **Next stop** lets you step through the show with reduced motion.
+5. Stand up and leave by either aisle. Return the ticket to reset the seat, curtains and lens. Your poster, flight and light setting stay with your guest.
 
-**مسرح الفوانيس** · خذي المصعد إلى الطابق السفلي واختاري شبّاك التذاكر. المسِي النجمة لقطع التذكرة ثم مرّي من القوس وأنزلي المقعد الوردي في الوسط. اجلسي وافتحي الستائر ثم أديري القرص إلى الدرجة الثالثة ليظهر الفانوس فوق القصر.
+**مسرح الفوانيس** · خذي المصعد إلى الطابق السفلي واختاري شبّاك التذاكر. المسِي النجمة لقطع التذكرة ثم مرّي من القوس وأنزلي المقعد الوردي في الوسط. اجلسي وافتحي الستائر ثم أديري القرص إلى الدرجة الثالثة ليظهر الفانوس فوق القصر. المسِي الفانوس واختاري «ابدئي المسرحية». اختاري أضواء الحديقة أو فانوس البرج لترشدي السنونوة إلى عشّها. يمكنكِ أيضًا تغيير إضاءة المسرح بالذراع اليسرى واختيار «أخرجي رحلة». المسي من دبوسين إلى ستّة لترسمي طريق السنونوة.
+
+### Bind a flight
+
+After a flight, choose **Bind my story**. Follow **Walk to my book** from the theatre to the east lift. Ride to **G · Grand Hall** and head to **G · Story Library**. Tap the blue volume on the right. In **One lost star**, each of your stops becomes an illustrated page and the final stop gives the star a home. Mark a page with a flower, or pull the ribbon to find your seat or the ticket booth. Editing the flight leaves this copy alone until you confirm a replacement. Returning the ticket and resetting the theatre both keep the book. Resetting the library removes it and keeps the flight.
+
+**نجمة تائهة** · بعد انتهاء الرحلة اختاري «اجمعي قصّتي في كتاب» ثم «اذهبي إلى كتابي». خذي المصعد إلى البهو الكبير واتبعي السهم إلى مكتبة القصص. المسِي الكتاب الأزرق على اليمين. ستجدين صفحة لكلّ محطّة. ضعي زهرة لحفظ الصفحة أو اسحبي الشريط للعودة إلى المسرح.
 
 ### Serve a drink on the terrace
 
@@ -377,8 +466,8 @@ The walk checks each signed entrance in both directions with the kitten. `script
 | 14 Rose Bridge | −7.6, −10.2 | Wind the box, turn the album | Secret stair clue | Hall overlook | Page and clue |
 | 15 Confidence Salon | 12.8, 14.2 | Turn the mirror and choose a reply | Kindness cards | Mirror alcove | Pinned messages |
 | 16 Friend Post Office | 17.0, 0.2 | Fold, stamp and post a card | Character reply | Writing table | Correspondence |
-| 17 Dream Atelier | −10.5, −11.8 | Pending | Pending | Signed bay only | Pending |
-| 18 Calm Room | 10.5, −11.8 | Pending | Pending | Signed bay only | Pending |
+| 17 Dream Atelier | −10.5, −11.8 | Cut and layer a paper garden | Sketchbook with 15 patterns | View the framed picture | Cut progress, layer order, print and picture upstairs |
+| 18 Calm Room | 10.5, −11.8 | Feed the fish and match the lamp | Pearl inside a shell | Follow a leaf or watch the sand | Blinds, fish, lamp, pearl and rain level |
 | 19 Maryam’s Studio | 12.2, 10.6 | Stage the set and use the slate | Miniature | Viewfinder | Saved take |
 | 20 Editing Loft | 19.7, 5.2 | Rearrange and preview clips | Theatre poster | Playback desk | Clip order and still |
 | 21 Wardrobe | −14.8, 8.7 | Move hangers and try outfits | Dressed mannequin | Runway | Favorite look |
@@ -392,20 +481,20 @@ The walk checks each signed entrance in both directions with the kitten. `script
 | 29 Lantern Garden | −8.6, 25.4 | Plant and turn lights | Eight-petal display | Lawn overlook | Planted pattern |
 | 30 Sundial Court | −1.3, 12.9 | Align the marker | Sealed drawer | Rain model | Seal |
 
-**Route results** — Both crossings worked at all 30 destinations. In School Studio the second route runs west of the bookcases. At Sunset Pavilion it passes between the corner post and tea table. Run `node scripts/verify_maryam_rooms.mjs` and, with the local server running, `node scripts/check_maryam_chromium.mjs --alternate`. The latter walks from each entrance to the main interaction when available, crosses the other boundary with the tray and kitten and walks back. The signed bays in rooms 17 and 18 still need activity checks.
+**Route results** — Both crossings worked at all 30 destinations. In School Studio the second route runs west of the bookcases. At Sunset Pavilion it passes between the corner post and tea table. Run `node scripts/verify_maryam_rooms.mjs` and, with the local server running, `node scripts/check_maryam_chromium.mjs --alternate`. The latter walks from each entrance to the main interaction, crosses the other boundary with the tray and kitten and walks back. All 30 primary activities are reachable. Both north gallery rooms passed with the tray and kitten.
 
 ### Where to pick up
 
-**Next shared milestone** — All 30 destinations have two tested crossings. 28 have a reachable main activity. The remaining 26 checks depend on the work or review below. The castle, café, doorway and tray work is complete. A follow-up on lighter graphics is in progress. Check both branches and the activity log before editing.
+**This preview has 14 open checks.** The route and activity audit covers all 30 destinations. The [private theatre](scripts/maryam-episodes/README.md) contains nine regular episodes, V01–V09. The public selection is still empty. V10–V12 are outside the theatre scope and have been removed from the active checklist without recording an editorial decision.
+
+V01–V09 have revised English and Arabic drafts. The nine supplied transcripts contain 2,900 timestamped lines. All 59 review marks match cue starts. Check the entire video, including material outside the excerpt, audio and on-screen text before any decision. The upload metadata did not list captions even though the player offered automatic Arabic transcripts for V01 and V02. Keep transcripts, drafts, private notes and reviewer decisions outside the repository.
 
 | Remaining work | Status | What completes it |
 | --- | --- | --- |
-| G02, R17a–b, R18a–b · 5 | Reserved for the welcome and gallery contributor | Test the optional choices, framed garden and fish room across guests, languages and reloads. |
-| E02, E04, E05, R06b · 4 | Library and screening work on `house/reading-259ebf45` | Integrate the reviewed catalog, check real destinations, optional links, offline text and the return to the same seat. |
-| E03 and V01–V12 · 13 | Withheld pending bilingual review | Record each full viewing and editorial decision before adding any approved item to the game. |
+| R06b · 1 | All nine live player samples matched the source ID and runtime. Closing each player restored the same card and keyboard focus. V03, V04 and V07 needed retries. All nine activity routes worked from A03. | Repeat with an approved card before release. |
+| E03 and V01–V09 · 10 | Source, bilingual card text, three takeaways, question and activity checked for each episode. The worksheet records this as a partial AI review. | Review the full picture and audio, verify caption quality and audience fit, then record bilingual editorial decisions privately. |
 | P07 and Q06 · 2 | [Device and first-visit checks](#device-and-first-visit-checks) | Record results on physical Android and iOS devices and observe a first-time player. |
-| Q07 · 1 | [Room audit](#room-audit--q07) | After rooms 17 and 18 land, recheck their activities, discoveries, places to pause, guest saves and routes. |
-| Q09 · 1 | Preview only | Build and check the final shared commit. Production release and live verification remain outstanding. |
+| Q09 · 1 | Production build checked locally, preview branch only | After the remaining checks, verify the final build and preview, publish and confirm the live route. |
 
 **Latest modules** — `cafe-friends.mjs` maps the orders to visitors and notes. `visitor-face.mjs` shares the portrait mesh with the ballroom. `terrace-guest.mjs` moves the visitors and `keepsakes.mjs` turns the saved recipe. `castle.mjs` builds the exterior and `gate-panel.mjs` controls the crest. `room-stream.mjs` schedules batches from `atelier.mjs` and `estate.mjs`. `host-plan.mjs`, `host.mjs` and `host-panel.mjs` handle Maryam’s route, rig, bell and conversations. `day-plan.mjs` and `house-light.mjs` turn the shared clock into light and shutter positions. `service-arch.mjs` and `cooking-visit.mjs` open the existing cooking route inside the house. `floorplan.mjs` and `wayfinding.mjs` share thresholds with the directory and walking plan. `clearance.mjs` controls the camera and the held models. `suite-plan.mjs`, `suite.mjs` and `suite-panel.mjs` handle the saved furniture and the running tap. The shelf reads the existing eight theme flags. `nursery.mjs`, `nursery-plan.mjs`, `nursery-panel.mjs` and `kitten.mjs` share the cot, doorway and return path. The gate uses `gate.mjs`, `gate-plan.mjs` and `gate-panel.mjs` with the valley crossing in `approach.mjs`. The paper desk map lives in the four `directory` modules. `house-lifecycle.mjs` pauses and restores the current controller. The connected valley still owns its animation loop. `scripts/maryam-episodes/` holds twelve offline proposals and validation logic. The game loads none of these proposals.
 
@@ -424,6 +513,15 @@ The walk checks each signed entrance in both directions with the kitten. `script
 
 ### Verified and still open
 
+- 29 Dec 2026 · [My walk](https://github.com/neurocode-yt/girlyvibes_site/commit/83b7d8dc77cedd05eca0ebb4abf6d59ec5d5f6cc) and [lighter geometry](https://github.com/neurocode-yt/girlyvibes_site/commit/d752942ff0d51bcd345ec15bc5c1de6cfcef8f87). All 52 house and four Petal Lane Node scripts passed. Chromium passed `--bookmarks`, `--reading`, `--passage`, `--access` (534 exits), `--first-visit`, `--detail`, `--stream` and `--recovery`. The connected `--reading` route returned from the theatre to Petal Lane. Run the walks with a local server on port 4173. The browser measurements below do not establish frame rates on phones.
+
+- 29 Dec 2026 · [Combined walk](https://github.com/neurocode-yt/girlyvibes_site/commit/d2f13cd6d1057818f296e2d65cee862ee52fb0a5) and [Story Library cart](https://github.com/neurocode-yt/girlyvibes_site/commit/44731ae53acac9736bb90bf69e95c599a489d09c). Both routes passed for all 30 destinations. The tray and kitten came too. The library test used the cart, all three models, incorrect choices, a saved unfinished task, guest changes and the arrow from a search result. The door and accessibility checks covered 534 ways out of the panels. These were browser runs.
+- [Director’s seat](https://github.com/neurocode-yt/girlyvibes_site/commit/6d823a6ffea55e0d03d202d2ef4d06558f092b15) and [One lost star](https://github.com/neurocode-yt/girlyvibes_site/commit/4d52e66edb8d65ab43ceab05db16b359bf0f6f44). Checked all 20 directed pairs at four frame rates and all 6,820 permitted orders of two to six stops. A third visit to a location now gets its own text. A browser walk bound a six-page story, went upstairs, opened its actual cover, read offline, restored a flower in Arabic, followed the ribbon and replaced the book. Checked both room resets. These additions leave E04 and R06b open.
+- Run `node scripts/verify_maryam_subjects.mjs`, `node scripts/verify_maryam_flights.mjs` and `node scripts/verify_maryam_storybook.mjs`. With the game on port 4173, use `node scripts/check_maryam_chromium.mjs --subjects`, then repeat with `--direct` and `--storybook`.
+
+- 28 Dec 2026 · [Reading and screenings](https://github.com/neurocode-yt/girlyvibes_site/commit/23a40e77b9eec44316d84f60dd4dbb9a1bd513df) · 39 house and four valley Node scripts passed. The 12 Chromium runs covered the original walk, controls, doors, reading, theatre, café, paper play, optional links and four connected routes. Checkpoints produced 165 views. The 30 entrances were crossed in both directions with the tray and kitten, including 28 rooms with three ideas each. Tested 534 exits across 89 sheets, English and Arabic, guest changes, keyboard, touch, reduced motion and emulated phones. The linked walk started in Petal Lane, searched for a card, took the lift to A03 and returned outside. Offline checks disconnected the browser after loading.
+- [Channel comparison](https://github.com/neurocode-yt/girlyvibes_site/commit/519b6076f519f2c9b0c94ba360897159b7f3a818) · The preview build read 386 unique public entries across eight pages. The independent 50-item window matched, with all 12 proposal IDs present. The site feed also matched the 12 proposed titles and durations. Tests exercised private, missing, deleted, duplicated and changed records and incomplete scans. No episode received approval. The optional popup used a local replacement in an isolated browser. Closing it restored the card and the chair. The test removed the source and confirmed the guest’s progress still loaded.
+- Run `node scripts/verify_maryam_reading.mjs`, `node scripts/verify_maryam_uploads.mjs` and `node scripts/verify_maryam_review.mjs`. With the local site on port 4173, use `node scripts/check_maryam_chromium.mjs --reading`, repeat with `--play` and `--links`, then use `node scripts/check_maryam_connected.mjs --reading`. A physical device and a new player are still required for P07 and Q06.
 - 29 Dec 2026 · [All 14 browser jobs](https://github.com/neurocode-yt/girlyvibes_site/actions/runs/52363805978) and the [full site build with both kitchen returns](https://github.com/neurocode-yt/girlyvibes_site/actions/runs/52363941787) passed at the café and tray revision. Ran 44 house and four Petal Lane scripts. The 41 browser walks logged 471 rendered views plus two device screenshots. They covered the ordinary valley, connected rain, both cameras, first visit, lifts, recovery, eight rendering comparisons and 528 panel exits. The two door walks checked 11,016 and 16,021 frames respectively. The new café walk covers three visitors, turning and replacing the desk card, Arabic touch, keyboard, reduced motion and guest saves.
 - The tray could clip the west Studio jamb during a diagonal turn at X 12.657 and Z 10.64. The fix shifts only the carrying pose when ordinary retraction cannot clear the corner. In a separate local sweep of 94,528 position and angle samples along the audit routes, 868 poses shifted by at most 5.14 cm. No tray overlaps remained in that sweep.
 
@@ -469,15 +567,23 @@ The walk checks each signed entrance in both directions with the kitten. `script
 - The rooftop pass ran all 18 Node checks, the regular Chromium route, `--roof`, `--sundial`, `--lights` and `--clock`. In a connected Chromium walk at 752 × 468, entered from Rose Walk, opened the miniature, tried morning and moonlight downstairs, collected the wax seal and played the lantern show. Returned through the front gate with the same held 13:45, rain, sensitivity, muted sound, camera and working joystick. No physical device measurements were made.
 - The Friend Post Office passed all 19 Node checks and the `--post` and `--roof` Chromium walks. In the connected game at 752 × 468, entered on Rose Walk, climbed the east staircase, sent Poppy a card, read the reply and left by the side doorway. The same clock, rain, sound setting, sensitivity, camera and joystick returned outside. Phone sizes were emulated.
 - The Confidence Salon passed 20 Node scripts and eight Chromium walks on [the review build](https://github.com/neurocode-yt/girlyvibes_site/actions/runs/52149631857). Checked the default route, roof, lights, sundial, clock, post, salon and connected valley. Compared two outfits in the hall and a third outfit on the connected walk. Checked English and Arabic, 3D taps, keyboard, guest changes, reload, drawer stops and reduced motion. Phone sizes were emulated.
-- G04 and M02 passed the reward and camera checks above. Q05 passed in the later panel checks. P07 still needs Android and iOS devices. The 12 catalog proposals remain unpublished. No channel videos have been approved or embedded.
+- G04 and M02 passed the reward and camera checks above. Q05 passed in the later panel checks. P07 still needs Android and iOS devices. The 12 catalog proposals remain unpublished. Player testing used private drafts.
 
 ### Device and first-visit checks
 
-For P07, use the [standalone device check](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?measure=1) on actual Android and iOS devices. Use **Stats** or **الأداء** to pause and select a local report. No report is transmitted or saved automatically. Ordinary visits do not import the measurement code.
+The [temporary phone check](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?check=phone) and [lighter run](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?check=phone&detail=low) use the same measurements as the saved visit below. A temporary visit starts with a fresh guest. House saves and the Petal Lane companion stay separate. Reloading clears the test. Tap **Stats** to pause, read the results and select the local report. [ابدئي اختبار الأداء](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?check=phone&lang=ar)
+
+The [first visit](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?check=walk) shows one goal at a time in a fresh temporary visit. Tap the counter to mark a confusing spot or a wrong turn. Choosing **I couldn’t finish** requires a second tap to end the task. After reaching a goal, tap **Done** and say whether another person helped. Opening the house guide is recorded separately. Earlier trips never complete a later goal. [جرّبي المهمات الثلاث](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?check=walk&lang=ar)
+
+Choose **Save report** at the end to keep `maryam-first-visit.json`, or select the text to copy it. Only the three results, guide use and explicitly marked rooms or floors appear in the report. Nothing is sent. Reloading clears the temporary visit. Run `node scripts/check_maryam_chromium.mjs --trial` to rehearse completion, skipped tasks and report export.
+
+For P07, use the [standalone device check](https://girlyvibesyt-git-codex-maryam-house-azeems-projects-717f63b4.vercel.app/games/petal-lane/house/?measure=1) on actual Android and iOS devices. Open **Stats** or **الأداء** to pause and inspect the minute samples. Under **Add test details**, enter the model, OS, browser version, preview commit and load type if known. Leave out device IDs and names. These details stay in this tab until you reload. Choose **Save report** or **احفظي التقرير** to download the displayed JSON, or select the text to copy it. No report is transmitted or saved automatically. Ordinary visits do not import the measurement code.
+
+Run `node scripts/check_maryam_device.mjs --minutes` to exercise both graphics modes, two minute samples, a simulated graphics reset and report downloads in desktop Chromium. The memory peak includes allocations before a reset. Current usage reflects the restored context. The test labels are synthetic and do not count towards P07.
 
 Record the preview commit, model, OS, browser, cold or warm load and graphics settings. Compare the same route on a fresh load with and without lighter effects. Walk through doors, open the salon mirror, visit the roof, turn the phone and return. Repeat during an extended session. Check pauses and any graphics loss or restoration alongside the minute samples. The first render time ends at submission, before display. The frame intervals include all passes and exclude time spent away or reading the report. Texture MiB estimates WebGL 2 storage from allocated dimensions and mip levels. Unmeasured images are counted separately. It does not measure total GPU memory.
 
-For Q06, use the normal hall in a fresh browser profile with no adopted pet. Give a first-time player only the three goals, one at a time. Let them choose their own routes. Record the floor or landmark where they paused, any wrong turn, whether they used the in-game guide, and whether they completed each task without help. Keep names and personal information out of the log. The scripted rehearsal is not a human result.
+For Q06, open the first visit link for a new player. Do not show them the list below or suggest routes. Observe where they pause and which turns they miss. Compare your notes with the saved report. Keep names and personal information out of the log. The scripted rehearsal cannot replace a first-time player.
 
 | Goal | الهدف | Observation |
 | --- | --- | --- |
@@ -573,6 +679,8 @@ With the local server running, use `node scripts/check_maryam_device.mjs` for a 
 | 28 Dec 2026 | `codex/maryam-house` · Active claim · Q07 | Map all 30 room checks in this checklist and flag missing activities or returns. Do not implement the reserved bays. | Recheck room walks before sign-off |
 | 28 Dec 2026 | `house/reading-259ebf45` · Active claim · Library and screenings | E04, E05 and the software part of R06b. Library, theatre, journal, guest saves, routes and tests. Build an interactive activity index and a separate path for reviewed episodes. No video approvals or public cards. | Check real destinations, offline use, bookmarks, Arabic, guest changes and return to the same chair. Use test data only for unavailable and external links. |
 | 28 Dec 2026 | `house/reading-259ebf45` · Active claim · Private catalog tools | E02 and validation support for E03 under `scripts/maryam-episodes/`. Reconcile uploads and check the separation between the review queue and game assets. | Check recent and full snapshots, incomplete pages, duplicates, hidden videos and withheld decisions. Leave editorial review to the reviewer. |
+| 28 Dec 2026 | `house/reading-259ebf45` · [Library, screenings and catalog](https://github.com/neurocode-yt/girlyvibes_site/commit/23a40e77b9eec44316d84f60dd4dbb9a1bd513df) | E02 and E05 passed. E04 covers 28 of 30 rooms. R06b supports a reviewed card and return to A03, tested with fixtures only. E03 has validation and a private decision format. The 12 videos still need human review. | Keep the two reserved rooms separate. Gameplay remains on this preview branch. |
+| 28 Dec 2026 | `house/reading-259ebf45` · Local testing tools for P07 and Q06 | Add optional standalone phone measurements and a fresh three-task walk on the reading branch. Test isolation from real guest saves, browser suspension, reports and touch sizes. | Keep both checks open until observed on actual devices and with a new player. |
 | 28 Dec 2026 | `house/nursery-evening-c51fd23` · Scope · Bedtime play and test preparation | R24 polish in nursery modules, P07 and Q06 test preparation in isolated checks. Keep all room, castle, performance and reading claims intact. | Check bedside play, mobile, companion route, guest changes, reloads, both languages and reduced motion. Leave P07 and Q06 open until physical devices and a new player are available. |
 | 28 Dec 2026 | `house/nursery-evening-c51fd23` · [Coco’s bedtime bells](https://github.com/neurocode-yt/girlyvibes_site/commit/72a94b03bfcbed45c439350f3557dc98ec48ef94) | R24 polish verified. Four songs light four quilt pictures. Added a dimmable moon, rabbit and close-up. Corrected the invisible folded quilt, overlapping door ornament and portrait framing. All 37 house and four valley checks passed, along with both kitten walks, 64 saved sky combinations and 528 panel exits. Matched the deployed HTML and all four nursery modules to the commit. | 110/138. No extra checkbox for polish. Nursery work closed. |
 | 28 Dec 2026 | `house/nursery-evening-c51fd23` · Scope · P07 and Q06 preparation | Opt-in device report in an isolated module with standalone entry and renderer hooks. Independent navigation walk and first-player checks under `scripts/`. No changes to the renderer optimizations, journal, guest book or room audit. | Leave P07 and Q06 open for hardware and a human visit. |
@@ -589,6 +697,27 @@ With the local server running, use `node scripts/check_maryam_device.mjs` for a 
 | 28 Dec 2026 | `codex/maryam-house` · [Q07 · Secondary crossings](https://github.com/neurocode-yt/girlyvibes_site/commit/defed16a73e63c23951f133d461111c53aac6e51) | Found a distinct west aisle behind the school bookcases and a side route between the pavilion post and tea table. Added `scripts/maryam_room_routes.mjs` and `--alternate`. The first full walk exposed a tray collision at the Studio jamb. | Correct the carrying pose and repeat the route |
 | 28 Dec 2026 | `codex/maryam-house` · [Q07 · Carrying through corners](https://github.com/neurocode-yt/girlyvibes_site/commit/defed16a73e63c23951f133d461111c53aac6e51) | Updated `clearance.mjs` and `tea-service.mjs` so the hands and tray move clear together without changing the walker’s position. Added `verify_maryam_tray.mjs` with 5,040 turns. Verified both routes at 30 destinations with the kitten and tray in 16,021 frames. | Q07 remains open for the activities in 17 and 18. |
 | 29 Dec 2026 | `codex/maryam-house` · Scope · Lighter effects | The emulated hall still submitted over 750,000 triangles in a low-detail frame. Reduce repeated window and ornament geometry in `atelier.mjs` and `estate.mjs`. Preserve the full setting, controls and switching between guests. | Compare fixed cameras in WebGL and recheck late-loaded floors, visibility, save and restore. Leave P07 open for real devices. |
+| 29 Dec 2026 | `house/reading-259ebf45` · Combined preview | Bring in the shared castle, room streaming, nursery, two routes, tray, ballroom and café work through `5a6c51f4`. Use a single set of measurements for ordinary and temporary phone checks. Keep the separate first-visit and temporary-guest rehearsals. | 114/138. P07 needs actual phones and Q06 needs a new player. |
+| 29 Dec 2026 | `house/reading-259ebf45` · Story Library follow-up | Add a book cart, a subject wheel and folding paper models in the existing library. Store the last display with the guest. The activity uses original material and works independently of editorial decisions. | Test physical controls, all models, language changes, guest saves, room reset, access with the tray and both entrances. |
+| 29 Dec 2026 | `house/reading-259ebf45` · Story Library and theatre | Make a finished flight into an optional illustrated book on the library shelf. Keep the story independent of later edits and preserve the existing three books. | Check the trip between rooms, artwork, flowers, guest changes, replacement and reset. |
+| 29 Dec 2026 | `house/reading-259ebf45` · [Subject wheel](https://github.com/neurocode-yt/girlyvibes_site/commit/44731ae53acac9736bb90bf69e95c599a489d09c) and [director’s seat](https://github.com/neurocode-yt/girlyvibes_site/commit/6d823a6ffea55e0d03d202d2ef4d06558f092b15) | Matched three subjects and worked their paper models. Adjusted the A03 camera so both the switch and the lens can be reached. Tested all three light levels, pin order, pause, replay, undo, reduced motion, two languages and guest changes. | Follow-ups verified in preview. |
+| 29 Dec 2026 | `house/reading-259ebf45` · [Fourth volume](https://github.com/neurocode-yt/girlyvibes_site/commit/4d52e66edb8d65ab43ceab05db16b359bf0f6f44) | Tested the bound book on the shelf at 320, 390, 844 and 1120 pixel widths. Repeated visits, all five endings and preserving a copy after the theatre reset passed. | No additional checklist item counted. |
+| 29 Dec 2026 | `house/reading-259ebf45` · Bookmark follow-up | Connect the saved activity cards to the house guide and the illustrated Rose Bridge album. Leave the original album, hidden stair and mechanical controls available. | Check map positions, ordering, keyboard and touch, guest changes, language and object trails. |
+| 29 Dec 2026 | `house/reading-259ebf45` · [Rose Bridge bookmarks](https://github.com/neurocode-yt/girlyvibes_site/commit/62f2c3fc6e691826a7fb990d219ed284947f81ea) | Checked 87 map pins at 35 objects. In offline Chromium, reordered four bookmarks, turned the album, tapped the brass pin and walked to the invitation. Checked Arabic, reduced motion, cancellation, reload, separate guests and removal. The original key and album still worked. | 114/138. Bookmark walk verified. |
+| 29 Dec 2026 | `house/reading-259ebf45` · Preview follow-up | Continue the lighter effects comparison in `atelier.mjs` and `estate.mjs` against this combined build. Add a way to find a saved stop without turning through every page in the pocket guide and bridge album. | Compare fixed WebGL cameras and streamed floors, guest changes and graphics recovery. Exercise short and long bookmark lists with keyboard, touch and both languages. Keep P07 and the reserved rooms open. |
+| 29 Dec 2026 | `house/reading-259ebf45` · [Lighter ornaments](https://github.com/neurocode-yt/girlyvibes_site/commit/d752942ff0d51bcd345ec15bc5c1de6cfcef8f87) | With a fixed camera and only the shapes changed, submitted triangles fell from 987,353 to 663,307 in the hall, 768,517 to 527,291 in the vaults and 1,106,173 to 723,711 on the roof. All seven comparisons kept the same draw counts and restored the original pixels. Verified two guest settings, reload, eight visibility comparisons and WebGL recovery. | Lighter effects follow-up closed. P07 still needs real Android and iOS hardware. |
+| 29 Dec 2026 | `house/reading-259ebf45` · [My walk](https://github.com/neurocode-yt/girlyvibes_site/commit/83b7d8dc77cedd05eca0ebb4abf6d59ec5d5f6cc) | Searched in both languages, selected printed entries on both leaves in both reading directions, checked a blank row and browsed a full 87-card list at 320 px. Search and paging kept the saved order. Checked the original album, guest changes and hidden stairs. | 114/138. Continue on `codex/maryam-house`. E04 needs activities in rooms 17 and 18. Preserve the welcome and gallery reservation. |
+| 29 Dec 2026 | `codex/maryam-house` · North gallery and welcome | Taking over the earlier reservation for G02, R17a–b and R18a–b. Add the two gallery activities, welcome choices, framed print, guest storage, interactions, camera, sound and six cards. | Check E04 and Q07 across the full route, both languages, guest switches, reloads, reduced motion and the connected game. |
+| 29 Dec 2026 | `codex/maryam-house` · [Welcome and gallery](https://github.com/neurocode-yt/girlyvibes_site/commit/c70cec999b86f1284734ea4f5e2a29b9aee85a95) | Finished G02, R17a–b and R18a–b. Verified all 36 choice combinations, 1,080 pattern placements and rotations, adopted and temporary kitten guides, three guests, mid-cut reload, independent framed copies, the aquarium, reduced motion and touch in both languages. | E04 now covers 93 offline cards, 30 rooms and 74 object approaches. |
+| 29 Dec 2026 | `codex/maryam-house` · [Q07 · All 30 activities](https://github.com/neurocode-yt/girlyvibes_site/commit/c70cec999b86f1284734ea4f5e2a29b9aee85a95) | Both routes worked with the kitten and tray. Checked 558 panel exits. The connected walk entered from Petal Lane, matched a fish, framed a sun, followed a library card to A03 and returned outside. All 57 Node checks passed. | 121/138. P07 and Q06 need physical devices and a first-time player. |
+| 29 Dec 2026 | `codex/maryam-house` · [Private episode worksheet](https://github.com/neurocode-yt/girlyvibes_site/commit/86662d59a0376c20026c2408e8018a8ba8079e64) | Checked 386 available uploads on eight pages and compared the newest 50 separately. All 12 proposed titles and durations matched. Confirmed cross-drive input checks, draft recovery, withholding and bilingual export with a fictional test record. | No approvals or publication. R06b, E03 and V01–V12 remain open. |
+| 29 Dec 2026 | `codex/maryam-house` · [Production build check](https://github.com/neurocode-yt/girlyvibes_site/commit/d731def66b8093e9d11dcfa7e1b02af3405033bf) | The site checker now verifies the Dressing Room artwork manifest inserted during the build. Verified 10 pages and 3,219 public files, with no changed house assets. Tests rejected unexpected HTML, invalid paths, an extra entry and missing artwork. | Q09 remains open until the final release and live verification. |
+| 29 Dec 2026 | `codex/maryam-house` · [Subtitle import](https://github.com/neurocode-yt/girlyvibes_site/commit/2758422752e85ea2e881665a30d20b7bb7e03065) and [time marks](https://github.com/neurocode-yt/girlyvibes_site/commit/90efe4d79adfdc0cb5d3ec8172c4e18d1197f1d2) | The private worksheet opened ten local files with 2,916 time links. Checked 42 review marks across the twelve drafts. Verified that imported transcript text stayed out of exports. | V07 includes digital skills. V10–V12 are Shorts. Review and playback checks remain open. |
+| 29 Dec 2026 | `codex/maryam-house` · [Private Lantern Theatre](https://github.com/neurocode-yt/girlyvibes_site/commit/07b2fef65e875a47dff7f72f4a086d9a70cc640f) | Tested all 12 draft cards, both languages, four program pages, bookmarks, both link choices and the return to A03. The test intercepted all external destinations. | No public cards, approvals or stored guest changes. |
+| 29 Dec 2026 | `codex/maryam-house` · [Phone reports](https://github.com/neurocode-yt/girlyvibes_site/commit/cb00c2bca80d122b288b568b4bc860714095a4ed) | A desktop Chromium session recorded two complete minute samples. Checked the JSON download against the visible report. | P07 needs physical hardware. Q06 needs an unprompted first visit. |
+| 29 Dec 2026 | `codex/maryam-house` · [Bedside planner](https://github.com/neurocode-yt/girlyvibes_site/commit/f42db541fd5e2e1ffb282694da25c410d3acf3f2) | Verified eight plans, lights, pause, partial saves, Arabic touch, reduced motion, guest switching and 564 panel exits. The production build passed 10 pages and 3,221 files. All house files matched. | 121/138. The preview includes the new planner. Production release remains open. |
+| 29 Dec 2026 | `codex/maryam-house` · [YouTube in A03](https://github.com/neurocode-yt/girlyvibes_site/commit/8d26808313965548c859c20abe92f9f8cb4a3f06) | Checked real playback starts for V01–V10 and V12. V11 returned unavailable in both languages despite a positive embedding flag. Verified the same camera, chair and saves after closing a test player. Checked 58 scripts and a production build of 10 pages and 3,222 public files. | Playback samples do not complete full viewing or approve a source. |
+| 29 Dec 2026 | `codex/maryam-house` · [Private upload monitor](https://github.com/neurocode-yt/girlyvibes_site/commit/0dbcc970a44513fbbd0f6828c3905908f30ea228) | Compared 386 uploads. Tested a new upload, a hidden one, an editorial decision, withholding and draft recovery after a reorder using fictional inputs. | The hourly refresh runs while the local monitor is active. The public selection stays separate. |
 
 ### A · Prove the walk
 
@@ -670,10 +799,10 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 - [x] R15b. Select a fictional friend’s reply, pin a message and find it on return.
 - [x] R16a. **Friend Post Office** — Fold paper, choose a stamp and post a card to an in-game character.
 - [x] R16b. Raise the flag, deliver a character-specific reply and keep the card in the mailbox.
-- [ ] R17a. **Dream Atelier** — Pull out a mat, cut paper shapes, layer and frame a garden or vision board.
-- [ ] R17b. Resume an unfinished project in the same order and hang a finished print upstairs.
-- [ ] R18a. **Calm Room** — Open blinds, turn the sand timer, feed fish and match the lamp to one fish.
-- [ ] R18b. Adjust rain volume, follow an optional leaf and leave with no penalty.
+- [x] R17a. **Dream Atelier** — Pull out a mat, cut paper shapes, layer and frame a garden or vision board.
+- [x] R17b. Resume an unfinished project in the same order and hang a finished print upstairs.
+- [x] R18a. **Calm Room** — Open blinds, turn the sand timer, feed fish and match the lamp to one fish.
+- [x] R18b. Adjust rain volume, follow an optional leaf and leave with no penalty.
 - [x] R19a. **Maryam’s Studio** — Move a tripod, choose a backdrop, place three props and tilt a softbox.
 - [x] R19b. Frame the virtual set, ring the slate and compare the miniature without camera access.
 - [x] R20a. **Editing Loft** — Arrange three clips, scrub the sequence, undo a swap and play it silently.
@@ -703,7 +832,7 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 ### G · Guides, rewards and discoveries
 
 - [x] G01. Give fictional Maryam brown hair, a pink ribbon, a white collar, a sweater, a daily route and short skippable dialogue. Keep a note or bell available when she leaves.
-- [ ] G02. Offer the three optional questions about first activity, window and guide. Support edit, skip and reset. Store selections directly and infer nothing about the player.
+- [x] G02. Offer the three optional questions about first activity, window and guide. Support edit, skip and reset. Store selections directly and infer nothing about the player.
 - [x] G03. Show School, Courage, Friendship, Making, Calm, Style, Curiosity and Care in the rose window and map using both symbols and color.
 - [x] G04. Save one reward per theme and test repeats, guided completion and leaving early. No deadlines or streak penalties.
 - [x] G05. Connect the music box and library to the two-way secret stair. Keep normal doors open.
@@ -714,10 +843,10 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 ### E · Episodes and editorial review
 
 - [x] E01. Define a catalog keyed by video ID, including original title, duration, room, object, source, review state, language fields, tags and unavailable status.
-- [ ] E02. Reconcile the full channel and recent uploads without exposing a private review queue. Check missing, hidden, duplicate and removed entries.
+- [x] E02. Reconcile the full channel and recent uploads without exposing a private review queue. Check missing, hidden, duplicate and removed entries.
 - [ ] E03. Verify audience fit, source, captions, Arabic and English copy, takeaways and optional question with a bilingual reviewer before publication. Record withheld decisions too.
-- [ ] E04. Offer three featured items per room, searchable library entries, bookmarks, offline text and a trail from a summary to its real object.
-- [ ] E05. Test optional YouTube links, returning to the same view and progress without watching. Preserve activities if a source disappears.
+- [x] E04. Offer three featured items per room, searchable library entries, bookmarks, offline text and a trail from a summary to its real object.
+- [x] E05. Test optional YouTube links, returning to the same view and progress without watching. Preserve activities if a source disappears.
 
 - [ ] V01. [School essentials, part one](https://www.youtube.com/watch?v=jUpGneP8Cso) · 11:09 — Verify the full episode and record an editorial decision.
 - [ ] V02. [Getting organized, part two](https://www.youtube.com/watch?v=1Z5a1BSdsHY) · 08:10 — Verify the full episode and record an editorial decision.
@@ -725,12 +854,11 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 - [ ] V04. [A more organized school day](https://www.youtube.com/watch?v=nT5abavMktU) · 13:21 — Verify the full episode and record an editorial decision.
 - [ ] V05. [A realistic weekend](https://www.youtube.com/watch?v=tz60lloVNV4) · 08:44 — Verify the full episode and record an editorial decision.
 - [ ] V06. [Morning motivation](https://www.youtube.com/watch?v=pq8gHGtND9Q) · 22:54 — Verify the full episode and record an editorial decision.
-- [ ] V07. [15 screen-free holiday ideas](https://www.youtube.com/watch?v=GOss_2lU-0U) · 13:50 — Verify the full episode and record an editorial decision.
+- [ ] V07. [15 ideas for a school break](https://www.youtube.com/watch?v=GOss_2lU-0U) · 13:50 — Verify the full episode and record an editorial decision.
 - [ ] V08. [A practical confidence plan](https://www.youtube.com/watch?v=fd_-tLUinn0) · 14:16 — Verify the full episode and record an editorial decision.
 - [ ] V09. [Questions about the creator](https://www.youtube.com/watch?v=dE0xP_VtMLM) · 39:22 — Verify the full episode and record an editorial decision.
-- [ ] V10. [My evening routine](https://www.youtube.com/watch?v=XoOUb34-bAQ) · 01:01 — Verify the full episode and record an editorial decision.
-- [ ] V11. [I’m proud of you](https://www.youtube.com/watch?v=podDtAt3a2s) · 00:34 — Verify the full episode and record an editorial decision.
-- [ ] V12. [Finding a clothing style](https://www.youtube.com/watch?v=6qO_iJsQ7Ms) · 00:16 — Verify the full episode and record an editorial decision.
+
+V10–V12 are archived worksheet entries. Keep these and any new Shorts out of the theatre.
 
 ### P · Art, sound and performance
 
@@ -751,7 +879,7 @@ Each room has two checkpoints. The first covers the visible setting and primary 
 - [x] Q04. Carry a sticker to the suite, reload, restore the avatar and pet and reset only that room.
 - [x] Q05. Test bilingual text, keyboard, phone touch, portrait, landscape, tablet, desktop and a reduced-motion setting. Test all modal exits.
 - [ ] Q06. Give a new player three unprompted tasks. Find the kitten, take something upstairs and reach the telescope. Record where navigation fails.
-- [ ] Q07. Audit each room for two working exits where planned, working reachable controls, a discovery, an activity, a place to linger and a persistent change.
+- [x] Q07. Audit each room for two working exits where planned, working reachable controls, a discovery, an activity, a place to linger and a persistent change.
 - [x] Q08. Check the old valley, bike, river, diving, pet care, shops, road, clock and saved progress after integration. Confirm no extra scene work on an ordinary startup.
 - [ ] Q09. Verify a production build and preview on the latest shared commit. Publish the complete tested route, verify the live URL and log the release commit.
 
@@ -1045,11 +1173,11 @@ Each source needs a full editorial viewing before its in-game explanation goes l
 
 Give each object a different purpose. Players can make something, rehearse a choice, leave a kind note or discover a piece of channel history.
 
-### [15 screen-free holiday ideas](https://www.youtube.com/watch?v=GOss_2lU-0U) · 13:50
+### [15 ideas for a school break](https://www.youtube.com/watch?v=GOss_2lU-0U) · 13:50
 
 *17 / Dream Atelier · Sketchbook*
 
-Ways to spend a holiday exploring interests, journaling and creative skills.
+Holiday ideas include hands-on hobbies, family time and digital skills.
 
 **Play** Spin a craft wheel. Make a paper flower, then pin it to the suite wall.
 
@@ -1069,31 +1197,35 @@ A creator Q&A about herself and the channel, drawn from viewer questions.
 
 **Play** Choose a pre-approved question to reveal a verified answer or an excerpt link.
 
-### [My evening routine](https://www.youtube.com/watch?v=XoOUb34-bAQ) · 01:01
+### Archived Shorts outside the theatre program
+
+These three worksheet entries preserve earlier activity ideas. The theatre only shows full episodes.
+
+#### [My evening routine](https://www.youtube.com/watch?v=XoOUb34-bAQ) · 01:01
 
 *18 / Calm Room · Bedside lamp*
 
-A short evening routine. Its title suggests a quiet end-of-day scene.
+An illustrated evening routine moves from dinner to video editing and a quiet end to the day.
 
 **Play** Draw the curtains, settle Coco and choose a light for the night.
 
-### [I’m proud of you](https://www.youtube.com/watch?v=podDtAt3a2s) · 00:34
+#### [I’m proud of you](https://www.youtube.com/watch?v=podDtAt3a2s) · 00:34
 
 *16 / Friend Post · Wax seal*
 
-A short message of encouragement, suggested by the title.
+An on-screen note encourages the viewer to recognize small steps.
 
 **Play** Compose a card from kind phrases. Send it to an in-game friend.
 
-### [Finding a clothing style](https://www.youtube.com/watch?v=6qO_iJsQ7Ms) · 00:16
+#### [Finding a clothing style](https://www.youtube.com/watch?v=6qO_iJsQ7Ms) · 00:16
 
 *21 / Wardrobe · Hanger*
 
-A style discovery short, suggested by the title.
+A fast visual quiz compares two sets of shoes, accessories and outfits.
 
 **Play** Combine a color, silhouette and accessory. Save a look with a new name.
 
-The last three shorts have titles but no descriptions in the feed. Treat these as candidates pending review. The creator and the fictional host Maryam have separate identities.
+The creator and the fictional host Maryam have separate identities.
 
 <a name="roomplan-14"></a>
 

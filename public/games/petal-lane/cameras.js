@@ -50,6 +50,9 @@ function createCamera() {
       const margin = distance + o.radius + o.w + o.d + (o.canopy || 0) + 2;
       if (Math.abs(x) > margin || Math.abs(z) > margin) continue;
       nearby.push(o);
+      // On foot the camera can shorten or rise, but never drift to a
+      // shoulder. Keep collecting obstacles for the full arm sweep.
+      if (!s.riding) continue;
       if (o.bottom || o.height < 3) continue;
       if (o.w || o.d || o.radius > 0.8) {
         // Ease around an exposed corner when there is a clearly better view
@@ -85,6 +88,10 @@ function createCamera() {
       const shift = clamp(Math.atan2(width - sign * side, Math.max(0.1, depth)), 0, 0.48);
       const amount = shift * weight * (1 - smoothstep(Math.abs(side), width * 0.55, width));
       if (amount > Math.abs(offset)) offset = amount * sign;
+    }
+    if (!s.riding) {
+      shoulder = 0;
+      return yaw;
     }
     adjustShoulder(offset, reset, dt);
     return yaw + shoulder;
@@ -380,12 +387,12 @@ function createCamera() {
     const speed = smoothstep(s.speed, 0.2, 10);
     if (reset || s.looking) following = false;
     if (!s.looking && (s.moveYaw !== null || s.speed > 0.2)) following = true;
-    if (following) {
+    if (following && s.riding) {
       const delta = s.facing - Math.PI - s.yaw;
       const error = Math.atan2(Math.sin(delta), Math.cos(delta));
       const turnTime = dt * (s.sensitivity / 100);
-      const step = damp(0, error, s.riding ? 10 : 12, turnTime);
-      const limit = (s.riding ? 5.8 : 7.2) * turnTime;
+      const step = damp(0, error, 10, turnTime);
+      const limit = 5.8 * turnTime;
       s.yaw += clamp(step, -limit, limit) * smoothstep(s.time - s.lastLook, 0.16, 0.56);
     }
     pace = reset ? speed : damp(pace, speed, 4, dt);

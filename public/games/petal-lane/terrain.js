@@ -109,6 +109,10 @@ function buildTerrain(scene, surfaces, wind) {
     mask.width = mask.height = 0;
     paths.needsUpdate = true;
   }
+  const plot = Valley.house;
+  // Cut only the basement footprint. Keep real lawn under the open court.
+  const basement = plot ? `if(abs(world.x-${(originX+plot.x).toFixed(2)})<23.99 &&
+        abs(world.y-${(originZ+plot.z-7.5).toFixed(2)})<24.49) discard;` : '';
   const material = new THREE.MeshLambertMaterial({ map: surfaces });
   material.onBeforeCompile = (shader) => {
     shader.uniforms.paths = { value: paths };
@@ -120,6 +124,7 @@ function buildTerrain(scene, surfaces, wind) {
         vec2 coord=vec2(vMapUv.x,1.-vMapUv.y);
         vec2 world=coord*${width.toFixed(1)};
         if(world.y<${(originZ + Valley.bounds.north).toFixed(1)} && abs(world.x-${originX.toFixed(1)})<15.)discard;
+        ${basement}
         vec2 uv=world*.187;
         uv+=.026*sin(world.yx*1.58)+.047*cos(world*.81);
         vec2 tile=.008+.484*abs(fract(uv)*2.-1.);
@@ -152,6 +157,11 @@ function buildTerrain(scene, surfaces, wind) {
   const river = Swimming.pearl;
   for (let z = -river.h; z <= river.h; z += 5)
     mow(river.x + Swimming.bend(z), river.z + z, river.w + 1.6, 6);
+  if (plot) {
+    mow(plot.x,plot.z+7,25,31);
+    mow(plot.x+5.1,plot.gate+3.3,2.8,2.5);
+    mow(plot.x,(plot.gate+plot.fork)/2,3.1,(plot.fork-plot.gate)/2);
+  }
   mow(0, 17, 12.82, 22.36);
   mow(0, Valley.bounds.north - 40, 15, 40.25);
   mow(0, 0, 10.4, 10.4, true);

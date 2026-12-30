@@ -349,7 +349,7 @@ function createValleySky(scene, street, { fill, sun, road = false }, clouds = va
     afterRain = 0,
     movement = 0;
   const tunnelLight = new THREE.Color(0xaccfff);
-  function update(clock, eye, dt, preview = false, cover = 0) {
+  function update(clock, eye, dt, preview = false, cover = 0, lightEffects = false) {
     const t = clock.minute;
     const weather = ValleyClock.condition(clock);
     if (weather === 'clear' && lastWeather === 'rain') afterRain = 24;
@@ -399,9 +399,13 @@ function createValleySky(scene, street, { fill, sun, road = false }, clouds = va
     uniforms.rainbow.value = (1 - night) * smoothstep(afterRain, 0, 6) * (1 - rain);
     uniforms.fireflies.value = road ? 0 : night * (1 - cloud);
     sky.position.copy(eye);
-    const depth = road ? -1 : Cavern.depth(eye.z);
+    const depth = road || (typeof Valley !== "undefined" && Valley.house && Math.abs(eye.x-Valley.house.x)<40 && eye.z > Valley.house.z-38)
+      ? -1 : Cavern.depth(eye.z);
     sky.visible = depth < 54;
     stars.visible = night > 0.01;
+    // The house can request a lighter shower. Restore the valley density on exit.
+    const totalParticles = particles.geometry.getAttribute('seed').count;
+    particles.geometry.instanceCount = lightEffects ? Math.ceil(totalParticles / 4) : totalParticles;
     particles.visible = cover < 0.5 && depth < 0 && rain + snow + uniforms.fireflies.value > 0.01;
     scene.background = sky.visible ? null : scene.fog.color;
   }

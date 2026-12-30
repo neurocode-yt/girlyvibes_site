@@ -99,7 +99,7 @@ function createCompanion(scene, exterior, view, canvas, input) {
     greet(idle-1.8,seated);
     kitten.pose(s.time,phase,pace,'',seated,greeting);
   }
-  return dt=>{
+  function update(dt){
     care.earn(s.amount);
     panel.update();
     home.visible=!care.data.name;
@@ -140,5 +140,13 @@ function createCompanion(scene, exterior, view, canvas, input) {
     shadow.visible=cat.visible&&!ride&&!home.visible;
     shadow.position.copy(cat.position);
     return !!care.data.name && !away && !ride;
+  }
+  // The indoor guide owns the visible model only during a visit. Keep the
+  // outdoor companion and its adoption record intact for the return trip.
+  update.enterHouse=()=>{
+    cat.visible=shadow.visible=false;
+    placed=false;
+    return care.data;
   };
+  return update;
 }

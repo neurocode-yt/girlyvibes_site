@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Maryam’s House · Private episode review</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:980px;padding:24px;background:#fbf6ef;color:#402233;font:16px/1.5 system-ui}
+h1{font:600 clamp(26px,5vw,40px) Georgia;margin:0}h2{font-size:19px}a{color:#9a254b}
+label,button,select,input,textarea,.file{display:block;font:inherit;width:100%;min-width:0}
+label{margin:10px 0}input,textarea,button,select,.file{border-radius:9px;border:1px solid #cfadae;background:white;padding:10px;color:inherit}
+button,.file,select{cursor:pointer}button,.file{font-weight:600;text-align:center}button:last-child{background:#8a2852;color:white}
+section{padding:16px 20px;background:#fff;border:1px solid #e5d8cb;border-radius:16px;margin-top:16px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+input[type=checkbox]{display:inline-block;width:20px;height:20px;vertical-align:middle;accent-color:#8a2852}
+#status{display:block;color:#792141;font-weight:bold;padding:12px 0}small{color:#705462}.file input{position:absolute;opacity:0;width:1px}.file:focus-within{outline:3px solid}
+#transcript{white-space:pre-wrap;overflow-wrap:anywhere;max-height:20rem;overflow:auto;font:inherit}
+#transcript a{font-variant-numeric:tabular-nums;direction:ltr;display:inline-block;margin-inline:4px}
+#marks{display:flex;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+#marks a{background:#f8e5ed;border-radius:8px;padding:10px 14px;text-decoration:none}
+#marks a:hover,#marks a:focus{text-decoration:underline}
+textarea{resize:vertical}
+</style>
+<header><small>MARYAM’S HOUSE &nbsp; / &nbsp; PRIVATE WORKSHEET &nbsp; · &nbsp; مراجعة خاصة</small>
+<h1>Episode review</h1>
+<p>Watch each episode in full. Check the Arabic and English copy before approval. Save a draft before closing. Nothing is sent to the game.</p>
+<div class="row"><label class="file">Resume draft<input id="resume" type="file" accept=".json"></label>
+<button id="save">Save draft</button><button id="export">Export decisions</button></div>
+<output id="status" role="status"></output><select id="episode" aria-label="Episode"></select></header>
+<section><label class="file">Open transcripts · فتح نصوص الحلقات<input type="file" id="files" multiple accept=".txt,.srt,.vtt"></label>
+<small>Use V01.txt through V12.txt or the matching video ID. Text stays in this tab. Click a timestamp to verify it in the player.</small>
+<p id="fileStatus" role="status"></p>
+<details id="reference" hidden><summary id="fileName"></summary><div id="transcript" dir="auto" tabindex="0"></div></details></section>
+<form id="sheet" autocomplete="off">
+<section><h2 dir="auto" id="original"></h2>
+<a id="source" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+<p id="info"></p><p id="captions"></p><div class="row">
+<label>Reviewer · المراجع<input name="reviewer"></label>
+<label>Date · التاريخ<input name="date" type="date"></label>
+<label>Decision · القرار<select name="state">
+<option value="unreviewed">Unreviewed · لم تُراجع</option><option value="pending">Pending · قيد المراجعة</option>
+<option value="withheld">Withhold · حجب</option><option value="approved">Approve · موافقة</option></select></label>
+</div>
+<label>Private reason if withheld · سبب الحجب<textarea name="reason" dir="auto"></textarea></label>
+<label>Private time marks and review notes · توقيتات وملاحظات خاصة<textarea name="reference" rows="3" dir="auto"></textarea></label>
+<nav id="marks" aria-label="Open a time on YouTube · افتحي التوقيت على يوتيوب"></nav>
+<div id="arrival" hidden>
+<p>New channel upload · فيديو جديد على القناة</p>
+<label>Format · النوع<select name="format"><option value="">Choose a format</option><option value="episode">Episode · حلقة</option><option value="short">Short · مقطع قصير</option></select></label>
+<label>Topic · الموضوع<select name="topic"><option value="">Choose a topic</option><option value="school">School · الدراسة</option><option value="routines">Daily routines · الروتين اليومي</option><option value="kindness">Encouragement · التشجيع</option><option value="creativity">Creative ideas · أفكار إبداعية</option><option value="channel">Behind the channel · خلف الكواليس</option></select></label>
+</div>
+<label>Playable activity · النشاط<select name="activityId"></select></label>
+<label>Playback · المشاهدة<select name="playback"><option value="auto">In theatre where allowed · في المسرح عند توفّر العرض</option><option value="external">YouTube link only · رابط يوتيوب فقط</option></select></label>
+</section>
+<div class="row"><section lang="en" id="en"></section><section lang="ar" dir="rtl" id="ar"></section></div>
+<section id="checks"><b>Review checks · قائمة المراجعة</b></section>
+</form>
+<script>
+'use strict';
+const {proposal,list,initial}=/*INPUT*/null;
+const byId=id=>document.getElementById(id),form=byId('sheet'),pick=byId('episode');
+const field=name=>form.elements.namedItem(name);
+const languages=['en','ar'];
+const checks={viewed:'Viewed in full · مشاهدة كاملة',source:'Verified source · التحقق من المصدر',
+  audience:'Suitable for this audience · ملاءمة المحتوى',bilingual:'Both languages checked · مراجعة اللغتين',
+  activity:'Activity works without video · النشاط يعمل دون الفيديو',takeaways:'Three takeaways checked · ثلاث فوائد',
+  question:'Question checked or omitted · مراجعة السؤال أو حذفه'};
+function add(parent,name,title,type='text'){
+  const label=document.createElement('label'),input=document.createElement(type==='text'?'textarea':'input');
+  input.name=name;
+  if(type==='text')input.rows=name.endsWith('1')?4:2;
+  else input.type=type;
+  if(type==='checkbox')label.append(input,' ',title);else label.append(title,input);
+  byId(parent).append(label);
+}
+for(const lang of languages){
+  const titles=lang==='ar'?['العنوان','الفكرة','الفائدة الأولى','الفائدة الثانية','الفائدة الثالثة','سؤال اختياري','تم التحقق من الترجمة']:
+    ['Title','Focus','Takeaway 1','Takeaway 2','Takeaway 3','Optional question','Captions checked'];
+  titles.forEach((label,i)=>add(lang,lang+i,label,i===6?'checkbox':'text'));
+}
+for(const [name,label] of Object.entries(checks))add('checks',name,label,'checkbox');
+const rows=proposal.records;
+const code=i=>rows[i].room?'V'+String(i+1).padStart(2,'0'):'NEW · '+rows[i].id;
+const western=line=>line.replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632));
+function timeLink(label,sec){
+  const a=document.createElement('a');
+  a.href=rows[current].source+'&t='+sec+'s';
+  a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';
+  return a;
+}
+function timeMarks(){
+  const nav=byId('marks'),seen=new Set();
+  nav.replaceChildren();
+  for(const m of western(field('reference').value).matchAll(/(?<![\d:])(?:(\d{1,2}):)?([0-5]?\d):([0-5]\d)(?![\d:])/g)){
+    const sec=Number(m[1]||0)*3600+Number(m[2])*60+Number(m[3]);
+    if(sec>=list[current].seconds||seen.has(sec))continue;
+    seen.add(sec);nav.append(timeLink(m[0]+' ↗',sec));
+  }
+}
+field('reference').oninput=timeMarks;
+const texts=new Map();
+function showTranscript(){
+  const ref=byId('reference'),panel=byId('transcript'),source=texts.get(current);
+  panel.replaceChildren();ref.hidden=!source;
+  if(!source)return;
+  byId('fileName').textContent=code(current)+' · '+source.name;
+  const lines=document.createDocumentFragment();
+  for(const line of source.text.split(/\r?\n/)){
+    const digits=western(line);
+    const stamp=digits.match(/^\s*\[?(?:(\d{1,2}):)?(\d{1,2}):([0-5]\d)(?:[.,]\d{1,3})?\]?(?=\s|$)/);
+    const sec=stamp&&Number(stamp[1]||0)*3600+Number(stamp[2])*60+Number(stamp[3]);
+    if(stamp&&sec<list[current].seconds&&Number(stamp[2])<60){
+      const anchor=timeLink(line.slice(0,stamp[0].length).trim(),sec);
+      lines.append(anchor,line.slice(stamp[0].length),'\n');
+    }else lines.append(line,'\n');
+  }
+  panel.append(lines);panel.scrollTop=0;
+}
+byId('files').onchange=async e=>{
+  const files=[...e.target.files],batch=new Map();
+  e.target.value='';
+  for(const f of files){
+    const stem=f.name.replace(/\.(txt|srt|vtt)$/i,'');
+    const i=rows.findIndex((r,n)=>code(n)===stem.toUpperCase()||r.id===stem);
+    if(i<0||stem===f.name||f.size>2000000)continue;
+    batch.set(i,batch.has(i)?null:f);
+  }
+  let added=0;
+  for(const [i,file] of batch){
+    if(!file)continue;
+    try{
+      const text=(await file.text()).trim();
+      if(!text||text.includes('\0'))continue;
+      texts.set(i,{name:file.name,text});added++;
+    }catch{/* Retain the previous reference if a file is unreadable. */}
+  }
+  byId('fileStatus').textContent=added+' opened · '+(files.length-added)+' skipped · '+texts.size+' of '+rows.length+' in this tab';
+  showTranscript();byId('reference').open=true;
+};
+const seed=rows.map(r=>({en0:r.labels.en,ar0:r.labels.ar,state:'unreviewed'}));
+let drafts=structuredClone(initial||seed),current=0,dirty=false;
+function note(text){byId('status').textContent=text}
+function capture(){
+  drafts[current]=Object.fromEntries([...form.elements].map(e=>[e.name,e.type==='checkbox'?e.checked:e.value.trim()]));
+}
+function openRow(i){
+  current=i;
+  const r=rows[i],meta=list[i];
+  pick.replaceChildren(...rows.map((row,n)=>new Option(code(n)+' · '+(drafts[n].en0||row.labels.en)+' — '+drafts[n].state,n)));
+  pick.value=String(i);
+  showTranscript();
+  byId('original').textContent=r.originalTitle;byId('source').href=r.source;
+  byId('arrival').hidden=!!r.room;
+  byId('info').textContent=Math.floor(meta.seconds/60)+':'+String(meta.seconds%60).padStart(2,'0')+' · '+
+    (r.room?r.room.name+' · '+r.object:'Choose a room through its activity')+' · '+
+    (meta.ok?'Title and runtime matched':'Source changed or unavailable')+' · '+
+    (meta.embeddable?'Embedding allowed by YouTube':'External link only');
+  byId('captions').textContent=(meta.captionsListed===true?'Captions listed':meta.captionsListed===false?
+    'No captions listed in upload metadata':'Caption status unknown')+
+    '. Check both languages in the player, including auto-captions. تحققي من الترجمة باللغتين في المشغّل، بما فيها الترجمة التلقائية.';
+  field('activityId').replaceChildren(new Option('Choose an activity',''),...meta.options.map(o=>
+    new Option((o.room?o.room.name+' · ':'')+o.title.join(' · '),o.id)));
+  for(const e of form.elements){
+    const val=drafts[i][e.name]??(e.name==='playback'?r.playback||'auto':undefined);
+    if(e.type==='checkbox')e.checked=val===true;else e.value=typeof val==='string'?val:'';
+  }
+  timeMarks();
+  note(drafts.filter(d=>['approved','withheld'].includes(d.state)).length+' of '+rows.length+' decisions entered · '+
+    rows.filter(r=>!r.room).length+' new uploads');
+}
+form.oninput=()=>{dirty=true;note('Unsaved edits · تعديلات غير محفوظة')};
+form.onsubmit=e=>e.preventDefault();
+pick.onchange=()=>{capture();openRow(Number(pick.value))};
+function download(name,data){
+  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+const version=rows.map(r=>[r.id,r.originalTitle,r.duration]);
+byId('save').onclick=()=>{
+  capture();download('maryam-draft.json',{version,drafts});dirty=false;note('Draft downloaded · تم تنزيل المسودة');
+};
+byId('resume').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  e.target.value='';
+  if(dirty&&!confirm('Replace unsaved edits?'))return;
+  try{
+    const data=JSON.parse(await file.text());
+    if(!Array.isArray(data.version)||!Array.isArray(data.drafts)||data.drafts.length!==data.version.length||
+      !data.drafts.every(d=>d&&['unreviewed','pending','approved','withheld'].includes(d.state)&&
+        Object.values(d).every(v=>typeof v==='string'||typeof v==='boolean')))throw Error();
+    const old=new Map(data.version.map((v,i)=>[JSON.stringify(v),data.drafts[i]]));
+    if(old.size!==data.drafts.length||version.filter(v=>old.has(JSON.stringify(v))).length!==old.size||
+      rows.some((r,i)=>r.room&&!old.has(JSON.stringify(version[i]))))throw Error();
+    drafts=version.map((v,i)=>old.get(JSON.stringify(v))||structuredClone(seed[i]));dirty=false;openRow(0);
+  }catch{note('Choose a matching Maryam draft file.')}
+};
+function decision(r,i){
+  const d=drafts[i],row={...r,reviewState:d.state};
+  if(['pending','unreviewed'].includes(d.state))return row;
+  const fail=message=>{openRow(i);window.scrollTo(0,0);note('Episode '+(i+1)+' · '+message);return null};
+  if(!d.reviewer||!d.date||!d.viewed)return fail('Enter reviewer, date and confirm a full viewing.');
+  row.decision={reviewer:d.reviewer,date:d.date};
+  if(d.state==='withheld'){
+    if(!d.reason)return fail('Record a private reason.');
+    row.decision.reason=d.reason;row.checks={viewed:true};return row;
+  }
+  if(!list[i].ok||!list[i].options.some(o=>o.id===d.activityId))return fail('Verify metadata and choose a playable activity.');
+  if(!r.room){
+    if(!['short','episode'].includes(d.format)||!['school','routines','kindness','creativity','channel'].includes(d.topic))
+      return fail('Choose the format and topic for this upload.');
+    const choice=list[i].options.find(o=>o.id===d.activityId);
+    row.room=choice.room;row.object=choice.title[0];row.tags=[d.topic];row.format=d.format;
+  }
+  if(!Object.keys(checks).every(k=>d[k]===true))return fail('Complete every review check.');
+  row.decision.activityId=d.activityId;row.availability='available';
+  row.playback=d.playback||r.playback||'auto';
+  row.checks=Object.fromEntries(Object.keys(checks).map(k=>[k,true]));
+  row.labels={};row.copy={};
+  for(const lang of languages){
+    const script=lang==='ar'?/\p{Script=Arabic}/u:/[a-z]/i;
+    const values=[0,1,2,3,4,5].map(j=>d[lang+j]||'');
+    if(d[lang+6]!==true||!values.slice(0,5).every(t=>script.test(t))||
+      (values[5]&&!script.test(values[5]))||!!d.en5!==!!d.ar5)return fail('Check both languages, captions and optional question.');
+    row.labels[lang]=values[0];
+    row.copy[lang]={focus:values[1],takeaways:values.slice(2,5),question:values[5]||null,captions:'checked'};
+  }
+  return row;
+}
+byId('export').onclick=()=>{
+  capture();const records=[];
+  for(const [i,r] of rows.entries()){const result=decision(r,i);if(!result)return;records.push(result)}
+  download('maryam-decisions.json',{...proposal,records});
+  note('Private decisions exported. Save your draft to resume editing.');
+};
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}};
+openRow(0);
+</script></html>

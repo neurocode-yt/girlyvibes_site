@@ -1,7 +1,16 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7532770988604958" crossorigin="anonymous"></script>
+    <script>
+      // The local game works without contacting an ad server.
+      if (location.protocol === 'https:' && !['localhost','127.0.0.1','[::1]'].includes(location.hostname)) {
+        const ads = document.createElement('script');
+        ads.async = true;
+        ads.crossOrigin = 'anonymous';
+        ads.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7532770988604958';
+        document.head.append(ads);
+      }
+    </script>
     <base href="/games/petal-lane/" />
     <meta charset="utf-8" />
     <meta
@@ -22,13 +31,13 @@
         }
       }
     </style>
-    <script src="textures.js"></script>
+    <script src="textures.js?rev=3"></script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="boutique.css" />
     <link rel="stylesheet" href="cat.css" />
     <script defer src="cat-model.js"></script>
-    <script defer src="cat-care.js"></script>
+    <script defer src="cat-care.js?rev=3"></script>
     <script defer src="cat-panel.js"></script>
     <script defer src="companion.js"></script>
     <link rel="stylesheet" href="drive.css" />
@@ -41,7 +50,7 @@
     <script defer src="motor.js"></script>
     <script defer src="road-events.js"></script>
     <script defer src="road-camera.js"></script>
-    <script defer src="open-road.js"></script>
+    <script defer src="open-road.js?rev=3"></script>
     <script defer src="drive-lite.js"></script>
     <script defer src="routes.js"></script>
     <script defer src="cavern-route.js"></script>
@@ -53,7 +62,7 @@
     <script defer src="park.js"></script>
     <script defer src="sky-clock.js"></script>
     <script defer src="wardrobe.js"></script>
-    <script defer src="state.js"></script>
+    <script defer src="state.js?rev=3"></script>
     <script defer src="art.js"></script>
     <script defer src="sky.js"></script>
     <script defer src="landscape.js"></script>
@@ -88,7 +97,7 @@
     <script defer src="ocean.js"></script>
     <script defer src="pelagic.js"></script>
     <script defer src="river.js"></script>
-    <script defer src="dive.js"></script>
+    <script defer src="dive.js?rev=4"></script>
     <script defer src="cavern.js"></script>
     <script defer src="treasures.js"></script>
     <script defer src="bicycle.js"></script>
@@ -101,8 +110,8 @@
     <script defer src="map.js"></script>
     <script defer src="music.js"></script>
     <script defer src="sky-ui.js"></script>
-    <script defer src="ui.js"></script>
-    <script defer src="main.js"></script>
+    <script defer src="ui.js?rev=3"></script>
+    <script defer src="main.js?rev=4"></script>
   </head>
   <body>
     <canvas
@@ -206,7 +215,7 @@
             <rect x="5" y="2" width="14" height="20" rx="7" />
             <path d="M12 6v4" />
           </svg>
-          Drag to look</span
+          Drag to turn</span
         >
         <span><kbd>Space</kbd> Jump</span>
         <span><kbd>B</kbd> <span id="bike-action">Ride</span></span>
@@ -418,8 +427,10 @@
         <summary>How to play</summary>
         <p class="desktop">
           Press G for outfits and Pip. Collect coins and open a hidden chest to unlock new colors.
-          Press T to change the valley time and weather. Use WASD or the arrow keys to move. Press B to ride or walk, hold Shift to go faster and press
-          Space to jump. Drag to look around or use Page Up and Page Down to tilt the camera as you move.
+          Press T to change the valley time and weather. Use WASD or the arrow keys to move.
+          Tap left or right to turn a little. Hold forward and steer left or right to walk a curve.
+          Press B to ride or walk, hold Shift to go faster and press
+          Space to jump. The camera stays behind you as you walk. Drag to turn or use Page Up and Page Down to tilt the view.
           Press M to travel. Walk up the stairs to dive automatically at the edge. Switch dives with 1–3 while climbing. Choose Mermaid River and dive by the pearl arch to meet the family. Follow the
           gold pearls north or south along the riverbed to explore six caves. At Moonwave Waterpark, press
           E to choose or leave a ride. Press F near water to swim. Press F again to climb out at the
@@ -428,8 +439,8 @@
         </p>
         <p class="touch">
           Tap Style for outfits and Pip. Collect coins and open a hidden chest to unlock new colors.
-          Tap the clock to change the valley time and weather. Tap the bicycle to ride or walk. Move with the joystick. Push to the rim to sprint. Drag with a second finger to look
-          around. Swipe up to look up. Tap the arrow to jump or the map to travel. Keep moving up the stairs to dive automatically at the edge. Tap the dive name while climbing to change styles. Choose Mermaid River and
+          Tap the clock to change the valley time and weather. Tap the bicycle to ride or walk. Move with the joystick. Push to the rim to sprint. The camera follows behind you as you walk.
+          Drag with a second finger to turn. Swipe up to look up. Tap the arrow to jump or the map to travel. Keep moving up the stairs to dive automatically at the edge. Tap the dive name while climbing to change styles. Choose Mermaid River and
           dive by the pearl arch to meet the family. Follow the gold pearls north or south along the
           riverbed to explore six caves. At Moonwave Waterpark, tap Rides to board and Exit ride to leave.
           Tap Swim at the water’s edge. Hold Dive or Up to change depth. Tap Climb out to pull up onto the

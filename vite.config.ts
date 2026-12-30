@@ -21,6 +21,7 @@ export default defineConfig({
             ["/games/dress-up/studio", "/games/dress-up/studio.html"],
             ["/games/dressing-room", "/games/dressing-room.html"],
             ["/games/petal-lane", "/games/petal-lane/index.html"],
+            ["/games/petal-lane/house", "/games/petal-lane/house/index.html"],
           ]);
           server.middlewares.use((req, _, next) => {
             const [path, ...query] = (req.url || "").split("?");

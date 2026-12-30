@@ -334,6 +334,13 @@ function GamesPage() {
                 {isArabic ? "افتحي استوديو الأزياء" : "Open Dress-Up Studio"}
               </a>
             </p>
+            <nav className="mb-5 flex flex-wrap justify-center gap-x-5 gap-y-2 font-bold underline underline-offset-4"
+              aria-label={isArabic ? "بيت مريم" : "Maryam House"}>
+              <a href="/games/petal-lane/house">{isArabic ? "بيت مريم" : "Maryam House"}</a>
+              <a href={`/games/petal-lane?house=1&start=path&lang=${lang}`}>
+                {isArabic ? "طريق الورد إلى البيت" : "Walk to the house in Petal Lane"}
+              </a>
+            </nav>
             <Explore arcade active={activeTab} select={openGame} />
             <div className="game-caption" id="now-playing" data-game={activeTab}>
               <h2>{destinations.find((game) => game.id === activeTab)?.[lang]}</h2>

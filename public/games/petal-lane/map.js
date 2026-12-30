@@ -246,6 +246,16 @@ function createMap(view) {
     const d = i * 3.24;
     dot((Cavern.width(d) - 1.24) * (i % 2 ? 1 : -1), north - d, 1.25, i % 3 ? '#5bf0ff' : '#ff93f3');
   }
+  if (Valley.house) {
+    const {x, z, fork, gate} = Valley.house;
+    patch(x-30,z-24,60,45,6,'#badd91');
+    patch(x-25, z-18, 50, 56, 4, '#ffedc8');
+    patch(x-3, gate-1, 6, fork-gate+2, 2, '#ffe6b9');
+    patch(x-22, z-15, 44, 31, 3, '#e682a7');
+    patch(x-5, z+9, 10, 7, 1, '#fff5ec');
+    for (const side of [-1, 1]) dot(x+18*side, z+13, 5, '#9d477f');
+    dot(x+7, z+26, 3.3, '#55c6cc');
+  }
   const names = [
     ['Clock Gardens', 3, -98],
     ['Honeywind Mill', -59, -16],
@@ -261,8 +271,9 @@ function createMap(view) {
   const positions = {
     home: [0, 24, 'Town'],
     park: [0, 91, 'Bike park'],
-    cavern: [-89, -254, 'Cavern'],
-    waterpark: [80, -254, 'Waterpark'],
+    ...(Valley.house ? {house: [-162, -279, ar ? 'بيت مريم' : 'Maryam']} : {}),
+    cavern: [Valley.house ? -8 : -89, Valley.house ? -266 : -254, 'Cavern'],
+    waterpark: [Valley.house ? 154 : 80, -254, 'Waterpark'],
     garden: [0, -165, 'Garden'],
     tower: [-246, -126, 'Dive'],
     pearl: [-225, -63, 'River'],

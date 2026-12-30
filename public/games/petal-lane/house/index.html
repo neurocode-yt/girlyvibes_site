@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <base href="/games/petal-lane/house/">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fff1e1">
+  <title>بيت مريم ومسرح الفوانيس | Maryam House · Petal Lane</title>
+  <meta name="description" content="تجوّلي في بيت مريم واكتشفي غرفه، وخذي تذكرة لمشاهدة حلقات جيرلي فايبس الكاملة في مسرح الفوانيس.">
+  <link rel="canonical" href="https://girly-vibes.com/games/petal-lane/house">
+  <link rel="stylesheet" href="./house.css?guide=2">
+</head>
+<body>
+  <canvas id="view" tabindex="0" aria-label="Maryam House"></canvas>
+  <section id="hud" hidden>
+    <header>
+      <button id="place" aria-haspopup="dialog"><b id="level"></b><span><small id="brand"></small><strong id="room"></strong></span><i id="petal">✿</i></button>
+      <nav>
+        <button id="guide" aria-keyshortcuts="M" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></svg></button>
+        <button id="eyes"><svg viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="4"/></svg></button>
+        <button id="center"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/><circle cx="12" cy="12" r="1"/></svg></button>
+        <button id="lang"></button>
+      </nav>
+    </header>
+    <button id="route" type="button" hidden>
+      <span id="routeBadge" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path id="arrow" d="M16 27V5M6 15 16 5l10 10"/></svg>
+      </span>
+      <span id="routeCopy">
+        <span id="routeMeta"><span id="routeFloor"></span><span id="target"></span></span>
+        <span id="nextStep" aria-live="polite" aria-atomic="true"></span>
+        <span id="waypoint"></span>
+      </span>
+      <span id="routeAction"></span>
+    </button>
+    <div id="stick" aria-hidden="true"><div></div></div>
+    <button id="talkHost" aria-keyshortcuts="H" aria-haspopup="dialog" hidden></button>
+    <button id="use" aria-keyshortcuts="E" aria-haspopup="dialog" hidden></button>
+    <div id="tip" role="status"></div>
+  </section>
+  <dialog id="card" aria-labelledby="heading">
+    <header><button id="translate"></button><small id="chapter"></small><button id="close">×</button></header>
+    <div id="page"></div>
+  </dialog>
+  <div id="loading" role="status"><b>✿</b><strong>Maryam House</strong><span>Petal Lane · بيت مريم</span></div>
+  <script src="../vendor/three.min.js"></script>
+  <script src="../routes.js"></script>
+  <script src="../cycling.js"></script>
+  <script src="../park.js"></script>
+  <script src="../sky-clock.js"></script>
+  <script src="../wardrobe.js"></script>
+  <script src="../art.js"></script>
+  <script src="../bicycle.js"></script>
+  <script src="../character.js"></script>
+  <script src="../cat-model.js"></script>
+  <script type="module">
+    const loading=document.querySelector('#loading');
+    const retry=document.createElement('button');
+    retry.textContent='Retry · حاولي مجددًا';
+    retry.onclick=()=>location.reload();
+    function offerRetry(message){
+      loading.hidden=false;
+      loading.querySelector('span').textContent=message;
+      loading.append(retry);
+    }
+    const slow=setTimeout(()=>offerRetry('Still loading… · لا يزال التحميل جاريًا…'),18000);
+    const options=new URLSearchParams(location.search),mode=options.get('check');
+    const isolated=mode==='walk'||mode==='phone';
+    const stats=mode==='phone'||!isolated&&options.get('measure')==='1';
+    if(isolated||stats){
+      const style=document.createElement('link');
+      style.rel='stylesheet';style.href='./playtest.css';document.head.append(style);
+    }
+    Promise.all([
+      import('./main.mjs?rev=3'),
+      stats?import('./device-check.mjs'):null,
+      isolated?import('./playtest-plan.mjs'):null,
+      mode==='walk'?import('./playtest.mjs'):null,
+    ]).then(([game,device,plan,walk])=>{
+      game.startHouse(null,device?.measure,walk?.firstVisit(),plan?.temporaryStore());
+    }).catch(error=>{
+      console.error(error);
+      offerRetry(navigator.onLine?'Could not start 3D · تعذّر تشغيل اللعبة':'Reconnect and try again · تحقّقي من الاتصال ثم حاولي مجددًا');
+    }).finally(()=>clearTimeout(slow));
+  </script>
+</body>
+</html>

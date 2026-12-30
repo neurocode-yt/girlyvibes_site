@@ -16,7 +16,10 @@ function buildCountryside(scene, art, meadow) {
   function reserve(x, z, r) {
     noPlant.push({ x, z, r });
   }
-  for (const { x, z } of [...Valley.secrets, ...Object.values(Valley.destinations)]) reserve(x, z, 5);
+  // Reserve the same destinations for the seeded scatter pass in either mode.
+  for (const p of [...Valley.secrets, ...Object.values(Valley.destinations)]) {
+    if (p !== Valley.destinations.house) reserve(p.x, p.z, 5);
+  }
   reserve(-276, -107, 11);
   const clear = (x, z, d = 0) =>
     (x > -278 || Swimming.bank(x, z).gap > d + 3) &&

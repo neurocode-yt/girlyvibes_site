@@ -375,6 +375,7 @@ function createOpenRoad(renderer,canvas,input,clouds){
   window.addEventListener('keydown',keyboard,true);
   window.addEventListener('keyup',keyboard,true);
   window.addEventListener('blur',()=>{if(active&&!paused)pause();});
+  canvas.addEventListener('webglcontextlost',()=>{if(active&&!paused)pause();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&active&&!paused)pause();});
   function pressed(action){
     for(const key of keys)if(map[key]===action)return 1;

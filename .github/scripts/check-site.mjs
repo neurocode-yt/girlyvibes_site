@@ -14,6 +14,7 @@ const pages = {
   "delete-account/index.html": "Delete Your Account",
   "games/index.html": "Girly Games",
   "games/petal-lane/index.html": "Petal Lane",
+  "games/petal-lane/house/index.html": "Maryam House",
   "games/dress-up/studio.html": "Dress-up Studio",
   "games/dressing-room.html": "Dressing Room",
   "products/index.html": "Products",

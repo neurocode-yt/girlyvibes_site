@@ -20,6 +20,14 @@ const Valley = (() => {
     road: { name: 'Open Road', x: 0, z: 212, yaw: Math.PI },
     race: { name: 'Ribbon Run', x: 174, z: 149 },
   };
+  // The connected estate is opt-in while its wings are being furnished.
+  // Existing visits must not load the estate, alter the map or reseed any trees.
+  const params = typeof location === 'undefined' ? null : new URLSearchParams(location.search);
+  const house = params?.get('house') === '1' ? {
+    x: -84, y: .98, z: -298, fork: -223, gate: -261, halfGate: 3.45,
+    name: params.get('lang') === 'ar' ? 'بيت مريم' : 'Maryam’s House',
+  } : null;
+  if (house) destinations.house = {name: house.name, x: house.x, z: house.fork - 3};
   const ponds = [
     [179, -54, 21],
     [221, 7, 18],
@@ -495,5 +503,60 @@ const Valley = (() => {
     if (z > 38) return 'Picnic Way';
     return z > -0.5 ? 'Petal Lane' : z > -21 ? 'Rose Garden' : 'Lily Market';
   }
-  return { bounds, centerZ, roads, townRoads, trail, secrets, reward, district, destinations, ponds };
+  // A quick tap can begin and end between two frames. Remember a short
+  // turn, never a queued walk that could push the player past a doorway.
+  function turnKey(s, code) {
+    if (code === 'KeyA' || code === 'ArrowLeft') s.tapTurn = 0.36;
+    if (code === 'KeyD' || code === 'ArrowRight') s.tapTurn = -0.36;
+  }
+  function direction(yaw, right, forward) {
+    const sin = Math.sin(yaw), cos = Math.cos(yaw);
+    return { x: right * cos - forward * sin, z: -right * sin - forward * cos };
+  }
+  function walkDirection(s, right, forward, dt, stick) {
+    const strength = Math.hypot(right, forward);
+    const steering = !stick && forward > 0 && right !== 0;
+    let angle;
+    if (strength < 0.04 || (!stick && forward > 0)) {
+      // Holding forward + left/right steers continuously. Releasing the
+      // turn keeps walking on the resulting heading.
+      s.moveYaw = null;
+      angle = steering ? -right * 0.2 : s.tapTurn || 0;
+    } else {
+      // Anchor a held stick or a single direction in world space so that
+      // following the turn doesn't send her around in circles.
+      s.moveYaw ??= s.yaw;
+      const delta = s.moveYaw - Math.atan2(right, forward) - s.yaw;
+      angle = Math.atan2(Math.sin(delta), Math.cos(delta));
+      if (stick || forward < 0) s.tapTurn = 0;
+    }
+    const limit = 4.2;
+    const speed = Math.max(-limit, Math.min(limit, angle * 12));
+    const change = 38 * dt;
+    s.walkRate ??= 0;
+    s.walkRate += Math.max(-change, Math.min(change, speed - s.walkRate));
+    const step = s.walkRate * dt;
+    if (Math.abs(angle) < 0.0001 || (step * angle > 0 && Math.abs(step) >= Math.abs(angle))) {
+      s.yaw += angle;
+      s.walkRate = 0;
+      s.walkRemaining = 0;
+    } else {
+      s.yaw += step;
+      s.walkRemaining = angle - step;
+    }
+    if (s.tapTurn) {
+      const turned = angle - s.walkRemaining;
+      const sign = Math.sign(s.tapTurn);
+      s.tapTurn = sign * Math.max(0, sign * (s.tapTurn - turned));
+    }
+    if (!stick && forward >= 0) {
+      // Plant the turning foot and accelerate along the new facing. Avoid
+      // sliding sideways at full walking speed while she is still turning.
+      const alignment = Math.max(0, Math.cos(s.walkRemaining));
+      const stride = forward ? 1 : 0.12 + 0.88 * alignment * alignment;
+      return direction(s.yaw, 0, strength * stride);
+    }
+    return direction(s.moveYaw ?? s.yaw, right, forward);
+  }
+  return { bounds, centerZ, house, roads, townRoads, trail, secrets, reward, district, destinations, ponds, turnKey, direction, walkDirection };
 })();

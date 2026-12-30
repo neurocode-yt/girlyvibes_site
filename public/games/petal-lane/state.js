@@ -67,10 +67,13 @@ const Town = (() => {
     return nearby;
   }
   const saveKey = 'petal-lane.street.v1';
+  let previousSave,saveIssue=false;
   function readSave() {
     try {
-      return JSON.parse(localStorage.getItem(saveKey)) || {};
+      previousSave=localStorage.getItem(saveKey);
+      return JSON.parse(previousSave) || {};
     } catch {
+      saveIssue=true;
       return {};
     }
   }
@@ -131,20 +134,24 @@ const Town = (() => {
   };
   function save() {
     try {
-      localStorage.setItem(
-        saveKey,
-        JSON.stringify({
-          coins: [...collected],
-          opened: [...opened],
-          sensitivity: state.sensitivity,
-          sky: state.sky,
-          style: state.style,
-          sound: state.sound,
-          music: state.music,
-        }),
-      );
+      // An old tab closing must not roll back a newer hunt or outfit.
+      if(localStorage.getItem(saveKey)!==previousSave){saveIssue=true;return false;}
+      const next=JSON.stringify({
+        coins: [...collected],
+        opened: [...opened],
+        sensitivity: state.sensitivity,
+        sky: state.sky,
+        style: state.style,
+        sound: state.sound,
+        music: state.music,
+      });
+      if(next!==previousSave)localStorage.setItem(saveKey,next);
+      previousSave=next;
+      saveIssue=false;
+      return true;
     } catch {
-      /* Continue playing when browser storage is unavailable. */
+      saveIssue=true;
+      return false;
     }
   }
   function restart() {
@@ -171,7 +178,7 @@ const Town = (() => {
     if (lane === 'park') state.riding = true;
     Object.assign(state, {
       ...(target
-        ? { x: target.x, z: target.z, yaw: target.yaw || 0, pitch: 0.13 }
+        ? { x: target.x, z: target.z, yaw: target.yaw || 0, pitch: lane === 'house' ? -.105 : 0.13 }
         : lane
           ? { x: 0, z: 28, yaw: 0, pitch: 0.148 }
           : entrance),
@@ -179,6 +186,9 @@ const Town = (() => {
       lastLook: -Infinity,
       looking: false,
       moveYaw: null,
+      tapTurn: 0,
+      walkRate: 0,
+      walkRemaining: 0,
       vx: 0,
       vz: 0,
       y: level,
@@ -346,22 +356,25 @@ const Town = (() => {
       input.jump = false;
       return;
     }
-    const { right, forward, sprint, steer = 0 } = input.motion();
+    const { right, forward, sprint, steer = 0, stick = false } = input.motion();
     const pace = s.riding ? (sprint ? 11 : 7.8) : (sprint ? 6.6 : 3.35) * footPace;
     const strength = Math.hypot(right, forward);
     const speed = strength < 0.04 ? 0 : pace / Math.max(1, strength);
-    // Only steering and deliberate look gestures change a held bearing.
-    // Releasing A/D leaves W aimed along the new heading.
-    if (!speed || s.firstPerson) s.moveYaw = null;
-    else s.moveYaw ??= s.yaw;
     const turnRate = s.riding && s.y > s.ground ? 0 : -steer * (s.riding ? 1.95 : 2.45);
-    if (s.firstPerson) s.yaw += turnRate * dt;
-    else if (s.moveYaw !== null) s.moveYaw += turnRate * dt;
-    const bearing = s.moveYaw ?? s.yaw;
-    const sin = Math.sin(bearing),
-      cos = Math.cos(bearing);
-    const targetX = (right * cos - forward * sin) * speed;
-    const targetZ = (-right * sin - forward * cos) * speed;
+    const walking = !s.riding && !s.firstPerson;
+    let motion;
+    if (walking) {
+      motion = Valley.walkDirection(s, right, forward, dt, stick);
+      s.facing = s.yaw + Math.PI;
+    } else {
+      if (!speed || s.firstPerson) s.moveYaw = null;
+      else s.moveYaw ??= s.yaw;
+      if (s.firstPerson) s.yaw += turnRate * dt;
+      else if (s.moveYaw !== null) s.moveYaw += turnRate * dt;
+      motion = Valley.direction(s.moveYaw ?? s.yaw, right, forward);
+    }
+    const targetX = motion.x * speed;
+    const targetZ = motion.z * speed;
     if (s.riding) {
       Cycling.drive(s, dt, targetX, targetZ, turnRate);
     } else {
@@ -411,7 +424,9 @@ const Town = (() => {
       const stepLength = 0.79 + 0.55 * s.dash;
       s.stride += ((distance * Math.PI) / stepLength) * (1 - smooth(s.y - s.ground, 0, 0.7));
       let spin = 0;
-      if (distance > dt * 0.14) {
+      if (walking) {
+        spin = s.walkRate;
+      } else if (distance > dt * 0.14) {
         const delta = Math.atan2(s.vx, s.vz) - s.facing;
         spin = clamp(Math.atan2(Math.sin(delta), Math.cos(delta)) * 13, -11, 11);
         s.facing += spin * dt * (s.sensitivity / 100);
@@ -449,6 +464,7 @@ const Town = (() => {
     total,
     restart,
     save,
+    get saveIssue(){return saveIssue;},
     barrier,
     canStand,
     cameraBarrier,

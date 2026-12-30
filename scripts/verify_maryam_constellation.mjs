@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import {constellationProgress,setConstellation} from '../public/games/petal-lane/house/constellation.mjs';
+import {makeConstellationLamp} from '../public/games/petal-lane/house/constellation-lamp.mjs';
+import {guestBook} from '../public/games/petal-lane/house/guests.mjs';
+import {linkStar,stars} from '../public/games/petal-lane/house/roof-state.mjs';
+const store=new Map(),storage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
+let book=guestBook('test',storage);
+const {data}=book;
+for(let mask=0;mask<8;mask++){
+  data.court.mark=Boolean(mask&1);data.archive.mark=Boolean(mask&2);data.roof.links=mask&4?7:3;
+  const p=constellationProgress(data);
+  assert.equal(p.count,[1,2,4].filter(bit=>mask&bit).length);
+  assert.equal(p.unlocked,mask===7);
+  assert.equal(p.lit,mask===7);
+  assert.equal(setConstellation(data,true),mask===7);
+}
+data.roof.links=0;data.roof.open=true;data.roof.focus=.55;
+for(const [az,alt] of stars){data.roof.az=az;data.roof.alt=alt;assert(linkStar(data))}
+assert.equal(constellationProgress(data).lit,true);
+assert(setConstellation(data,false));assert(!constellationProgress(data).lit);
+assert(book.save());book=guestBook('test',storage);
+assert.equal(book.data.constellationOn,false);
+assert(book.choose('moon'));assert.equal(constellationProgress(book.data).count,0);
+assert(!setConstellation(book.data,true));assert(book.choose('butterfly'));
+assert.equal(constellationProgress(book.data).count,0);
+assert(book.choose('rose'));assert.equal(constellationProgress(book.data).count,3);
+assert.equal(constellationProgress(book.data).lit,false);
+assert(book.reset('court'));assert(book.reset('archive'));assert.equal(constellationProgress(book.data).count,3);
+assert(book.reset('suite'));assert.equal(constellationProgress(book.data).lit,true);
+assert(book.save());
+book=guestBook('test',storage);assert.equal(constellationProgress(book.data).lit,true);
+const T=runInNewContext(readFileSync(new URL('../public/games/petal-lane/vendor/three.min.js',import.meta.url),'utf8')+'\nTHREE;',{console,AbortController,performance,crypto});
+const scene=new T.Group(),lamp=makeConstellationLamp(T,scene);
+const bounds=new T.Box3().setFromObject(lamp.root);
+assert(bounds.min.x> -4.95&&bounds.max.x< -4.33);
+assert(bounds.min.z>8.61&&bounds.max.z<9.15);
+assert(bounds.min.y>=10.65&&bounds.max.y<11.5);
+lamp.update(book.data);assert(lamp.halo.visible);
+assert(lamp.stars.every(m=>m.material.emissiveIntensity>0));
+book.choose('moon');lamp.update(book.data);assert(!lamp.halo.visible);
+assert(lamp.stars.every(m=>m.material.emissiveIntensity===0));
+book.data.court.mark=true;lamp.update(book.data);
+assert.equal(lamp.stars[0].material.color.getHex(),0xffd98b);
+assert.equal(lamp.stars[1].material.color.getHex(),0x76607b);
+book.clear();assert.equal(constellationProgress(book.data).count,0);
+console.log('All eight mark combinations, link completion, switch guard, guest saves, resets, desk bounds and actual Three.js lamp materials passed.');

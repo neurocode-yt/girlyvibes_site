@@ -45,6 +45,8 @@ function createUI(canvas, view, renderer) {
   function toggleBike() {
     if (s.tower || !s.running || s.stunt.launch || s.ride || s.swim) return;
     s.riding = !s.riding;
+    s.moveYaw = null;
+    s.tapTurn = s.walkRate = 0;
     if (s.riding) {
       s.bike = Cycling.create(s.speed);
       if (s.speed > 0.25) s.facing = Math.atan2(s.vx, s.vz);
@@ -73,6 +75,8 @@ function createUI(canvas, view, renderer) {
   function toggleView() {
     if (s.tower || !s.running || s.ride || s.swim?.climb) return;
     s.firstPerson = !s.firstPerson;
+    s.moveYaw = null;
+    s.tapTurn = s.walkRate = 0;
     if (!s.swim) s.yaw = view.rotation.y;
     tiltView(0);
     viewIcon();
@@ -313,6 +317,7 @@ function createUI(canvas, view, renderer) {
     drag = null;
     s.looking = false;
     s.moveYaw = null;
+    s.tapTurn = s.walkRate = 0;
     resetStick();
     input.jump = false;
   }
@@ -331,6 +336,9 @@ function createUI(canvas, view, renderer) {
       Valley.secrets.length +
       ' chests';
     el('visit').textContent = s.z < 0 ? 'Visit Petal Lane' : 'Visit Rose Garden';
+    if(Town.saveIssue)el('summary').textContent+=new URLSearchParams(location.search).get('lang')==='ar'
+      ? ' · تعذّر الحفظ. تحقّقي من مساحة التخزين أو من تبويب آخر للعبة.'
+      : ' · Progress not saved. Check device storage or another game tab.';
     menu.showModal();
   }
   function resume() {
@@ -407,6 +415,7 @@ function createUI(canvas, view, renderer) {
   });
   window.addEventListener('pointerdown', readySound);
   window.addEventListener('keydown', (event) => {
+    if (s.inHouse) return;
     if (event.code === 'KeyG' && !event.altKey && !event.ctrlKey && !event.metaKey) {
       if (!event.repeat) boutique.toggle();
       return;
@@ -450,6 +459,7 @@ function createUI(canvas, view, renderer) {
     if (event.code === 'KeyV') return toggleView();
     if (event.code === 'KeyR' && canRetryDive()) return visit('tower');
     if (event.code === 'KeyR' && StarPark.inside(s.x, s.z)) return visit('park');
+    if (!s.firstPerson && !s.riding && !s.swim && !s.tower && !s.ride) Valley.turnKey(s, event.code);
     keys.add(event.code);
     if (event.code === 'Space' && !s.ride && !s.swim) input.jump = true;
   });
@@ -524,6 +534,7 @@ function createUI(canvas, view, renderer) {
   }
   const input = {
     reset: clear,
+    keys,
     syncSound,
     driveRequested: false,
     jump: false,
@@ -545,9 +556,11 @@ function createUI(canvas, view, renderer) {
         x *= normalize;
         z *= normalize;
       }
+      const steering = forward > 0 && !s.inHouse && (s.riding || s.firstPerson || s.swim || s.tower || s.ride);
       return {
-        steer: forward > 0 ? side * gain : 0,
-        right: (forward > 0 ? 0 : side) + x,
+        stick: reach > 0,
+        steer: steering ? side * gain : 0,
+        right: (steering ? 0 : side) + x,
         forward: forward - z,
         vertical:
           Number(divePointer !== null || keys.has('KeyC') || keys.has('KeyQ')) -
@@ -644,7 +657,7 @@ function createUI(canvas, view, renderer) {
       if (el('trick').textContent !== text) el('trick').textContent = text;
     }
   }
-  return { input, collected, updatePlace, updateLook, skyPanel: skyUI.panel, boutique };
+  return { input, collected, bikeIcon, viewIcon, updatePlace, updateLook, skyPanel: skyUI.panel, boutique };
 }
 if (new URLSearchParams(location.search).get("lang") === "ar") {
   const arcade = document.getElementById("arcade");

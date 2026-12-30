@@ -1,4 +1,4 @@
-function createCharacter(scene) {
+function createCharacter(scene, tailor) {
   const pi = Math.PI;
   const skin = 0xffbb91,
     cream = 0xfff7e7,
@@ -531,7 +531,35 @@ function createCharacter(scene) {
     knee.rotation.x = lerp(k, knee.rotation.x, blend);
     foot.rotation.x = lerp(p, foot.rotation.x, blend);
   }
+  // Only the house fitting mirror requests attachments on its private model.
+  tailor?.({head, bow, curls, palette, ruby, petal, hair, chestnut, puff, heart, group});
+  // Fade the whole silhouette together when the lens has to pass the
+  // shoulders. Using the same screen pixels for every layer keeps the eyes,
+  // hair and dress from showing through each other. No material swaps on turns.
+  const coverage = { value: 1 };
+  const fabrics = new Set();
+  body.traverse((node) => {
+    if (node.isMesh) fabrics.add(node.material);
+  });
+  for (const material of fabrics) {
+    const compile = material.onBeforeCompile;
+    const key = material.customProgramCacheKey();
+    material.customProgramCacheKey = () => key + '-close-camera';
+    material.onBeforeCompile = function (shader, renderer) {
+      compile.call(this, shader, renderer);
+      shader.uniforms.avatarCoverage = coverage;
+      shader.fragmentShader = 'uniform float avatarCoverage;\n' + shader.fragmentShader.replace(
+        '#include <clipping_planes_fragment>',
+        `#include <clipping_planes_fragment>
+        if (avatarCoverage < 1.0) {
+          float pattern = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+          if (pattern >= avatarCoverage) discard;
+        }`,
+      );
+    };
+  }
   return function animate(s) {
+    coverage.value = s.cameraVisibility ?? 1;
     const inGear = !!s.swim || !!s.tower;
     styleOutfit(s.style, inGear);
     dress.visible = !inGear;
@@ -647,6 +675,13 @@ function createCharacter(scene) {
       dress.rotation.set(0.02 + 0.073 * gait + 0.095 * air, -0.17 * sway, 0.058 * sway + 0.084 * turn);
       dress.scale.set(1.08 + dash * 0.044, 1.25, 1.08 + air * 0.11);
     }
+    if (s.seated) {
+      shadow.visible = cast.visible = false;
+      body.position.set(0, 0.153, -0.04);
+      chest.rotation.set(-0.06, 0, 0);
+      dress.rotation.set(-0.52, 0, 0);
+      dress.scale.set(1.14, 0.74, 1.32);
+    }
     head.rotation.set(
       -chest.rotation.x * 0.65 + 0.022 * Math.sin(t * 2.08),
       0.071 * Math.sin(t * 1.15) - 0.083 * sway + 0.16 * turn - (riding ? b.steer * 0.58 : 0),
@@ -669,6 +704,15 @@ function createCharacter(scene) {
       wrist.quaternion.identity();
       hand.scale.y = 0.085;
       fingers.visible = false;
+      if (s.seated) {
+        hip.position.x = side * 0.143;
+        hip.rotation.set(-1.48, 0, side * 0.05);
+        knee.rotation.set(1.28, 0, 0);
+        foot.rotation.set(0.35, 0, 0);
+        elbow.scale.y = 1;
+        reachFor(arm, elbow, side, new THREE.Vector3(side * 0.205, 0.28, 0.195));
+        continue;
+      }
       if (swim) {
         const wave = swim.stroke,
           stroke = 0.5 + 0.5 * Math.cos(wave),
@@ -732,6 +776,12 @@ function createCharacter(scene) {
       arm.rotation.x = 0.13 + armSweep * (0.63 + 0.24 * dash);
       arm.rotation.z = side * (0.29 + 0.036 * Math.sin(t * 2) + air * 0.96);
       elbow.rotation.x = -0.18 - 0.28 * gait - 0.59 * dash;
+      // The house supplies palm targets in character space. Use the same
+      // two-link reach as the handlebars while leaving the walking gait intact.
+      if (s.carryGrip) {
+        const { x, y, z } = s.carryGrip;
+        reachFor(arm, elbow, side, new THREE.Vector3(x * side, y, z));
+      }
       // Stance speed matches forward travel. Solve ankle position for both links.
       const forward = walk * reach + side * (0.031 * (1 - gait) + air * 0.173);
       const height = body.position.y - 0.104 - lift * walk - air * (side < 0 ? 0.265 : 0.088);
