@@ -155,9 +155,13 @@ Press **M** or tap the map and pick a destination. The top line shows your desti
 
 For **1 · Dream Atelier**, take the curved stairs from the Grand Hall to Rose Bridge. Find the lilac arch with floor sign **17**, enter and approach the art table. When you see **You’re here**, tap **Open** or press **E**. To cancel a walk, open the map and choose **Stop guiding me**.
 
+At the **Invitation** desk, choose **Show me around**. Tap the big left arrow and walk past the end of the desk. When the arrow turns right, tap it again and walk up the stairs to Rose Bridge.
+
 **اتباع المسار** · اختاري وجهتكِ من الخريطة. يوضّح السطر الأول الوجهة والطابق، ويخبركِ السهم أين تنعطفين. السهم المنحني يعني أن الطريق خلفكِ. اضغطي على «اتّجهي للمسار» ثم تقدّمي. للوصول إلى مرسم الأحلام، اصعدي من البهو الكبير إلى جسر الورد في الطابق الأول. اعبرِي القوس البنفسجي عند اللوحة الأرضية رقم 17 واقتربي من طاولة الرسم. عند ظهور «وصلتِ»، اضغطي على «افتحي» أو على E.
 
-Run `node scripts/verify_maryam_guidance.mjs` for route and heading checks. On port 4173, use `node scripts/check_maryam_chromium.mjs --guidance` for the kitten walk and the lift, and `node scripts/check_maryam_connected.mjs --guidance` for the round trip from Petal Lane.
+عند مكتب **الدعوة**، اختاري **ورّيني البيت**. اضغطي على السهم الكبير المتّجه يسارًا وتقدّمي حتى تتجاوزي طرف المكتب. عندما يشير السهم إلى اليمين، اضغطي عليه مجددًا واصعدي السلّم إلى جسر الورد.
+
+Run `node scripts/verify_maryam_guidance.mjs` for route and heading checks. On port 4173, use `node scripts/check_maryam_chromium.mjs --guidance` for the kitten walk and the lift, and `node scripts/check_maryam_connected.mjs --guidance` for the round trip from Petal Lane. Run `node scripts/check_maryam_connected.mjs --invitation` to load the old controls with the current game and walk away from the desk using the keyboard and touch stick.
 
 ### Walking camera checks
 

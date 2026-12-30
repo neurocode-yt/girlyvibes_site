@@ -58,7 +58,7 @@ try{
     const {installPanelChecks}=await import('./check_maryam_access.mjs');
     await installPanelChecks(page);
   }
-  await page.route('**/house/main.mjs',async route=>{
+  await page.route(/\/house\/main\.mjs(?:\?.*)?$/,async route=>{
     const src=await (await route.fetch()).text();
     const body=src.replace('}else renderer.render(scene,camera);',
       '}else if(window.paint||ui.editor.shutter)renderer.render(scene,camera);')

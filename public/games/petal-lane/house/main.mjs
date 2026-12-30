@@ -27,7 +27,7 @@ import {memories,readSave,near,elevator} from './journey.mjs';
 import {companion} from './kitten.mjs';
 import {soundscape} from './soundscape.mjs';
 import {forecast} from './weather-plan.mjs';
-import {journal} from './journal.mjs';
+import {journal} from './journal.mjs?guide=2';
 
 // Both the direct hall URL and the garden use this controller. In the valley
 // the caller owns the renderer, clock, input state, avatar and animation loop.
@@ -71,7 +71,7 @@ let parkedFriend=null;
 const pathRibbon=new T.Group();scene.add(pathRibbon);pathRibbon.visible=false;
 const shape=new T.Shape();
 shape.moveTo(0,.39);
-for(const [x,y] of [[.39,-.05],[.28,-.15],[.09,.06],[.09,-.33],[-.09,-.33],[-.09,.06],[-.28,-.15],[-.39,-.05]])shape.lineTo(x,y);
+for(const [x,y] of [[.39,0],[.12,0],[.12,-.36],[-.12,-.36],[-.12,0],[-.39,0]])shape.lineTo(x,y);
 const pointShape=new T.ShapeGeometry(shape);
 const pointFinish=new T.MeshBasicMaterial({color:0xffdf84});
 const outline=new T.Mesh(pointShape,new T.MeshBasicMaterial({color:0x4c203e}));
@@ -138,7 +138,7 @@ const ui=journal(p,book,car,{
     pathRibbon.position.set(p.x+dx*t,p.y+(first?1.02:3.02),p.z+dz*t);
     pathRibbon.quaternion.copy(camera.quaternion);
     pathRibbon.rotateZ(-cue.turn*pi/4);
-    pathRibbon.scale.setScalar(first?Math.min(.46,d*.14):.82);
+    pathRibbon.scale.setScalar(first?Math.min(.54,t*d*.17):1.04);
     pointFinish.color.set(guide==='ribbon'?0xffb6cf:guide==='kitten'?0x94f2da:0xffdd97);
     pathRibbon.visible=true;
   },

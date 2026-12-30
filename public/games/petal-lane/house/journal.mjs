@@ -51,7 +51,7 @@ import {roseStrip,rosePanel} from './petal-panel.mjs';
 import {petalMask} from './petals.mjs';
 import {nearestPot} from './lantern-show.mjs';
 import {roofPanel,roofPages} from './roof-panel.mjs';
-import {houseGuide} from './guidance.mjs';
+import {houseGuide} from './guidance.mjs?guide=2';
 import {levels,spots} from './layout.mjs';
 import {schoolRound,supplies,near} from './journey.mjs';
 export function journal(p,book,car,controls,plan,root=document) {
@@ -590,7 +590,7 @@ export function journal(p,book,car,controls,plan,root=document) {
   // that shell once, before a guide can run inside the walking frame.
   function mountRoute(){
     const old=$('route');
-    if(old?.matches('button')&&['arrow','routeFloor','target','nextStep','waypoint','routeAction'].every(id=>$(id)))return old;
+    if(old?.matches('button')&&['routeBadge','arrow','routeFloor','target','nextStep','waypoint','routeAction'].every(id=>old.querySelector('#'+id)))return old;
     const button=document.createElement('button');
     button.id='route';button.type='button';button.hidden=true;
     button.innerHTML=`
@@ -607,7 +607,7 @@ export function journal(p,book,car,controls,plan,root=document) {
   }
   const route=mountRoute(),arrow=$('arrow');
   const symbols={
-    face:'M16 27V5M6 15 16 5l10 10',
+    face:'M16 3 29 16H20V28H12V16H3Z',
     back:'M25 26V13a9 9 0 0 0-18 0v9M2 17l5 6 6-6',
     open:'M5 16l7 7L27 8',
     lift:'M9 26V6M3 12l6-6 6 6M23 6v20m-6-6 6 6 6-6'
@@ -625,7 +625,10 @@ export function journal(p,book,car,controls,plan,root=document) {
     const {action,turn}=cue;
     const symbol=turn===4?'back':action;
     const rotation=action==='face'&&turn!==4?turn*45:0;
-    if(arrow.getAttribute('d')!==symbols[symbol])arrow.setAttribute('d',symbols[symbol]);
+    if(arrow.dataset.symbol!==symbol){
+      arrow.setAttribute('d',symbols[symbol]);
+      arrow.dataset.symbol=symbol;
+    }
     const transform='rotate('+rotation+' 16 16)';
     if(arrow.getAttribute('transform')!==transform)arrow.setAttribute('transform',transform);
     if(route.dataset.guide!==guide)route.dataset.guide=guide;

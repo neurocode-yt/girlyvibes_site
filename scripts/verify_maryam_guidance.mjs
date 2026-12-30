@@ -41,6 +41,14 @@ for(const side of [-1,1]){
   place(1,side*11.8,7);check('dream');
   place(0,side*6.25,7.6);check('dream');
 }
+const [,deskX,deskZ]=spots.desk;
+for(const offset of [-1.6,0,1.6])for(const depth of [1.035,1.12,1.5]){
+  place(0,deskX+offset,deskZ+depth);
+  const cue=guide(p,'school',near(p),en);
+  assert.equal(cue.turn,6);
+  assert.equal(cue.point[1],p.z,'Face path must not point through the desk');
+  check('school');
+}
 assert.deepEqual(failures,[]);
 console.log(walks,'guided walks and',steps,'steps reached their interaction, including the exit to the garden.');
 place(1,-6.6,-8.5);

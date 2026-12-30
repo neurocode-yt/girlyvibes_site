@@ -127,6 +127,12 @@ export function directions(plan){
       if(!side||Math.abs(p.x)>1.2)side=Math.sign(p.x)||Math.sign(x)||-1;
       const sx=side*6.25;
       if(info)info.leg='stairs';
+      // At the invitation the player can stand flush against the desk,
+      // inside the field's padded margin. Aim along its front until the
+      // player clears the corner, even when the nearest grid cell is blocked.
+      const [,deskX,deskZ]=spots.desk;
+      if(side<0&&Math.abs(p.x-deskX)<2.1&&p.z>=deskZ+1&&p.z<=deskZ+2)
+        return [sx,p.z];
       if(p.z<8.8&&p.z>=7&&Math.abs(p.x-sx)<.73)return [sx,6.52];
       goal=[sx,7.77];
     } else if(p.floor!==f){

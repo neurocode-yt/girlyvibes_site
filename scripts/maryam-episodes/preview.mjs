@@ -68,7 +68,7 @@ async function theatre(cards){
   return read(resolve(house,'index.html'))
     .replace('<base href="/games/petal-lane/house/">','')
     .replace('<title>Maryam House · Petal Lane</title>','<title>Private review · Maryam House</title>')
-    .replace('<link rel="stylesheet" href="./house.css">',()=>'<style>'+read(resolve(house,'house.css'))+
+    .replace(/<link rel="stylesheet" href="\.\/house\.css(?:\?[^"]*)?">/,()=>'<style>'+read(resolve(house,'house.css'))+
       '#chapter{font-size:0}#chapter::after{content:"PRIVATE DRAFT · مسودة";font-size:11px;color:#822248}</style>')
     .replace(/<script src="(\.\.\/[\w./-]+\.js)"><\/script>/g,(_,file)=>inline(read(resolve(house,file))))
     .replace(/<script type="module">[\s\S]*?<\/script>/,()=>inline(result.outputFiles[0].text));

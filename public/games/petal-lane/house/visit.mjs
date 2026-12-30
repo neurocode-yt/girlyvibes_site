@@ -1,19 +1,19 @@
 import {nightView} from './lantern-show.mjs';
-import {startHouse} from './main.mjs';
+import {startHouse} from './main.mjs?guide=2';
 import {gateState,parkBike,enterCourt,leaveCourt} from './approach.mjs';
 import {roseWalk} from './rose-walk.mjs';
 
 // Reuse the standalone house's controls. Scope them to a shadow root so
 // #hud, #view, dialogs, font, language and focus cannot collide with Petal Lane.
 async function mountControls(){
-  const res=await fetch(new URL('./index.html',import.meta.url));
+  const res=await fetch(new URL('./index.html',import.meta.url),{cache:'no-cache'});
   if(!res.ok)throw new Error('House controls unavailable');
   const doc=new DOMParser().parseFromString(await res.text(),'text/html');
   const host=document.createElement('div');
   host.id='house-controls';host.hidden=true;
   const root=host.attachShadow({mode:'open'});
   const styles=document.createElement('link');
-  styles.rel='stylesheet';styles.href=new URL('./house.css',import.meta.url);
+  styles.rel='stylesheet';styles.href=new URL('./house.css?guide=2',import.meta.url);
   const loaded=new Promise((done,fail)=>{styles.onload=done;styles.onerror=fail});
   const shell=document.createElement('section');shell.id='shell';
   const surface=document.createElement('div');surface.id='view';surface.tabIndex=0;

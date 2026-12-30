@@ -25,7 +25,7 @@ try{
   });
   const requested=[];
   page.on('request',r=>{if(r.url().includes('/petal-lane/house/'))requested.push(r.url())});
-  await patch('**/petal-lane/main.js',src=>src
+  await patch(/\/petal-lane\/main\.js(?:\?.*)?$/,src=>src
     .replaceAll('requestAnimationFrame(frame);','')
     .replace('function frame(now) {',`
       window.orig={

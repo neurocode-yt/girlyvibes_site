@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#fff1e1">
   <meta name="robots" content="noindex,nofollow">
   <title>Maryam House · Petal Lane</title>
-  <link rel="stylesheet" href="./house.css">
+  <link rel="stylesheet" href="./house.css?guide=2">
 </head>
 <body>
   <canvas id="view" tabindex="0" aria-label="Maryam House"></canvas>
@@ -71,7 +71,7 @@
       style.rel='stylesheet';style.href='./playtest.css';document.head.append(style);
     }
     Promise.all([
-      import('./main.mjs'),
+      import('./main.mjs?guide=2'),
       stats?import('./device-check.mjs'):null,
       isolated?import('./playtest-plan.mjs'):null,
       mode==='walk'?import('./playtest.mjs'):null,

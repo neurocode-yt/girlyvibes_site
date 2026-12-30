@@ -267,25 +267,44 @@ try{
     assert(first?angle===heading:Math.sin(angle-heading)>.99,'Outside walk '+[heading,angle]);
     console.log(first?'First-person look and gate crossing passed.':'Swipe, Rose Bridge turn and rear walking camera passed.');
   }else if(invitation){
-    await walk([0,13.5],[-3.69,13.5],[-3.69,12]);
+    await page.setViewportSize({width:1440,height:850});
+    await walk([0,13.5],[-3.69,13.5],[-3.69,11.735]);
     await host.locator('#use').tap();await tick();
     await host.getByRole('button',{name:'Show me around',exact:true}).tap();await tick(2);
     const route=host.locator('#route');
     assert.match(await route.innerText(),/Turn left/);
     assert.match(await route.innerText(),/stairs to Rose Bridge/);
+    const arrow=await route.locator('#arrow').boundingBox();
+    assert(arrow.width>=61&&arrow.height>=61,'Small direction arrow '+JSON.stringify(arrow));
     await shot('invitation');
     await route.tap();await tick(25);
     const position=()=>page.evaluate(()=>[hallTest.p.x,hallTest.p.z,hallTest.p.floor]);
     await page.keyboard.down('ArrowUp');await tick(16);await page.keyboard.up('ArrowUp');await tick(2);
     const [x,z]=await position();
-    assert(x< -6&&z>11.75,'Could not leave the desk '+[x,z]);
+    assert(x< -6&&z>11.73,'Could not leave the desk '+[x,z]);
     await route.tap();await tick(25);
     await page.keyboard.down('w');await tick(107);await page.keyboard.up('w');await tick(2);
     assert.equal((await position())[2],1,'Could not walk from the desk to Rose Bridge');
     await shot('invitationBridge');
-    await walk([-6.25,-4.31],[-6.25,12],[0,12],[0,37.14]);
+    // Revisit the desk on a narrow screen and leave again using only touch.
+    await walk([-6.25,-4.31],[-6.25,12],[-3.69,12.8],[-3.69,11.735]);
+    await page.setViewportSize({width:390,height:844});await tick(3);
+    await host.locator('#use').tap();await tick();
+    await host.getByRole('button',{name:'Show me around',exact:true}).tap();await tick(2);
+    await shot('invitationPhone');
+    assert((await route.locator('#arrow').boundingBox()).width>40);
+    await route.tap();await tick(25);
+    const stick=await page.getByLabel('Drag to move').boundingBox();
+    const touch=await page.context().newCDPSession(page);
+    const hold=(type,y)=>touch.send('Input.dispatchTouchEvent',{type,
+      touchPoints:y?[{x:stick.x+stick.width*.5,y:stick.y+stick.height*y}]:[]});
+    await hold('touchStart',.5);await hold('touchMove',.1);await tick(16);
+    await hold('touchEnd');await touch.detach();await tick(2);
+    const [touchX,touchZ]=await position();
+    assert(touchX< -6&&touchZ>11.73,'Stick stalled at the desk '+[touchX,touchZ]);
+    await walk([-6.25,12],[0,12],[0,37.14]);
     assert(await page.evaluate(()=>!valleyTest.state.inHouse));
-    console.log('Legacy controls, invitation, turn away from the desk, walk upstairs and exit passed.');
+    console.log('Legacy controls, keyboard and touch at the invitation desk, walk upstairs and exit passed.');
   }else if(process.argv.includes('--guidance')){
     const select=async name=>{
       await page.keyboard.press('m');await tick();

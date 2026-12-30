@@ -197,7 +197,7 @@ async function startGame() {
   const driveRoad = createOpenRoad(renderer, canvas, ui.input, sky.uniforms.clouds.value);
   const updateCat = createCompanion(scene, exterior, camera.view, canvas, ui.input);
   if (Valley.house) {
-    const {connectGarden}=await import('./house/visit.mjs');
+    const {connectGarden}=await import('./house/visit.mjs?guide=2');
     visit=await connectGarden({scene,renderer,ui,sky,character,updateCat,updateDetail,street,meadow});
     if(params.get('start')==='garden') Town.travel('garden');
     if(params.get('start')==='path') Town.travel('house');
