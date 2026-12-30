@@ -65,9 +65,10 @@
     }
     const slow=setTimeout(()=>offerRetry('Still loading… · لا يزال التحميل جاريًا…'),18000);
     const options=new URLSearchParams(location.search),mode=options.get('check');
-    const isolated=mode==='walk'||mode==='phone';
+    const screening=!mode&&options.get('start')==='theatre';
+    const isolated=mode==='walk'||mode==='phone'||screening;
     const stats=mode==='phone'||!isolated&&options.get('measure')==='1';
-    if(isolated||stats){
+    if(mode==='walk'||stats){
       const style=document.createElement('link');
       style.rel='stylesheet';style.href='./playtest.css';document.head.append(style);
     }
@@ -76,8 +77,10 @@
       stats?import('./device-check.mjs'):null,
       isolated?import('./playtest-plan.mjs'):null,
       mode==='walk'?import('./playtest.mjs'):null,
-    ]).then(([game,device,plan,walk])=>{
-      game.startHouse(null,device?.measure,walk?.firstVisit(),plan?.temporaryStore());
+      screening?import('./screening.mjs'):null,
+    ]).then(([game,device,plan,walk,theatre])=>{
+      const guest=theatre?{attach:state=>theatre.seatGuest(state,options.get('episode')),frame(){}}:walk?.firstVisit();
+      game.startHouse(null,device?.measure,guest,plan?.temporaryStore());
     }).catch(error=>{
       console.error(error);
       offerRetry(navigator.onLine?'Could not start 3D · تعذّر تشغيل اللعبة':'Reconnect and try again · تحقّقي من الاتصال ثم حاولي مجددًا');

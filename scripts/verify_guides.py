@@ -40,7 +40,8 @@ def verify(origin, browser, width, height, js):
     page.wait_for_url(origin + "/guides/school-bag")
     layout()
     expect(page.locator(".gv-moment")).to_have_count(4)
-    expect(page.locator(".gv-watch a")).to_have_attribute("href", "https://www.youtube.com/watch?v=" + guides[0]["id"])
+    expect(page.locator(".gv-watch a").first).to_have_attribute("href", "https://www.youtube.com/watch?v=" + guides[0]["id"])
+    expect(page.locator(".gv-watch a").last).to_have_attribute("href", "/games/petal-lane/house?start=theatre&lang=ar&episode=school-bag")
     if js and os.environ.get("GV_SCREENSHOTS"):
         page.screenshot(path=os.path.join(os.environ["GV_SCREENSHOTS"], f"article-{width}.png"))
     first = page.get_by_role("checkbox").first

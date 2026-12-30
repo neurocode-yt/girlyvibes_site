@@ -58,6 +58,8 @@ for (const [file, title] of Object.entries(pages)) {
   );
   if (path.startsWith("/guides/")) {
     const guide = guides.find((g) => "/guides/" + g.slug === path);
+    assert(html.includes('/games/petal-lane/house?start=theatre&amp;lang=ar&amp;episode=' + guide.slug),
+      "Missing theatre link at " + path);
     const article = html.match(/<article\b[^>]*>(.*?)<\/article>/s)?.[1];
     const url = "https://www.youtube.com/watch?v=" + guide.id;
     assert(article?.includes('href="' + url + '"'), "Missing video at " + path);

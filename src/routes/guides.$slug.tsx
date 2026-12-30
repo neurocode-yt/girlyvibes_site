@@ -127,6 +127,9 @@ function GuideDetail() {
             <Play size={19} fill="currentColor" aria-hidden />
             شاهدي الفيديو كاملًا على يوتيوب
           </a>
+          <a href={`/games/petal-lane/house?start=theatre&lang=ar&episode=${guide.slug}`}>
+            شاهدي الحلقة في مسرح مريم
+          </a>
         </div>
       </article>
       <section className="gv-more">

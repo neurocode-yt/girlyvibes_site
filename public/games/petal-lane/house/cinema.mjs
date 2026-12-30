@@ -1,5 +1,6 @@
 import {videoLink} from './reading-plan.mjs';
 import {published} from './published-episodes.mjs';
+import {guideFilms} from './guide-films.mjs';
 
 const topics=[
   ['all','All episodes','كل الحلقات'],
@@ -12,11 +13,16 @@ const topics=[
 export function screenings(list,filter){
   return list.filter(c=>!c.short&&(!filter||filter==='all'||c.topic===filter));
 }
-const episodes=screenings(published);
+// A reviewed activity card replaces its corresponding guide listing. The
+// private rehearsal keeps its own isolated selection and local file picker.
+const library=screenings(published);
+const episodes=[...library,...guideFilms.filter(f=>!published.some(c=>c.id===f.id))];
+export const guideFilm=slug=>episodes.find(c=>c.guide&&c.guide===slug);
 export function chooseScreenings(ctx,s){
   const {element,page,tr,draw}=ctx;
-  if(!episodes.length)return [];
-  const choices=topics.filter(([key])=>screenings(episodes,key).length);
+  const list=ctx.controls.originals?library:episodes;
+  if(!list.length)return [];
+  const choices=topics.filter(([key])=>screenings(list,key).length);
   const group=element('div','',page,'cinema-filter');
   const label=element('label','Girly Vibes',group);
   if(choices.length>1){
@@ -27,7 +33,7 @@ export function chooseScreenings(ctx,s){
     menu.value=s.filter||'all';
     menu.onchange=()=>{s.filter=menu.value;s.index=0;draw()};
   }
-  return screenings(episodes,s.filter);
+  return screenings(list,s.filter);
 }
 
 // Never build a player from arbitrary URL text. A working external link

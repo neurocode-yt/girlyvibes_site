@@ -18,7 +18,7 @@ export const newDrawer=()=>({room:'',theme:'',length:'',query:'',saved:false,off
 export const videoLink=card=>card?.watch===true&&/^video-[a-zA-Z0-9_-]{11}$/.test(card.id)
   ?'https://www.youtube.com/watch?v='+card.id.slice(6):null;
 export function runtime(c,lang){
-  if(c.original){
+  if(c.original||c.guide){
     const pad=n=>String(n).padStart(2,'0');
     const minutes=Math.floor(c.seconds/60);
     return (minutes>=60?Math.floor(minutes/60)+':'+pad(minutes%60):minutes)+':'+pad(c.seconds%60);

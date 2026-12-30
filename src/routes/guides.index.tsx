@@ -41,6 +41,9 @@ function GuideLibrary() {
         <Ribbon />
         <h1>{heading}</h1>
         <p>{summary}</p>
+        <a className="gv-moment" href="/games/petal-lane/house?start=theatre&lang=ar">
+          شاهدي الحلقات في مسرح الفوانيس
+        </a>
       </header>
       <div className="gv-topics" role="group" aria-label="اختاري الموضوع">
         {topics.map((item) => (

@@ -72,6 +72,10 @@ Tap the room name or press **M** for **Ideas here**. Choose **Find the card draw
 
 ### Watch from the Lantern Theatre
 
+[Open seat A03](https://girly-vibes.com/games/petal-lane/house?start=theatre) · [شاهدي الحلقات في المسرح](https://girly-vibes.com/games/petal-lane/house?start=theatre&lang=ar)
+
+The direct link opens a guest screening without changing a saved game. In a normal visit, press **M** and choose **Maryam’s videos** to find the ticket booth or your seat. The nine full episodes come from the public [video guides](https://girly-vibes.com/guides). Their links are separate from the activity-card review. No private worksheet data is published.
+
 The Lantern Theatre shows full episodes only. Choose a topic under **Girly Vibes**, select an episode and tap **Watch in theatre**. The video replaces the castle between the curtains. Game audio pauses and the program moves out of view. The control bar starts hidden. Check **Show YouTube controls** on the card to access player settings. YouTube can still display its own titles and captions. Tap **×** below the screen to return to the same card at A03. **Try it** leads to the activity without requiring playback.
 
 يعرض المسرح الحلقات الكاملة فقط. اختاري موضوعًا من برنامج المسرح ثم اختاري حلقة. فعّلي **إظهار أدوات يوتيوب** إذا أردتِ ضبط الصوت أو الترجمة، ثم اختاري **شاهدي في المسرح**. اضغطي **×** أسفل الشاشة للعودة إلى البطاقة نفسها. يمكنكِ تجربة النشاط دون مشاهدة الفيديو.
@@ -373,7 +377,7 @@ Run `node scripts/verify_maryam_winter.mjs` and `node scripts/verify_maryam_crea
 ### Take a seat in the Lantern Theatre
 
 1. Ride the east lift to **B · Garden vaults**. Choose **B · Ticket booth** in the guide. At the striped booth near the framed poster, tap the star end of the ticket or choose **Tear ticket**. The stub drops into the tray.
-2. Follow **Find my seat** through the arch. Fold down the pink middle seat and sit in A03. Look at the screen and open the curtains. Turn the brass dial to stop 3 of 5 to bring the castle into focus and reveal a lantern. The artwork runs locally. Episode playback remains open under R06b.
+2. Follow **Find my seat** through the arch. Fold down the pink middle seat and sit in A03. Look at the screen and open the curtains. Turn the brass dial to stop 3 of 5 to bring the castle into focus and reveal a lantern. Open **Tonight’s program** for the nine videos or the local paper play.
 3. With the screen in focus, tap the lantern or **Tonight’s program** and start **One little light**. Tap the flowers or tower to guide the swallow to her nest. Try the other ending or go back to A03. Pause and skip are available, and reduced motion shows still scenes. This is an original play with no external media.
 4. The lever on the left switches the house lights between bright, warm and night. The focus dial stays on the right. Under **Tonight’s program**, choose **Direct a flight** and tap two to six numbered pins. Check the arrows on the stage, undo a stop or start the flight. **Next stop** lets you step through the show with reduced motion.
 5. Stand up and leave by either aisle. Return the ticket to reset the seat, curtains and lens. Your poster, flight and light setting stay with your guest.

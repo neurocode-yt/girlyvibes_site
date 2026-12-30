@@ -1,7 +1,7 @@
 import {direct} from './flight-plan.mjs';
 import {directorPanel} from './flight-panel.mjs';
 import {readCard} from './reading-panel.mjs';
-import {runtime} from './reading-plan.mjs';
+import {runtime,videoLink} from './reading-plan.mjs';
 import {chooseScreenings,cinemaChoice} from './cinema.mjs';
 
 // The paper play is an original, silent activity. No video, external script,
@@ -28,6 +28,21 @@ export function playbill(ctx){
   const back=()=>button(tr('Back to A03','العودة إلى A03'),()=>{v.program=null;draw()});
   const bill=()=>{v.program={...openProgram(),index:s.index,filter:s.filter,showControls:s.showControls};draw()};
   if(['direct','run','finale'].includes(s.page))return directorPanel(ctx,back,bill);
+  if(s.selected?.guide){
+    const c=s.selected;
+    h(...c.title);
+    ctx.element('p','Girly Vibes · '+runtime(c,data.lang),ctx.page,'file-meta');
+    cinemaChoice(ctx,s);
+    const external=(name,href)=>{
+      const a=ctx.element('a',name,ctx.page,'watch-link');
+      a.href=href;a.target='_blank';a.rel='noopener noreferrer';
+    };
+    button(tr('All episodes','كل الحلقات'),bill);
+    external(tr('Open YouTube','افتحي يوتيوب'),videoLink(c));
+    external(tr('Read the Arabic guide','اقرئي دليل الحلقة'),'/guides/'+c.guide);
+    back();
+    return;
+  }
   if(s.selected){
     readCard(ctx,s,()=>{
       button(tr('Back to the program','العودة إلى البرنامج'),bill);
@@ -35,19 +50,16 @@ export function playbill(ctx){
     },c=>ctx.select(c.target,false,c),()=>cinemaChoice(ctx,s));
     return;
   }
-  h('One little light','ضوء صغير');
+  if(s.page!=='bill')h('One little light','ضوء صغير');
   const play=()=>{startPlay(s);draw()};
   if(s.page==='bill'){
-    line('A paper play · A little swallow misses the last flock home. Can you light her way to the nest?','مسرحية ورقية · تخلّفت سنونوة صغيرة عن سربها. هل تضيئين لها الطريق إلى العشّ؟');
-    primary('Start the paper play','ابدئي المسرحية',play);
-    button(tr('Direct a flight','أخرجي رحلة'),()=>{direct(s,data.theatre.flight);draw()});
+    h('Lantern Theatre','مسرح الفوانيس');
     const list=chooseScreenings(ctx,s);
     if(list.length){
       const pages=Math.ceil(list.length/3),index=s.index||0,start=3*index;
-      if(pages===1)line('From the library','من المكتبة');
-      else explain('From the library · Page '+(index+1)+' of '+pages,'من المكتبة · صفحة '+(index+1)+' من '+pages);
+      if(pages>1)explain('Episodes · Page '+(index+1)+' of '+pages,'الحلقات · صفحة '+(index+1)+' من '+pages);
       for(const card of list.slice(start,start+3)){
-        button(tr(...card.title)+' · '+runtime(card,data.lang),()=>{s.selected=card;draw()});
+        button(tr(...card.title)+' · '+runtime(card,data.lang),()=>{s.selected=card;draw()},ctx.page,'episode-choice');
       }
       if(pages>1){
         const pair=grid();
@@ -56,6 +68,9 @@ export function playbill(ctx){
         button(tr('More screenings','عروض أخرى'),()=>turn(1),pair);
       }
     }
+    line('One little light · Can you guide the swallow to her nest?','ضوء صغير · هل تضيئين للسنونوة طريقها إلى العشّ؟');
+    primary('Start the paper play','ابدئي المسرحية',play);
+    button(tr('Direct a flight','أخرجي رحلة'),()=>{direct(s,data.theatre.flight);draw()});
   }else if(s.page==='choose'){
     explain('Tap the flowers or the tower to light her way.','المسي الأزهار أو البرج لتضيئي لها الطريق.');
     const pair=grid();

@@ -308,6 +308,9 @@ export function journal(p,book,car,controls,plan,root=document) {
     } else if(step==='guide'){
       h('Where shall we go?','نروح فين؟');
       roseStrip({page,data,tr,button,element,show});
+      button(data.theatre.torn?tr('Maryam’s videos · Find my seat','فيديوهات مريم · أرشديني إلى مقعدي'):
+        tr('Maryam’s videos · Find the ticket booth','فيديوهات مريم · أرشديني إلى شبّاك التذاكر'),
+        ()=>select(data.theatre.torn?'theatre':'tickets'),page,'cinema-start');
       const here=roomAt(p);
       if(here&&featured(here.id).length){
         button(tr('Ideas here','أفكار هنا')+' · '+here[data.lang],()=>show('ideas'),page,'local-ideas');

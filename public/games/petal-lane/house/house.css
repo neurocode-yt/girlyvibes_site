@@ -318,6 +318,9 @@ dialog.cookbook #page p{grid-area:2/1;padding:12px 22px;background:var(--paper);
 #page .walk-stop[aria-current]{background:#ffe5df;border-color:#a24165}
 .cinema-filter{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:#76274c;padding-top:8px;border-top:1px solid #e4c1b7}
 .cinema-filter label{font:700 19px Georgia,serif}
+#page .episode-choice{background:#fffaf1;color:#6b2041;border-color:#daa87f;font-weight:700}
+#page .episode-choice::before{content:'▶';color:#a02955;margin-inline-end:.6em}
+#page .episode-choice:hover,#page .episode-choice:focus-visible{background:#fce2da}
 .cinema-filter select{flex:1 1 145px;min-width:0;min-height:44px;border-radius:14px;padding:5px 10px;border:1px solid #dbbba9;background:#fffbf4;color:var(--ink);font:inherit}
 #page .cinema-start{background:linear-gradient(115deg,#402144,#782349);color:#fff5df;border-color:#cb9d63}
 #page .cinema-start::before{content:'▶';color:#ffda91;margin-inline-end:.7em}

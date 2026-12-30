@@ -5,6 +5,7 @@ import {reviewCards,publicModule} from './maryam-episodes/review.mjs';
 import {published} from '../public/games/petal-lane/house/published-episodes.mjs';
 import {videoLink,linkedActivity} from '../public/games/petal-lane/house/reading-plan.mjs';
 import {playerURL,screenings} from '../public/games/petal-lane/house/cinema.mjs';
+import {guideFilms} from '../public/games/petal-lane/house/guide-films.mjs';
 
 // All decisions here refer to a fictitious ID. Never approve the proposals.
 const id='test0000001',originalTitle='وردة من ورق',duration='PT1M13S';
@@ -76,6 +77,23 @@ assert.throws(()=>read({reviewState:'withheld',checks:null}),/Missing full viewi
 assert.throws(()=>read({},{...snapshot,mode:'recent'}));
 assert.throws(()=>read({},{...snapshot,records:[video,video]}));
 const proposals=JSON.parse(readFileSync(new URL('./maryam-episodes/candidates.json',import.meta.url),'utf8'));
+// These screenings are the owner's nine public guide videos. They are
+// independent of the private activity-card review and its publication gate.
+const guides=JSON.parse(readFileSync(new URL('../src/lib/guides.json',import.meta.url),'utf8'));
+const guideIds=new Set(guideFilms.map(f=>f.id.slice(6)));
+assert.equal(guideIds.size,9);
+assert.equal(guideFilms.length,guideIds.size);
+for(const film of guideFilms){
+  const row=guides.find(g=>g.slug===film.guide);
+  assert.equal(film.id,'video-'+row.id);
+  const candidate=proposals.records.find(r=>r.id===row.id);
+  assert(candidate&&candidate.format!=='short'&&!film.short);
+  assert.equal(film.seconds,row.duration.split(':').reduce((total,value)=>60*total+Number(value),0));
+  assert.equal(videoLink(film),candidate.source);
+  assert.deepEqual(Object.keys(film).sort(),['embed','guide','id','seconds','short','title','topic','watch']);
+  assert.match(film.title[1],/\p{Script=Arabic}/u);
+  assert.equal(new URL(playerURL(film,'ar',origin)).pathname,'/embed/'+row.id);
+}
 const root=new URL('../public/games/petal-lane/house/',import.meta.url);
 // Git may check the generated module out with Windows line endings.
 const moduleText=readFileSync(new URL('published-episodes.mjs',root),'utf8');
@@ -84,6 +102,7 @@ for(const file of readdirSync(root).filter(n=>/\.(mjs|js|html)$/.test(n))){
   const code=readFileSync(new URL(file,root),'utf8');
   assert.doesNotMatch(code,/maryam-episodes|candidates\.json|YOUTUBE_API_KEY|api\/youtube|googleapis\.com\/youtube/);
   for(const {id,reviewState} of proposals.records)if(reviewState!=='approved'&&!published.some(c=>c.id==='video-'+id)){
+    if(file==='guide-films.mjs'&&guideIds.has(id))continue;
     assert(!code.includes(id),'Unreviewed ID leaked into '+file);
   }
 }

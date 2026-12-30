@@ -337,6 +337,9 @@ function GamesPage() {
             <nav className="mb-5 flex flex-wrap justify-center gap-x-5 gap-y-2 font-bold underline underline-offset-4"
               aria-label={isArabic ? "بيت مريم" : "Maryam House"}>
               <a href="/games/petal-lane/house">{isArabic ? "بيت مريم" : "Maryam House"}</a>
+              <a href={`/games/petal-lane/house?start=theatre&lang=${lang}`}>
+                {isArabic ? "شاهدي فيديوهات مريم في المسرح" : "Watch Maryam’s videos in the theatre"}
+              </a>
               <a href={`/games/petal-lane?house=1&start=path&lang=${lang}`}>
                 {isArabic ? "طريق الورد إلى البيت" : "Walk to the house in Petal Lane"}
               </a>

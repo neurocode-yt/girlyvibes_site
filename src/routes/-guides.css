@@ -286,6 +286,11 @@ html:has(.gv-guides) {
 .gv-watch a:hover {
   background: #781436;
 }
+.gv-watch a + a {
+  display: flex;
+  margin-top: 0.6rem;
+  background: #572346;
+}
 .gv-watch a svg {
   flex: none;
 }
