@@ -463,6 +463,27 @@ function createDive(renderer, scene, exterior, view, sky) {
       renderer.render(scene, view);
     }
   }
+  // The water passes use a linear render target. Compiling for the canvas
+  // alone left the first pond and the first river reflection linking shaders
+  // during movement. Queue those variants before the player gets control.
+  function prepare(compact) {
+    const previous = renderer.getRenderTarget();
+    try {
+      renderer.setRenderTarget(refraction);
+      if (compact) {
+        // Only the actors and reef enter refraction. Keep the riverbed and
+        // the exterior reflection lazy on phones and low-memory devices.
+        for (const child of scene.children) {
+          if (child !== exterior && !child.isLight) renderer.compile(child, view, scene);
+        }
+      } else {
+        residents ??= riverBed(reach, clock);
+        renderer.compile(scene, view);
+      }
+    } finally {
+      renderer.setRenderTarget(previous);
+    }
+  }
   water.visible = surface.visible = false;
-  return { update, render };
+  return { update, render, prepare };
 }

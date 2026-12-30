@@ -24,6 +24,16 @@ try{
   });
   await page.addInitScript(()=>{
     localStorage.setItem('petal-lane.street.v1',JSON.stringify({sound:false,music:false,sky:{minute:720,day:1,weather:'clear',held:true}}));
+    // A map click can block the first frame before the movement sample starts.
+    // Measure it separately so a slow first visit is visible in the report.
+    document.addEventListener('click',event=>{
+      const place=event.target.closest('[data-place]')?.dataset.place;
+      if(!place)return;
+      const start=performance.now();
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        metrics.trip={place,ms:Math.round(performance.now()-start)};
+      }));
+    },true);
   });
   page.setDefaultTimeout(90000);
   await page.goto('http://127.0.0.1:4173/games/petal-lane/?house=1&start=path');
@@ -56,6 +66,8 @@ try{
       requestAnimationFrame(tick);
     }),ms);
     if(walk){await page.keyboard.up('w');await page.keyboard.up('Shift')}
+    const trip=await page.evaluate(()=>metrics.trip);
+    if(trip?.place===name)r.mapMs=trip.ms;
     console.log(name,JSON.stringify(r));results.push({name,...r});
     assert(r.calls>0&&Number.isFinite(r.z)&&r.fps>0,'Stalled renderer or invalid position in '+name);
   }

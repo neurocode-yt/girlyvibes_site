@@ -203,6 +203,7 @@ async function startGame() {
   updateCat(0);
   await renderer.compileAsync(scene, camera.view);
   renderer.render(scene, camera.view);
+  if (!direct) dive.prepare(matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4);
   if (Valley.house) {
     const {connectGarden}=await import('./house/visit.mjs?rev=3');
     visit=await connectGarden({scene,renderer,ui,sky,character,updateCat,updateDetail,street,meadow});
