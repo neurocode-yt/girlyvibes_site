@@ -1,7 +1,16 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7532770988604958" crossorigin="anonymous"></script>
+    <script>
+      // The local game works without contacting an ad server.
+      if (location.protocol === 'https:' && !['localhost','127.0.0.1','[::1]'].includes(location.hostname)) {
+        const ads = document.createElement('script');
+        ads.async = true;
+        ads.crossOrigin = 'anonymous';
+        ads.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7532770988604958';
+        document.head.append(ads);
+      }
+    </script>
     <base href="/games/petal-lane/" />
     <meta charset="utf-8" />
     <meta
@@ -20,13 +29,13 @@
         }
       }
     </style>
-    <script src="textures.js"></script>
+    <script src="textures.js?rev=3"></script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="boutique.css" />
     <link rel="stylesheet" href="cat.css" />
     <script defer src="cat-model.js"></script>
-    <script defer src="cat-care.js"></script>
+    <script defer src="cat-care.js?rev=3"></script>
     <script defer src="cat-panel.js"></script>
     <script defer src="companion.js"></script>
     <link rel="stylesheet" href="drive.css" />
@@ -51,7 +60,7 @@
     <script defer src="park.js"></script>
     <script defer src="sky-clock.js"></script>
     <script defer src="wardrobe.js"></script>
-    <script defer src="state.js"></script>
+    <script defer src="state.js?rev=3"></script>
     <script defer src="art.js"></script>
     <script defer src="sky.js"></script>
     <script defer src="landscape.js"></script>
@@ -99,7 +108,7 @@
     <script defer src="map.js"></script>
     <script defer src="music.js"></script>
     <script defer src="sky-ui.js"></script>
-    <script defer src="ui.js"></script>
+    <script defer src="ui.js?rev=3"></script>
     <script defer src="main.js?guide=2"></script>
   </head>
   <body>

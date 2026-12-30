@@ -67,10 +67,13 @@ const Town = (() => {
     return nearby;
   }
   const saveKey = 'petal-lane.street.v1';
+  let previousSave,saveIssue=false;
   function readSave() {
     try {
-      return JSON.parse(localStorage.getItem(saveKey)) || {};
+      previousSave=localStorage.getItem(saveKey);
+      return JSON.parse(previousSave) || {};
     } catch {
+      saveIssue=true;
       return {};
     }
   }
@@ -131,20 +134,24 @@ const Town = (() => {
   };
   function save() {
     try {
-      localStorage.setItem(
-        saveKey,
-        JSON.stringify({
-          coins: [...collected],
-          opened: [...opened],
-          sensitivity: state.sensitivity,
-          sky: state.sky,
-          style: state.style,
-          sound: state.sound,
-          music: state.music,
-        }),
-      );
+      // An old tab closing must not roll back a newer hunt or outfit.
+      if(localStorage.getItem(saveKey)!==previousSave){saveIssue=true;return false;}
+      const next=JSON.stringify({
+        coins: [...collected],
+        opened: [...opened],
+        sensitivity: state.sensitivity,
+        sky: state.sky,
+        style: state.style,
+        sound: state.sound,
+        music: state.music,
+      });
+      if(next!==previousSave)localStorage.setItem(saveKey,next);
+      previousSave=next;
+      saveIssue=false;
+      return true;
     } catch {
-      /* Continue playing when browser storage is unavailable. */
+      saveIssue=true;
+      return false;
     }
   }
   function restart() {
@@ -457,6 +464,7 @@ const Town = (() => {
     total,
     restart,
     save,
+    get saveIssue(){return saveIssue;},
     barrier,
     canStand,
     cameraBarrier,

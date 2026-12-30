@@ -17,13 +17,27 @@ const CatCare = (() => {
     return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
   }
   function start(amount) {
-    let saved, persistent=true;
-    try { saved=JSON.parse(localStorage.getItem(key)); } catch { persistent=false; }
+    let saved,raw,persistent=true;
+    try { raw=localStorage.getItem(key);saved=JSON.parse(raw); } catch { persistent=false; }
+    const count=v=>Number.isSafeInteger(v)&&v>0?v:0;
+    const valid=i=>Number.isInteger(i)&&!!outfits[i];
+    const owned=new Set([0,...(Array.isArray(saved?.owned)?saved.owned.filter(valid):[])]);
+    // Some older saves have just the worn outfit. Keep it on reload.
+    if(valid(saved?.worn))owned.add(saved.worn);
     const data = {
-      name:'',best:0,spent:0,days:0,day:0,done:[],worn:0,owned:[0],last:{},...saved
+      name:typeof saved?.name==='string'?Array.from(saved.name.trim()).slice(0,18).join(''):'',
+      best:count(saved?.best),spent:count(saved?.spent),trialSpent:count(saved?.trialSpent),
+      days:count(saved?.days),day:count(saved?.day),
+      done:Array.isArray(saved?.done)?[...new Set(saved.done.filter(n=>needs.includes(n)||n==='hug'))]:[],
+      worn:valid(saved?.worn)?saved.worn:0,owned:[...owned],
+      last:Object.fromEntries(needs.filter(n=>Number.isFinite(saved?.last?.[n])).map(n=>[n,saved.last[n]])),
     };
     function save() {
-      try { localStorage.setItem(key, JSON.stringify(data)); persistent=true; }
+      try {
+        if(localStorage.getItem(key)!==raw){persistent=false;return;}
+        const next=JSON.stringify(data);
+        localStorage.setItem(key,next);raw=next;persistent=true;
+      }
       catch { persistent=false; }
     }
     function earn(total) {
@@ -76,7 +90,7 @@ const CatCare = (() => {
     function care(action,ms=Date.now()) {
       if(!data.name || !(needs.includes(action)||action==='hug')) return 0;
       const day=dateKey(ms);
-      if(action==='hug') data.last.play=Math.max(data.last.play,ms-4*3600000);
+      if(action==='hug') data.last.play=Math.max(data.last.play??0,ms-4*3600000);
       else data.last[action]=ms;
       if(day>data.day){ data.day=day; data.done=[]; }
       let bonus=0;

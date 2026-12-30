@@ -1,4 +1,7 @@
 const petalTextures = (() => {
+  const params=new URLSearchParams(location.search);
+  // The 2D road uses canvas art. Skip the valley's three large image files.
+  if(params.get('drive')==='1'&&params.get('lite')==='1')return null;
   const files = [
     ['botanical-atlas-588d37143f6b.webp', 2075482],
     ['surfaces-59fac791baec.webp', 2667554],
@@ -22,11 +25,13 @@ const petalTextures = (() => {
       const request = new XMLHttpRequest();
       request.open('GET', 'textures/' + file);
       request.responseType = 'blob';
+      request.timeout = 90000;
       request.onprogress = (event) => {
         bytes[index] = Math.min(event.loaded, size);
         update();
       };
       request.onerror = () => reject(new Error('Could not load ' + file));
+      request.ontimeout=request.onabort=request.onerror;
       request.onload = () => {
         if (request.status !== 200 || request.response.size !== size) return request.onerror();
         bytes[index] = size;

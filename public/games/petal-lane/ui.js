@@ -336,6 +336,9 @@ function createUI(canvas, view, renderer) {
       Valley.secrets.length +
       ' chests';
     el('visit').textContent = s.z < 0 ? 'Visit Petal Lane' : 'Visit Rose Garden';
+    if(Town.saveIssue)el('summary').textContent+=new URLSearchParams(location.search).get('lang')==='ar'
+      ? ' · تعذّر الحفظ. تحقّقي من مساحة التخزين أو من تبويب آخر للعبة.'
+      : ' · Progress not saved. Check device storage or another game tab.';
     menu.showModal();
   }
   function resume() {
