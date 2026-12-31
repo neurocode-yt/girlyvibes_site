@@ -1,4 +1,4 @@
-// Q08. Serve public on 4173 and launch this script without a house flag.
+// Q08. Exercise the explicit valley-only fallback without loading the estate.
 // Only the test page owns fixtures and a stepping clock. All play and saves
 // go through the existing valley, including the road's own input handlers.
 import {chromium} from 'playwright';
@@ -65,7 +65,7 @@ try{
   const data=()=>page.evaluate(()=>['street','companion','maryam-house'].map(k=>JSON.parse(localStorage.getItem('petal-lane.'+k+'.v1'))));
   const press=async key=>{await page.keyboard.press(key);await tick(2)};
   const hold=async(key,n)=>{await page.keyboard.down(key);await tick(n);await page.keyboard.up(key)};
-  await page.goto('http://127.0.0.1:4173/games/petal-lane/',{timeout:120000});await ready();
+  await page.goto('http://127.0.0.1:4173/games/petal-lane/?house=0',{timeout:120000});await ready();
   const initial=await data();await shot('valley');
   assert(await page.evaluate(()=>orig.s.style.hat==='ears'&&orig.s.sky.held&&orig.s.sky.minute===720));
   // The fountain occupies (0, 0). Ride up the market road first, then

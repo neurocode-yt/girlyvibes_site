@@ -3,7 +3,7 @@
 // --reading visits the gallery, then follows a card to the theatre and back outside.
 // --rain and --rainFP repeat the rooftop round trip at night in each view.
 // Use the actual valley input, linked renderer and character through the arch
-// and back. The only initial position is the public preview's ?start=path.
+// and back. The ordinary launch must offer a working house destination.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
@@ -112,8 +112,12 @@ try{
     },points);
     await page.keyboard.up('Shift');await page.keyboard.up('w');await tick(2);
   }
-  await page.goto('http://127.0.0.1:4173/games/petal-lane/?house=1&start=path'+(rain&&!first?'&detail=low':''),{timeout:120000});
+  await page.goto('http://127.0.0.1:4173/games/petal-lane/'+(rain&&!first?'?detail=low':''),{timeout:120000});
   await page.waitForFunction(()=>window.valleyTest&&window.hallTest,null,{timeout:90000});
+  await tick();
+  await page.keyboard.press('m');
+  await page.locator('#trips [data-place="house"]').click();
+  assert(await page.evaluate(()=>valleyTest.state.x===valleyTest.site.x&&!document.querySelector('#atlas').open));
   await tick();
   if(first)await page.keyboard.press('v');
   if(rain){

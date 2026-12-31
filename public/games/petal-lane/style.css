@@ -1166,8 +1166,7 @@ body:has(#sky-panel[open]) #hud {
   }
 }
 
-/* Only the connected preview enables the garden entrance. Keep pointer
-   capture on the same movement stick as the player walks through the gate. */
+/* Keep pointer capture on the same movement stick through the garden gate. */
 #hud.visiting { z-index: 2; }
 #hud.visiting > :not(#stick) { display: none !important; }
 #trips button[data-place='house'] {

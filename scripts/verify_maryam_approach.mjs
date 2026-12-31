@@ -13,7 +13,7 @@ function valley(search) {
   return vm.runInContext('({Valley,Town,StarPark,Cavern,createCamera})',ctx);
 }
 
-const {Valley,Town,StarPark,Cavern}=valley('');
+const {Valley,Town,StarPark,Cavern}=valley('?house=0');
 const x=-84, z=-298, gate=z+37;
 const boxGap=(a,b)=>Math.hypot(Math.max(0,Math.abs(a-x)-24),Math.max(0,z-23-b,b-gate));
 const roadGap=Math.min(...Valley.roads.flatMap(r=>r.points.map(p=>boxGap(p.x,p.z)-r.width/2)));
@@ -33,7 +33,12 @@ console.log('Minimum parcel clearances (m)',{roadGap,coinGap,waterGap,chestGap})
 
 import {gateState,parkBike,enterCourt,leaveCourt,gardenBarriers} from '../public/games/petal-lane/house/approach.mjs';
 import {makePlan,createWalker} from '../public/games/petal-lane/house/layout.mjs';
-const connected=valley('?house=1');
+const connected=valley('');
+for(const query of ['?lang=en','?lang=ar','?start=path','?house=1&start=path']){
+  const {Valley:v}=valley(query);
+  assert.equal(v.destinations.house?.x,x,query);
+  assert.equal(v.destinations.house.name,query==='?lang=ar'?'بيت مريم':'Maryam’s House');
+}
 assert.equal(Valley.destinations.house,undefined);
 assert.equal(JSON.stringify(connected.Town.coins),JSON.stringify(Town.coins));
 assert.equal(JSON.stringify(connected.Valley.secrets),JSON.stringify(Valley.secrets));

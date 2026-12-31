@@ -43,8 +43,11 @@ async function startGame() {
   window.addEventListener('resize', () => {
     sizeChanged = true;
   });
-  const [[atlas, surfaces, shootSheet]] = await Promise.all([
+  // Load the house modules alongside the valley assets, before compiling
+  // the scene, so entering the garden never needs a second network wait.
+  const [[atlas, surfaces, shootSheet], garden] = await Promise.all([
     petalTextures(),
+    Valley.house ? import('./house/visit.mjs?rev=3') : null,
     document.fonts.load('1000 24px Nunito').catch(() => {}),
   ]);
   const shoots = foliageTexture(shootSheet);
@@ -204,9 +207,8 @@ async function startGame() {
   await renderer.compileAsync(scene, camera.view);
   renderer.render(scene, camera.view);
   if (!direct) dive.prepare(matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4);
-  if (Valley.house) {
-    const {connectGarden}=await import('./house/visit.mjs?rev=3');
-    visit=await connectGarden({scene,renderer,ui,sky,character,updateCat,updateDetail,street,meadow});
+  if (garden) {
+    visit=await garden.connectGarden({scene,renderer,ui,sky,character,updateCat,updateDetail,street,meadow});
     if(params.get('start')==='garden') Town.travel('garden');
     if(params.get('start')==='path') Town.travel('house');
   }

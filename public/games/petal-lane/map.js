@@ -291,7 +291,7 @@ function createMap(view) {
     const button = document.createElement('button');
     const name = Valley.destinations[key].name;
     button.innerHTML = '<span>' + name + '</span><small>' + short + '</small>';
-    button.setAttribute('aria-label', 'Visit ' + name);
+    button.setAttribute('aria-label', ar && key === 'house' ? 'زيارة بيت مريم' : 'Visit ' + name);
     button.style.left = 50 + (x / width) * 100 + '%';
     button.style.top = ((z - top) / height) * 100 + '%';
     button.dataset.place = key;

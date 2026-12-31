@@ -20,12 +20,12 @@ const Valley = (() => {
     road: { name: 'Open Road', x: 0, z: 212, yaw: Math.PI },
     race: { name: 'Ribbon Run', x: 174, z: 149 },
   };
-  // The connected estate is opt-in while its wings are being furnished.
-  // Existing visits must not load the estate, alter the map or reseed any trees.
+  // The regular valley includes Rose Walk. Keep the original valley available
+  // for light builds and regression checks with an explicit ?house=0.
   const params = typeof location === 'undefined' ? null : new URLSearchParams(location.search);
-  const house = params?.get('house') === '1' ? {
+  const house = params?.get('house') !== '0' ? {
     x: -84, y: .98, z: -298, fork: -223, gate: -261, halfGate: 3.45,
-    name: params.get('lang') === 'ar' ? 'بيت مريم' : 'Maryam’s House',
+    name: params?.get('lang') === 'ar' ? 'بيت مريم' : 'Maryam’s House',
   } : null;
   if (house) destinations.house = {name: house.name, x: house.x, z: house.fork - 3};
   const ponds = [

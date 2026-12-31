@@ -375,6 +375,18 @@ function createUI(canvas, view, renderer) {
   bindTap('sky-button', skyUI.toggle);
   bindTap('pause', pause);
   el('resume').onclick = resume;
+  const houseButton = el('visit-house');
+  if (Valley.house && houseButton) {
+    houseButton.hidden = false;
+    if (new URLSearchParams(location.search).get('lang') === 'ar') {
+      houseButton.lang = 'ar';
+      houseButton.textContent = 'زيارة بيت مريم';
+    }
+    houseButton.onclick = () => {
+      visit('house');
+      resume();
+    };
+  }
   menu.oncancel = (e) => {
     e.preventDefault();
     resume();
