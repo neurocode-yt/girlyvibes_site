@@ -90,6 +90,15 @@ function NavigationLinks({
   ));
   const extra = (
     <>
+      <a
+        href={home + "#maryam"}
+        onClick={(event) => {
+          if (drop.current) drop.current.open = false;
+          onNavigate?.(event);
+        }}
+      >
+        {t("maryam.title")}
+      </a>
       <Link
         to="/guides"
         onClick={(event) => {
@@ -107,8 +116,8 @@ function NavigationLinks({
       <a href={home + "#features"} onClick={onNavigate}>
         {t("nav.features")}
       </a>
-      <a href={home + "#maryam"} onClick={onNavigate}>
-        {t("maryam.title")}
+      <a href={`/games/petal-lane/house?lang=${lang}`} onClick={onNavigate}>
+        {ar ? "بيت مريم" : "Maryam’s House"}
       </a>
       <a href={home + "#calm"} onClick={onNavigate}>
         {t("nav.calm")}

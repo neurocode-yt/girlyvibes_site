@@ -56,6 +56,10 @@ for (const [file, title] of Object.entries(pages)) {
     path,
     [...html.matchAll(/<a\b[^>]*\bhref="(\/[^"?#]*)/g)].map((m) => m[1]),
   );
+  if (path === "/" || path === "/games") {
+    const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1] ?? "";
+    assert(main.includes('href="/games/petal-lane/house?lang='), "Missing house entrance on " + path);
+  }
   if (path.startsWith("/guides/")) {
     const guide = guides.find((g) => "/guides/" + g.slug === path);
     assert(html.includes('/games/petal-lane/house?start=theatre&amp;lang=ar&amp;episode=' + guide.slug),

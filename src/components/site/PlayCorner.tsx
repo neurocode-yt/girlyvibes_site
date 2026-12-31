@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { Gamepad2, Pause, Play, Shirt, Shuffle } from "lucide-react";
+import { Gamepad2, House, Pause, Play, Shirt, Shuffle } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useInView } from "framer-motion";
 import { Wings } from "./Ribbon";
@@ -76,11 +76,15 @@ export function PlayCorner() {
           </h2>
           <p>
             {ar
-              ? "نسّقي إطلالتكِ، والعبي مع كوكو، وخذي لحظة هادئة لنفسكِ بين تفاصيل يومكِ."
-              : "Dress up, play with Coco, and make a little time for yourself with cozy games and self-care."}
+              ? "زوري بيت مريم وشاهدي حلقاتها في مسرح الفوانيس، أو نسّقي إطلالتكِ والعبي مع كوكو."
+              : "Visit Maryam’s House and watch her videos in the Lantern Theatre, or dress up and play with Coco."}
           </p>
           <div className="welcome-actions">
-            <a className="satin-button" href="/games">
+            <a className="satin-button" href={`/games/petal-lane/house?lang=${lang}`}>
+              <House aria-hidden />
+              {ar ? "ادخلي بيت مريم" : "Enter Maryam’s House"}
+            </a>
+            <a className="satin-button pearl" href="/games">
               <Gamepad2 aria-hidden />
               {ar ? "هيا نلعب" : "Play games"}
             </a>

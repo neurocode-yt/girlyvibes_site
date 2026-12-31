@@ -14,7 +14,7 @@ import { Footer } from "@/components/site/Download";
 import { Blob } from "@/components/site/Decor";
 import { renderGreetingCard } from "@/lib/greetingCard";
 import { motion, AnimatePresence } from "framer-motion";
-import { Camera, Heart, Sparkles } from "lucide-react";
+import { Camera, Footprints, Heart, House, Play, Sparkles } from "lucide-react";
 import { PookieCoin } from "@/components/site/Pookies";
 import { ArcadePassword } from "@/components/site/ArcadePassword";
 import { earnPookies } from "@/lib/pookies";
@@ -338,18 +338,21 @@ function GamesPage() {
                 {isArabic ? "افتحي استوديو الأزياء" : "Open Dress-Up Studio"}
               </a>
             </p>
-            <nav
-              className="mb-5 flex flex-wrap justify-center gap-x-5 gap-y-2 font-bold underline underline-offset-4"
-              aria-label={isArabic ? "بيت مريم" : "Maryam House"}
-            >
-              <a href="/games/petal-lane/house">{isArabic ? "بيت مريم" : "Maryam House"}</a>
-              <a href={`/games/petal-lane/house?start=theatre&lang=${lang}`}>
-                {isArabic
-                  ? "شاهدي فيديوهات مريم في المسرح"
-                  : "Watch Maryam’s videos in the theatre"}
+            <nav className="house-entrances" aria-label={isArabic ? "بيت مريم" : "Maryam House"}>
+              <a className="satin-button" href={`/games/petal-lane/house?lang=${lang}`}>
+                <House aria-hidden />
+                {isArabic ? "ادخلي بيت مريم" : "Enter Maryam’s House"}
               </a>
-              <a href={`/games/petal-lane?house=1&start=path&lang=${lang}`}>
-                {isArabic ? "طريق الورد إلى البيت" : "Walk to the house in Petal Lane"}
+              <a className="satin-button pearl" href={`/games/petal-lane?start=path&lang=${lang}`}>
+                <Footprints aria-hidden />
+                {isArabic ? "امشي إلى البيت" : "Walk to the house"}
+              </a>
+              <a
+                className="satin-button pearl"
+                href={`/games/petal-lane/house?start=theatre&lang=${lang}`}
+              >
+                <Play aria-hidden />
+                {isArabic ? "مسرح مريم" : "Maryam’s Theatre"}
               </a>
             </nav>
             <Explore arcade active={activeTab} select={openGame} />
